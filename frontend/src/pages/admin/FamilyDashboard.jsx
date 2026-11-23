@@ -16,7 +16,7 @@ export default function FamilyDashboard() {
         const fetchChildren = async () => {
             try {
                 setLoading(true);
-                const res = await axiosClient.get("/users/me/children");
+                const res = await axiosClient.get("/auth/me/children");
                 setChildren(res.data);
             } catch (err) {
                 console.error("Failed to fetch children:", err);

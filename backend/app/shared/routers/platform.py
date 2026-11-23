@@ -16,6 +16,7 @@ from app.shared.services.user_service import robust_cascade_delete_user
 from app.shared.services.institution_service import robust_cascade_delete_institution
 from app.constants.roles import Role
 from app.core.models.platform_setting import PlatformSetting
+from app.core.models.waitlist import WaitlistEntry
 from app.security.permissions import is_platform_owner
 
 _pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -421,6 +422,19 @@ def get_all_users(
             "is_active": u.is_active,
         }
         for u in users
+    ]
+
+
+@router.get("/waitlist")
+def get_waitlist(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(verify_platform_owner),
+):
+    """Emails left on the learner sign-up waitlist, newest first."""
+    entries = db.query(WaitlistEntry).order_by(WaitlistEntry.created_at.desc()).all()
+    return [
+        {"id": e.id, "email": e.email, "source": e.source, "created_at": e.created_at}
+        for e in entries
     ]
 
 

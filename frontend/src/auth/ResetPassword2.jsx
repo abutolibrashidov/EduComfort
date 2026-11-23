@@ -71,7 +71,7 @@ const ResetPassword = () => {
       }}>
 
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <EduLogo size={40} dark animate={false} />
+          <EduLogo size={52} dark animate={false} />
           <Title level={3} style={{ marginTop: 14, marginBottom: 4, color: '#0f172a' }}>
             {success ? 'Parol yangilandi!' : 'Yangi parol o\'rnatish'}
           </Title>

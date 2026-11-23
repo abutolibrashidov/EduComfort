@@ -1,11 +1,19 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from loguru import logger
 
 from app.core.database import get_db
 from app.core.models.user import User
-from app.core.schemas.auth import LoginRequest, ForgotPasswordRequest, ResetPasswordRequest
+from app.core.config import settings
+from app.core.google_auth import google_enabled, verify_google_token
+from app.core import telegram_login
+from app.core.schemas.auth import (
+    LoginRequest, CodeLoginRequest, TokenResponse, ForgotPasswordRequest,
+    ResetPasswordRequest, GoogleAuthRequest, GoogleConfigResponse,
+)
+from app.core.access_code import normalize_access_code, CODE_LENGTH, CODE_ROLES
 from app.core.security import verify_password, create_access_token, get_password_hash, SECRET_KEY, ALGORITHM
 from app.auth.dependencies import get_current_user
 from app.constants.roles import Role
@@ -42,72 +50,34 @@ def _login_filter(login_val: str):
     return or_(*conditions)
 
 
-@router.post("/login")
-@limiter.limit("5/minute")
-def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
-    """Login with email OR phone number (5 attempts per minute per IP)"""
-    login_val = data.login.strip()
+def _authenticate(db: Session, login_val: str, password: str) -> User:
+    """Find the user by email/phone and check the password; raises 401/403 like /auth/login."""
+    login_val = login_val.strip()
     logger.info(f"Login attempt: '{login_val}'")
+    user = db.query(User).filter(_login_filter(login_val)).first()
 
+    if not user:
+        logger.warning(f"Login failed: user not found for '{login_val}'")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+    if not verify_password(password, user.password_hash):
+        logger.warning(f"Login failed: password mismatch for '{login_val}'")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+    if not user.is_active:
+        logger.warning(f"Login failed: inactive user '{login_val}'")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive")
+    return user
+
+
+# Limits are per IP. A whole class often signs in from one school network,
+# so they must allow a classroom-sized burst.
+@router.post("/login")
+@limiter.limit("30/minute")
+def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
+    """Login with email OR phone number (30 attempts per minute per IP)"""
     try:
-        user = (
-            db.query(User)
-            .filter(_login_filter(login_val))
-            .first()
-        )
-
-        if not user:
-            logger.warning(f"Login failed: user not found for '{login_val}'")
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
-
-        if not verify_password(data.password, user.password_hash):
-            logger.warning(f"Login failed: password mismatch for '{login_val}'")
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
-
-        if not user.is_active:
-            logger.warning(f"Login failed: inactive user '{login_val}'")
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive")
-
-        role_value = user.role if isinstance(user.role, str) else user.role.value
-
-        access_token = create_access_token({
-            "sub": str(user.id),
-            "user_id": user.id,
-            "role": role_value,
-            "email": user.email,
-            "phone_number": user.phone_number,
-            "first_name": user.first_name,
-            "last_name": user.last_name,
-            "branch_id": user.branch_id,
-            "institution_id": user.institution_id,
-            "institution_name": user.institution.name if user.institution else None,
-            "institution_logo": user.institution.logo_url if user.institution else None,
-            "institution_type": user.institution.institution_type if user.institution else "CENTER",
-            "is_super_admin": user.is_super_admin,
-            "is_platform_admin": user.is_platform_admin,
-            "is_active": user.is_active
-        })
-
-        logger.info(f"Login successful for user_id={user.id} role={role_value}")
-        return {
-            "access_token": access_token,
-            "token_type": "bearer",
-            "user": {
-                "id": user.id,
-                "email": user.email,
-                "phone_number": user.phone_number,
-                "first_name": user.first_name,
-                "last_name": user.last_name,
-                "role": role_value,
-                "branch_id": user.branch_id,
-                "institution_id": user.institution_id,
-                "institution_name": user.institution.name if user.institution else None,
-                "institution_logo": user.institution.logo_url if user.institution else None,
-                "institution_type": user.institution.institution_type if user.institution else "CENTER",
-                "is_super_admin": user.is_super_admin,
-                "is_active": user.is_active
-            }
-        }
+        user = _authenticate(db, data.login, data.password)
+        logger.info(f"Login successful for user_id={user.id}")
+        return _token_response(user)
     except HTTPException:
         raise
     except Exception as e:
@@ -116,6 +86,38 @@ def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Login failed due to an internal error"
         )
+
+
+@router.post("/login-code")
+@limiter.limit("60/minute")
+def login_with_code(request: Request, data: CodeLoginRequest, db: Session = Depends(get_db)):
+    """Code-only sign-in for students and teachers (admin-issued 12-digit code)."""
+    code = normalize_access_code(data.code)
+    if len(code) != CODE_LENGTH or not code.isdigit():
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid access code")
+
+    user = db.query(User).filter(User.access_code == code, User.is_active).first()
+    if not user:
+        logger.warning(f"Code login failed for code={code}")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid access code")
+    role_value = user.role if isinstance(user.role, str) else user.role.value
+    if role_value not in CODE_ROLES:
+        logger.warning(f"Code login failed for code={code}")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid access code")
+
+    logger.info(f"Code login successful for user_id={user.id}")
+    return _token_response(user)
+
+
+@router.post("/token", response_model=TokenResponse)
+@limiter.limit("5/minute")
+def login_form(request: Request, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    """OAuth2 password flow for Swagger's **Authorize** button.
+
+    `username` takes the same email or phone number as `/auth/login`.
+    """
+    user = _authenticate(db, form.username, form.password)
+    return _token_response(user)
 
 
 @router.post("/impersonate/{user_id}")
@@ -178,6 +180,115 @@ def impersonate_user(
     }
 
 
+def _token_response(user: User) -> dict:
+    """Same token + user payload /auth/login returns."""
+    role_value = user.role if isinstance(user.role, str) else user.role.value
+    profile = {
+        "id": user.id,
+        "email": user.email,
+        "phone_number": user.phone_number,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "role": role_value,
+        "branch_id": user.branch_id,
+        "institution_id": user.institution_id,
+        "institution_name": user.institution.name if user.institution else None,
+        "institution_logo": user.institution.logo_url if user.institution else None,
+        "institution_type": user.institution.institution_type if user.institution else "CENTER",
+        "is_super_admin": user.is_super_admin,
+        "is_active": user.is_active,
+    }
+    access_token = create_access_token({
+        **profile,
+        "sub": str(user.id),
+        "user_id": user.id,
+        "is_platform_admin": user.is_platform_admin,
+    })
+    return {"access_token": access_token, "token_type": "bearer", "user": profile}
+
+
+@router.get("/google/config", response_model=GoogleConfigResponse)
+def google_config():
+    """Public Google sign-in settings for the frontend (button is hidden when disabled)."""
+    return {"enabled": google_enabled(), "client_id": settings.GOOGLE_CLIENT_ID}
+
+
+@router.post(
+    "/google",
+    responses={
+        404: {"description": "No account uses this Google email yet — `detail` carries "
+                             "`code: not_registered` plus the email and name to prefill registration"},
+        401: {"description": "Invalid or foreign Google token"},
+        403: {"description": "Account is inactive"},
+    },
+)
+@limiter.limit("10/minute")
+def google_login(request: Request, data: GoogleAuthRequest, db: Session = Depends(get_db)):
+    """Sign in with Google. Matches an existing account by its verified Google email.
+
+    New accounts are not created here: center/school owners register via
+    `POST /auth/register` with `google_token`, everyone else is added by their institution.
+    """
+    identity = verify_google_token(data.token)
+    from sqlalchemy import func
+    user = db.query(User).filter(func.lower(User.email) == identity.email).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={
+                "code": "not_registered",
+                "email": identity.email,
+                "first_name": identity.first_name,
+                "last_name": identity.last_name,
+            },
+        )
+    if not user.is_active:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive")
+
+    if identity.picture and not user.avatar:
+        user.avatar = identity.picture
+        db.commit()
+
+    logger.info(f"Google login successful for user_id={user.id}")
+    return _token_response(user)
+
+
+@router.get("/telegram/config")
+def telegram_config():
+    """Whether "Sign in with Telegram" is available (needs the bot token and Redis)."""
+    return {"enabled": telegram_login.telegram_login_enabled()}
+
+
+@router.post("/telegram/start")
+@limiter.limit("10/minute")
+def telegram_start(request: Request):
+    """Start a Telegram bot sign-in: returns the deep link, a confirmation code and a nonce to poll."""
+    session = telegram_login.start_login()
+    if not session:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Telegram sign-in is not configured")
+    return session
+
+
+@router.get("/telegram/status/{nonce}")
+def telegram_status(nonce: str, db: Session = Depends(get_db)):
+    """Poll a Telegram sign-in. `status` is pending, ok (with the token), not_registered or expired."""
+    state = telegram_login.read_status(nonce)
+    if not state:
+        return {"status": "expired"}
+    if state.startswith("pending:"):
+        return {"status": "pending"}
+    telegram_login.consume(nonce)
+    if state == "not_registered":
+        return {"status": "not_registered"}
+
+    user = db.query(User).filter(User.id == int(state.split(":", 1)[1])).first()
+    if not user or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive")
+    logger.info(f"Telegram login successful for user_id={user.id}")
+    return {"status": "ok", **_token_response(user)}
+
+
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 @limiter.limit("3/minute")
 def register(request: Request, data: dict, db: Session = Depends(get_db)):
@@ -205,8 +316,19 @@ def register(request: Request, data: dict, db: Session = Depends(get_db)):
     full_name = data.get("full_name", "")
     institution_type = str(data.get("institution_type") or "CENTER").upper() # "CENTER" or "SCHOOL"
 
-    if not phone and not email:
-        raise HTTPException(status_code=400, detail="Phone or Email required")
+    # Google sign-up: the verified Google email replaces any typed one, and the
+    # password becomes optional (the account can always sign in with Google).
+    google_token = data.get("google_token")
+    if google_token:
+        identity = verify_google_token(google_token)
+        email = identity.email
+        if not full_name.strip():
+            full_name = f"{identity.first_name} {identity.last_name}".strip()
+        if not password:
+            password = secrets.token_urlsafe(32)
+
+    if not phone:
+        raise HTTPException(status_code=400, detail="Phone number required")
     if not password or not isinstance(password, str) or len(password) < 6:
         raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
 
@@ -214,7 +336,8 @@ def register(request: Request, data: dict, db: Session = Depends(get_db)):
     if phone:
         filters.append(User.phone_number == phone)
     if email:
-        filters.append(User.email == email)
+        from sqlalchemy import func
+        filters.append(func.lower(User.email) == email.strip().lower())
 
     if filters:
         from sqlalchemy import or_

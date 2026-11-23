@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Layout, Menu, Typography, Avatar, Dropdown, Badge, Tag, Button, Drawer } from "antd";
+import { LANGUAGES, findLanguage } from "../i18n";
 import {
     DashboardOutlined,
     BankOutlined,
@@ -17,6 +18,7 @@ import {
     MessageOutlined,
     MenuOutlined,
     CreditCardOutlined,
+    MailOutlined,
 } from "@ant-design/icons";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -53,6 +55,7 @@ export default function PlatformOwnerLayout() {
         { key: "/platform", icon: <DashboardOutlined />, label: "Dashboard" },
         { key: "/platform/institutions", icon: <BankOutlined />, label: "All Institutions" },
         { key: "/platform/learners", icon: <TeamOutlined />, label: "Global Learners" },
+        { key: "/platform/waitlist", icon: <MailOutlined />, label: "Waitlist" },
         { key: "/platform/health", icon: <HeartOutlined />, label: "System Health" },
         { key: "/platform/analytics", icon: <BarChartOutlined />, label: "Analytics" },
         {
@@ -97,10 +100,7 @@ export default function PlatformOwnerLayout() {
 
     const { language, switchLanguage } = useLanguage();
 
-    const languageMenu = [
-        { key: 'uz', label: 'O\'zbek', onClick: () => switchLanguage('uz') },
-        { key: 'en', label: 'English', onClick: () => switchLanguage('en') },
-    ];
+    const languageMenu = LANGUAGES.map((l) => ({ key: l.code, label: l.label, onClick: () => switchLanguage(l.code) }));
 
     const SidebarContent = ({ isDrawer = false }) => (
         <>
@@ -193,7 +193,7 @@ export default function PlatformOwnerLayout() {
                         {!isMobile && (
                             <Dropdown menu={{ items: languageMenu }}>
                                 <Button type="text" icon={<GlobalOutlined />}>
-                                    {language === 'uz' ? 'O\'zbek' : 'English'}
+                                    {findLanguage(language).label}
                                 </Button>
                             </Dropdown>
                         )}

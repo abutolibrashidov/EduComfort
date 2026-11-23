@@ -45,6 +45,7 @@ const PlatformProfile = React.lazy(() => import('./pages/platform/PlatformProfil
 const BillingManagement = React.lazy(() => import('./pages/platform/BillingManagement'));
 const PlatformSubscriptions = React.lazy(() => import('./pages/platform/PlatformSubscriptions'));
 const PlatformMessaging = React.lazy(() => import('./pages/platform/PlatformMessaging'));
+const Waitlist = React.lazy(() => import('./pages/platform/Waitlist'));
 
 // ADMIN PAGES
 const Dashboard = React.lazy(() => import("./pages/admin/Dashboard"));
@@ -150,6 +151,7 @@ function App() {
           {/* AUTH ROUTES - shared AuthLayout (brand panel + animated page transitions) */}
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />
+            <Route path="/login-code" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/register" element={<LearnerRegistration />} />
@@ -168,11 +170,12 @@ function App() {
           </Route>
 
           {/* PLATFORM OWNER ROUTES - Only YOU can access */}
-          <Route element={<RequireAuth allowedRoles={["platform_owner"]} />}>
+          <Route element={<RequireAuth allowedRoles={["platform_owner", "platform_admin"]} />}>
             <Route path="/platform" element={<PlatformOwnerLayout />}>
               <Route index element={<PlatformDashboard />} />
               <Route path="institutions" element={<AllInstitutions />} />
               <Route path="learners" element={<AllLearners />} />
+              <Route path="waitlist" element={<Waitlist />} />
               <Route path="health" element={<SystemHealth />} />
               <Route path="analytics" element={<PlatformAnalytics />} />
               <Route path="settings" element={<PlatformSettings />} />
@@ -184,7 +187,7 @@ function App() {
           </Route>
 
           {/* INSTITUTION SUPER ADMIN ROUTES - Institution owners */}
-          <Route element={<RequireAuth allowedRoles={["admin", "super_admin"]} />}>
+          <Route element={<RequireAuth allowedRoles={["admin", "super_admin", "institution_admin", "school_owner", "school_principal", "school_registrar"]} />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="users" element={<Users />} />
@@ -207,7 +210,7 @@ function App() {
               <Route path="school-staff" element={<SchoolStaff />} />
 
               {/* SUPER ADMIN ONLY ROUTES */}
-              <Route element={<RequireAuth allowedRoles={["super_admin"]} />}>
+              <Route element={<RequireAuth allowedRoles={["super_admin", "school_owner"]} />}>
                 <Route path="branches" element={<Branches />} />
                 <Route path="marketplace" element={<Marketplace />} />
                 <Route path="settings/institution" element={<InstitutionSettings />} />
@@ -252,7 +255,7 @@ function App() {
           </Route>
 
           {/* TEACHER ROUTES */}
-          <Route element={<RequireAuth allowedRoles={["teacher", "super_admin"]} />}>
+          <Route element={<RequireAuth allowedRoles={["teacher", "school_teacher", "super_admin"]} />}>
             <Route path="/teacher" element={<TeacherLayout />}>
               <Route index element={<TeacherDashboard />} />
               <Route path="groups" element={<TeacherGroups />} />

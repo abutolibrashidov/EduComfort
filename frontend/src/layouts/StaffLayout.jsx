@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Layout, Menu, Typography, Avatar, Dropdown, Badge, Tag, Select, Button, Drawer } from "antd";
+import { LANGUAGES } from "../i18n";
 import {
   DashboardOutlined,
   UserOutlined,
@@ -323,11 +324,7 @@ export default function StaffLayout() {
               variant="borderless"
               style={{ width: 80 }}
               suffixIcon={null}
-              options={[
-                { value: "uz", label: "🇺🇿 UZ" },
-                { value: "ru", label: "🇷🇺 RU" },
-                { value: "en", label: "🇬🇧 EN" },
-              ]}
+              options={LANGUAGES.map((l) => ({ value: l.code, label: l.short }))}
             />
 
             {/* Notifications */}

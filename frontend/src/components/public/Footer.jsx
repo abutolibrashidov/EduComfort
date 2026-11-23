@@ -54,7 +54,7 @@ const Footer = () => {
             <div className="ui-container">
                 <div className="site-footer__grid">
                     <div className="site-footer__brand">
-                        <Link to="/" aria-label="EduComfort — home"><SiteLogo size={34} /></Link>
+                        <Link to="/" aria-label="EduComfort — home"><SiteLogo size={48} /></Link>
                         <p>{t('pub.footer.tagline')}</p>
                         <ul className="site-footer__social" aria-label={t('pub.footer.social')}>
                             {SOCIALS.map(({ label, href, Icon }) => (

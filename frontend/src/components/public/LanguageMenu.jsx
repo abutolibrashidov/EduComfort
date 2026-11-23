@@ -4,16 +4,13 @@ import { Check, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Flag } from './BrandIcons';
 import { cx } from './hooks';
+import { LANGUAGES, findLanguage } from '../../i18n';
 
-export const LANGUAGES = [
-    { code: 'uz', label: "O'zbekcha" },
-    { code: 'ru', label: 'Русский' },
-    { code: 'en', label: 'English' },
-];
+export { LANGUAGES };
 
 export const useLanguage = () => {
     const { i18n } = useTranslation();
-    const current = LANGUAGES.find((l) => i18n.language?.startsWith(l.code)) || LANGUAGES[0];
+    const current = findLanguage(i18n.language);
     const change = (code) => {
         i18n.changeLanguage(code);
         try { localStorage.setItem('language', code); } catch { /* ignore */ }
@@ -50,8 +47,8 @@ const LanguageMenu = ({ align = 'end', direction = 'down', className }) => {
         <div ref={rootRef} className={cx('ui-lang', className)}>
             <button type="button" className="ui-lang__btn" onClick={() => setOpen((o) => !o)}
                 aria-haspopup="listbox" aria-expanded={open} aria-label={`${t('pub.common.language')}: ${current.label}`}>
-                <Flag code={current.code} />
-                <span className="ui-lang__code">{current.code.toUpperCase()}</span>
+                <Flag code={current.flag} />
+                <span className="ui-lang__code">{current.short}</span>
                 <ChevronDown className={cx('ui-lang__chev', open && 'is-open')} size={14} strokeWidth={2} aria-hidden="true" />
             </button>
             <AnimatePresence>
@@ -76,7 +73,7 @@ const LanguageMenu = ({ align = 'end', direction = 'down', className }) => {
                                     className={cx('ui-lang__opt', l.code === current.code && 'is-active')}
                                     onClick={() => { change(l.code); setOpen(false); }}
                                 >
-                                    <Flag code={l.code} />
+                                    <Flag code={l.flag} />
                                     <span>{l.label}</span>
                                     {l.code === current.code && <Check size={16} strokeWidth={2} aria-hidden="true" />}
                                 </button>

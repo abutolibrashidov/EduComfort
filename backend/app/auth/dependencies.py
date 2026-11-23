@@ -9,7 +9,7 @@ from app.shared.services.user_service import get_user_by_id
 from app.core.security import decode_access_token  # ✅ CRITICAL: Use decode from security.py (uses jose library)
 
 # OAuth2 scheme for token extraction from Authorization header
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
 
 def get_current_user(

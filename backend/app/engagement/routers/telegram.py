@@ -10,6 +10,7 @@ from app.core.dependencies import get_db
 from app.core.models.user import User
 from app.core.models.parent_student import ParentStudent
 from app.core.config import settings
+from app.core import telegram_login
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +77,8 @@ async def process_telegram_update(update: dict, db: Session):
     # 1. Handle /start command with optional payload (e.g., /start inst_5)
     if text.startswith("/start"):
         parts = text.split()
+        if len(parts) > 1 and parts[1].startswith(telegram_login.START_PREFIX):
+            return await _start_site_login(chat_id, parts[1][len(telegram_login.START_PREFIX):])
         if len(parts) > 1 and parts[1].startswith("inst_"):
             try:
                 inst_id = int(parts[1].split("_")[1])
@@ -118,6 +121,10 @@ async def process_telegram_update(update: dict, db: Session):
             return {"ok": True}
             
         normalized_phone = normalize_phone(phone_number)
+
+        login_nonce = telegram_login.pending_nonce_for_chat(chat_id)
+        if login_nonce:
+            return await _finish_site_login(chat_id, login_nonce, normalized_phone, db)
         logger.info(f"Received Telegram contact: {phone_number} -> {normalized_phone} for chat {chat_id}")
         
         # Determine institution scope
@@ -167,6 +174,48 @@ async def process_telegram_update(update: dict, db: Session):
             })
             
     return {"ok": True}
+
+async def _start_site_login(chat_id, nonce: str):
+    """/start login_<nonce>: the user tapped "Sign in with Telegram" on the website."""
+    code = telegram_login.bind_chat(chat_id, nonce)
+    if not code:
+        await send_telegram_request("sendMessage", {
+            "chat_id": chat_id,
+            "text": "Kirish havolasi eskirgan. Saytda Telegram tugmasini qaytadan bosing.",
+        })
+        return {"ok": True}
+    await send_telegram_request("sendMessage", {
+        "chat_id": chat_id,
+        "text": (
+            f"EduComfort saytiga kirish. Tasdiqlash kodi: {code}\n\n"
+            "Kod saytdagi kod bilan bir xil ekanini tekshiring. Agar kirishni siz boshlamagan "
+            "bo'lsangiz, raqamingizni yubormang.\n\nKirish uchun telefon raqamingizni yuboring:"
+        ),
+        "reply_markup": {
+            "keyboard": [[{"text": "📱 Raqamni yuborish", "request_contact": True}]],
+            "resize_keyboard": True,
+            "one_time_keyboard": True,
+        },
+    })
+    return {"ok": True}
+
+
+async def _finish_site_login(chat_id, nonce: str, phone: str, db: Session):
+    """Match the shared (own, already verified) contact to an account and confirm the web login."""
+    from app.core.routers.auth import _login_filter
+
+    user = db.query(User).filter(_login_filter(phone), User.is_active == True).first()
+    if not telegram_login.complete(chat_id, nonce, user.id if user else None):
+        text = "Kirish havolasi eskirgan. Saytda Telegram tugmasini qaytadan bosing."
+    elif user:
+        text = f"✅ Xush kelibsiz, {user.first_name}! Saytga qayting — kirish tasdiqlandi."
+    else:
+        text = "Bu raqamga biriktirilgan hisob topilmadi. Login ma'lumotlarini muassasangiz administratoridan oling."
+    await send_telegram_request("sendMessage", {
+        "chat_id": chat_id, "text": text, "reply_markup": {"remove_keyboard": True},
+    })
+    return {"ok": True}
+
 
 async def send_payment_reminder(db: Session, user_id: int):
     """

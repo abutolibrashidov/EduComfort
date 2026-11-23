@@ -3,7 +3,7 @@ import { animate, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useReducedMotion } from './hooks';
 
-const LOCALES = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
+import { intlLocale } from '../../i18n';
 
 /* Counts from 0 to `to` the first time it scrolls into view. */
 const CountUp = ({ to, suffix = '', duration = 1.8 }) => {
@@ -11,7 +11,7 @@ const CountUp = ({ to, suffix = '', duration = 1.8 }) => {
     const inView = useInView(ref, { once: true, margin: '-40px' });
     const reduced = useReducedMotion();
     const { i18n } = useTranslation();
-    const locale = LOCALES[i18n.language] || 'en-US';
+    const locale = intlLocale(i18n.language);
 
     useEffect(() => {
         const fmt = (v) => `${new Intl.NumberFormat(locale).format(Math.round(v))}${suffix}`;

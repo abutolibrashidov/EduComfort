@@ -192,7 +192,7 @@ const StudentLayout = () => {
               }}
             />
           ) : (
-            <EduLogo size={collapsed ? 24 : 32} />
+            <EduLogo size={collapsed ? 30 : 42} />
           )}
         </div>
         {!collapsed && (

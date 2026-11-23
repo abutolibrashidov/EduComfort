@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
-import { getCurrentUser } from '../api/auth';
+import { getCurrentUser, ROLE_HOME } from '../api/auth';
 
 
 const ProtectedHome = () => {
@@ -10,15 +10,8 @@ const ProtectedHome = () => {
   useEffect(() => {
     // If user is logged in, redirect to their dashboard
     if (user && user.role) {
-      const roleRoutes = {
-        'super_admin': '/admin',
-        'admin': '/admin',
-        'teacher': '/teacher',
-        'student': '/student',
-        'staff': '/staff',
-      };
-
-      const redirectPath = roleRoutes[user.role] || '/login';
+      const role = typeof user.role === 'object' ? user.role.value : user.role;
+      const redirectPath = ROLE_HOME[role] || '/login';
       navigate(redirectPath, { replace: true });
     }
   }, [user, navigate]);

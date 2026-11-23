@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from typing import Optional, List
+import re
+import secrets
 from passlib.context import CryptContext
 
 from app.core.dependencies import get_db
@@ -18,6 +20,7 @@ from app.engagement.models.rating import TeacherRating
 from datetime import datetime
 from pydantic import BaseModel
 from app.shared.services.user_service import robust_cascade_delete_user
+from app.core.access_code import generate_access_code, format_access_code
 
 class TeacherRatingCreate(BaseModel):
     teacher_id: int
@@ -46,6 +49,7 @@ _ADMIN_ROLES = {
     Role.ADMIN.value, Role.INSTITUTION_ADMIN.value,
     Role.SCHOOL_PRINCIPAL.value, Role.SCHOOL_REGISTRAR.value,
 }
+_CODE_ROLES = {Role.STUDENT.value, Role.TEACHER.value, Role.SCHOOL_TEACHER.value}
 
 
 def _require_user_manager(current_user: User) -> None:
@@ -154,14 +158,17 @@ def get_users(
 
     if search:
         search_filter = f"%{search}%"
-        query = query.filter(
-            or_(
-                User.first_name.ilike(search_filter),
-                User.last_name.ilike(search_filter),
-                User.phone_number.ilike(search_filter),
-                User.email.ilike(search_filter)
-            )
-        )
+        conditions = [
+            User.first_name.ilike(search_filter),
+            User.last_name.ilike(search_filter),
+            User.phone_number.ilike(search_filter),
+            User.email.ilike(search_filter),
+            User.access_code.ilike(search_filter),
+        ]
+        code_digits = re.sub(r"\D", "", search)
+        if len(code_digits) == 12:
+            conditions.append(User.access_code == code_digits)
+        query = query.filter(or_(*conditions))
 
     if skip:
         query = query.offset(skip)
@@ -169,6 +176,60 @@ def get_users(
         query = query.limit(limit)
 
     return query.all()
+
+
+@router.post("/generate-access-codes")
+def generate_missing_access_codes(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Issue access codes for existing students/teachers created before code login."""
+    _require_user_manager(current_user)
+    query = db.query(User).filter(
+        User.is_active,
+        User.access_code.is_(None),
+        User.role.in_(sorted(_CODE_ROLES)),
+    )
+    if not current_user.is_platform_admin and current_user.institution_id:
+        query = query.filter(User.institution_id == current_user.institution_id)
+
+    users = query.all()
+    for user in users:
+        user.access_code = generate_access_code(db)
+    db.commit()
+    return {
+        "generated": len(users),
+        "codes": [
+            {"id": user.id, "name": f"{user.first_name} {user.last_name or ''}".strip(),
+             "access_code": user.access_code, "formatted": format_access_code(user.access_code)}
+            for user in users
+        ],
+    }
+
+
+@router.post("/{user_id}/regenerate-access-code")
+def regenerate_access_code(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Replace a learner/teacher code (e.g. if it was shared by mistake)."""
+    user = db.query(User).filter(User.id == user_id, User.is_active).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    _require_user_manager(current_user)
+    _require_can_manage(current_user, user)
+    if _role_str(user) not in _CODE_ROLES:
+        raise HTTPException(status_code=400, detail="This user does not use an access code")
+
+    user.access_code = generate_access_code(db)
+    db.commit()
+    db.refresh(user)
+    return {
+        "id": user.id,
+        "access_code": user.access_code,
+        "formatted": format_access_code(user.access_code),
+    }
 
 
 @router.get("/{user_id}", response_model=UserRead)
@@ -217,7 +278,12 @@ def create_user(
         if existing_email:
             raise HTTPException(status_code=400, detail="Email already registered")
 
-    hashed_password = hash_password(user_data.password)
+    raw_password = user_data.password
+    if raw_password is not None and len(raw_password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    if not raw_password:
+        raw_password = secrets.token_urlsafe(24)
+    hashed_password = hash_password(raw_password)
 
     # ✅ FIX: Pydantic v2 compat — model_dump() replaces dict()
     user_dict = (
@@ -229,6 +295,10 @@ def create_user(
     # Auto-assign institution_id if not a platform admin
     if not current_user.is_platform_admin and current_user.institution_id:
         user_dict["institution_id"] = current_user.institution_id
+
+    created_role = getattr(user_data.role, "value", user_data.role)
+    if created_role in _CODE_ROLES:
+        user_dict["access_code"] = generate_access_code(db)
 
     db_user = User(**user_dict, password_hash=hashed_password)
 

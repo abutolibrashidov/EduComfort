@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from typing import List
 import random
 
-router = APIRouter()
+router = APIRouter(tags=["AI Distractors"])
 
 
 class DistractorRequest(BaseModel):

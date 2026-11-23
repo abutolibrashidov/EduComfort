@@ -38,13 +38,14 @@ const EduLogo = ({ size = 40, dark = false, animate = true, textOnly = false }) 
     const svgH = 72;
     const scale = size / svgH;
     const textSize1 = size * 0.52;  // EDU
-    const textSize2 = size * 0.28;  // Comfort
+    const textSize2 = size * 0.3;   // Comfort
 
     return (
         <span
             className={`edu-logo-root ${animate ? 'edu-logo-anim' : ''}`}
             style={{ '--logo-size': `${size}px`, display: 'inline-flex', alignItems: 'center', gap: size * 0.22 + 'px' }}
             aria-label="EduComfort"
+            translate="no"
         >
             {!textOnly && (
                 <span className="edu-logo-rays-wrap" style={{ width: svgW * scale, height: svgH * scale, flexShrink: 0 }}>

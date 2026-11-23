@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { intlLocale } from '../../../i18n';
 import {
     Atom, BarChart3, BookOpen, Building2, CalendarCheck, CheckCircle2, Check, FileCheck2, Gem, GraduationCap,
     Hexagon, Leaf, MessagesSquare, Network, Orbit, Plus, Rocket, Settings2, Star, Store, Sun, Trophy,
@@ -364,7 +365,6 @@ const PLANS = [
     { id: 'pro', price: 599000, popular: true, features: { studentsUnlimited: 1, attendance: 1, payments: 1, exams: 1, telegram: 1, gamification: 1, branches: 1, reports: 1, branding: 0, manager: 0 } },
     { id: 'enterprise', price: null, features: { studentsUnlimited: 1, attendance: 1, payments: 1, exams: 1, telegram: 1, gamification: 1, branches: 1, reports: 1, branding: 1, manager: 1, sla: 1 } },
 ];
-const LOCALES = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
 
 export const Pricing = () => {
     const { t, i18n } = useTranslation();
@@ -372,7 +372,7 @@ export const Pricing = () => {
     const ref = useRef(null);
     const [index, goTo] = useSnapIndex(ref, PLANS.length);
     const toggleId = useId();
-    const fmt = new Intl.NumberFormat(LOCALES[i18n.language] || 'en-US');
+    const fmt = new Intl.NumberFormat(intlLocale(i18n.language));
 
     useEffect(() => {
         const el = ref.current;

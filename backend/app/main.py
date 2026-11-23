@@ -126,6 +126,15 @@ async def lifespan(app: FastAPI):
             logger.warning(f"Super admin seeding skipped: {e}")
 
         try:
+            from app.core.access_code import ensure_access_codes
+            issued = ensure_access_codes(db)
+            if issued:
+                logger.info(f"Issued access codes to {issued} students/teachers")
+        except Exception as e:
+            db.rollback()
+            logger.warning(f"Access code backfill skipped: {e}")
+
+        try:
             subject_count = db.query(Subject).count()
             logger.info(f"Subjects in database: {subject_count}")
         except Exception as e:
@@ -161,11 +170,16 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="EduComfort API",
     version="1.0.0",
-    description="Learning Management System API",
+    description=(
+        "Learning Management System API.\n\n"
+        "**Auth:** click **Authorize** and sign in with your email or phone number "
+        "(`username`) and password — the token is kept across page reloads."
+    ),
     docs_url=None if settings.ENVIRONMENT == "production" else "/docs",
     redoc_url=None if settings.ENVIRONMENT == "production" else "/redoc",
     redirect_slashes=False,  # ✅ Keeps this — eliminates all 307/308 redirects globally
     lifespan=lifespan,       # ✅ FIX 2: Use new lifespan instead of deprecated on_event
+    swagger_ui_parameters={"persistAuthorization": True, "displayRequestDuration": True, "filter": True},
 )
 
 # ========================= Rate Limiting =========================
@@ -358,16 +372,16 @@ logger.info("Monthly Fees routes registered")
 app.include_router(exams.router, prefix="/exams", tags=["Exams"])
 
 # Workbooks
-app.include_router(workbooks.router, prefix="/workbooks", tags=["Workbooks"])
+app.include_router(workbooks.router, prefix="/workbooks")
 
 # Interactive Workbook
-app.include_router(interactive_workbook.router, prefix="/interactive-workbook", tags=["Interactive Workbook"])
+app.include_router(interactive_workbook.router, prefix="/interactive-workbook")
 
 # IELTS
-app.include_router(ielts.router, prefix="/ielts", tags=["IELTS"])
+app.include_router(ielts.router, prefix="/ielts")
 
 # Online Course
-app.include_router(onlinecourse.router, prefix="/online-course", tags=["Online Course"])
+app.include_router(onlinecourse.router, prefix="/online-course")
 
 # Role Dashboards
 app.include_router(student.router)

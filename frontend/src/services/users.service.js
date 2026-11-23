@@ -82,6 +82,6 @@ export const getStudentRating = async (studentId = null) => {
    ========================= */
 
 export const recordProfileView = async (userId) => {
-  const res = await axios.post(`/users/${userId}/view`);
+  const res = await axios.post(`/admin/users/${userId}/view`);
   return res.data;
 };

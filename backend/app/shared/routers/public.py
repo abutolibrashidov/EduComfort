@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from typing import Optional, List
 from datetime import date
@@ -8,6 +8,11 @@ from app.core.database import get_db
 from app.auth.dependencies import get_current_user_optional
 from app.core.models.user import User
 from app.core.models.institution import Institution
+from app.core.models.waitlist import WaitlistEntry
+
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+limiter = Limiter(key_func=get_remote_address)
 
 
 router = APIRouter(prefix="/public", tags=["Public"])
@@ -249,6 +254,22 @@ def get_public_stats(db: Session = Depends(get_db)):
         "average_score": 8.2,  # Mock data
         "years_of_experience": 10,
     }
+
+
+class WaitlistRequest(BaseModel):
+    email: EmailStr
+    source: str = "learner"
+
+
+@router.post("/waitlist", status_code=201)
+@limiter.limit("5/minute")
+def join_waitlist(request: Request, data: WaitlistRequest, db: Session = Depends(get_db)):
+    """Collect an email to notify when individual learner sign-up opens. Idempotent per email."""
+    email = data.email.lower()
+    if not db.query(WaitlistEntry).filter(WaitlistEntry.email == email).first():
+        db.add(WaitlistEntry(email=email, source=data.source[:50]))
+        db.commit()
+    return {"message": "You are on the list"}
 
 
 @router.get("/profile/{user_id}", response_model=PublicProfileResponse)

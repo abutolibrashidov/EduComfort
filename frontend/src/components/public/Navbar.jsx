@@ -53,7 +53,7 @@ const Navbar = () => {
         <header className={cx('site-nav', scrolled && 'is-scrolled')}>
             <div className="site-nav__inner ui-container">
                 <Link to="/" className="site-nav__logo" aria-label="EduComfort — home">
-                    <SiteLogo size={34} />
+                    <SiteLogo size={48} />
                 </Link>
 
                 <nav className="site-nav__links" aria-label={t('pub.nav.main')}>
@@ -101,7 +101,7 @@ const Navbar = () => {
                             transition={{ type: 'spring', stiffness: 380, damping: 38 }}
                         >
                             <div className="site-menu__head">
-                                <SiteLogo size={30} />
+                                <SiteLogo size={42} />
                                 <button type="button" className="ui-icon-btn" onClick={close} aria-label={t('pub.common.closeMenu')}>
                                     <X size={20} strokeWidth={1.75} />
                                 </button>
@@ -122,7 +122,7 @@ const Navbar = () => {
                                     <button key={l.code} type="button" onClick={() => change(l.code)}
                                         className={cx('site-menu__lang', current.code === l.code && 'is-active')}
                                         aria-pressed={current.code === l.code}>
-                                        <Flag code={l.code} /> {l.code.toUpperCase()}
+                                        <Flag code={l.flag} /> {l.short}
                                     </button>
                                 ))}
                             </div>

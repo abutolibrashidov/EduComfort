@@ -77,7 +77,7 @@ const AuthLayout = () => {
 
                 <div className="auth-brand__body">
                     <Link to="/" className="auth-brand__logo" aria-label="EduComfort — home">
-                        <SiteLogo size={44} onDark animate />
+                        <SiteLogo size={60} onDark animate />
                     </Link>
                     <div className="auth-brand__copy">
                         <h2>{t('pub.auth.brandTitle')}</h2>
@@ -112,7 +112,7 @@ const AuthLayout = () => {
 
                 <div className="auth-mobile-head">
                     <div className="auth-brand__mesh" aria-hidden="true" />
-                    <Link to="/" aria-label="EduComfort — home"><SiteLogo size={34} onDark /></Link>
+                    <Link to="/" aria-label="EduComfort — home"><SiteLogo size={46} onDark /></Link>
                     <p>{t('pub.auth.brandTitle')}</p>
                 </div>
 

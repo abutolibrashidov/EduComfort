@@ -24,6 +24,25 @@ export async function loginUser(login, password) {
   return res.data;
 }
 
+// Code-only sign-in (students and teachers)
+export async function codeLogin(code) {
+  const res = await axiosClient.post("/auth/login-code", { code });
+  if (res?.data?.access_token) {
+    localStorage.setItem("sp_token", res.data.access_token);
+    localStorage.setItem("sp_user", JSON.stringify(res.data.user || decodeToken(res.data.access_token)));
+  }
+  return res.data;
+}
+
+// Landing page for each role after sign-in
+export const ROLE_HOME = {
+  platform_owner: "/platform", platform_admin: "/platform",
+  admin: "/admin", super_admin: "/admin", institution_admin: "/admin",
+  school_owner: "/admin", school_principal: "/admin", school_registrar: "/admin",
+  teacher: "/teacher", school_teacher: "/teacher",
+  student: "/student", staff: "/staff", parent: "/parent", guest: "/public"
+};
+
 // Token helpers
 export function setToken(token) {
   if (!token) return localStorage.removeItem("sp_token");

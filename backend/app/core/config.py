@@ -68,6 +68,11 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: Optional[str] = None
     # Passed to setWebhook(secret_token=...); webhook calls without it are rejected
     TELEGRAM_WEBHOOK_SECRET: Optional[str] = None
+    # Used for the "Sign in with Telegram" deep link; looked up via getMe when empty
+    TELEGRAM_BOT_USERNAME: Optional[str] = None
+
+    # Google sign-in (OAuth 2.0 Web client ID from Google Cloud Console)
+    GOOGLE_CLIENT_ID: Optional[str] = None
 
     # Initial platform owner account (created on startup only if both are set)
     SUPER_ADMIN_EMAIL: Optional[str] = None

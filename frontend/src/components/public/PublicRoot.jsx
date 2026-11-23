@@ -19,7 +19,7 @@ const PublicRoot = ({ className, children, ...rest }) => {
 };
 
 /* The EduComfort logo, unchanged — only its white variant is picked on dark backgrounds. */
-export const SiteLogo = ({ size = 34, onDark = false, animate = false }) => {
+export const SiteLogo = ({ size = 48, onDark = false, animate = false }) => {
     const { isDark } = useTheme();
     return <EduLogo size={size} dark={onDark || isDark} animate={animate} />;
 };

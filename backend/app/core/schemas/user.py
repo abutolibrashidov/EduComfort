@@ -18,7 +18,9 @@ class UserBase(BaseModel):
 
 # Create user (ADMIN only)
 class UserCreate(UserBase):
-    password: str = Field(..., min_length=6, max_length=100)
+    # Students and teachers sign in with their admin-issued access code;
+    # a password is optional for them and generated automatically when omitted.
+    password: Optional[str] = Field(None, max_length=100)
     role: Role = Role.STUDENT
     is_active: bool = True
 
@@ -64,6 +66,7 @@ class UserRead(BaseModel):
     branch: Optional[BranchMini] = None
     created_at: datetime
     updated_at: Optional[datetime]
+    access_code: Optional[str] = None
     student_groups: Optional[List['GroupMini']] = []
 
     class Config:
@@ -85,6 +88,7 @@ class UserListItem(BaseModel):
     role: Role
     is_active: bool
     branch_id: Optional[int]
+    access_code: Optional[str] = None
 
     class Config:
         from_attributes = True

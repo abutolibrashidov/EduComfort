@@ -328,4 +328,18 @@ export const ru = {
     "staff.total_branches": "Всего филиалов",
     "staff.system_status": "Статус системы",
     "staff.online": "Онлайн",
+
+    // Feedback widget
+    "feedback.leave_feedback": "Оставить отзыв",
+    "feedback.title": "Оставить отзыв",
+    "feedback.content_label": "Ваш отзыв",
+    "feedback.content_placeholder": "Расскажите, что вы думаете или что нам улучшить...",
+    "feedback.content_required": "Пожалуйста, введите отзыв",
+    "feedback.error": "Не удалось отправить отзыв. Попробуйте ещё раз.",
+    "feedback.success": "Спасибо! Ваш отзыв отправлен.",
+    "feedback.type_bug": "Сообщить об ошибке",
+    "feedback.type_enhancement": "Предложить улучшение",
+    "feedback.type_general": "Общий отзыв",
+    "feedback.type_label": "Тип отзыва",
+    "feedback.type_required": "Пожалуйста, выберите тип",
 };

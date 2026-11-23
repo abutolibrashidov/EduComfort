@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { Layout, Menu, Typography, Avatar, Dropdown, Badge, Tag, Select, Button, Drawer, Spin } from "antd";
+import { LANGUAGES } from "../i18n";
 import {
   DashboardOutlined,
   UserOutlined,
@@ -188,10 +189,10 @@ export default function AdminLayout() {
           gap: "12px",
         }}>
           <div style={{
-            width: collapsed && !isDrawer ? "40px" : "160px",
-            height: "40px",
+            width: branding.logo_url ? (collapsed && !isDrawer ? "40px" : "160px") : "auto",
+            height: branding.logo_url ? "40px" : "auto",
             borderRadius: theme.borderRadius.lg,
-            background: "rgba(255,255,255,0.2)",
+            background: branding.logo_url ? "rgba(255,255,255,0.2)" : "transparent",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -208,10 +209,10 @@ export default function AdminLayout() {
                 onError={(e) => { e.target.style.display = "none"; }}
               />
             ) : (
-              <EduLogo size={collapsed && !isDrawer ? 26 : 32} dark animate={false} />
+              <EduLogo size={collapsed && !isDrawer ? 32 : 42} dark animate={false} />
             )}
           </div>
-          {(!collapsed || isDrawer) && (
+          {(!collapsed || isDrawer) && branding.logo_url && (
             <div style={{
               color: theme.colors.text.inverse,
               fontSize: "17px",
@@ -421,9 +422,7 @@ export default function AdminLayout() {
                 variant="borderless"
                 style={{ width: 100 }}
               >
-                <Select.Option value="en">English</Select.Option>
-                <Select.Option value="uz">O'zbek</Select.Option>
-                <Select.Option value="ru">Русский</Select.Option>
+                {LANGUAGES.map((l) => <Select.Option key={l.code} value={l.code}>{l.label}</Select.Option>)}
               </Select>
             )}
 
@@ -457,7 +456,7 @@ export default function AdminLayout() {
                 </Avatar>
                 {/* Name/role — hidden on mobile to save space */}
                 {!isMobile && (
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", paddingRight: 4 }}>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", paddingRight: 4, lineHeight: 1.2 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", lineHeight: 1.2 }}>
                       {user?.first_name || "Admin"}
                     </span>

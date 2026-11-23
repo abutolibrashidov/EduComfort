@@ -28,10 +28,10 @@ export default function MyPageHeader({ title, subTitle, extra }) {
           style={{ marginBottom: 16 }}
         />
       )}
-      <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
+      <Row justify="space-between" align="middle" className="edu-page-header" style={{ marginBottom: 16 }}>
         <Col>
           <Space orientation="vertical" size={0}>
-            <Typography.Title level={4} style={{ margin: 0 }}>
+            <Typography.Title level={4} className="edu-page-header__title" style={{ margin: 0 }}>
               {title}
             </Typography.Title>
             {subTitle && (

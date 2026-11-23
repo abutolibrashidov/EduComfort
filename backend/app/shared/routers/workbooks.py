@@ -24,7 +24,7 @@ from app.academic.schemas.workbook import (
 from app.security.permissions import require_role
 from app.utils.storage import upload_file, delete_file
 
-router = APIRouter(prefix="/workbooks", tags=["workbooks"])
+router = APIRouter(prefix="/workbooks", tags=["Workbooks"])
 
 # Allowed file extensions for workbook uploads
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".doc", ".txt", ".pptx"}

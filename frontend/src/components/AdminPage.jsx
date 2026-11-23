@@ -18,6 +18,11 @@ export const roleTagStyle = (role) => {
         super_admin: { bg: '#ede9fe', color: '#7c3aed', label: 'Super Admin' },
         admin: { bg: '#dbeafe', color: '#1e40af', label: 'Admin' },
         teacher: { bg: '#d1fae5', color: '#065f46', label: "O'qituvchi" },
+        school_teacher: { bg: '#ccfbf1', color: '#0f766e', label: "Maktab o'qituvchisi" },
+        institution_admin: { bg: '#dbeafe', color: '#1e40af', label: 'Admin' },
+        school_owner: { bg: '#ede9fe', color: '#7c3aed', label: 'Maktab egasi' },
+        school_principal: { bg: '#ede9fe', color: '#6d28d9', label: 'Direktor' },
+        school_registrar: { bg: '#fef3c7', color: '#92400e', label: 'Kotib' },
         student: { bg: '#e0f2fe', color: '#0369a1', label: "O'quvchi" },
         staff: { bg: '#fef3c7', color: '#92400e', label: 'Xodim' },
         guest: { bg: '#f1f5f9', color: '#475569', label: 'Mehmon' },
@@ -39,7 +44,7 @@ export const statusTagStyle = (status) => {
 
 // ── Pill tag component ────────────────────────────────────────────────────
 export const Pill = ({ bg, color, children, style = {} }) => (
-    <span style={{
+    <span className="edu-pill" style={{
         display: 'inline-block',
         background: bg,
         color,
@@ -55,32 +60,17 @@ export const Pill = ({ bg, color, children, style = {} }) => (
 
 // ── Page header wrapper ───────────────────────────────────────────────────
 export const AdminPage = ({ title, subtitle, extra, children }) => (
-    <div style={{ padding: '0', background: '#f8faff', minHeight: '100%' }}>
-        {/* Header band */}
-        <div style={{
-            background: '#fff',
-            borderBottom: `2px solid ${B.border}`,
-            padding: '20px 28px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 12,
-            marginBottom: 24,
-        }}>
-            <div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.3px' }}>
-                    {title}
+    <div className="admin-page">
+        <div className="admin-page__head">
+            <div className="admin-page__head-main">
+                <div>
+                    <div className="admin-page__title">{title}</div>
+                    {subtitle && <div className="admin-page__subtitle">{subtitle}</div>}
                 </div>
-                {subtitle && (
-                    <div style={{ fontSize: 13, color: '#64748b', marginTop: 3 }}>{subtitle}</div>
-                )}
             </div>
-            {extra && <div style={{ display: 'flex', gap: 8 }}>{extra}</div>}
+            {extra && <div className="admin-page__actions">{extra}</div>}
         </div>
-        <div style={{ padding: '0 28px 28px' }}>
-            {children}
-        </div>
+        <div className="admin-page__body">{children}</div>
     </div>
 );
 

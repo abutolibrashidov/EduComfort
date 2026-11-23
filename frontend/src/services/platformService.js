@@ -79,6 +79,12 @@ export const getAllLearners = async () => {
   return response.data;
 };
 
+// Emails left on the learner sign-up waitlist, newest first
+export const getWaitlist = async () => {
+  const response = await axiosClient.get('/platform/waitlist');
+  return response.data;
+};
+
 /**
  * Delete a user. Same two-phase pattern as institution delete.
  * Backend responds immediately after soft-delete; hard delete runs in background.

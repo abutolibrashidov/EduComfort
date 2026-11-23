@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { message } from 'antd';
 import { ArrowRight, CheckCircle2, Mail, Rocket } from 'lucide-react';
+import axiosClient from '../../api/axiosClient';
 import Button from '../../components/public/Button';
 import Badge from '../../components/public/Badge';
 import { TextField } from '../../components/public/Input';
@@ -16,16 +18,24 @@ const LearnerRegistration = () => {
     const [error, setError] = useState('');
     const [shake, setShake] = useState(0);
     const [done, setDone] = useState(false);
+    const [loading, setLoading] = useState(false);
 
-    const onSubmit = (e) => {
+    const onSubmit = async (e) => {
         e.preventDefault();
         if (!EMAIL_RE.test(email.trim())) {
             setError(email.trim() ? t('pub.register.emailInvalid') : t('pub.common.required'));
             setShake((n) => n + 1);
             return;
         }
-        // TODO: send to a waitlist endpoint once the backend exposes one.
-        setDone(true);
+        setLoading(true);
+        try {
+            await axiosClient.post('/public/waitlist', { email: email.trim(), source: 'learner' });
+            setDone(true);
+        } catch (err) {
+            message.error(err?.response ? t('pub.login.errServer') : t('pub.login.errNetwork'));
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -52,7 +62,7 @@ const LearnerRegistration = () => {
                             autoComplete="email" autoCapitalize="none" value={email}
                             onChange={(e) => { setEmail(e.target.value); if (error) setError(''); }}
                             error={error} shake={shake} />
-                        <Button type="submit" variant="primary" size="lg" block>{t('pub.learner.notify')}</Button>
+                        <Button type="submit" variant="primary" size="lg" block loading={loading}>{t('pub.learner.notify')}</Button>
                     </motion.form>
                 )}
             </AnimatePresence>

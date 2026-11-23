@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { message } from 'antd';
 import { ArrowLeft, Building2, Check, GitBranch, Info, Lock, Mail, MapPin, PartyPopper, Phone, School, User } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
+import { googleLogin, useGoogleSignIn } from '../../api/google';
+import { ROLE_HOME } from '../../api/auth';
 import Button from '../../components/public/Button';
 import Stepper from '../../components/public/Stepper';
 import IconChip from '../../components/public/IconChip';
 import { Checkbox, PasswordField, PhoneField, SelectField, TextField } from '../../components/public/Input';
+import { GoogleIcon } from '../../components/public/BrandIcons';
 import { cx, useReducedMotion } from '../../components/public/hooks';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -65,12 +68,19 @@ const CenterRegistration = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const instType = (searchParams.get('type') || 'CENTER').toUpperCase() === 'SCHOOL' ? 'SCHOOL' : 'CENTER';
     const isSchool = instType === 'SCHOOL';
+    const location = useLocation();
+    const googleSignIn = useGoogleSignIn();
+    // Set when the owner arrived from "Sign in with Google" or linked Google here:
+    // { token, email, first_name, last_name }. The password then becomes optional.
+    const [google, setGoogle] = useState(() => location.state?.google || null);
+    const [googleLoading, setGoogleLoading] = useState(false);
 
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState(1);
     const [values, setValues] = useState({
         institution_name: '', region: '', branches: '1',
-        full_name: '', phone: '', email: '',
+        full_name: google ? `${google.first_name} ${google.last_name}`.trim() : '',
+        phone: '', email: google?.email || '',
         password: '', confirm: '', agreement: false,
     });
     const [errors, setErrors] = useState({});
@@ -92,10 +102,13 @@ const CenterRegistration = () => {
         if (!v.phone) e.phone = req;
         else if (v.phone.length !== 9) e.phone = t('pub.register.phoneInvalid');
         if (v.email && !EMAIL_RE.test(v.email.trim())) e.email = t('pub.register.emailInvalid');
-        if (!v.password) e.password = req;
-        else if (v.password.length < 6) e.password = t('pub.common.minChars', { n: 6 });
-        if (!v.confirm) e.confirm = req;
-        else if (v.confirm !== v.password) e.confirm = t('pub.register.mismatch');
+        const passwordRequired = !google || v.password || v.confirm;
+        if (passwordRequired) {
+            if (!v.password) e.password = req;
+            else if (v.password.length < 6) e.password = t('pub.common.minChars', { n: 6 });
+            if (!v.confirm) e.confirm = req;
+            else if (v.confirm !== v.password) e.confirm = t('pub.register.mismatch');
+        }
         if (!v.agreement) e.agreement = t('pub.register.agreeRequired');
         return e;
     };
@@ -129,6 +142,38 @@ const CenterRegistration = () => {
     };
     const goBack = () => { setDirection(-1); setStep((s) => Math.max(0, s - 1)); };
 
+    const connectGoogle = async () => {
+        let token;
+        try {
+            token = await googleSignIn.getToken();
+        } catch (err) {
+            if (err?.code !== 'cancelled') message.error(t('pub.login.googleFailed'));
+            return;
+        }
+        setGoogleLoading(true);
+        try {
+            // This Google account already has an account: just sign in
+            const { user } = await googleLogin(token);
+            message.info(t('pub.register.googleExists'));
+            window.location.href = ROLE_HOME[user.role] || '/';
+        } catch (err) {
+            const detail = err?.response?.data?.detail;
+            if (err?.response?.status === 404 && detail?.code === 'not_registered') {
+                const next = { ...detail, token };
+                setGoogle(next);
+                setValues((v) => ({
+                    ...v,
+                    email: next.email,
+                    full_name: v.full_name || `${next.first_name} ${next.last_name}`.trim(),
+                }));
+            } else {
+                message.error(registerErrorMessage(err, t));
+            }
+        } finally {
+            setGoogleLoading(false);
+        }
+    };
+
     const setType = (type) => setSearchParams((p) => { p.set('type', type); return p; }, { replace: true });
 
     const onFinish = async () => {
@@ -138,7 +183,8 @@ const CenterRegistration = () => {
                 full_name: values.full_name.trim(),
                 phone_number: `+998${values.phone}`,
                 ...(values.email.trim() ? { email: values.email.trim() } : {}),
-                password: values.password,
+                ...(values.password ? { password: values.password } : {}),
+                ...(google ? { google_token: google.token } : {}),
                 role: 'super_admin',
                 institution_name: values.institution_name.trim(),
                 institution_type: instType,
@@ -246,6 +292,17 @@ const CenterRegistration = () => {
                 })}
             </div>
 
+            {google ? (
+                <div className="auth-note auth-note--google" role="status">
+                    <GoogleIcon size={18} />
+                    <p>{t('pub.register.googleLinked', { email: google.email })}</p>
+                </div>
+            ) : googleSignIn.enabled && (
+                <Button variant="secondary" size="lg" block icon={GoogleIcon} onClick={connectGoogle} loading={googleLoading}>
+                    {t('pub.register.googleFill')}
+                </Button>
+            )}
+
             <Stepper steps={steps} current={step} />
 
             <form className="auth-form" onSubmit={onSubmit} noValidate>
@@ -278,14 +335,15 @@ const CenterRegistration = () => {
                                 <PhoneField label={t('pub.register.phone')} icon={Phone}
                                     {...field('phone')} onValue={(d) => update('phone', d)}
                                     valid={touched.phone && !errors.phone && values.phone.length === 9} />
-                                <TextField label={t('pub.register.email')} optionalLabel={t('pub.common.optional')}
+                                <TextField label={t('pub.register.email')} optionalLabel={google ? undefined : t('pub.common.optional')}
                                     icon={Mail} type="email" inputMode="email" autoComplete="email" autoCapitalize="none"
-                                    {...field('email')} />
+                                    {...field('email')} readOnly={!!google} />
                             </>
                         )}
 
                         {step === 2 && (
                             <>
+                                {google && <p className="reg-hint">{t('pub.register.googlePasswordOptional')}</p>}
                                 <PasswordField label={t('pub.register.password')} icon={Lock} autoComplete="new-password"
                                     showStrength {...field('password')} />
                                 <PasswordField label={t('pub.register.confirm')} icon={Lock} autoComplete="new-password"

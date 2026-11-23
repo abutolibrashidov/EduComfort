@@ -401,7 +401,8 @@
   transition: transform var(--dur) var(--ease-out), color var(--dur-fast);
 }
 .ui-field.has-icon .ui-field__label { left: 46px; }
-.ui-field.is-floating .ui-field__label { transform: translateY(-9px) scale(0.76); }
+.ui-field.is-floating .ui-field__label,
+.ui-field:has(.ui-field__input:-webkit-autofill) .ui-field__label { transform: translateY(-9px) scale(0.76); } /* browser autofill does not update React state */
 .ui-field.is-focused .ui-field__label { color: var(--brand-600); }
 .ui-field.is-error .ui-field__label { color: var(--danger-600); }
 [data-theme="dark"] .ui-field.is-error .ui-field__label { color: #f87171; }

@@ -6,19 +6,18 @@ import {
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined,
   UserOutlined, PhoneOutlined, MailOutlined, LockOutlined,
-  StarOutlined, EyeOutlined,
+  StarOutlined, EyeOutlined, CopyOutlined, ReloadOutlined, KeyOutlined,
 } from '@ant-design/icons';
 import { Rate, Descriptions, Drawer } from 'antd';
 import axiosClient from '../../api/axiosClient';
-import { AdminPage, B, roleTagStyle, statusTagStyle, Pill } from '../../components/AdminPage';
-import { useTranslation } from 'react-i18next';
+import { AdminPage, B, roleTagStyle, Pill } from '../../components/AdminPage';
 import { useNavigate } from 'react-router-dom';
 
 const { Search } = Input;
 const { Option } = Select;
+const CODE_ROLES = ['student', 'teacher', 'school_teacher'];
 
 export default function Users() {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -38,6 +37,24 @@ export default function Users() {
 
   // View user drawer
   const [viewUser, setViewUser] = useState(null);
+  const [createdCode, setCreatedCode] = useState(null);
+  const [bulkCodes, setBulkCodes] = useState([]);
+
+  const formatCode = (code) => code ? `${code.slice(0, 7)} ${code.slice(7)}` : '—';
+  const copyCode = async (code) => {
+    const text = formatCode(code);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
+    message.success('Kod nusxalandi');
+  };
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -48,7 +65,7 @@ export default function Users() {
       if (searchText) params.search = searchText;
       const { data } = await axiosClient.get('/admin/users', { params });
       setUsers(data);
-    } catch (e) {
+    } catch {
       message.error("Foydalanuvchilarni yuklashda xatolik");
     } finally {
       setLoading(false);
@@ -56,6 +73,20 @@ export default function Users() {
   };
 
   useEffect(() => { fetchUsers(); }, [searchText, roleFilter, statusFilter]);
+
+  const generateCodes = async () => {
+    try {
+      const { data } = await axiosClient.post('/admin/users/generate-access-codes');
+      if (data.generated) {
+        setBulkCodes(data.codes);
+      } else {
+        message.info('Kod yaratish kerak bo\'lgan foydalanuvchi yo\'q');
+      }
+      fetchUsers();
+    } catch {
+      message.error('Kodlarni yaratib bo\'lmadi');
+    }
+  };
 
   const handleSubmit = async (values) => {
     try {
@@ -67,8 +98,12 @@ export default function Users() {
       });
 
       if (modalMode === 'create') {
-        await axiosClient.post('/admin/users', payload);
-        message.success("Foydalanuvchi yaratildi!");
+        const { data } = await axiosClient.post('/admin/users', payload);
+        if (data?.access_code) {
+          setCreatedCode(data);
+        } else {
+          message.success("Foydalanuvchi yaratildi!");
+        }
       } else {
         await axiosClient.put(`/admin/users/${selectedUser.id}`, payload);
         message.success("Foydalanuvchi yangilandi!");
@@ -162,6 +197,30 @@ export default function Users() {
       },
     },
     {
+      title: 'Kirish kodi',
+      dataIndex: 'access_code',
+      key: 'access_code',
+      width: 180,
+      render: (code, r) => code ? (
+        <Space size={2}>
+          <code className="admin-access-code">{formatCode(code)}</code>
+          <Button type="text" size="small" icon={<CopyOutlined />}
+            onClick={() => copyCode(code)} title="Kodni nusxalash" />
+        </Space>
+      ) : CODE_ROLES.includes(r.role) ? (
+        <Button type="link" size="small" icon={<KeyOutlined />}
+          onClick={async () => {
+            try {
+              const { data } = await axiosClient.post(`/admin/users/${r.id}/regenerate-access-code`);
+              message.success(`Yangi kod: ${data.formatted}`);
+              setCreatedCode({ ...r, access_code: data.access_code });
+              fetchUsers();
+            } catch { message.error('Kod yaratib bo\'lmadi'); }
+          }}
+        >Kod yaratish</Button>
+      ) : <span style={{ color: '#cbd5e1' }}>—</span>,
+    },
+    {
       title: 'Guruhlar',
       key: 'groups',
       render: (_, r) => {
@@ -194,7 +253,7 @@ export default function Users() {
       key: 'actions',
       render: (_, r) => (
         <Space>
-          {r.role === 'teacher' && (
+          {CODE_ROLES.includes(r.role) && r.role !== 'student' && (
             <Button type="text" size="small" icon={<StarOutlined />}
               style={{ color: '#d97706' }}
               onClick={() => { setRatingTarget(r); setRatingValue(0); setRatingComment(''); setRatingModalVisible(true); }}
@@ -206,6 +265,19 @@ export default function Users() {
             onClick={() => setViewUser(r)}
             title="Dashboardni ko'rish"
           />
+          {CODE_ROLES.includes(r.role) && r.access_code && (
+            <Button type="text" size="small" icon={<ReloadOutlined />}
+              title="Yangi kod yaratish"
+              onClick={async () => {
+                try {
+                  const { data } = await axiosClient.post(`/admin/users/${r.id}/regenerate-access-code`);
+                  message.success(`Yangi kod: ${data.formatted}`);
+                  setCreatedCode({ ...r, access_code: data.access_code });
+                  fetchUsers();
+                } catch { message.error('Kodni yangilab bo\'lmadi'); }
+              }}
+            />
+          )}
           <Button type="text" size="small" icon={<EditOutlined />}
             style={{ color: B.primary }}
             onClick={() => {
@@ -236,12 +308,19 @@ export default function Users() {
       title="Foydalanuvchilar"
       subtitle="O'quvchi, o'qituvchi, xodim va adminlarni boshqarish"
       extra={
-        <Button type="primary" icon={<PlusOutlined />} size="large"
-          style={{ background: B.primary, borderColor: B.primary, borderRadius: 8, fontWeight: 600 }}
-          onClick={() => { setModalMode('create'); setSelectedUser(null); form.resetFields(); setIsModalVisible(true); }}
-        >
-          Foydalanuvchi qo'shish
-        </Button>
+        <>
+          <Button icon={<KeyOutlined />} size="large"
+            onClick={generateCodes}
+          >
+            Kodlarni yaratish
+          </Button>
+          <Button type="primary" icon={<PlusOutlined />} size="large"
+            style={{ background: B.primary, borderColor: B.primary, borderRadius: 8, fontWeight: 600 }}
+            onClick={() => { setModalMode('create'); setSelectedUser(null); form.resetFields(); setIsModalVisible(true); }}
+          >
+            Foydalanuvchi qo'shish
+          </Button>
+        </>
       }
     >
       {/* Filters */}
@@ -261,6 +340,7 @@ export default function Users() {
               <Option value="super_admin">Super Admin</Option>
               <Option value="admin">Admin</Option>
               <Option value="teacher">O'qituvchi</Option>
+              <Option value="school_teacher">Maktab o'qituvchisi</Option>
               <Option value="student">O'quvchi</Option>
               <Option value="staff">Xodim</Option>
               <Option value="guest">Mehmon</Option>
@@ -325,8 +405,16 @@ export default function Users() {
             <Input prefix={<MailOutlined />} placeholder="user@example.com" />
           </Form.Item>
           {modalMode === 'create' && (
-            <Form.Item name="password" label="Parol"
-              rules={[{ required: true, message: 'Parolni kiriting' }, { min: 6, message: 'Kamida 6 ta belgi' }]}
+            <Form.Item
+              name="password"
+              label={CODE_ROLES.includes(selectedRole) ? 'Parol (ixtiyoriy)' : 'Parol'}
+              extra={CODE_ROLES.includes(selectedRole)
+                ? 'Bu foydalanuvchi 12 xonali kirish kodi bilan kiradi. Parol yozmasangiz avtomatik yaratiladi.'
+                : undefined}
+              rules={[
+                { required: !CODE_ROLES.includes(selectedRole), message: 'Parolni kiriting' },
+                { min: 6, message: 'Kamida 6 ta belgi' },
+              ]}
             >
               <Input.Password prefix={<LockOutlined />} placeholder="Parol" />
             </Form.Item>
@@ -337,6 +425,7 @@ export default function Users() {
                 <Select>
                   <Option value="student">O'quvchi</Option>
                   <Option value="teacher">O'qituvchi</Option>
+                  <Option value="school_teacher">Maktab o'qituvchisi</Option>
                   <Option value="staff">Xodim</Option>
                   <Option value="admin">Admin</Option>
                   <Option value="super_admin">Super Admin</Option>
@@ -488,6 +577,55 @@ export default function Users() {
           </Descriptions>
         )}
       </Drawer>
+
+      {/* Access code result */}
+      <Modal
+        title={<span><KeyOutlined /> Kirish kodi tayyor</span>}
+        open={!!createdCode}
+        onCancel={() => setCreatedCode(null)}
+        footer={[
+          <Button key="close" onClick={() => setCreatedCode(null)}>Yopish</Button>,
+          <Button key="copy" type="primary" icon={<CopyOutlined />}
+            onClick={() => copyCode(createdCode?.access_code)}>Kodni nusxalash</Button>,
+        ]}
+      >
+        <div className="code-result">
+          <p>{createdCode?.first_name} {createdCode?.last_name} uchun kirish kodi:</p>
+          <div className="code-result__value">{formatCode(createdCode?.access_code)}</div>
+          <small>Kodni foydalanuvchiga bering. U shu kod bilan o'z dashboardiga kiradi.</small>
+        </div>
+      </Modal>
+
+      {/* Bulk generated codes */}
+      <Modal
+        title={<span><KeyOutlined /> Yaratilgan kirish kodlari</span>}
+        open={bulkCodes.length > 0}
+        onCancel={() => setBulkCodes([])}
+        width={600}
+        footer={[
+          <Button key="close" type="primary" onClick={() => setBulkCodes([])}>Tayyor</Button>,
+        ]}
+      >
+        <Table
+          size="small"
+          rowKey="id"
+          pagination={false}
+          dataSource={bulkCodes}
+          columns={[
+            { title: 'Foydalanuvchi', dataIndex: 'name', key: 'name' },
+            {
+              title: 'Kod', dataIndex: 'formatted', key: 'formatted',
+              render: (formatted, r) => (
+                <Space size={4}>
+                  <code className="admin-access-code">{formatted}</code>
+                  <Button type="text" size="small" icon={<CopyOutlined />}
+                    onClick={() => copyCode(r.access_code)} />
+                </Space>
+              ),
+            },
+          ]}
+        />
+      </Modal>
     </AdminPage>
   );
 }

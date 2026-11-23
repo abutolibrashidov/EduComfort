@@ -166,6 +166,9 @@ class User(Base):
     # 🔹 Parent & Student Relationships
     student_token = Column(String(20), unique=True, index=True, nullable=True)
 
+    # 🔹 Code-only sign-in for learners and teachers (12 digits, shown as "1234567 89012")
+    access_code = Column(String(20), unique=True, index=True, nullable=True)
+
     # From Parent's perspective (a parent has many student links)
     children_links = relationship(
         "app.core.models.parent_student.ParentStudent",

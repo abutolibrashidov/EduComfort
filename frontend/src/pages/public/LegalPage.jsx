@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { intlLocale } from '../../i18n';
 import { ArrowUp, CalendarDays, Clock, Mail } from 'lucide-react';
 import Reveal from '../../components/public/Reveal';
 import { cx, scrollToId, useReducedMotion } from '../../components/public/hooks';
 import '../../styles/legal.css';
 
 const LAST_UPDATED = new Date(2026, 10, 19);
-const LOCALES = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
 
 const useActiveHeading = (ids) => {
     const [active, setActive] = useState(ids[0]);
@@ -37,7 +37,7 @@ const LegalPage = ({ ns }) => {
 
     const words = useMemo(() => JSON.stringify(sections).split(/\s+/).length, [sections]);
     const minutes = Math.max(1, Math.round(words / 200));
-    const updated = new Intl.DateTimeFormat(LOCALES[i18n.language] || 'en-US', { dateStyle: 'long' }).format(LAST_UPDATED);
+    const updated = new Intl.DateTimeFormat(intlLocale(i18n.language), { dateStyle: 'long' }).format(LAST_UPDATED);
     const email = t('pub.legal.contactEmail');
 
     useEffect(() => {

@@ -3,17 +3,17 @@ import axiosClient from "../api/axiosClient";
 const workbookService = {
     // --- Workbook Management ---
     getAllWorkbooks: async (params = {}) => {
-        const response = await axiosClient.get("/interactive-workbooks", { params });
+        const response = await axiosClient.get("/interactive-workbook/interactive-workbooks", { params });
         return response.data;
     },
 
     getWorkbookById: async (id) => {
-        const response = await axiosClient.get(`/interactive-workbooks/${id}`);
+        const response = await axiosClient.get(`/interactive-workbook/interactive-workbooks/${id}`);
         return response.data;
     },
 
     createWorkbook: async (data) => {
-        const response = await axiosClient.post("/interactive-workbooks", data);
+        const response = await axiosClient.post("/interactive-workbook/interactive-workbooks", data);
         return response.data;
     },
 
@@ -26,7 +26,7 @@ const workbookService = {
         });
 
         // Use put with form data for updates (consistent with router)
-        const response = await axiosClient.put(`/interactive-workbooks/${id}`, formData, {
+        const response = await axiosClient.put(`/interactive-workbook/interactive-workbooks/${id}`, formData, {
             headers: {
                 "Content-Type": "multipart/form-data",
             },
@@ -38,7 +38,7 @@ const workbookService = {
         const formData = new FormData();
         formData.append("file", file);
         const response = await axiosClient.post(
-            `/interactive-workbooks/${id}/upload`,
+            `/interactive-workbook/interactive-workbooks/${id}/upload`,
             formData,
             {
                 headers: {
@@ -51,52 +51,52 @@ const workbookService = {
 
     // --- Exercises ---
     getExercises: async (workbookId) => {
-        const response = await axiosClient.get(`/interactive-workbooks/${workbookId}/exercises`);
+        const response = await axiosClient.get(`/interactive-workbook/interactive-workbooks/${workbookId}/exercises`);
         return response.data;
     },
 
     createExercise: async (workbookId, data) => {
-        const response = await axiosClient.post(`/interactive-workbooks/${workbookId}/exercises`, data);
+        const response = await axiosClient.post(`/interactive-workbook/interactive-workbooks/${workbookId}/exercises`, data);
         return response.data;
     },
 
     updateExercise: async (exerciseId, data) => {
-        const response = await axiosClient.put(`/interactive-workbooks/exercises/${exerciseId}`, data);
+        const response = await axiosClient.put(`/interactive-workbook/interactive-workbooks/exercises/${exerciseId}`, data);
         return response.data;
     },
 
     // --- Student Submissions ---
     submitExercise: async (workbookId, exerciseId, answer) => {
         const response = await axiosClient.post(
-            `/interactive-workbooks/${workbookId}/exercises/${exerciseId}/submit`,
+            `/interactive-workbook/interactive-workbooks/${workbookId}/exercises/${exerciseId}/submit`,
             { student_answer: answer }
         );
         return response.data;
     },
 
     getMySubmissions: async (workbookId) => {
-        const response = await axiosClient.get(`/interactive-workbooks/${workbookId}/my-submissions`);
+        const response = await axiosClient.get(`/interactive-workbook/interactive-workbooks/${workbookId}/my-submissions`);
         return response.data;
     },
 
     getMyProgress: async (workbookId) => {
-        const response = await axiosClient.get(`/interactive-workbooks/${workbookId}/my-progress`);
+        const response = await axiosClient.get(`/interactive-workbook/interactive-workbooks/${workbookId}/my-progress`);
         return response.data;
     },
 
     getDashboard: async (workbookId) => {
-        const response = await axiosClient.get(`/interactive-workbooks/${workbookId}/dashboard`);
+        const response = await axiosClient.get(`/interactive-workbook/interactive-workbooks/${workbookId}/dashboard`);
         return response.data;
     },
 
     // --- Teacher Stats ---
     getAllSubmissions: async (workbookId) => {
-        const response = await axiosClient.get(`/interactive-workbooks/${workbookId}/all-submissions`);
+        const response = await axiosClient.get(`/interactive-workbook/interactive-workbooks/${workbookId}/all-submissions`);
         return response.data;
     },
 
     getStatistics: async (workbookId) => {
-        const response = await axiosClient.get(`/interactive-workbooks/${workbookId}/statistics`);
+        const response = await axiosClient.get(`/interactive-workbook/interactive-workbooks/${workbookId}/statistics`);
         return response.data;
     }
 };

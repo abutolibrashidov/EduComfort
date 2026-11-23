@@ -23,6 +23,7 @@ import {
 } from "@ant-design/icons";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { LANGUAGES } from "../i18n";
 import { logout, getCurrentUser } from "../api/auth";
 import axiosClient from "../api/axiosClient";
 import FeedbackWidget from "../components/FeedbackWidget";
@@ -379,11 +380,7 @@ function TeacherLayout() {
               suffixIcon={<GlobalOutlined style={{ color: '#1890ff' }} />}
               variant="borderless"
               styles={{ popup: { root: { borderRadius: 8 } } }}
-              options={[
-                { value: 'uz', label: "🇺🇿 O'zbek" },
-                { value: 'ru', label: "🇷🇺 Русский" },
-                { value: 'en', label: "🇬🇧 English" }
-              ]}
+              options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
             />
 
             <div style={{ width: 1, height: 24, background: '#f0f0f0' }} />
