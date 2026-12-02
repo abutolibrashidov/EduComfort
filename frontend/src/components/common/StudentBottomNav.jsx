@@ -2,8 +2,11 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Drawer } from 'antd';
-import { MenuOutlined, RightOutlined } from '@ant-design/icons';
+import { ChevronRight, Menu } from 'lucide-react';
 import { motion } from 'framer-motion';
+
+// Phone tab bar for the student panel. Colours come from the panel theme (light/dark + accent), see panel.css.
+const MAX_VISIBLE = 5;
 
 const StudentBottomNav = ({ menuItems = [] }) => {
     const { t } = useTranslation();
@@ -11,22 +14,14 @@ const StudentBottomNav = ({ menuItems = [] }) => {
     const navigate = useNavigate();
     const [drawerVisible, setDrawerVisible] = useState(false);
 
-    // Max items on the bottom bar
-    const MAX_VISIBLE = 5;
     const isMoreNeeded = menuItems.length > MAX_VISIBLE;
+    const visibleItems = isMoreNeeded ? menuItems.slice(0, MAX_VISIBLE - 1) : menuItems;
+    const hiddenItems = isMoreNeeded ? menuItems.slice(MAX_VISIBLE - 1) : [];
+    const isActiveKey = (key) => location.pathname === key || location.pathname.startsWith(`${key}/`);
 
-    const visibleItems = isMoreNeeded ? menuItems.slice(0, 4) : menuItems;
-    const hiddenItems = isMoreNeeded ? menuItems.slice(4) : [];
-
-    // The Bottom bar items:
-    const barItems = [...visibleItems];
-    if (isMoreNeeded) {
-        barItems.push({
-            key: 'more_menu',
-            icon: <MenuOutlined />,
-            label: t('menu.more', 'Ko\'proq'),
-        });
-    }
+    const barItems = isMoreNeeded
+        ? [...visibleItems, { key: 'more_menu', icon: <Menu size={20} strokeWidth={1.9} />, label: t('menu.more', "Ko'proq") }]
+        : visibleItems;
 
     const handleMenuClick = (key) => {
         if (key === 'more_menu') {
@@ -39,126 +34,41 @@ const StudentBottomNav = ({ menuItems = [] }) => {
 
     return (
         <>
-            <div
-                style={{
-                    position: 'fixed',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    height: 70,
-                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                    backdropFilter: 'blur(10px)',
-                    WebkitBackdropFilter: 'blur(10px)',
-                    borderTop: '1px solid rgba(0,0,0,0.05)',
-                    display: 'flex',
-                    justifyContent: 'space-around',
-                    alignItems: 'center',
-                    paddingBottom: 'env(safe-area-inset-bottom)', // For iOS safe area
-                    zIndex: 1000,
-                    boxShadow: '0 -4px 12px rgba(0,0,0,0.03)',
-                }}
-            >
+            <nav className="pn-tabbar" aria-label={t('pub.panel.navigation', 'Navigation')}>
                 {barItems.map((item) => {
-                    const isActive = item.key === 'more_menu'
-                        ? hiddenItems.some(hi => location.pathname.startsWith(hi.key))
-                        : location.pathname.startsWith(item.key);
-
+                    const isActive = item.key === 'more_menu' ? hiddenItems.some((hi) => isActiveKey(hi.key)) : isActiveKey(item.key);
                     return (
-                        <div
-                            key={item.key}
-                            onClick={() => handleMenuClick(item.key)}
-                            style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flex: 1,
-                                height: '100%',
-                                cursor: 'pointer',
-                                color: isActive ? '#4F46E5' : '#8A8FAB',
-                                position: 'relative',
-                                transition: 'color 0.3s ease',
-                            }}
-                        >
+                        <button key={item.key} type="button" onClick={() => handleMenuClick(item.key)}
+                            className={`pn-tabbar__item${isActive ? ' is-active' : ''}`} aria-current={isActive ? 'page' : undefined}>
                             {isActive && (
-                                <motion.div
-                                    layoutId="bottomNavIndicator"
-                                    style={{
-                                        position: 'absolute',
-                                        top: 0,
-                                        width: '40%',
-                                        height: 3,
-                                        backgroundColor: '#4F46E5',
-                                        borderBottomLeftRadius: 4,
-                                        borderBottomRightRadius: 4,
-                                    }}
-                                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                                />
+                                <motion.span layoutId="bottomNavIndicator" className="pn-tabbar__indicator"
+                                    transition={{ type: 'spring', stiffness: 300, damping: 30 }} />
                             )}
-                            <motion.div
-                                whileTap={{ scale: 0.9 }}
-                                style={{
-                                    fontSize: 22,
-                                    marginBottom: 4,
-                                    marginTop: isActive ? 2 : 0,
-                                    transition: 'margin-top 0.3s ease',
-                                }}
-                            >
-                                {item.icon}
-                            </motion.div>
-                            <span
-                                style={{
-                                    fontSize: 10,
-                                    fontWeight: isActive ? 600 : 400,
-                                    transition: 'font-weight 0.3s ease',
-                                    whiteSpace: 'nowrap',
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    maxWidth: '90%',
-                                }}
-                            >
-                                {item.label}
-                            </span>
-                        </div>
+                            <span className="pn-tabbar__icon" aria-hidden="true">{item.icon}</span>
+                            <span className="pn-tabbar__label">{item.label}</span>
+                        </button>
                     );
                 })}
-            </div>
+            </nav>
 
-            {/* Menu Drawer */}
             <Drawer
-                title={t('menu.more', 'Boshqa bo\'limlar')}
+                title={t('menu.more', "Boshqa bo'limlar")}
                 placement="bottom"
                 onClose={() => setDrawerVisible(false)}
                 open={drawerVisible}
-                styles={{ body: { padding: 0 } }}
-                style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
+                className="pn-tabbar-drawer"
+                styles={{ body: { padding: 0 }, wrapper: { height: 'auto' } }}
             >
-                <div style={{ padding: '8px 16px 24px 16px', paddingBottom: 'calc(24px + env(safe-area-inset-bottom))' }}>
+                <div className="pn-tabbar-drawer__list">
                     {hiddenItems.map((item) => {
-                        const isActive = location.pathname.startsWith(item.key);
+                        const isActive = isActiveKey(item.key);
                         return (
-                            <div
-                                key={item.key}
-                                onClick={() => handleMenuClick(item.key)}
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    padding: '16px',
-                                    marginBottom: '8px',
-                                    borderRadius: '12px',
-                                    backgroundColor: isActive ? '#EEF0FF' : '#f5f5f5',
-                                    color: isActive ? '#4F46E5' : '#1B1E33',
-                                    cursor: 'pointer',
-                                    transition: 'all 0.3s ease',
-                                }}
-                            >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                                    <div style={{ fontSize: 20 }}>{item.icon}</div>
-                                    <div style={{ fontSize: 16, fontWeight: 500 }}>{item.label}</div>
-                                </div>
-                                <RightOutlined style={{ fontSize: 14, color: '#bfbfbf' }} />
-                            </div>
+                            <button key={item.key} type="button" onClick={() => handleMenuClick(item.key)}
+                                className={`pn-tabbar-drawer__item${isActive ? ' is-active' : ''}`}>
+                                <span className="pn-tabbar-drawer__icon" aria-hidden="true">{item.icon}</span>
+                                <span className="pn-tabbar-drawer__label">{item.label}</span>
+                                <ChevronRight size={16} aria-hidden="true" />
+                            </button>
                         );
                     })}
                 </div>

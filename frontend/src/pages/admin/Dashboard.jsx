@@ -9,6 +9,7 @@ import axiosClient from '../../api/axiosClient';
 import { getCurrentUser } from '../../api/auth';
 import { useBranding } from '../../contexts/BrandingContext';
 import { DashCard, DashColumns, DashEmpty, DashHero, DashSkeleton, QuickActions, StatGrid, useDateFormat } from '../../components/panel/Dash';
+import { formatMonthYear } from "../../utils/format";
 
 const ROLE_PILL = { student: '', teacher: 'dash-pill--good', super_admin: 'dash-pill--warn' };
 
@@ -77,7 +78,7 @@ export default function Dashboard() {
         </>}
       />
 
-      <StatGrid items={[
+      <StatGrid columns={4} items={[
         { label: t('total_students', "Jami o'quvchilar"), value: stats.total_students ?? 0, note: t('active_learners', "Faol o'quvchilar"), icon: GraduationCap, to: '/admin/users' },
         { label: t('total_teachers', "Jami o'qituvchilar"), value: stats.total_teachers ?? 0, note: t('verified_educators', "Tasdiqlangan o'qituvchilar"), icon: UsersRound, to: '/admin/users' },
         { label: isSchool ? t('ui.common.sinflar') : t('groups', 'Guruhlar'), value: stats.total_groups ?? 0, icon: Building2, to: isSchool ? '/admin/sinflar' : '/admin/groups' },
@@ -91,7 +92,7 @@ export default function Dashboard() {
               <ul className="dash-bars" aria-label={t('monthly_revenue_history', 'Oylik daromad tarixi')}>
                 {months.map((m, i) => (
                   <li key={`${m.year}-${m.month}-${i}`}>
-                    <span className="dash-bars__label">{m.month} {m.year}</span>
+                    <span className="dash-bars__label">{formatMonthYear(m.month, m.year)}</span>
                     <span className="dash-bars__track"><span style={{ width: `${((Number(m.revenue) || 0) / maxRevenue) * 100}%` }} /></span>
                     <span className="dash-bars__value">{money(m.revenue)} {som}</span>
                   </li>

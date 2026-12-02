@@ -114,6 +114,8 @@
   transition: color var(--dur-fast), background-color var(--dur-fast);
 }
 .auth-back:hover { color: var(--text); background: var(--bg-muted); }
+.auth-topbar__start { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.auth-back--icon, .auth-back--icon:hover { width: 42px; padding: 0; justify-content: center; flex-shrink: 0; }
 .auth-back svg { transition: transform var(--dur) var(--ease-out); }
 .auth-back:hover svg { transform: translateX(-3px); }
 

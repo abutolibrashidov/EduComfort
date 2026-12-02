@@ -10,10 +10,12 @@ import {
 } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
 import PageHeader from '../../components/PageHeader';
+import { useTranslation } from "react-i18next";
 
 const { Title, Text } = Typography;
 
 const ExamDashboard = () => {
+  const { t } = useTranslation();
     const [loading, setLoading] = useState(true);
     const [dashboardData, setDashboardData] = useState(null);
     const navigate = useNavigate();
@@ -73,21 +75,21 @@ const ExamDashboard = () => {
         }
     };
 
-    if (loading) return <div style={{ padding: '50px', textAlign: 'center' }}><Spin size="large" tip="Loading your exams..." /></div>;
+    if (loading) return <div style={{ padding: '50px', textAlign: 'center' }}><Spin size="large" tip={t("ui.examDashboard.yuklanmoqda")} /></div>;
 
     return (
-        <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
             <PageHeader
-                title="My Exams"
-                subTitle="Access your assigned test sets and track progress"
+                title={t("ui.examDashboard.sarlavha")}
+                subTitle={t("ui.examDashboard.tavsif")}
             />
 
             {/* Grouped Exams View */}
             <div style={{ marginBottom: '32px' }}>
-                <Title level={4}><FileTextOutlined /> Assigned Units & Sets</Title>
+                <Title level={4}><FileTextOutlined /> {t("ui.examDashboard.berilgan_tolamlar")}</Title>
 
                 {!dashboardData?.grouped_exams || dashboardData.grouped_exams.length === 0 ? (
-                    <Empty description="No exam sets assigned to you yet." />
+                    <Empty description={t("ui.examDashboard.imtihon_yoq")} />
                 ) : (
                     dashboardData.grouped_exams.map(unit => (
                         <Card
@@ -115,7 +117,7 @@ const ExamDashboard = () => {
                                                             size="small"
                                                             onClick={() => handleStartSet({ ...set, unit_number: unit.unit_number })}
                                                         >
-                                                            {set.status === 'pending' ? 'Start Set' : 'Resume Set'}
+                                                            {set.status === 'pending' ? t("ui.examDashboard.boshlash") : t("ui.examDashboard.davom_ettirish")}
                                                         </Button>
                                                     )}
                                                 </div>
@@ -168,12 +170,12 @@ const ExamDashboard = () => {
                                                                 <div style={{ textAlign: 'right' }}>
                                                                     {record.status === 'graded' || record.status === 'completed' ? (
                                                                         <Tag color="success">
-                                                                            {record.score ? `${Math.round(record.score)}%` : 'DONE'}
+                                                                            {record.score ? `${Math.round(record.score)}%` : t("ui.examDashboard.tayyor")}
                                                                         </Tag>
                                                                     ) : record.status === 'in_progress' ? (
                                                                         <Tag color="processing">RESUME</Tag>
                                                                     ) : (
-                                                                        <Tag>START</Tag>
+                                                                        <Tag>{t("ui.examDashboard.boshlash_katta")}</Tag>
                                                                     )}
                                                                 </div>
                                                             )
@@ -206,16 +208,16 @@ const ExamDashboard = () => {
             {/* Other Exams (Ungrouped) */}
             {dashboardData?.other_exams && dashboardData.other_exams.length > 0 && (
                 <div style={{ marginTop: '32px' }}>
-                    <Title level={5}>Other Assignments</Title>
+                    <Title level={5}>{t("ui.examDashboard.boshqa_topshiriqlar")}</Title>
                     <Table
                         dataSource={dashboardData.other_exams}
                         rowKey="id"
                         scroll={{ x: 'max-content' }}
                         columns={[
-                            { title: 'Title', dataIndex: 'title', key: 'title' },
-                            { title: 'Created', dataIndex: 'created_at', render: d => new Date(d).toLocaleDateString() },
+                            { title: t("ui.examDashboard.nomi"), dataIndex: 'title', key: 'title' },
+                            { title: t("ui.examDashboard.yaratilgan"), dataIndex: 'created_at', render: d => new Date(d).toLocaleDateString() },
                             {
-                                title: 'Action',
+                                title: t("ui.examDashboard.amal"),
                                 key: 'act',
                                 render: (_, r) => (
                                     <Button type="primary" onClick={() => navigate(`/student/exams/${r.id}/runner`)}>

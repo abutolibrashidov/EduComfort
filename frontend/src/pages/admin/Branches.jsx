@@ -30,11 +30,13 @@ import {
 } from "@ant-design/icons";
 import axiosClient from "../../api/axiosClient";
 import MyPageHeader from "../../components/PageHeader";
+import { useTranslation } from "react-i18next";
 
 const { TextArea } = Input;
 const { Option } = Select;
 
 export default function Branches() {
+  const { t } = useTranslation();
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -70,7 +72,7 @@ export default function Branches() {
         teachers: response.data.reduce((sum, b) => sum + (b.teacher_count || 0), 0),
       });
     } catch (error) {
-      message.error("Failed to fetch branches");
+      message.error(t("ui.branches.yuklab_bolmadi"));
       console.error(error);
     } finally {
       setLoading(false);
@@ -90,7 +92,7 @@ export default function Branches() {
       })));
     } catch (error) {
       console.error("Failed to fetch users:", error);
-      message.warning("Could not load users list");
+      message.warning(t("ui.branches.foydalanuvchilar_yuklanmadi"));
     }
   };
 
@@ -125,7 +127,7 @@ export default function Branches() {
 
   const submitAssignment = async () => {
     if (!selectedBranch || targetKeys.length === 0) {
-      message.warning("Please select users to assign");
+      message.warning(t("ui.branches.foydalanuvchi_tanlang"));
       return;
     }
     setAssignLoading(true);
@@ -138,7 +140,7 @@ export default function Branches() {
       fetchBranches(); // Refresh to update counts
     } catch (error) {
       console.error("Assignment failed:", error);
-      message.error("Failed to assign users");
+      message.error(t("ui.branches.biriktirib_bolmadi"));
     } finally {
       setAssignLoading(false);
     }
@@ -151,33 +153,33 @@ export default function Branches() {
     try {
       if (editingBranch) {
         await axiosClient.put(`/branches/${editingBranch.id}`, values);
-        message.success("Branch updated successfully!");
+        message.success(t("ui.branches.yangilandi"));
       } else {
         await axiosClient.post("/branches", values);
-        message.success("Branch created successfully!");
+        message.success(t("ui.branches.yaratildi"));
       }
 
       setIsModalVisible(false);
       form.resetFields();
       fetchBranches();
     } catch (error) {
-      message.error(error.response?.data?.detail || "Operation failed");
+      message.error(error.response?.data?.detail || t("ui.branches.amal_bajarilmadi"));
     }
   };
 
   const handleDelete = async (id) => {
     try {
       await axiosClient.delete(`/branches/${id}`);
-      message.success("Branch deleted successfully!");
+      message.success(t("ui.branches.ochirildi"));
       fetchBranches();
     } catch (error) {
-      message.error("Failed to delete branch");
+      message.error(t("ui.branches.ochirib_bolmadi"));
     }
   };
 
   const columns = [
     {
-      title: "Branch Name",
+      title: t("ui.branches.nomi"),
       dataIndex: "name",
       key: "name",
       render: (text) => (
@@ -188,7 +190,7 @@ export default function Branches() {
       ),
     },
     {
-      title: "Address",
+      title: t("ui.branches.manzil"),
       dataIndex: "address",
       key: "address",
       render: (text) => (
@@ -199,7 +201,7 @@ export default function Branches() {
       ),
     },
     {
-      title: "Phone",
+      title: t("ui.branches.telefon"),
       dataIndex: "phone_number",
       key: "phone",
       render: (text) => (
@@ -210,7 +212,7 @@ export default function Branches() {
       ),
     },
     {
-      title: "Students",
+      title: t("ui.branches.oquvchilar"),
       dataIndex: "student_count",
       key: "students",
       render: (count) => (
@@ -220,7 +222,7 @@ export default function Branches() {
       ),
     },
     {
-      title: "Teachers",
+      title: t("ui.branches.oqituvchilar"),
       dataIndex: "teacher_count",
       key: "teachers",
       render: (count) => (
@@ -230,17 +232,17 @@ export default function Branches() {
       ),
     },
     {
-      title: "Status",
+      title: t("ui.branches.holat"),
       dataIndex: "is_active",
       key: "status",
       render: (active) => (
         <Tag color={active ? "green" : "red"}>
-          {active ? "ACTIVE" : "INACTIVE"}
+          {active ? t("ui.branches.faol_katta") : t("ui.branches.nofaol_katta")}
         </Tag>
       ),
     },
     {
-      title: "Actions",
+      title: t("ui.branches.amallar"),
       key: "actions",
       render: (_, record) => (
         <Space>
@@ -261,15 +263,15 @@ export default function Branches() {
             Edit
           </Button>
           <Popconfirm
-            title="Delete this branch?"
-            description="This action cannot be undone."
+            title={t("ui.branches.ochirish_savol")}
+            description={t("ui.branches.qaytarib_bolmaydi")}
             onConfirm={() => handleDelete(record.id)}
-            okText="Delete"
-            cancelText="Cancel"
+            okText={t("ui.branches.ochirish")}
+            cancelText={t("ui.branches.bekor")}
             okButtonProps={{ danger: true }}
           >
             <Button type="link" danger icon={<DeleteOutlined />}>
-              Delete
+              {t("ui.branches.ochirish")}
             </Button>
           </Popconfirm>
         </Space>
@@ -280,11 +282,11 @@ export default function Branches() {
   return (
     <div style={{ padding: 24, background: "#F5F6FA" }}>
       <MyPageHeader
-        title="Branch Management"
-        subTitle="Manage academy branches and locations"
+        title={t("ui.branches.sarlavha")}
+        subTitle={t("ui.branches.tavsif")}
         extra={
           <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-            Add Branch
+            {t("ui.branches.qoshish")}
           </Button>
         }
       />
@@ -294,7 +296,7 @@ export default function Branches() {
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
-              title="Total Branches"
+              title={t("ui.branches.jami_filiallar")}
               value={stats.total}
               prefix={<BranchesOutlined style={{ color: "#4F46E5" }} />}
             />
@@ -303,7 +305,7 @@ export default function Branches() {
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
-              title="Active Branches"
+              title={t("ui.branches.faol_filiallar")}
               value={stats.active}
               prefix={<ClockCircleOutlined style={{ color: "#52c41a" }} />}
             />
@@ -312,7 +314,7 @@ export default function Branches() {
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
-              title="Total Students"
+              title={t("ui.branches.jami_oquvchilar")}
               value={stats.students}
               prefix={<UserOutlined style={{ color: "#722ed1" }} />}
             />
@@ -321,7 +323,7 @@ export default function Branches() {
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
-              title="Total Teachers"
+              title={t("ui.branches.jami_oqituvchilar")}
               value={stats.teachers}
               prefix={<TeamOutlined style={{ color: "#faad14" }} />}
             />
@@ -347,7 +349,7 @@ export default function Branches() {
 
       {/* Add/Edit Modal */}
       <Modal
-        title={editingBranch ? "Edit Branch" : "Add New Branch"}
+        title={editingBranch ? t("ui.branches.tahrirlash") : t("ui.branches.yangi_filial")}
         open={isModalVisible}
         onCancel={() => {
           setIsModalVisible(false);
@@ -364,20 +366,20 @@ export default function Branches() {
         >
           <Form.Item
             name="name"
-            label="Branch Name"
-            rules={[{ required: true, message: "Please enter branch name" }]}
+            label={t("ui.branches.nomi")}
+            rules={[{ required: true, message: t("ui.branches.nom_kiriting") }]}
           >
             <Input
               prefix={<BranchesOutlined />}
-              placeholder="Main Branch"
+              placeholder={t("ui.branches.asosiy_filial")}
               size="large"
             />
           </Form.Item>
 
           <Form.Item
             name="address"
-            label="Address"
-            rules={[{ required: true, message: "Please enter address" }]}
+            label={t("ui.branches.manzil")}
+            rules={[{ required: true, message: t("ui.branches.manzil_kiriting") }]}
           >
             <Input
               prefix={<EnvironmentOutlined />}
@@ -388,8 +390,8 @@ export default function Branches() {
 
           <Form.Item
             name="phone_number"
-            label="Phone Number"
-            rules={[{ required: true, message: "Please enter phone number" }]}
+            label={t("ui.branches.telefon_raqami")}
+            rules={[{ required: true, message: t("ui.branches.telefon_kiriting") }]}
           >
             <Input
               prefix={<PhoneOutlined />}
@@ -398,29 +400,29 @@ export default function Branches() {
             />
           </Form.Item>
 
-          <Form.Item name="description" label="Description">
+          <Form.Item name="description" label={t("ui.branches.tavsif_label")}>
             <TextArea
               rows={4}
-              placeholder="Branch description, facilities, etc."
+              placeholder={t("ui.branches.tavsif_placeholder")}
             />
           </Form.Item>
 
           <Form.Item
             name="is_active"
-            label="Status"
+            label={t("ui.branches.holat")}
             rules={[{ required: true }]}
           >
             <Select size="large">
-              <Option value={true}>Active</Option>
-              <Option value={false}>Inactive</Option>
+              <Option value={true}>{t("ui.branches.faol")}</Option>
+              <Option value={false}>{t("ui.branches.nofaol")}</Option>
             </Select>
           </Form.Item>
 
           <Form.Item>
             <Space style={{ width: "100%", justifyContent: "flex-end" }}>
-              <Button onClick={() => setIsModalVisible(false)}>Cancel</Button>
+              <Button onClick={() => setIsModalVisible(false)}>{t("ui.branches.bekor")}</Button>
               <Button type="primary" htmlType="submit">
-                {editingBranch ? "Update" : "Create"}
+                {editingBranch ? t("ui.branches.saqlash") : t("ui.branches.yaratish")}
               </Button>
             </Space>
           </Form.Item>
@@ -433,7 +435,7 @@ export default function Branches() {
         open={assignModalVisible}
         onOk={submitAssignment}
         onCancel={() => setAssignModalVisible(false)}
-        okText="Assign Selected"
+        okText={t("ui.branches.tanlanganlarni_biriktirish")}
         confirmLoading={assignLoading}
         width={700}
       >

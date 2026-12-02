@@ -32,6 +32,34 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 router = APIRouter(tags=["Users"])
 
+TEACHER_ROLES = {Role.TEACHER.value, "school_teacher"}
+
+
+def _set_teacher_subjects(db: Session, user: User, subject_ids: List[int]) -> None:
+    """Replace the subjects a teacher teaches; only subjects of the teacher's institution are allowed."""
+    from app.academic.models.subject import Subject
+
+    ids = set(subject_ids)
+    subjects = db.query(Subject).filter(Subject.id.in_(ids)).all() if ids else []
+    if len(subjects) != len(ids) or any(
+        s.institution_id not in (None, user.institution_id) for s in subjects
+    ):
+        raise HTTPException(status_code=400, detail="Subject not found in this institution")
+    user.subjects = subjects
+
+
+def _sync_student_groups(db: Session, student: User, group_ids: List[int], current_user: User) -> None:
+    """Enroll / unenroll a student so their groups match `group_ids` (reuses the group endpoints' billing logic)."""
+    from app.center.routers.groups import add_student_to_group, remove_student_from_group, AddStudentRequest
+
+    wanted = set(group_ids)
+    current = {g.id for g in student.student_groups}
+    for gid in current - wanted:
+        remove_student_from_group(gid, student.id, db, current_user)
+    for gid in wanted - current:
+        add_student_to_group(gid, AddStudentRequest(student_id=student.id), db, current_user)
+    db.refresh(student)
+
 def hash_password(password: str) -> str:
     """Hash a password"""
     return pwd_context.hash(password)
@@ -312,9 +340,9 @@ def create_user(
 
     # ✅ FIX: Pydantic v2 compat — model_dump() replaces dict()
     user_dict = (
-        user_data.model_dump(exclude={"password"})
+        user_data.model_dump(exclude={"password", "subject_ids", "group_ids"})
         if hasattr(user_data, "model_dump")
-        else user_data.dict(exclude={"password"})
+        else user_data.dict(exclude={"password", "subject_ids", "group_ids"})
     )
 
     # Auto-assign institution_id if not a platform admin
@@ -338,6 +366,13 @@ def create_user(
         if "email" in err:
             raise HTTPException(status_code=400, detail="Email already registered")
         raise HTTPException(status_code=400, detail="User with this data already exists")
+    db.refresh(db_user)
+
+    if user_data.subject_ids and created_role in TEACHER_ROLES:
+        _set_teacher_subjects(db, db_user, user_data.subject_ids)
+        db.commit()
+    if user_data.group_ids and created_role == Role.STUDENT.value:
+        _sync_student_groups(db, db_user, user_data.group_ids, current_user)
     db.refresh(db_user)
 
     return db_user
@@ -369,6 +404,8 @@ def update_user(
         and "role" not in update_data
         and "is_active" not in update_data
         and "branch_id" not in update_data
+        and "subject_ids" not in update_data
+        and "group_ids" not in update_data
     )
     if not is_self_profile_edit:
         _require_user_manager(current_user)
@@ -399,11 +436,20 @@ def update_user(
         if existing:
             raise HTTPException(status_code=400, detail="Email already in use")
 
+    subject_ids = update_data.pop("subject_ids", None)
+    group_ids = update_data.pop("group_ids", None)
+
     password_changed = "password_hash" in update_data
     for key, value in update_data.items():
         setattr(user, key, value)
 
+    role = _role_str(user)
+    if subject_ids is not None and role in TEACHER_ROLES:
+        _set_teacher_subjects(db, user, subject_ids)
+
     db.commit()
+    if group_ids is not None and role == Role.STUDENT.value:
+        _sync_student_groups(db, user, group_ids, current_user)
     db.refresh(user)
 
     if password_changed:

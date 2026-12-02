@@ -23,6 +23,9 @@ class UserCreate(UserBase):
     password: Optional[str] = Field(None, max_length=100)
     role: Role = Role.STUDENT
     is_active: bool = True
+    # Teachers: subjects they teach. Students: groups to enroll into (this links them to the group's teacher).
+    subject_ids: Optional[List[int]] = None
+    group_ids: Optional[List[int]] = None
 
 
 # Update user
@@ -38,6 +41,8 @@ class UserUpdate(BaseModel):
     role: Optional[Role] = None
     is_active: Optional[bool] = None
     password: Optional[str] = Field(None, min_length=6)
+    subject_ids: Optional[List[int]] = None
+    group_ids: Optional[List[int]] = None
 
 
 # Branch mini schema
@@ -68,13 +73,15 @@ class UserRead(BaseModel):
     updated_at: Optional[datetime]
     access_code: Optional[str] = None
     student_groups: Optional[List['GroupMini']] = []
+    subjects: Optional[List['SubjectMini']] = []
+    teaching_groups: Optional[List['GroupMini']] = []
 
     class Config:
         from_attributes = True
 
 
 # Import at the end to avoid circular dependency
-from app.center.schemas.group import GroupMini
+from app.center.schemas.group import GroupMini, SubjectMini
 UserRead.model_rebuild()
 
 

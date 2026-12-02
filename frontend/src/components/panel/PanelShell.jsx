@@ -3,7 +3,8 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Dropdown, Modal, Popover, Spin } from 'antd';
 import { motion } from 'framer-motion';
-import { Bell, Check, ChevronsLeft, ChevronsRight, Globe, LogOut, Menu, MessageSquareText, Moon, Palette, Sun, UserRound, X } from 'lucide-react';
+import { ArrowLeft, Bell, Check, ChevronsLeft, ChevronsRight, Eye, Globe, LogOut, Menu, MessageSquareText, Moon, Palette, Sun, UserRound, X } from 'lucide-react';
+import { impersonatingAdmin, stopImpersonation } from '../../api/session';
 import { LANGUAGES, findLanguage } from '../../i18n';
 import Logo from '../Logo';
 import FeedbackWidget from '../FeedbackWidget';
@@ -80,6 +81,13 @@ export default function PanelShell({
     const userName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.name || roleLabel;
     const lang = findLanguage(i18n.language);
 
+    // An admin viewing this panel as one of their users (see Users → "open dashboard")
+    const viewingAs = !!impersonatingAdmin();
+    const backToAdmin = () => {
+        stopImpersonation();
+        window.location.assign('/admin/users');
+    };
+
     const changeLanguage = (code) => {
         i18n.changeLanguage(code);
         try { localStorage.setItem('language', code); } catch { /* ignore */ }
@@ -100,6 +108,15 @@ export default function PanelShell({
                 <button type="button" className="pn-side__close" onClick={() => setMobileOpen(false)} aria-label={t('pub.panel.closeMenu', 'Close menu')}>
                     <X size={18} />
                 </button>
+            </div>
+
+            <div className="pn-side__langs" role="group" aria-label={t('pub.common.language', 'Language')}>
+                {LANGUAGES.map((l) => (
+                    <button key={l.code} type="button" className={`pn-side__lang${lang.code === l.code ? ' is-active' : ''}`}
+                        aria-pressed={lang.code === l.code} title={l.label} onClick={() => changeLanguage(l.code)}>
+                        {l.short}
+                    </button>
+                ))}
             </div>
 
             <nav className="pn-nav">
@@ -220,6 +237,16 @@ export default function PanelShell({
                         </Dropdown>
                     </div>
                 </header>
+
+                {viewingAs && (
+                    <div className="pn-viewas" role="status">
+                        <Eye size={16} aria-hidden="true" />
+                        <span>{t('pub.panel.viewingAs', { name: userName })}</span>
+                        <button type="button" className="pn-viewas__back" onClick={backToAdmin}>
+                            <ArrowLeft size={15} aria-hidden="true" />{t('pub.panel.backToAdmin')}
+                        </button>
+                    </div>
+                )}
 
                 <main className="pn-content" id="main">
                     <Suspense fallback={<div className="pn-loading"><Spin size="large" /></div>}>

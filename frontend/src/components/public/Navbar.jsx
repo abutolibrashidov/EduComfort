@@ -70,7 +70,7 @@ const Navbar = () => {
                 </nav>
 
                 <div className="site-nav__actions">
-                    <LanguageMenu className="hide-sm" />
+                    <LanguageMenu className="site-nav__lang" />
                     <ThemeToggle />
                     <Button variant="ghost" size="sm" to="/login" className="hide-md">{t('pub.common.signIn')}</Button>
                     <Button variant="primary" size="sm" to="/register-center?type=CENTER" className="hide-sm">

@@ -16,6 +16,8 @@ import { Avatar, Typography } from 'antd';
 import { useBranding } from '../../contexts/BrandingContext';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
+import { Link } from 'react-router-dom';
+import { apiError, formatDays, formatTimeRange, localizedName } from '../../utils/format';
 
 const { Search } = Input;
 const { Option } = Select;
@@ -26,6 +28,14 @@ const levelLabel = {
   get beginner() { return i18n.t("ui.groups.boshlangich"); }, elementary: 'Elementar',
   pre_intermediate: 'Pre-Intermediate', get intermediate() { return i18n.t("ui.groups.orta"); },
   get upper_intermediate() { return i18n.t("ui.groups.orta_yuqori"); }, get advanced() { return i18n.t("ui.groups.yuqori"); },
+};
+
+// Enter inside a field must not submit the form; only the focused submit button may
+const blockEnterSubmit = (e) => {
+  if (e.key !== 'Enter') return;
+  const el = e.target;
+  if (el.tagName === 'TEXTAREA' || (el.tagName === 'BUTTON' && el.type === 'submit')) return;
+  e.preventDefault();
 };
 
 const daysOfWeek = [
@@ -107,7 +117,7 @@ export default function Groups() {
         message.success(tr("ui.groups.guruh_yangilandi"));
       }
       setIsModalVisible(false); form.resetFields(); fetchGroups();
-    } catch (e) { message.error(e.response?.data?.detail || tr("ui.common.xatolik")); }
+    } catch (e) { message.error(apiError(e, tr("ui.common.xatolik"))); }
   };
 
   const handleDelete = (group) => {
@@ -124,7 +134,7 @@ export default function Groups() {
       await axiosClient.put(`/admin/groups/${selectedGroup.id}`, { teacher_id: values.teacher_id });
       message.success(tr("ui.groups.oqituvchi_biriktirildi"));
       setIsTeacherModalVisible(false); fetchGroups();
-    } catch { message.error(tr("ui.groups.biriktirb_bolmadi")); }
+    } catch (e) { message.error(apiError(e, tr("ui.groups.biriktirb_bolmadi"))); }
   };
 
   const handleAddStudentToGroup = async (values) => {
@@ -132,12 +142,12 @@ export default function Groups() {
       await axiosClient.post(`/admin/groups/${selectedGroup.id}/students`, values);
       message.success(tr("ui.groups.oquvchi_guruhga_qoshildi"));
       studentForm.resetFields(); fetchGroupStudents(selectedGroup.id); fetchGroups();
-    } catch (e) { message.error(e.response?.data?.detail || tr("ui.common.qoshib_bolmadi")); }
+    } catch (e) { message.error(apiError(e, tr("ui.common.qoshib_bolmadi"))); }
   };
 
   const handleRemoveStudent = async (studentId) => {
     try { await axiosClient.delete(`/admin/groups/${selectedGroup.id}/students/${studentId}`); message.success(tr("ui.groups.oquvchi_guruhdan_chiqarildi")); fetchGroupStudents(selectedGroup.id); fetchGroups(); }
-    catch { message.error(tr("ui.common.chiqarib_bolmadi")); }
+    catch (e) { message.error(apiError(e, tr("ui.common.chiqarib_bolmadi"))); }
   };
 
   const fetchHistory = async (group) => {
@@ -201,11 +211,11 @@ export default function Groups() {
   const columns = [
     {
       title: tr("ui.groups.nomi", { item: T.item }), dataIndex: 'name', key: 'name',
-      render: (n) => <span style={{ fontWeight: 700, color: '#0f172a' }}>{n}</span>,
+      render: (n) => <span style={{ fontWeight: 700, color: 'var(--pn-ink)' }}>{n}</span>,
     },
     {
       title: tr("ui.common.fan"), dataIndex: 'subject', key: 'subject',
-      render: (s) => s ? <Pill bg="#dbeafe" color={B.deep}>{s.name}</Pill> : '—',
+      render: (s) => s ? <Pill bg="#dbeafe" color={B.deep}>{localizedName(subjects.find((x) => x.id === s.id) || s)}</Pill> : '—',
     },
     {
       title: tr("ui.common.oqituvchi"), dataIndex: 'teacher', key: 'teacher',
@@ -213,15 +223,15 @@ export default function Groups() {
     },
     // Only show Level column for learning centers (not schools)
     ...(!isSchool ? [{
-      title: tr("ui.groups.daraja"), dataIndex: 'level', key: 'level',
-      render: (l) => <Pill bg="#ede9fe" color="#6d28d9">{levelLabel[l] || l}</Pill>,
+      title: tr("ui.groups.daraja"), dataIndex: 'level', key: 'level', responsive: ['xl'],
+      render: (l) => l ? <Pill bg="#ede9fe" color="#6d28d9">{levelLabel[String(l).toLowerCase()] || l}</Pill> : '—',
     }] : []),
     {
       title: tr("ui.common.jadval"), key: 'schedule',
       render: (_, r) => (
         <div style={{ fontSize: 12 }}>
-          {r.days_of_week && <div><CalendarOutlined style={{ marginRight: 4 }} />{r.days_of_week}</div>}
-          {r.start_time && <div><ClockCircleOutlined style={{ marginRight: 4 }} />{r.start_time}–{r.end_time}</div>}
+          {r.days_of_week && <div><CalendarOutlined style={{ marginRight: 4 }} />{formatDays(r.days_of_week)}</div>}
+          {r.start_time && <div><ClockCircleOutlined style={{ marginRight: 4 }} />{formatTimeRange(r.start_time, r.end_time)}</div>}
         </div>
       ),
     },
@@ -235,27 +245,31 @@ export default function Groups() {
       ),
     },
     {
-      title: tr("ui.common.holat"), dataIndex: 'status', key: 'status',
+      title: tr("ui.common.holat"), dataIndex: 'status', key: 'status', responsive: ['xl'],
       render: (s) => { const st = statusTagStyle(s); return <Pill bg={st.bg} color={st.color}>{st.label}</Pill>; },
     },
     {
-      title: tr("ui.common.amallar"), key: 'actions',
+      title: tr("ui.common.amallar"), key: 'actions', fixed: 'right', width: 190,
       render: (_, r) => (
-        <Space>
+        <Space size={2}>
           <Tooltip title={tr("ui.groups.oqituvchi_biriktirish")}>
-            <Button type="text" size="small" icon={<UserOutlined />} style={{ color: B.teal }}
+            <Button type="text" size="small" icon={<UserOutlined />} aria-label={tr("ui.groups.oqituvchi_biriktirish")} style={{ color: B.teal }}
               onClick={() => { setSelectedGroup(r); teacherForm.setFieldsValue({ teacher_id: r.teacher_id }); setIsTeacherModalVisible(true); }} />
           </Tooltip>
           <Tooltip title={tr("ui.groups.oquvchilarni_boshqarish")}>
-            <Button type="text" size="small" icon={<TeamOutlined />} style={{ color: B.primary }}
+            <Button type="text" size="small" icon={<TeamOutlined />} aria-label={tr("ui.groups.oquvchilarni_boshqarish")} style={{ color: B.primary }}
               onClick={() => { setSelectedGroup(r); fetchGroupStudents(r.id); setIsStudentsModalVisible(true); }} />
           </Tooltip>
           <Tooltip title={tr("ui.common.davomat_tarixi")}>
-            <Button type="text" size="small" icon={<HistoryOutlined />} style={{ color: '#f59e0b' }}
+            <Button type="text" size="small" icon={<HistoryOutlined />} aria-label={tr("ui.common.davomat_tarixi")} style={{ color: '#f59e0b' }}
               onClick={() => fetchHistory(r)} />
           </Tooltip>
-          <Button type="text" size="small" icon={<EditOutlined />} style={{ color: B.primary }} onClick={() => handleEdit(r)} />
-          <Button type="text" size="small" danger icon={<DeleteOutlined />} onClick={() => handleDelete(r)} />
+          <Tooltip title={tr("ui.common.tahrirlash")}>
+            <Button type="text" size="small" icon={<EditOutlined />} style={{ color: B.primary }} aria-label={tr("ui.common.tahrirlash")} onClick={() => handleEdit(r)} />
+          </Tooltip>
+          <Tooltip title={tr("ui.common.ochirish")}>
+            <Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label={tr("ui.common.ochirish")} onClick={() => handleDelete(r)} />
+          </Tooltip>
         </Space>
       ),
     },
@@ -282,7 +296,7 @@ export default function Groups() {
           </Col>
           <Col xs={12} sm={6} md={4}>
             <Select placeholder={tr("ui.common.fan")} allowClear style={{ width: '100%' }} onChange={setSubjectFilter}>
-              {subjects.map(s => <Option key={s.id} value={s.id}>{s.name}</Option>)}
+              {subjects.map(s => <Option key={s.id} value={s.id}>{localizedName(s)}</Option>)}
             </Select>
           </Col>
           <Col xs={12} sm={6} md={4}>
@@ -305,8 +319,9 @@ export default function Groups() {
       {/* ── Create/Edit Modal ── */}
       <Modal title={modalMode === 'create' ? tr("ui.groups.yangi", { item: T.item }) : tr("ui.groups.ni_tahrirlash", { item: T.item })}
         open={isModalVisible} onCancel={() => { setIsModalVisible(false); form.resetFields(); }}
+        afterClose={() => form.resetFields()}
         footer={null} width={680}>
-        <Form form={form} layout="vertical" onFinish={handleSubmit}
+        <Form form={form} layout="vertical" onFinish={handleSubmit} onKeyDown={blockEnterSubmit}
           initialValues={{ max_students: 12, status: 'upcoming', level: 'beginner' }}
           style={{ paddingTop: 12 }}>
           <Form.Item name="name" label={tr("ui.groups.nomi", { item: T.item })} rules={[{ required: true, message: tr("ui.groups.nomni_kiriting") }]}>
@@ -315,8 +330,13 @@ export default function Groups() {
           <Row gutter={14}>
             <Col span={12}>
               <Form.Item name="subject_id" label={tr("ui.common.fan")} rules={[{ required: true, message: tr("ui.common.fanni_tanlang") }]}>
-                <Select placeholder={tr("ui.groups.fan_tanlang")}>
-                  {subjects.map(s => <Option key={s.id} value={s.id}>{s.name}</Option>)}
+                <Select placeholder={tr("ui.groups.fan_tanlang")}
+                  notFoundContent={(
+                    <div style={{ padding: '6px 4px' }}>
+                      {tr("ui.groups.fan_yoq")} — <Link to="/admin/subjects">{tr("ui.groups.fan_qoshish")}</Link>
+                    </div>
+                  )}>
+                  {subjects.map(s => <Option key={s.id} value={s.id}>{localizedName(s)}</Option>)}
                 </Select>
               </Form.Item>
             </Col>
@@ -348,12 +368,24 @@ export default function Groups() {
               )}
             </Col>
           </Row>
-          <Form.Item name="days_of_week" label={tr("ui.groups.dars_kunlari")}>
+          <Form.Item name="days_of_week" label={tr("ui.groups.dars_kunlari")}
+            rules={[{ required: true, type: 'array', min: 1, message: tr("ui.groups.kamida_bir_kun") }]}>
             <Checkbox.Group options={daysOfWeek} />
           </Form.Item>
           <Row gutter={14}>
             <Col span={12}><Form.Item name="start_time" label={tr("ui.groups.boshlanish_vaqti")}><TimePicker format="HH:mm" style={{ width: '100%' }} /></Form.Item></Col>
-            <Col span={12}><Form.Item name="end_time" label={tr("ui.groups.tugash_vaqti")}><TimePicker format="HH:mm" style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={12}>
+              <Form.Item name="end_time" label={tr("ui.groups.tugash_vaqti")} dependencies={['start_time']}
+                rules={[({ getFieldValue }) => ({
+                  validator(_, end) {
+                    const start = getFieldValue('start_time');
+                    if (!start || !end || end.isAfter(start)) return Promise.resolve();
+                    return Promise.reject(new Error(tr("ui.groups.tugash_vaqti_keyin")));
+                  },
+                })]}>
+                <TimePicker format="HH:mm" style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
           </Row>
           <Form.Item name="dates" label={tr("ui.groups.boshlanish_va_tugash_sanasi")}>
             <RangePicker style={{ width: '100%' }} />
@@ -405,8 +437,8 @@ export default function Groups() {
       <Modal title={tr("ui.groups.iga_oquvchi_qoshish", { v0: selectedGroup?.name, v1: T.item.toLowerCase() })}
         open={isStudentsModalVisible} onCancel={() => setIsStudentsModalVisible(false)}
         footer={null} width={720}>
-        <Card title={tr("ui.common.oquvchi_qoshish")} size="small" style={{ marginBottom: 14, borderRadius: 10, background: '#f8faff' }}>
-          <Form form={studentForm} layout="inline" onFinish={handleAddStudentToGroup}>
+        <Card title={tr("ui.common.oquvchi_qoshish")} size="small" style={{ marginBottom: 14, borderRadius: 10, background: 'var(--pn-surface-2)' }}>
+          <Form form={studentForm} layout="inline" onFinish={handleAddStudentToGroup} onKeyDown={blockEnterSubmit}>
             <Form.Item name="student_id" rules={[{ required: true }]} style={{ flex: 1 }}>
               <Select showSearch placeholder={tr("ui.groups.oquvchi_tanlang")} optionFilterProp="children"
                 filterOption={(inp, opt) => opt.children.toLowerCase().includes(inp.toLowerCase())}>

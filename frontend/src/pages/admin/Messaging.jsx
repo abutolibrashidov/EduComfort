@@ -73,7 +73,7 @@ export default function Messaging() {
       setConversations(response.data);
     } catch (error) {
       console.error("Failed to fetch conversations:", error);
-      antMessage.error("Failed to load conversations");
+      antMessage.error(t("ui.messaging.suhbatlar_yuklanmadi"));
     } finally {
       setLoading(false);
     }
@@ -88,18 +88,15 @@ export default function Messaging() {
       setTimeout(scrollToBottom, 100);
     } catch (error) {
       console.error("Failed to fetch messages:", error);
-      antMessage.error("Failed to load messages");
+      antMessage.error(t("ui.messaging.xabarlar_yuklanmadi"));
     }
   };
 
   const fetchUsers = async () => {
     try {
-      // Fetch all users except current user for private chat
-      const response = await axiosClient.get("/admin/users/?limit=1000");
-      const filteredUsers = response.data.filter(
-        (user) => user.id !== currentUser.id
-      );
-      setUsers(filteredUsers);
+      // People this role may message (admins: whole institution; parents/teachers: their own contacts)
+      const { data } = await axiosClient.get("/messaging/contacts");
+      setUsers(data.filter((user) => user.id !== currentUser.id));
     } catch (error) {
       console.error("Failed to fetch users:", error);
     }
@@ -142,7 +139,7 @@ export default function Messaging() {
           console.error("Failed to start auto-chat:", error);
           // If it fails (e.g. self-chat), handle gracefully
           if (error.response?.status !== 400) {
-            antMessage.error("Could not start chat");
+            antMessage.error(t("ui.messaging.chat_ochilmadi"));
           }
         }
       };
@@ -191,7 +188,7 @@ export default function Messaging() {
       fetchConversations();
     } catch (error) {
       console.error("Failed to send message:", error);
-      antMessage.error("Failed to send message");
+      antMessage.error(t("ui.messaging.yuborilmadi"));
     } finally {
       setSending(false);
     }
@@ -199,7 +196,7 @@ export default function Messaging() {
 
   const handleStartPrivateChat = async () => {
     if (!selectedUserId) {
-      antMessage.warning("Please select a user");
+      antMessage.warning(t("ui.messaging.foydalanuvchi_tanlang"));
       return;
     }
 
@@ -222,10 +219,10 @@ export default function Messaging() {
         }
       }, 500);
 
-      antMessage.success("Chat started!");
+      antMessage.success(t("ui.messaging.chat_boshlandi"));
     } catch (error) {
       console.error("Failed to start chat:", error);
-      antMessage.error("Failed to start chat");
+      antMessage.error(t("ui.messaging.chat_boshlanmadi"));
     }
   };
 
@@ -258,7 +255,7 @@ export default function Messaging() {
   return (
     <div className="messaging-container" style={{
       padding: isMobile ? 0 : 24,
-      background: "#F5F6FA",
+      background: "transparent",
       // On mobile, take full height minus header and bottom nav
       height: isMobile ? 'calc(100vh - 120px)' : 'auto',
       display: isMobile ? 'flex' : 'block',
@@ -266,8 +263,8 @@ export default function Messaging() {
     }}>
       {!isMobile && (
         <MyPageHeader
-          title="Messages"
-          subTitle="Group chats and private conversations"
+          title={t("ui.messaging.sarlavha")}
+          subTitle={t("ui.messaging.tavsif")}
           extra={
             <Space>
               <Tag icon={<TeamOutlined />} color="purple">
@@ -284,7 +281,7 @@ export default function Messaging() {
                   fetchUsers();
                 }}
               >
-                New Chat
+                {t("ui.messaging.yangi_chat_tugma")}
               </Button>
             </Space>
           }
@@ -299,7 +296,7 @@ export default function Messaging() {
               title={
                 <Space style={{ width: "100%", justifyContent: "space-between" }}>
                   <span>
-                    <MessageOutlined /> Conversations
+                    <MessageOutlined /> {t("ui.messaging.suhbatlar")}
                   </span>
                   <Badge
                     count={conversations.filter((c) => c.unread_count > 0).length}
@@ -329,7 +326,7 @@ export default function Messaging() {
                 }}
               >
                 <Input
-                  placeholder="Search conversations..."
+                  placeholder={t("ui.messaging.qidirish")}
                   prefix={<SearchOutlined />}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -358,7 +355,7 @@ export default function Messaging() {
                     <Spin />
                   </div>
                 ) : filteredConversations.length === 0 ? (
-                  <Empty description="No conversations" style={{ marginTop: 60 }} />
+                  <Empty description={t("ui.messaging.suhbat_yoq")} style={{ marginTop: 60 }} />
                 ) : (
                   <List
                     dataSource={filteredConversations}
@@ -370,7 +367,7 @@ export default function Messaging() {
                           padding: "12px 16px",
                           background:
                             selectedChat?.id === conv.id
-                              ? "#EEF0FF"
+                              ? "var(--pn-indigo-tint)"
                               : "transparent",
                           borderLeft:
                             selectedChat?.id === conv.id
@@ -399,13 +396,13 @@ export default function Messaging() {
                                   fontWeight: conv.unread_count > 0 ? 600 : 400,
                                 }}
                               >
-                                {conv.display_name || "Unknown"}
+                                {conv.display_name || t("ui.messaging.nomalum")}
                               </span>
                               <Tag
                                 color={getConversationColor(conv.type)}
                                 style={{ fontSize: 10 }}
                               >
-                                {conv.type === "group" ? "Group" : "Private"}
+                                {conv.type === "group" ? t("ui.messaging.guruh") : t("ui.messaging.shaxsiy")}
                               </Tag>
                               {conv.type === "group" && (
                                 <Tag style={{ fontSize: 10 }}>
@@ -428,7 +425,7 @@ export default function Messaging() {
                                     {conv.last_message_sender}:{" "}
                                   </span>
                                 )}
-                                {conv.last_message || "No messages yet"}
+                                {conv.last_message || t("ui.messaging.xabar_yoq")}
                               </Text>
                               <div
                                 style={{
@@ -474,7 +471,7 @@ export default function Messaging() {
                     />
                     <div>
                       <div style={{ fontWeight: 600 }}>
-                        {selectedChat.display_name || "Unknown"}
+                        {selectedChat.display_name || t("ui.messaging.nomalum")}
                       </div>
                       <Space size={4}>
                         <Tag color={getConversationColor(selectedChat.type)} style={{ fontSize: 10 }}>
@@ -487,7 +484,7 @@ export default function Messaging() {
                     </div>
                   </Space>
                 ) : (
-                  <span>Select a conversation</span>
+                  <span>{t("ui.messaging.suhbat_tanlang")}</span>
                 )
               }
               styles={{
@@ -508,12 +505,12 @@ export default function Messaging() {
                       flex: 1,
                       overflowY: "auto",
                       padding: "16px",
-                      background: "#fafafa",
+                      background: "var(--pn-surface-2)",
                     }}
                   >
                     {messages.length === 0 ? (
                       <Empty
-                        description="No messages yet"
+                        description={t("ui.messaging.xabar_yoq")}
                         style={{ marginTop: 100 }}
                       />
                     ) : (
@@ -535,8 +532,8 @@ export default function Messaging() {
                                 maxWidth: "70%",
                                 padding: "10px 14px",
                                 borderRadius: 12,
-                                background: isCurrentUser ? "#4F46E5" : "#fff",
-                                color: isCurrentUser ? "#fff" : "#000",
+                                background: isCurrentUser ? "var(--pn-indigo)" : "var(--pn-surface)",
+                                color: isCurrentUser ? "#fff" : "var(--pn-text)",
                                 boxShadow: "0 1px 2px rgba(0,0,0,0.1)",
                               }}
                             >
@@ -586,7 +583,7 @@ export default function Messaging() {
                   <Divider style={{ margin: 0 }} />
                   <div style={{
                     padding: isMobile ? '10px 12px' : '16px',
-                    background: "#fff",
+                    background: "var(--pn-surface)",
                     paddingBottom: isMobile ? 'calc(10px + env(safe-area-inset-bottom) + 70px)' : '16px',
                   }}>
                     <Space.Compact style={{ width: "100%" }}>
@@ -610,14 +607,14 @@ export default function Messaging() {
                         loading={sending}
                         disabled={!messageText.trim()}
                       >
-                        {!isMobile && 'Send'}
+                        {!isMobile && t("ui.messaging.yuborish")}
                       </Button>
                     </Space.Compact>
                   </div>
                 </>
               ) : (
                 <Empty
-                  description="Select a conversation to start messaging"
+                  description={t("ui.messaging.suhbat_tanlang_izoh")}
                   style={{ marginTop: 100 }}
                   image={
                     <MessageOutlined style={{ fontSize: 64, color: "#ccc" }} />
@@ -631,41 +628,40 @@ export default function Messaging() {
 
       {/* New Private Chat Modal */}
       <Modal
-        title="Start New Private Chat"
+        title={t("ui.messaging.yangi_chat")}
         open={newChatModal}
         onOk={handleStartPrivateChat}
         onCancel={() => {
           setNewChatModal(false);
           setSelectedUserId(null);
         }}
-        okText="Start Chat"
+        okText={t("ui.messaging.chatni_boshlash")}
       >
         <div style={{ marginTop: 16 }}>
-          <Text>Select a user to start chatting:</Text>
+          <Text>{t("ui.messaging.foydalanuvchi_tanlang_izoh")}</Text>
           <Select
             showSearch
             style={{ width: "100%", marginTop: 8 }}
-            placeholder="Search users..."
+            placeholder={t("ui.messaging.foydalanuvchi_qidirish")}
             optionFilterProp="children"
             value={selectedUserId}
             onChange={setSelectedUserId}
             filterOption={(input, option) =>
-              (option?.label ?? "").toLowerCase().includes(input.toLowerCase())
+              (option?.label ?? "").toLowerCase().includes(input.trim().toLowerCase())
             }
+            notFoundContent={t("pub.chat.noMatches")}
           >
             {users.map((user) => (
               <Option
                 key={user.id}
                 value={user.id}
-                label={`${user.first_name} ${user.last_name}`}
+                label={[user.name, user.role, ...(user.groups || [])].join(" ")}
               >
                 <Space>
                   <Avatar size="small">
-                    {user.first_name?.charAt(0).toUpperCase()}
+                    {user.name?.charAt(0).toUpperCase()}
                   </Avatar>
-                  <span>
-                    {user.first_name} {user.last_name}
-                  </span>
+                  <span>{user.name}</span>
                   <Tag size="small">{user.role}</Tag>
                 </Space>
               </Option>

@@ -282,7 +282,7 @@ function App() {
               <Route path="subscriptions" element={<PlatformSubscriptions />} />
               <Route path="messaging" element={<PlatformMessaging />} />
               <Route path="audit-log" element={<AuditLog />} />
-              <Route path="*" element={<Navigate to="/login" replace />} />
+              <Route path="*" element={<NotFound inPanel />} />
             </Route>
           </Route>
 
@@ -317,7 +317,7 @@ function App() {
                 <Route path="settings/institution" element={<InstitutionSettings />} />
                 <Route path="settings/billing" element={<BillingSettings />} />
               </Route>
-              <Route path="*" element={<Navigate to="/login" replace />} />
+              <Route path="*" element={<NotFound inPanel />} />
             </Route>
           </Route>
 
@@ -328,7 +328,7 @@ function App() {
               <Route path="dashboard" element={<FamilyDashboard />} />
               <Route path="messages" element={<Messaging />} />
               <Route path="profile" element={<AdminProfile />} />
-              <Route path="*" element={<Navigate to="/login" replace />} />
+              <Route path="*" element={<NotFound inPanel />} />
             </Route>
           </Route>
 
@@ -355,7 +355,7 @@ function App() {
               <Route path="books/:bookId/read" element={<BookReader />} />
               <Route path="games" element={<GamesHub />} />
               <Route path="games/word-match/:levelId" element={<WordMatchGame />} />
-              <Route path="*" element={<Navigate to="/login" replace />} />
+              <Route path="*" element={<NotFound inPanel />} />
             </Route>
           </Route>
 
@@ -389,7 +389,7 @@ function App() {
               <Route path="leaderboards" element={<TeacherLeaderboards />} />
               <Route path="profile" element={<TeacherProfile />} />
               <Route path="marketplace" element={<Marketplace />} />
-              <Route path="*" element={<Navigate to="/login" replace />} />
+              <Route path="*" element={<NotFound inPanel />} />
             </Route>
           </Route>
 
@@ -402,7 +402,7 @@ function App() {
               <Route path="messages" element={<StaffMessaging />} />
               <Route path="profile" element={<StaffProfile />} />
               <Route path="payments" element={<StaffPayments />} />
-              <Route path="*" element={<Navigate to="/login" replace />} />
+              <Route path="*" element={<NotFound inPanel />} />
             </Route>
           </Route>
 

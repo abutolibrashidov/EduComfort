@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Table } from 'antd';
+import { Button, Table, Tooltip } from 'antd';
 import {
   Award, BookOpen, CalendarClock, CheckCircle2, Download, FileText, Megaphone, NotebookPen,
   MessagesSquare, Sparkles, Trophy, Gamepad2,
@@ -190,12 +190,13 @@ const CenterStudentDashboard = ({ school = false }) => {
                       <span className="dash-row__icon"><FileText size={18} aria-hidden="true" /></span>
                       <div className="dash-row__main">
                         <strong>{m.title}</strong>
-                        <span>{m.group_name} · {fmt(m.created_at, { day: 'numeric', month: 'short' })}</span>
+                        <span>{[m.group_name, fmt(m.created_at, { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}</span>
                       </div>
-                      <Button size="small" icon={<Download size={14} />} disabled={!m.file_path} target="_blank"
-                        href={m.file_path ? `${ASSET_BASE_URL}/${m.file_path.split('/').map(encodeURIComponent).join('/')}` : undefined}>
-                        {t('ui.common.yuklab_olish')}
-                      </Button>
+                      <Tooltip title={t('ui.common.yuklab_olish')}>
+                        <Button className="dash-row__action" shape="circle" icon={<Download size={15} />} disabled={!m.file_path} target="_blank"
+                          aria-label={t('ui.common.yuklab_olish')}
+                          href={m.file_path ? `${ASSET_BASE_URL}/${m.file_path.split('/').map(encodeURIComponent).join('/')}` : undefined} />
+                      </Tooltip>
                     </li>
                   ))}
                 </ul>
@@ -215,6 +216,7 @@ const CenterStudentDashboard = ({ school = false }) => {
                 rowKey="exam_title"
                 pagination={false}
                 size="small"
+                scroll={{ x: "max-content" }}
                 columns={[
                   { title: t('ui.common.imtihon'), dataIndex: 'exam_title', key: 'exam_title', render: (text) => <strong>{text}</strong> },
                   { title: t('ui.common.sana'), dataIndex: 'date', key: 'date' },

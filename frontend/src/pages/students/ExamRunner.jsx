@@ -494,7 +494,7 @@ const ExamRunner = () => {
     }
 
     return (
-        <div style={{ maxWidth: '900px', margin: '0 auto', padding: '24px' }}>
+        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
             <Affix offsetTop={20}>
                 <Card style={{ marginBottom: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

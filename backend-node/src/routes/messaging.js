@@ -122,7 +122,7 @@ async function listConversations(req) {
     } else {
       const other = await db("conversation_participants as p").leftJoin("users as u", "u.id", "p.user_id").where("p.conversation_id", conv.id).whereNot("p.user_id", me.id).first("u.first_name", "u.last_name", "u.avatar");
       if (!other) continue;
-      out.push({ ...base, display_name: other.first_name != null ? `${other.first_name} ${other.last_name}` : "Deleted User", display_avatar: other.avatar ?? null, group_id: null, participant_count: 2 });
+      out.push({ ...base, display_name: other.first_name != null ? name(other) : "Deleted User", display_avatar: other.avatar ?? null, group_id: null, participant_count: 2 });
     }
   }
   // Most recent activity first
@@ -130,6 +130,82 @@ async function listConversations(req) {
   return out;
 }
 router.get("/conversations", listConversations);
+
+/**
+ * People the user can start a private chat with, mapped to the groups/classes that connect them.
+ * - student: the teachers of their groups and of their school class
+ * - teacher: the students of their groups and of the classes they teach
+ * - parent: their children's teachers and the institution's admins
+ * - admin roles: everyone active in their institution
+ */
+async function contactLinks(user) {
+  const links = new Map();
+  const add = (id, label) => {
+    if (!id || id === user.id) return;
+    if (!links.has(id)) links.set(id, new Set());
+    if (label) links.get(id).add(label);
+  };
+  const activeGs = (b) => b.where("gs.is_active", true).orWhereNull("gs.is_active");
+
+  if (user.role === "student") {
+    const groups = await db("groups as g").join("group_students as gs", "gs.group_id", "g.id")
+      .where("gs.student_id", user.id).where(activeGs).select("g.teacher_id", "g.name");
+    groups.forEach((g) => add(g.teacher_id, g.name));
+    const classes = await db("school_classes as c").join("enrollments as e", "e.school_class_id", "c.id")
+      .where("e.student_id", user.id).where("e.status", "active").select("c.id", "c.name", "c.homeroom_teacher_id");
+    for (const c of classes) {
+      add(c.homeroom_teacher_id, c.name);
+      const teachers = await db("timetables").where("school_class_id", c.id).distinct("teacher_id");
+      teachers.forEach((t) => add(t.teacher_id, c.name));
+    }
+  } else if (isTeacher(user)) {
+    const rows = await db("groups as g").join("group_students as gs", "gs.group_id", "g.id")
+      .where("g.teacher_id", user.id).where(activeGs).select("gs.student_id", "g.name");
+    rows.forEach((r) => add(r.student_id, r.name));
+    const classNames = new Map();
+    (await db("school_classes").where("homeroom_teacher_id", user.id).select("id", "name")).forEach((c) => classNames.set(c.id, c.name));
+    (await db("school_classes as c").join("timetables as t", "t.school_class_id", "c.id").where("t.teacher_id", user.id).distinct("c.id", "c.name"))
+      .forEach((c) => classNames.set(c.id, c.name));
+    if (classNames.size) {
+      const enrolled = await db("enrollments").whereIn("school_class_id", [...classNames.keys()]).where("status", "active").select("student_id", "school_class_id");
+      enrolled.forEach((e) => add(e.student_id, classNames.get(e.school_class_id)));
+    }
+  } else if (user.role === "parent") {
+    const childIds = (await db("parent_students").where("parent_id", user.id).select("student_id")).map((r) => r.student_id);
+    if (childIds.length) {
+      const groups = await db("groups as g").join("group_students as gs", "gs.group_id", "g.id")
+        .whereIn("gs.student_id", childIds).where(activeGs).select("g.teacher_id", "g.name");
+      groups.forEach((g) => add(g.teacher_id, g.name));
+    }
+    if (user.institution_id) {
+      const staff = await db("users").where("institution_id", user.institution_id).where(where("users", { is_active: true })).select("id", "role", "is_super_admin");
+      staff.filter((u) => isAdminOrHigher(u)).forEach((u) => add(u.id, ""));
+    }
+  } else if (isAdminOrHigher(user) && user.institution_id) {
+    const everyone = await db("users").where("institution_id", user.institution_id).where(where("users", { is_active: true })).select("id");
+    everyone.forEach((u) => add(u.id, ""));
+  }
+  return links;
+}
+
+router.get("/contacts", async (req) => {
+  const links = await contactLinks(req.user);
+  if (!links.size) return [];
+  let q = db("users").whereIn("id", [...links.keys()]).where(where("users", { is_active: true }));
+  const search = String(req.query.q || "").trim();
+  if (search) {
+    const like = `%${search}%`;
+    q = q.where((b) => b.where("first_name", "like", like).orWhere("last_name", "like", like));
+  }
+  const users = await q.orderBy("first_name").orderBy("last_name").limit(200).select("id", "first_name", "last_name", "role", "avatar");
+  return users.map((u) => ({
+    id: u.id,
+    name: name(u) || `#${u.id}`,
+    role: u.role,
+    avatar: u.avatar ?? null,
+    groups: [...links.get(u.id)].filter(Boolean).sort(),
+  }));
+});
 
 /** Find or create the private conversation with another user of the same institution. */
 router.post("/conversations/private", async (req) => {

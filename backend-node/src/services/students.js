@@ -98,6 +98,41 @@ export async function studentGradebooks(studentId, groupIds) {
   });
 }
 
+const DAY_ABBR = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/**
+ * Next lessons from each group's weekly timetable (days_of_week + start_time), for the coming week.
+ * Days that already have a planned lesson for that group are skipped.
+ */
+function scheduledLessons(groups, plannedKeys, days = 7) {
+  const out = [];
+  const nowTime = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit", hour12: false });
+  for (let i = 0; i < days; i++) {
+    const d = new Date(Date.now() + i * 86_400_000);
+    // Calendar day in Uzbekistan, where the centers are
+    const date = d.toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" });
+    const dayName = DAY_ABBR[new Date(`${date}T12:00:00Z`).getUTCDay()];
+    for (const g of groups) {
+      if (!g.days_of_week || !g.start_time || !String(g.days_of_week).split(",").map((x) => x.trim()).includes(dayName)) continue;
+      if (plannedKeys.has(`${g.id}:${date}`)) continue;
+      const start = String(g.start_time).slice(0, 5);
+      // Today's lesson that has already started is not "upcoming"
+      if (i === 0 && start <= nowTime) continue;
+      out.push({
+        id: `g${g.id}-${date}`,
+        title: g.subject_name && g.subject_name !== "N/A" ? g.subject_name : g.name,
+        description: null,
+        lesson_date: `${date}T${start}:00`,
+        start_time: start,
+        end_time: g.end_time ? String(g.end_time).slice(0, 5) : null,
+        group_name: g.name || "",
+        teacher_name: g.teacher_name && g.teacher_name !== "N/A" ? g.teacher_name : "",
+      });
+    }
+  }
+  return out;
+}
+
 export async function studentDashboard(studentId) {
   const groupIds = await activeGroupIds(studentId);
   const groups = await groupInfos(groupIds);
@@ -160,14 +195,20 @@ export async function studentDashboard(studentId) {
     },
     enrolled_groups: groups.map(({ status, teacher_id, ...g }) => g),
     recent_payments: await studentPayments(studentId, 5),
-    upcoming_lessons: hydrateAll("lessons", lessons).map((l) => ({
-      id: l.id,
-      title: l.title,
-      description: l.description ?? null,
-      lesson_date: String(l.lesson_date),
-      group_name: l.group_name || "",
-      teacher_name: l.t_first != null ? `${l.t_first} ${l.t_last}` : "",
-    })),
+    upcoming_lessons: (() => {
+      const planned = hydrateAll("lessons", lessons).map((l) => ({
+        id: l.id,
+        title: l.title,
+        description: l.description ?? null,
+        lesson_date: String(l.lesson_date),
+        group_name: l.group_name || "",
+        teacher_name: l.t_first != null ? `${l.t_first} ${l.t_last || ""}`.trim() : "",
+      }));
+      const plannedKeys = new Set(hydrateAll("lessons", lessons).map((l) => `${l.group_id}:${String(l.lesson_date).slice(0, 10)}`));
+      return [...planned, ...scheduledLessons(groups, plannedKeys)]
+        .sort((a, b) => String(a.lesson_date).localeCompare(String(b.lesson_date)))
+        .slice(0, 5);
+    })(),
     recent_materials: materials.map((m) => ({
       id: m.id,
       title: m.title,

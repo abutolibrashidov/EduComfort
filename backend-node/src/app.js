@@ -6,7 +6,7 @@ import rateLimit from "express-rate-limit";
 import { settings, isProduction } from "./config.js";
 import { HttpError } from "./lib/errors.js";
 import { logger } from "./lib/logger.js";
-import { mediaRoot, mountName } from "./lib/storage.js";
+import { mediaRoot, mountName, s3Configured } from "./lib/storage.js";
 import routes from "./routes/index.js";
 
 // ───────────────────────── CORS (same rules as the FastAPI app) ─────────────────────────
@@ -42,8 +42,8 @@ export function createApp() {
   app.use(express.json({ limit: "25mb", verify: (req, _res, buf) => (req.rawBody = buf) }));
   app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 
-  // Uploaded files (in production nginx or S3 serves them)
-  if (!isProduction) app.use(`/${mountName}`, express.static(mediaRoot, { fallthrough: false, dotfiles: "deny" }));
+  // Uploaded files. With S3 the bucket serves them; otherwise this server does (e.g. a Railway volume at MEDIA_ROOT)
+  if (!isProduction || !s3Configured()) app.use(`/${mountName}`, express.static(mediaRoot, { fallthrough: false, dotfiles: "deny" }));
 
   app.get("/", (_req, res) =>
     res.json({ message: "EduComfort API", version: "2.0.0", runtime: "node", health: "/health" })

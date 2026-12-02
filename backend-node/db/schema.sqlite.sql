@@ -2256,3 +2256,12 @@ CREATE INDEX IF NOT EXISTS ix_teacher_reviews_review_type ON teacher_reviews (re
 CREATE INDEX IF NOT EXISTS idx_teacher_reviews_type ON teacher_reviews (review_type);
 
 CREATE INDEX IF NOT EXISTS ix_teacher_reviews_book_id ON teacher_reviews (book_id);
+
+
+CREATE TABLE IF NOT EXISTS teacher_subjects (
+	teacher_id INTEGER NOT NULL, 
+	subject_id INTEGER NOT NULL, 
+	PRIMARY KEY (teacher_id, subject_id), 
+	FOREIGN KEY(teacher_id) REFERENCES users (id) ON DELETE CASCADE, 
+	FOREIGN KEY(subject_id) REFERENCES subjects (id) ON DELETE CASCADE
+);

@@ -22,9 +22,18 @@ export const ACCENT_IDS = Object.keys(ACCENTS);
 const DEFAULT = { mode: 'light', accent: 'navy' };
 const listeners = new Set();
 
-const read = () => {
+// Each signed-in account keeps its own look: an admin's dark navy panel must not repaint a teacher's
+// or student's panel opened later in the same browser.
+const storageKey = () => {
     try {
-        const saved = JSON.parse(localStorage.getItem(KEY));
+        const user = JSON.parse(localStorage.getItem('sp_user') || 'null');
+        return user?.id ? `${KEY}:${user.id}` : KEY;
+    } catch { return KEY; }
+};
+
+const read = (key) => {
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
         return {
             mode: saved?.mode === 'dark' ? 'dark' : 'light',
             accent: ACCENTS[saved?.accent] ? saved.accent : DEFAULT.accent,
@@ -32,11 +41,23 @@ const read = () => {
     } catch { return DEFAULT; }
 };
 
-let current = typeof window !== 'undefined' ? read() : DEFAULT;
+let currentKey = null;
+let current = DEFAULT;
+
+// Re-reads when a different account signs in, so the snapshot always belongs to the current user
+const snapshot = () => {
+    if (typeof window === 'undefined') return DEFAULT;
+    const key = storageKey();
+    if (key !== currentKey) {
+        currentKey = key;
+        current = read(key);
+    }
+    return current;
+};
 
 const update = (patch) => {
-    current = { ...current, ...patch };
-    try { localStorage.setItem(KEY, JSON.stringify(current)); } catch { /* storage unavailable */ }
+    current = { ...snapshot(), ...patch };
+    try { localStorage.setItem(currentKey, JSON.stringify(current)); } catch { /* storage unavailable */ }
     listeners.forEach((l) => l());
 };
 
@@ -46,7 +67,7 @@ const subscribe = (cb) => {
 };
 
 export const usePanelAppearance = () => {
-    const value = useSyncExternalStore(subscribe, () => current, () => DEFAULT);
+    const value = useSyncExternalStore(subscribe, snapshot, () => DEFAULT);
     const setMode = useCallback((mode) => update({ mode }), []);
     const setAccent = useCallback((accent) => update({ accent }), []);
     return { ...value, colors: ACCENTS[value.accent], isDark: value.mode === 'dark', setMode, setAccent };

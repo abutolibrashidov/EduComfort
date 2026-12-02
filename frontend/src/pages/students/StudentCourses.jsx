@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { getStudentCourses } from "../../services/users.service";
 import PageHeader from "../../components/PageHeader";
 import { useTranslation } from 'react-i18next';
+import { formatDays, formatLevel, formatTimeRange } from "../../utils/format";
 
 const StudentCourses = () => {
   const { t } = useTranslation();
@@ -56,9 +57,9 @@ const StudentCourses = () => {
   };
 
   return (
-    <div style={{ padding: isMobile ? 8 : 24, background: "#F5F6FA" }}>
+    <div>
       <PageHeader
-        title="My Courses"
+        title={t("ui.studentCourses.sarlavha")}
         subTitle={`You are enrolled in ${courses.length} course(s)`}
         extra={
           <Button
@@ -66,7 +67,7 @@ const StudentCourses = () => {
             icon={<MessageOutlined />}
             onClick={() => navigate("/student/chat")}
           >
-            Group Chats
+            {t("ui.studentCourses.guruh_chatlari")}
           </Button>
         }
       />
@@ -74,7 +75,7 @@ const StudentCourses = () => {
       {courses.length === 0 ? (
         <Card>
           <Empty
-            description="You are not enrolled in any courses yet"
+            description={t("ui.studentCourses.kurs_yoq")}
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           />
         </Card>
@@ -92,7 +93,7 @@ const StudentCourses = () => {
                 }
                 extra={
                   <Tag color={getLevelColor(course.level)}>
-                    {course.level.replace("_", " ").toUpperCase()}
+                    {formatLevel(course.level)}
                   </Tag>
                 }
                 actions={[
@@ -111,8 +112,8 @@ const StudentCourses = () => {
                     {[
                       { icon: <BookOutlined />, label: t("ui.common.fan"), value: course.subject_name },
                       { icon: <UserOutlined />, label: t("ui.common.oqituvchi"), value: course.teacher_name },
-                      course.days_of_week && { icon: <CalendarOutlined />, label: t("ui.common.jadval"), value: course.days_of_week },
-                      course.start_time && { icon: <ClockCircleOutlined />, label: t("ui.studentCourses.vaqt"), value: `${course.start_time} - ${course.end_time}` },
+                      course.days_of_week && { icon: <CalendarOutlined />, label: t("ui.common.jadval"), value: formatDays(course.days_of_week) },
+                      course.start_time && { icon: <ClockCircleOutlined />, label: t("ui.studentCourses.vaqt"), value: formatTimeRange(course.start_time, course.end_time) },
                       { icon: <TeamOutlined />, label: t("ui.common.oquvchilar"), value: `${course.current_students} / ${course.max_students}` },
                     ].filter(Boolean).map((item, i) => (
                       <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13 }}>
@@ -132,19 +133,19 @@ const StudentCourses = () => {
                     </Descriptions.Item>
                     {course.days_of_week && (
                       <Descriptions.Item label={<span><CalendarOutlined /> Schedule</span>}>
-                        {course.days_of_week}
+                        {formatDays(course.days_of_week)}
                       </Descriptions.Item>
                     )}
                     {course.start_time && (
                       <Descriptions.Item label={<span><ClockCircleOutlined /> Time</span>}>
-                        {course.start_time} - {course.end_time}
+                        {formatTimeRange(course.start_time, course.end_time)}
                       </Descriptions.Item>
                     )}
                     <Descriptions.Item label={<span><TeamOutlined /> Students</span>}>
                       {course.current_students} / {course.max_students}
                     </Descriptions.Item>
                     {course.start_date && (
-                      <Descriptions.Item label="Duration">
+                      <Descriptions.Item label={t("ui.studentCourses.davomiylik")}>
                         {new Date(course.start_date).toLocaleDateString()} -{" "}
                         {new Date(course.end_date).toLocaleDateString()}
                       </Descriptions.Item>

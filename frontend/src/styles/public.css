@@ -462,10 +462,40 @@
 }
 .ui-field__toggle:hover { color: var(--text); background: var(--bg-muted); }
 
-.ui-field--select .ui-field__input { cursor: pointer; padding-right: 40px; }
+.ui-field--select { position: relative; }
+.ui-field--select .ui-field__input { cursor: pointer; padding-right: 40px; text-align: left; }
 .ui-field--select.is-empty .ui-field__input { color: var(--text-muted); }
-.ui-field--select .ui-field__input option { color: var(--gray-900); background: #fff; }
-.ui-field__chevron { position: absolute; right: 14px; color: var(--text-muted); pointer-events: none; }
+.ui-select__value { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-field__chevron {
+  position: absolute; right: 14px; color: var(--text-muted); pointer-events: none;
+  transition: transform var(--dur) var(--ease-out), color var(--dur-fast);
+}
+.ui-field__chevron.is-open { transform: rotate(180deg); color: var(--brand-500); }
+/* Field = 52px box + 22px message row; the menu sits 8px off the box either way. */
+.ui-select__menu {
+  position: absolute; left: 0; right: 0; z-index: 70;
+  max-height: 264px; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0; padding: 6px; list-style: none;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  scrollbar-width: thin;
+}
+.ui-select__menu.is-down { top: 60px; transform-origin: top center; }
+.ui-select__menu.is-up { bottom: 82px; transform-origin: bottom center; }
+.ui-select__opt {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 12px;
+  border-radius: 10px;
+  font-size: 0.9375rem; font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+.ui-select__opt span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-select__opt.is-active { background: var(--bg-muted); color: var(--text); }
+.ui-select__opt.is-selected { color: var(--brand-600); font-weight: 600; }
 
 .ui-field__msg { min-height: 22px; padding: 4px 2px 0; }
 .ui-field__error {
@@ -680,6 +710,14 @@
 }
 .site-nav__actions { display: flex; align-items: center; gap: 8px; }
 .site-nav__burger { display: inline-grid; }
+@media (max-width: 767px) {
+  .site-nav__inner { gap: 10px; }
+  .site-nav__actions { gap: 6px; }
+  .site-nav__lang .ui-lang__btn { gap: 6px; padding: 0 10px; }
+}
+@media (max-width: 379px) {
+  .site-nav__lang .ui-lang__chev { display: none; }
+}
 
 @media (min-width: 1024px) {
   .site-nav__links { display: flex; }

@@ -7,7 +7,7 @@ const { Title, Paragraph } = Typography;
 const Achievements = () => {
     const { t } = useTranslation();
     return (
-        <div style={{ padding: '24px' }}>
+        <div>
             <Card>
                 <Title level={2}>{t('achievements_title')}</Title>
                 <Paragraph>{t('pub.common.soonToast')}</Paragraph>

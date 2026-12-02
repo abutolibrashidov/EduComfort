@@ -9,6 +9,7 @@ import {
 import EduBot from '../../../components/public/EduBot';
 import HowDemo from './HowDemo';
 import Reveal, { EASE, RevealGroup, fadeUp } from '../../../components/public/Reveal';
+import WithSoon from './Soon';
 
 const list = (t, key) => t(key, { returnObjects: true });
 
@@ -118,7 +119,7 @@ export const Features = () => {
                             <div className="hm-chat__notice"><Bell size={15} />{f('messages.notice')}</div>
                         </div>
                     </Tile>
-                    <Tile span={3} icon={Trophy} tone="amber" title={f('gamification.title')} body={f('gamification.body')}>
+                    <Tile span={3} icon={Trophy} tone="amber" title={f('gamification.title')} body={<WithSoon text={f('gamification.body')} />}>
                         <div className="hm-board">
                             {board.map((b, i) => (
                                 <div key={b.name} className="hm-board__row">
@@ -304,7 +305,7 @@ export const Panels = () => {
                                 <h3>{panel.title}</h3>
                                 <p>{panel.body}</p>
                                 <ul className="hm-panel__points">
-                                    {panel.points.map((p) => <li key={p}><CircleCheck size={18} aria-hidden="true" />{p}</li>)}
+                                    {panel.points.map((p) => <li key={p}><CircleCheck size={18} aria-hidden="true" /><span><WithSoon text={p} /></span></li>)}
                                 </ul>
                             </div>
                             <div aria-hidden="true"><PanelScreen index={active} panel={panel} /></div>
@@ -332,7 +333,7 @@ export const Solutions = () => {
                     <Reveal as="article" className="hm-sol hm-sol--center">
                         <span className="hm-sol__tag"><i><Building2 size={18} aria-hidden="true" /></i>{center.tag}</span>
                         <h3>{center.title}</h3>
-                        <ul className="hm-sol__list">{center.points.map((p) => <li key={p}><Check size={16} strokeWidth={2.6} aria-hidden="true" />{p}</li>)}</ul>
+                        <ul className="hm-sol__list">{center.points.map((p) => <li key={p}><Check size={16} strokeWidth={2.6} aria-hidden="true" /><span><WithSoon text={p} /></span></li>)}</ul>
                         <div className="hm-sol__visual" aria-hidden="true">
                             <div className="hm-groups">
                                 {center.groups.map((g, i) => <span key={g} className="hm-group"><i style={{ background: GROUP_COLORS[i % GROUP_COLORS.length] }} />{g}</span>)}
@@ -345,7 +346,7 @@ export const Solutions = () => {
                     <Reveal as="article" delay={0.08} className="hm-sol hm-sol--school">
                         <span className="hm-sol__tag"><i><School size={18} aria-hidden="true" /></i>{school.tag}</span>
                         <h3>{school.title}</h3>
-                        <ul className="hm-sol__list">{school.points.map((p) => <li key={p}><Check size={16} strokeWidth={2.6} aria-hidden="true" />{p}</li>)}</ul>
+                        <ul className="hm-sol__list">{school.points.map((p) => <li key={p}><Check size={16} strokeWidth={2.6} aria-hidden="true" /><span><WithSoon text={p} /></span></li>)}</ul>
                         <div className="hm-sol__visual" aria-hidden="true">
                             <div className="hm-classes">
                                 {CLASSES.map((c, i) => <span key={c} className={[1, 4, 9].includes(i) ? 'is-on' : ''}>{c}</span>)}

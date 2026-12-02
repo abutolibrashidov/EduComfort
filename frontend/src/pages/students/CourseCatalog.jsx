@@ -33,7 +33,7 @@ const CourseCatalog = () => {
     );
 
     return (
-        <div style={{ padding: '24px', background: '#f5f7fa', minHeight: '100vh' }}>
+        <div>
             <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
 
                 {/* Header */}

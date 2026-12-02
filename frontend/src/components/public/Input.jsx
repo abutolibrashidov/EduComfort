@@ -181,29 +181,120 @@ export const PasswordField = ({ showStrength = false, onVisibleChange, ...rest }
     );
 };
 
-/* Native <select> styled to match TextField (keeps mobile pickers + accessibility). */
-export const SelectField = ({ label, icon: Icon, options, placeholder, value, onChange, error, valid, shake, id: idProp, optionalLabel }) => {
+/*
+ * Custom listbox styled to match TextField. Arrow keys / Home / End move, Enter or Space picks,
+ * typing a letter jumps to the next match, Escape closes. Opens upward when there is no room below.
+ * `onChange` receives `{ target: { value } }` so it stays a drop-in for a native <select>.
+ */
+export const SelectField = ({ label, icon: Icon, options, placeholder, value, onChange, onBlur, error, valid, shake, id: idProp, optionalLabel }) => {
     const autoId = useId();
     const id = idProp || autoId;
+    const rootRef = useRef(null);
     const boxRef = useRef(null);
+    const btnRef = useRef(null);
+    const listRef = useRef(null);
     const [focused, setFocused] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [up, setUp] = useState(false);
+    const [active, setActive] = useState(-1);
     useShake(boxRef, error, shake);
+
+    const selected = options.indexOf(value);
+
+    const openList = () => {
+        const rect = boxRef.current?.getBoundingClientRect();
+        if (rect) {
+            const below = window.innerHeight - rect.bottom;
+            setUp(below < 280 && rect.top > below);
+        }
+        setActive(selected >= 0 ? selected : 0);
+        setOpen(true);
+    };
+    const closeList = () => {
+        setOpen(false);
+        btnRef.current?.focus();
+    };
+    const pick = (i) => {
+        if (options[i] !== value) onChange?.({ target: { value: options[i] } });
+        closeList();
+    };
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const onDown = (e) => {
+            if (rootRef.current?.contains(e.target)) return;
+            setOpen(false);
+            onBlur?.();
+        };
+        document.addEventListener('pointerdown', onDown);
+        return () => document.removeEventListener('pointerdown', onDown);
+    }, [open, onBlur]);
+
+    useEffect(() => {
+        if (open && active >= 0) listRef.current?.children[active]?.scrollIntoView({ block: 'nearest' });
+    }, [open, active]);
+
+    const onKeyDown = (e) => {
+        const last = options.length - 1;
+        if (!open) {
+            if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); openList(); }
+            return;
+        }
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => Math.min(i + 1, last)); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
+        else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
+        else if (e.key === 'End') { e.preventDefault(); setActive(last); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (active >= 0) pick(active); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeList(); }
+        else if (e.key === 'Tab') setOpen(false);
+        else if (e.key.length === 1) {
+            const ch = e.key.toLowerCase();
+            const hit = options.map((_, k) => (k + active + 1) % options.length)
+                .find((k) => String(options[k]).toLowerCase().startsWith(ch));
+            if (hit !== undefined) setActive(hit);
+        }
+    };
+
+    const y = up ? 6 : -6;
     return (
-        <div className={cx('ui-field', 'ui-field--select', 'is-floating', focused && 'is-focused', error && 'is-error',
-            valid && !error && 'is-valid', Icon && 'has-icon', !value && 'is-empty')}>
+        <div ref={rootRef} className={cx('ui-field', 'ui-field--select', 'is-floating', (focused || open) && 'is-focused',
+            error && 'is-error', valid && !error && 'is-valid', Icon && 'has-icon', !value && 'is-empty', open && 'is-open')}>
             <div ref={boxRef} className="ui-field__box">
                 {Icon && <Icon className="ui-field__icon" size={20} strokeWidth={1.75} aria-hidden="true" />}
-                <label htmlFor={id} className="ui-field__label">
+                <label id={`${id}-label`} htmlFor={id} className="ui-field__label">
                     {label}{optionalLabel && <span className="ui-field__opt"> · {optionalLabel}</span>}
                 </label>
-                <select id={id} className="ui-field__input" value={value} onChange={onChange}
-                    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-                    aria-invalid={!!error || undefined} aria-describedby={`${id}-msg`}>
-                    <option value="" disabled>{placeholder}</option>
-                    {options.map((o) => <option key={o} value={o}>{o}</option>)}
-                </select>
-                <ChevronDown className="ui-field__chevron" size={18} strokeWidth={1.75} aria-hidden="true" />
+                <button ref={btnRef} id={id} type="button" className="ui-field__input"
+                    role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`}
+                    aria-labelledby={`${id}-label ${id}`}
+                    aria-activedescendant={open && active >= 0 ? `${id}-opt-${active}` : undefined}
+                    aria-invalid={!!error || undefined} aria-describedby={`${id}-msg`}
+                    onClick={() => (open ? closeList() : openList())} onKeyDown={onKeyDown}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => { setFocused(false); if (!open) onBlur?.(); }}>
+                    <span className="ui-select__value">{value || placeholder}</span>
+                </button>
+                <ChevronDown className={cx('ui-field__chevron', open && 'is-open')} size={18} strokeWidth={1.75} aria-hidden="true" />
             </div>
+            <AnimatePresence>
+                {open && (
+                    <motion.ul ref={listRef} id={`${id}-list`} role="listbox" aria-labelledby={`${id}-label`}
+                        className={cx('ui-select__menu', up ? 'is-up' : 'is-down')}
+                        initial={{ opacity: 0, y, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y, scale: 0.98 }} transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}>
+                        {options.map((o, i) => (
+                            <li key={o} id={`${id}-opt-${i}`} role="option" aria-selected={i === selected}
+                                className={cx('ui-select__opt', i === active && 'is-active', i === selected && 'is-selected')}
+                                onPointerMove={() => setActive(i)}
+                                onPointerDown={(e) => e.preventDefault()}
+                                onClick={() => pick(i)}>
+                                <span>{o}</span>
+                                {i === selected && <Check size={16} strokeWidth={2.25} aria-hidden="true" />}
+                            </li>
+                        ))}
+                    </motion.ul>
+                )}
+            </AnimatePresence>
             <FieldMessage id={`${id}-msg`} error={error} />
         </div>
     );

@@ -11,6 +11,7 @@ import { enPub } from "./locales/public/en";
 import { uzUi } from "./locales/ui/uz";
 import { uzCyrlUi } from "./locales/ui/uzCyrl";
 import { ruUi } from "./locales/ui/ru";
+import { enUi } from "./locales/ui/en";
 import { classicize } from "./locales/uzLatn";
 
 // Every language switcher in the app reads this list.
@@ -34,7 +35,7 @@ export const intlLocale = (code) => findLanguage(code).intl;
 
 const resources = {
     en: {
-        translation: { ...en, pub: enPub }
+        translation: { ...en, ...enUi, pub: enPub }
     },
     uz: {
         translation: { ...uz, ...uzUi, pub: uzPub }
@@ -60,7 +61,7 @@ i18n
         resources,
         lng: readStored() || "uz-Latn", // Load from localStorage or default to classic Latin Uzbek
         // A key missing in Cyrillic falls back to Latin Uzbek, then English.
-        // Page strings (ui.*) have no English yet, so English shows them in Uzbek.
+        // Page strings (ui.*) without an English version yet show in Uzbek.
         fallbackLng: { "uz-Cyrl": ["uz", "en"], en: ["uz-Latn"], default: ["en", "uz-Latn"] },
         supportedLngs: LANGUAGES.map((l) => l.code),
         interpolation: {

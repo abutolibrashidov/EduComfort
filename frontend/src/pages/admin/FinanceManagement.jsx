@@ -176,7 +176,7 @@ const FinanceManagement = () => {
                     </Card>
                 </Col>
                 <Col xs={24} md={8}>
-                    <Card style={{ borderRadius: 12, textAlign: 'center', background: '#f0f9ff' }}>
+                    <Card style={{ borderRadius: 12, textAlign: 'center', background: 'var(--pn-indigo-tint)' }}>
                         <Statistic
                             title={t('finance.net_profit')}
                             value={stats.profit}

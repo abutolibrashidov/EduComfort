@@ -372,6 +372,7 @@ export const uzCyrlPub = {
         expand: "Менюни кенгайтириш",
         collapse: "Менюни йиғиш",
         exitView: "Кўриш режимидан чиқиш",
+        viewingAs: "Сиз {{name}} сифатида кўрмоқдасиз", backToAdmin: "Админ панелга қайтиш",
         logoutTitle: "Ҳисобдан чиқасизми?",
         logoutText: "Ростдан ҳам ҳисобингиздан чиқмоқчимисиз?",
         logoutOk: "Ҳа, чиқиш",

@@ -13,7 +13,7 @@ import { HttpError } from "./errors.js";
 export const mediaRoot = path.resolve(process.cwd(), settings.MEDIA_ROOT);
 export const mountName = path.basename(mediaRoot);
 
-const s3Configured = () =>
+export const s3Configured = () =>
   Boolean(settings.AWS_ACCESS_KEY_ID && settings.AWS_SECRET_ACCESS_KEY && settings.AWS_S3_BUCKET_NAME);
 
 let s3 = null;

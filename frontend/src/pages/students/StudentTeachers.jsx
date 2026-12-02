@@ -88,7 +88,7 @@ const StudentTeachers = () => {
     };
 
     return (
-        <div style={{ padding: '24px' }}>
+        <div>
             <div style={{ marginBottom: 32 }}>
                 <Title level={2}>{tr("ui.studentTeachers.mening_oqituvchilarim")}</Title>
                 <Text type="secondary">{tr("ui.studentTeachers.oqituvchilaringizni_koring_va_ularning_dars")}</Text>

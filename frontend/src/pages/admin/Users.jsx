@@ -10,17 +10,19 @@ import {
 } from '@ant-design/icons';
 import { Rate, Descriptions, Drawer } from 'antd';
 import axiosClient from '../../api/axiosClient';
+import { ROLE_HOME } from '../../api/auth';
+import { startImpersonation } from '../../api/session';
 import { AdminPage, B, roleTagStyle, Pill } from '../../components/AdminPage';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 const { Search } = Input;
 const { Option } = Select;
 const CODE_ROLES = ['student', 'teacher', 'school_teacher'];
+const TEACHER_ROLES = ['teacher', 'school_teacher'];
+const fullName = (u) => `${u?.first_name || ''} ${u?.last_name || ''}`.trim();
 
 export default function Users() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -41,6 +43,9 @@ export default function Users() {
   const [viewUser, setViewUser] = useState(null);
   // Phone + password shown once after creating a user or issuing a new password
   const [credentials, setCredentials] = useState(null);
+  // Subjects (for teachers) and groups (to link students to a teacher)
+  const [subjects, setSubjects] = useState([]);
+  const [groups, setGroups] = useState([]);
 
   const randomPassword = () => {
     const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -85,6 +90,31 @@ export default function Users() {
 
   useEffect(() => { fetchUsers(); }, [searchText, roleFilter, statusFilter]);
 
+  const fetchLookups = async () => {
+    try { const { data } = await axiosClient.get('/subjects/'); setSubjects(data); } catch { /* optional */ }
+    try { const { data } = await axiosClient.get('/admin/groups/'); setGroups(data); } catch { /* optional */ }
+  };
+  useEffect(() => { fetchLookups(); }, []);
+
+  const groupLabel = (g) => {
+    const subject = g.subject?.name || subjects.find((s) => s.id === g.subject_id)?.name;
+    const teacher = g.teacher ? fullName(g.teacher) : t("ui.users.oqituvchi_yoq");
+    return `${g.name}${subject && !g.name.includes(subject) ? ` · ${subject}` : ''} — ${teacher}`;
+  };
+
+  // Students linked to a teacher through the teacher's groups
+  // Subjects a teacher teaches: chosen ones, plus the subjects of groups they lead
+  const teacherSubjects = (teacher) => {
+    const byId = new Map((teacher?.subjects || []).map((s) => [s.id, s]));
+    (teacher?.teaching_groups || []).forEach((g) => { if (g.subject && !byId.has(g.subject.id)) byId.set(g.subject.id, g.subject); });
+    return [...byId.values()];
+  };
+
+  const studentsOfTeacher = (teacher) => {
+    const ids = new Set((teacher?.teaching_groups || []).map((g) => g.id));
+    return users.filter((u) => u.role === 'student' && u.student_groups?.some((g) => ids.has(g.id)));
+  };
+
   const handleSubmit = async (values) => {
     try {
       const payload = { ...values };
@@ -93,6 +123,9 @@ export default function Users() {
           payload[key] = null;
         }
       });
+
+      if (!TEACHER_ROLES.includes(payload.role)) delete payload.subject_ids;
+      if (payload.role !== 'student') delete payload.group_ids;
 
       if (modalMode === 'create') {
         const { data } = await axiosClient.post('/admin/users', payload);
@@ -105,6 +138,7 @@ export default function Users() {
       setIsModalVisible(false);
       form.resetFields();
       fetchUsers();
+      fetchLookups();
     } catch (e) {
       const err = e.response?.data?.detail;
       let errMsg = t("ui.common.xatolik");
@@ -132,15 +166,18 @@ export default function Users() {
     });
   };
 
-  // Navigate to the user's role-specific dashboard
-  const getDashboardPath = (role) => {
-    switch (role) {
-      case 'student': return '/student/dashboard';
-      case 'teacher': return '/teacher/dashboard';
-      case 'staff': return '/admin';
-      case 'admin': return '/admin';
-      case 'super_admin': return '/admin';
-      default: return '/admin';
+  // Open the user's own panel as them: the server issues their token (and logs it in the audit log),
+  // the admin's session is parked and comes back from the banner at the top of that panel.
+  const openAsUser = async (user) => {
+    try {
+      const { data } = await axiosClient.post(`/auth/impersonate/${user.id}`);
+      startImpersonation(data);
+      setViewUser(null);
+      // Full reload so every layout and cached profile is built for the impersonated user
+      window.location.assign(ROLE_HOME[data.user?.role || user.role] || '/');
+    } catch (e) {
+      const detail = e.response?.data?.detail;
+      message.error(typeof detail === 'string' ? detail : t("ui.common.xatolik"));
     }
   };
 
@@ -166,7 +203,7 @@ export default function Users() {
             {r.first_name?.[0]?.toUpperCase()}
           </Avatar>
           <div>
-            <div style={{ fontWeight: 600, fontSize: 14, color: '#0f172a' }}>
+            <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--pn-ink)' }}>
               {r.first_name} {r.last_name}
             </div>
             <div style={{ fontSize: 12, color: '#94a3b8' }}>{r.email}</div>
@@ -194,12 +231,22 @@ export default function Users() {
       title: t("ui.common.guruhlar"),
       key: 'groups',
       render: (_, r) => {
+        if (TEACHER_ROLES.includes(r.role)) {
+          if (!teacherSubjects(r).length) return <span style={{ color: '#cbd5e1' }}>—</span>;
+          return (
+            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+              {teacherSubjects(r).map((s) => <Pill key={s.id} bg="#ede9fe" color="#6d28d9">{s.name}</Pill>)}
+            </div>
+          );
+        }
         if (r.role !== 'student') return <span style={{ color: '#cbd5e1' }}>—</span>;
         if (!r.student_groups?.length) return <Pill bg="#f1f5f9" color="#64748b">{t("ui.users.guruh_yoq")}</Pill>;
         return (
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {r.student_groups.slice(0, 2).map(g => (
-              <Pill key={g.id} bg="#e0f2fe" color="#0369a1">{g.name}</Pill>
+              <Pill key={g.id} bg="#e0f2fe" color="#0369a1">
+                {g.name}{g.teacher ? ` · ${fullName(g.teacher)}` : ''}
+              </Pill>
             ))}
             {r.student_groups.length > 2 && (
               <Pill bg="#f1f5f9" color="#475569">+{r.student_groups.length - 2}</Pill>
@@ -212,6 +259,7 @@ export default function Users() {
       title: t("ui.common.holat"),
       dataIndex: 'is_active',
       key: 'status',
+      responsive: ['xl'],
       render: (v) => (
         <Pill bg={v ? '#d1fae5' : '#fee2e2'} color={v ? '#065f46' : '#991b1b'}>
           {v ? t("ui.common.faol") : t("ui.common.faol_emas")}
@@ -221,25 +269,27 @@ export default function Users() {
     {
       title: t("ui.common.amallar"),
       key: 'actions',
+      fixed: 'right',
+      width: 200,
       render: (_, r) => (
         <Space>
           {CODE_ROLES.includes(r.role) && r.role !== 'student' && (
-            <Button type="text" size="small" icon={<StarOutlined />}
+            <Button type="text" size="small" icon={<StarOutlined />} aria-label={t("ui.users.reyting_berish")}
               style={{ color: '#d97706' }}
               onClick={() => { setRatingTarget(r); setRatingValue(0); setRatingComment(''); setRatingModalVisible(true); }}
               title={t("ui.users.reyting_berish")}
             />
           )}
-          <Button type="text" size="small" icon={<EyeOutlined />}
+          <Button type="text" size="small" icon={<EyeOutlined />} aria-label={t("ui.users.dashboardni_korish")}
             style={{ color: '#0891b2' }}
             onClick={() => setViewUser(r)}
             title={t("ui.users.dashboardni_korish")}
           />
-          <Button type="text" size="small" icon={<KeyOutlined />}
+          <Button type="text" size="small" icon={<KeyOutlined />} aria-label={t("ui.users.yangi_parol_berish")}
             title={t("ui.users.yangi_parol_berish")}
             onClick={() => issuePassword(r)}
           />
-          <Button type="text" size="small" icon={<EditOutlined />}
+          <Button type="text" size="small" icon={<EditOutlined />} title={t("ui.common.tahrirlash")} aria-label={t("ui.common.tahrirlash")}
             style={{ color: B.primary }}
             onClick={() => {
               setModalMode('edit'); setSelectedUser(r);
@@ -251,12 +301,14 @@ export default function Users() {
                 role: r.role,
                 is_active: r.is_active,
                 parent_name: r.parent_name,
-                parent_phone_number: r.parent_phone_number
+                parent_phone_number: r.parent_phone_number,
+                subject_ids: (r.subjects || []).map((s) => s.id),
+                group_ids: (r.student_groups || []).map((g) => g.id),
               });
               setIsModalVisible(true);
             }}
           />
-          <Button type="text" size="small" icon={<DeleteOutlined />} danger
+          <Button type="text" size="small" icon={<DeleteOutlined />} danger title={t("ui.common.ochirish")} aria-label={t("ui.common.ochirish")}
             onClick={() => handleDelete(r)} disabled={r.is_super_admin}
           />
         </Space>
@@ -397,6 +449,23 @@ export default function Users() {
             </Col>
           </Row>
 
+          {TEACHER_ROLES.includes(selectedRole) && (
+            <Form.Item name="subject_ids" label={t("ui.users.dars_beradigan_fanlari")}
+              extra={subjects.length ? t("ui.users.fan_tanlang_eslatma") : t("ui.users.fan_yoq")}>
+              <Select mode="multiple" allowClear showSearch optionFilterProp="label"
+                placeholder={t("ui.common.fanni_tanlang")}
+                options={subjects.map((s) => ({ value: s.id, label: s.name }))} />
+            </Form.Item>
+          )}
+
+          {selectedRole === 'student' && (
+            <Form.Item name="group_ids" label={t("ui.users.guruhlari_oqituvchisi")} extra={t("ui.users.guruh_tanlang_eslatma")}>
+              <Select mode="multiple" allowClear showSearch optionFilterProp="label"
+                placeholder={t("ui.common.guruh")}
+                options={groups.map((g) => ({ value: g.id, label: groupLabel(g) }))} />
+            </Form.Item>
+          )}
+
           {selectedRole === 'student' && (
             <Row gutter={14} style={{ background: '#f8fafc', padding: '12px 12px 0', borderRadius: 8, marginBottom: 16, border: `1px solid ${B.border}` }}>
               <Col span={12}>
@@ -468,31 +537,10 @@ export default function Users() {
           viewUser && (
             <Button
               type="primary"
-              icon={<EyeOutlined />}
+              icon={<EyeOutlined />} aria-label={t("ui.users.dashboardni_korish")}
               block
               style={{ background: '#0891b2', borderColor: '#0891b2', height: 44, fontWeight: 600 }}
-              onClick={() => {
-                const path = getDashboardPath(viewUser.role);
-                if (viewUser.role === 'student') {
-                  sessionStorage.setItem('impersonatedStudentId', viewUser.id);
-                  sessionStorage.removeItem('impersonatedTeacherId');
-                  sessionStorage.removeItem('impersonatedStaffId');
-                } else if (viewUser.role === 'teacher') {
-                  sessionStorage.setItem('impersonatedTeacherId', viewUser.id);
-                  sessionStorage.removeItem('impersonatedStudentId');
-                  sessionStorage.removeItem('impersonatedStaffId');
-                } else if (viewUser.role === 'staff') {
-                  sessionStorage.setItem('impersonatedStaffId', viewUser.id);
-                  sessionStorage.removeItem('impersonatedStudentId');
-                  sessionStorage.removeItem('impersonatedTeacherId');
-                } else {
-                  sessionStorage.removeItem('impersonatedStudentId');
-                  sessionStorage.removeItem('impersonatedTeacherId');
-                  sessionStorage.removeItem('impersonatedStaffId');
-                }
-                setViewUser(null);
-                navigate(path);
-              }}
+              onClick={() => openAsUser(viewUser)}
             >
               {viewUser.first_name} {t("ui.users.dashboardiga_otish")}
             </Button>
@@ -521,6 +569,40 @@ export default function Users() {
                     <Pill key={g.id} bg="#e0f2fe" color="#0369a1">{g.name}</Pill>
                   ))}
                 </div>
+              </Descriptions.Item>
+            )}
+            {TEACHER_ROLES.includes(viewUser.role) && (
+              <Descriptions.Item label={t("ui.common.fan")}>
+                {teacherSubjects(viewUser).length ? (
+                  <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                    {teacherSubjects(viewUser).map((s) => <Pill key={s.id} bg="#ede9fe" color="#6d28d9">{s.name}</Pill>)}
+                  </div>
+                ) : '—'}
+              </Descriptions.Item>
+            )}
+            {TEACHER_ROLES.includes(viewUser.role) && viewUser.teaching_groups?.length > 0 && (
+              <Descriptions.Item label={t("ui.common.guruhlar")}>
+                <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                  {viewUser.teaching_groups.map((g) => (
+                    <Pill key={g.id} bg="#e0f2fe" color="#0369a1">{g.name} · {g.current_students || 0}</Pill>
+                  ))}
+                </div>
+              </Descriptions.Item>
+            )}
+            {TEACHER_ROLES.includes(viewUser.role) && (
+              <Descriptions.Item label={t("ui.users.oquvchilari")}>
+                {studentsOfTeacher(viewUser).length ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {studentsOfTeacher(viewUser).map((s) => (
+                      <span key={s.id}>{fullName(s)} <span style={{ color: '#94a3b8' }}>{s.phone_number}</span></span>
+                    ))}
+                  </div>
+                ) : <span style={{ color: '#94a3b8' }}>{t("ui.users.oquvchilari_yoq")}</span>}
+              </Descriptions.Item>
+            )}
+            {viewUser.role === 'student' && viewUser.student_groups?.some((g) => g.teacher) && (
+              <Descriptions.Item label={t("ui.users.oqituvchisi")}>
+                {[...new Set(viewUser.student_groups.filter((g) => g.teacher).map((g) => fullName(g.teacher)))].join(', ')}
               </Descriptions.Item>
             )}
             {viewUser.role === 'student' && viewUser.parent_name && (

@@ -1,5 +1,6 @@
 // Landing page (/) — English
 export const enHome = {
+    soon: "Coming soon",
     meta: {
         title: "EduComfort — one platform for schools and learning centers",
         description: "Accounts, groups and classes, schedules, attendance, exams, payments and messages in one platform for schools and learning centers.",
@@ -145,7 +146,7 @@ export const enHome = {
         },
         gamification: {
             title: "Ratings and achievements",
-            body: "Points, leaderboards, achievements and word games keep students motivated.",
+            body: "Points, leaderboards, achievements and word games [soon] keep students motivated.",
             board: [
                 { name: "Nodira", points: "1 240" },
                 { name: "Sherzod", points: "1 180" },
@@ -272,7 +273,7 @@ export const enHome = {
                 "Several branches from one panel",
                 "Student payments and teacher salaries",
                 "Online exams, including IELTS practice",
-                "Marketplace for courses",
+                "Marketplace for courses [soon]",
             ],
             groups: ["IELTS · B2", "English · A1", "Mathematics", "Physics", "Korean"],
             cta: "Register a center",
@@ -327,11 +328,11 @@ export const enHome = {
             all: "All features on every plan",
         },
         plans: {
-            small: { name: "Starter", desc: "Ideal for small learning centers that are just starting out", features: ["All features", "SMS notifications", "Gamification"] },
-            medium: { name: "Standard", desc: "Ideal for growing educational institutions", features: ["All features", "SMS notifications", "Gamification"] },
-            large: { name: "Professional", desc: "Extended capabilities for established learning centers", features: ["All features", "Unlimited teachers"] },
-            enterprise: { name: "Enterprise", desc: "A complete solution for large educational institutions", features: ["All features", "Priority support"] },
-            premium: { name: "Premium", desc: "A custom solution for very large institutions", features: ["All features", "Dedicated manager", "Custom setup"] },
+            small: { name: "Starter", desc: "Ideal for small learning centers that are just starting out", features: ["All features", "Unlimited teachers", "SMS notifications [soon]", "Gamification"] },
+            medium: { name: "Standard", desc: "Ideal for growing educational institutions", features: ["All features", "Unlimited teachers", "SMS notifications [soon]", "Gamification"] },
+            large: { name: "Professional", desc: "Extended capabilities for established learning centers", features: ["All features", "Unlimited teachers", "SMS notifications [soon]"] },
+            enterprise: { name: "Enterprise", desc: "A complete solution for large educational institutions", features: ["All features", "Unlimited teachers", "Priority support"] },
+            premium: { name: "Premium", desc: "A custom solution for very large institutions", features: ["All features", "Personal manager", "Custom setup"] },
         },
         included: {
             title: "Included in every plan",

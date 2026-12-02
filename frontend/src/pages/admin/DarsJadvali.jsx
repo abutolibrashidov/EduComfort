@@ -11,6 +11,7 @@ import axiosClient from '../../api/axiosClient';
 import { AdminPage, B } from '../../components/AdminPage';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
+import { formatTimeRange } from "../../utils/format";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -192,7 +193,7 @@ export default function DarsJadvali() {
                                                         <div>
                                                             <div style={{ fontSize: 13, color: '#888', marginBottom: 4 }}>
                                                                 <ClockCircleOutlined style={{ marginRight: 4 }} />
-                                                                {lesson.start_time.slice(0, 5)} - {lesson.end_time.slice(0, 5)}
+                                                                {formatTimeRange(lesson.start_time, lesson.end_time)}
                                                             </div>
                                                             <div style={{ fontWeight: 600, fontSize: 15, color: '#333' }}>
                                                                 {lesson.subject_name || tr("ui.darsJadvali.nomalum_fan")}

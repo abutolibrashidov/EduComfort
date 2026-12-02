@@ -378,7 +378,7 @@ const TeacherAttendance = () => {
       <motion.div variants={itemVariants}>
         <Card style={{ borderRadius: 16, boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }} styles={{ body: { padding: 24 } }}>
           {/* Filters */}
-          <div style={{ marginBottom: 24, padding: 16, background: '#f8fafc', borderRadius: 12 }}>
+          <div style={{ marginBottom: 24, padding: 16, background: 'var(--pn-surface-2)', border: '1px solid var(--pn-line)', borderRadius: 12 }}>
             <Row gutter={[16, 16]} align="middle">
               <Col xs={24} md={12}>
                 <Text type="secondary" style={{ display: 'block', marginBottom: 6 }}>{t('attendance.select_group')}</Text>

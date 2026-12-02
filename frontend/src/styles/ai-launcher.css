@@ -126,3 +126,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ail-fab, .ail-fab__ring, .ail-eye, .ail-hello__mark, .ail-typing i { animation: none !important; }
 }
+
+/* Dark panels: assistant replies on a dark bubble too */
+html[data-pn-mode="dark"] .ail-msg--assistant .ail-msg__bubble { background: #1A1F3A; color: #E4E6F5; border-color: rgba(255, 255, 255, .08); }

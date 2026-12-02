@@ -39,6 +39,7 @@ import ielts from "./ielts.js";
 import onlineCourses from "./onlineCourses.js";
 import { learningEngine, distractors } from "./learningEngine.js";
 import telegram from "./telegram.js";
+import ai from "./ai.js";
 
 const routes = Router();
 
@@ -80,6 +81,7 @@ routes.use("/chat", messaging);
 routes.use("/gamification", gamification);
 routes.use("/leaderboards", leaderboards);
 routes.use("/ai-billing", aiBilling);
+routes.use("/ai", ai);
 routes.use("/courses", courses);
 routes.use("/interactive-workbook/interactive-workbooks", interactiveWorkbook);
 routes.use("/books", books);

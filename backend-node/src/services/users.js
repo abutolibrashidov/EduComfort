@@ -88,6 +88,16 @@ const USER_READ_FIELDS = [
 ];
 
 /** UserRead for many users at once (branches and groups loaded in two queries). */
+/** GroupMini with the subject and teacher a student is linked to through the group. */
+function groupMini(g) {
+  return {
+    id: g.id, name: g.name, subject_id: g.subject_id, level: g.level, status: g.status,
+    current_students: g.current_students ?? 0,
+    subject: g.subject_id ? { id: g.subject_id, name: g.subject_name } : null,
+    teacher: g.teacher_id ? { id: g.teacher_id, first_name: g.teacher_first_name ?? null, last_name: g.teacher_last_name ?? null } : null,
+  };
+}
+
 export async function userReadMany(users) {
   if (!users.length) return [];
   const branchIds = [...new Set(users.map((u) => u.branch_id).filter(Boolean))];
@@ -100,11 +110,41 @@ export async function userReadMany(users) {
     const rows = await db("group_students as gs")
       .join("groups as g", "g.id", "gs.group_id")
       .whereIn("gs.student_id", ids.slice(i, i + 500))
-      .select("gs.student_id", "g.id", "g.name", "g.subject_id", "g.level", "g.status");
+      .leftJoin("subjects as s", "s.id", "g.subject_id")
+      .leftJoin("users as t", "t.id", "g.teacher_id")
+      .select("gs.student_id", "g.id", "g.name", "g.subject_id", "g.level", "g.status", "g.current_students",
+        "g.teacher_id", "s.name as subject_name", "t.first_name as teacher_first_name", "t.last_name as teacher_last_name");
     for (const g of hydrateAll("groups", rows)) {
       const list = groupsByStudent.get(g.student_id) || [];
-      list.push({ id: g.id, name: g.name, subject_id: g.subject_id, level: g.level, status: g.status });
+      list.push(groupMini(g));
       groupsByStudent.set(g.student_id, list);
+    }
+  }
+
+  // Teachers: the subjects they teach and the groups they lead
+  const subjectsByTeacher = new Map();
+  const groupsByTeacher = new Map();
+  for (let i = 0; i < ids.length; i += 500) {
+    const chunk = ids.slice(i, i + 500);
+    const subjectRows = await db("teacher_subjects as ts")
+      .join("subjects as s", "s.id", "ts.subject_id")
+      .whereIn("ts.teacher_id", chunk)
+      .orderBy("s.name")
+      .select("ts.teacher_id", "s.id", "s.name");
+    for (const r of subjectRows) {
+      const list = subjectsByTeacher.get(r.teacher_id) || [];
+      list.push({ id: r.id, name: r.name });
+      subjectsByTeacher.set(r.teacher_id, list);
+    }
+    const groupRows = await db("groups as g")
+      .leftJoin("subjects as s", "s.id", "g.subject_id")
+      .whereIn("g.teacher_id", chunk)
+      .orderBy("g.name")
+      .select("g.id", "g.name", "g.subject_id", "g.level", "g.status", "g.current_students", "g.teacher_id", "s.name as subject_name");
+    for (const g of hydrateAll("groups", groupRows)) {
+      const list = groupsByTeacher.get(g.teacher_id) || [];
+      list.push(groupMini(g));
+      groupsByTeacher.set(g.teacher_id, list);
     }
   }
 
@@ -115,6 +155,8 @@ export async function userReadMany(users) {
     out.is_super_admin = Boolean(u.is_super_admin);
     out.branch = u.branch_id ? branchById.get(u.branch_id) || null : null;
     out.student_groups = groupsByStudent.get(u.id) || [];
+    out.subjects = subjectsByTeacher.get(u.id) || [];
+    out.teaching_groups = groupsByTeacher.get(u.id) || [];
     return out;
   });
 }

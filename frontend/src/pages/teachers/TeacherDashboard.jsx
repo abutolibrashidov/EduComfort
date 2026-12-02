@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import axiosClient from "../../api/axiosClient";
 import { getCurrentUser } from "../../api/auth";
 import { DashCard, DashColumns, DashEmpty, DashHero, DashSkeleton, QuickActions, StatGrid, useDateFormat } from "../../components/panel/Dash";
+import { formatTime } from "../../utils/format";
 
 const greetingKey = () => {
   const hour = new Date().getHours();
@@ -64,7 +65,7 @@ const TeacherDashboard = () => {
         sub={t("teacher.welcome_message", { lessons: todays_lessons.length, exams: kpis.upcoming_exams || 0 })}
         facts={[
           { label: t("teacher.current_time"), value: dayjs().format("HH:mm") },
-          { label: t("teacher.next_class"), value: todays_lessons[0]?.time || t("teacher.done") },
+          { label: t("teacher.next_class"), value: (todays_lessons[0]?.time && todays_lessons[0].time !== "TBD" ? formatTime(todays_lessons[0].time) : todays_lessons[0]?.time) || t("teacher.done") },
         ]}
         actions={<>
           <Button type="primary" icon={<Sparkles size={16} />} onClick={() => navigate("/teacher/ai")}>{t("pub.panel.ai.generator")}</Button>
@@ -75,7 +76,7 @@ const TeacherDashboard = () => {
       <StatGrid items={[
         { label: t("teacher.total_students"), value: kpis.total_students ?? 0, note: t("teacher.across_all_groups"), icon: UserRound, to: "/teacher/groups" },
         { label: t("teacher.active_groups"), value: kpis.total_groups ?? 0, note: t("teacher.currently_enrolled"), icon: UsersRound, to: "/teacher/groups" },
-        { label: t("teacher.completion_rate"), value: `${progress_snapshot.average_completion ?? 0}%`, note: t("teacher.student_average"), icon: Trophy },
+        { label: t("teacher.completion_rate"), value: progress_snapshot.average_completion == null ? "—" : `${progress_snapshot.average_completion}%`, note: t("teacher.student_average"), icon: Trophy },
         { label: t("teacher.upcoming_lessons"), value: kpis.upcoming_lessons ?? 0, note: t("teacher.next_7_days"), icon: CalendarDays, to: "/teacher/planner" },
       ]} />
 
@@ -90,7 +91,7 @@ const TeacherDashboard = () => {
                   const isPast = isToday && lesson.time !== "TBD" && dayjs(`${today} ${lesson.time}`).isBefore(dayjs());
                   return (
                     <li key={index} className={`dash-row${isPast ? " is-past" : ""}`}>
-                      <span className="dash-row__lead">{lesson.time}</span>
+                      <span className="dash-row__lead">{lesson.time === "TBD" ? "—" : formatTime(lesson.time)}</span>
                       <div className="dash-row__main">
                         <strong>{lesson.group_name}</strong>
                         <span>{[lesson.subject, lesson.topic].filter(Boolean).join(" · ")}</span>

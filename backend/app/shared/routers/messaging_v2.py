@@ -212,6 +212,20 @@ def get_contacts(db: Session, current_user: User) -> dict:
             ):
                 add(student_id, class_ids[class_id])
 
+    elif _role_of(current_user) == "parent":
+        # A parent can write to their children's teachers and to the institution's admins
+        from app.core.models.parent_student import ParentStudent
+        child_ids = [sid for (sid,) in db.query(ParentStudent.student_id).filter(ParentStudent.parent_id == current_user.id)]
+        if child_ids:
+            for g in db.query(Group).join(GroupStudent, GroupStudent.group_id == Group.id).filter(
+                GroupStudent.student_id.in_(child_ids), GroupStudent.is_active
+            ):
+                add(g.teacher_id, g.name)
+        if current_user.institution_id:
+            for u in db.query(User).filter(User.institution_id == current_user.institution_id, User.is_active):
+                if is_admin_or_higher(u):
+                    add(u.id, "")
+
     elif is_admin_or_higher(current_user) and current_user.institution_id:
         for (user_id,) in db.query(User.id).filter(
             User.institution_id == current_user.institution_id, User.is_active
@@ -364,7 +378,7 @@ def get_conversations(
                 other_user = other_participant.user
                 
                 if other_user:
-                    display_name = f"{other_user.first_name} {other_user.last_name}"
+                    display_name = f"{other_user.first_name or ''} {other_user.last_name or ''}".strip() or f"#{other_user.id}"
                 else:
                     display_name = "Deleted User"
                 

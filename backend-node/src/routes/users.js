@@ -11,6 +11,15 @@ import { isPlatformOwner, isSuperAdmin, isAdminOrHigher, isStudent, canViewUser,
 import { generateAccessCode, formatAccessCode, CODE_ROLES } from "../services/accessCode.js";
 import { userRead, userReadMany, cascadeDeleteUser, normalizePhone, generateStudentToken, deletedPhone } from "../services/users.js";
 import { fullName } from "../lib/serialize.js";
+import { setTeacherSubjects, syncStudentGroups } from "../services/groups.js";
+
+const TEACHER_ROLES = [Role.TEACHER, Role.SCHOOL_TEACHER];
+
+/** Teachers: subjects they teach. Students: groups to enroll into (this links them to the group's teacher). */
+async function applyLinks(current, user, links) {
+  if (links.subject_ids && TEACHER_ROLES.includes(user.role)) await setTeacherSubjects(user, links.subject_ids);
+  if (links.group_ids && user.role === Role.STUDENT) await syncStudentGroups(current, user.id, links.group_ids);
+}
 
 const router = createRouter();
 
@@ -99,8 +108,23 @@ function parseUserBody(body, { create }) {
     else data.password = b.password;
   }
 
+  for (const field of ["subject_ids", "group_ids"]) {
+    if (b[field] === undefined || b[field] === null) continue;
+    const ids = Array.isArray(b[field]) ? b[field].map((v) => optInt(v)) : null;
+    if (!ids || ids.some((v) => v == null)) errors.push([field, "Input should be a valid list of integers", "list_type"]);
+    else data[field] = ids;
+  }
+
   if (errors.length) throw validationError(errors);
   return data;
+}
+
+/** Pull subject_ids / group_ids out of parsed body data (they are not users columns). */
+function takeLinks(data) {
+  const links = { subject_ids: data.subject_ids, group_ids: data.group_ids };
+  delete data.subject_ids;
+  delete data.group_ids;
+  return links;
 }
 
 async function activeUser(id) {
@@ -202,6 +226,7 @@ async function createUser(req) {
   const current = req.user;
   requireUserManager(current);
   const data = parseUserBody(req.body, { create: true });
+  const links = takeLinks(data);
   requireCanAssignRole(current, data.role);
   if (!isPlatformOwner(current) && !current.institution_id) throw forbidden("Access denied");
 
@@ -231,6 +256,7 @@ async function createUser(req) {
     user_type: "institution",
   });
   logger.info(`User ${user.id} (${user.role}) created by user_id=${current.id}`);
+  await applyLinks(current, user, links);
   return userRead(user);
 }
 router.post("/", requireUser, createUser);
@@ -257,9 +283,11 @@ router.put("/:userId", requireUser, async (req) => {
   const id = intParam(req.params.userId, "user_id");
   const user = await activeUser(id);
   const data = parseUserBody(req.body, { create: false });
+  const links = takeLinks(data);
 
   // Users may edit their own basic profile; anything else needs a user manager
-  const selfEdit = user.id === req.user.id && !("role" in data) && !("is_active" in data) && !("branch_id" in data);
+  const selfEdit = user.id === req.user.id && !("role" in data) && !("is_active" in data) && !("branch_id" in data)
+    && !links.subject_ids && !links.group_ids;
   if (!selfEdit) {
     requireUserManager(req.user);
     requireCanManage(req.user, user);
@@ -280,7 +308,9 @@ router.put("/:userId", requireUser, async (req) => {
   // A role change into or out of code sign-in issues the code it now needs
   if (data.role && CODE_ROLES.includes(data.role) && !user.access_code) data.access_code = await generateAccessCode();
 
-  return userRead(await updateById("users", id, data));
+  const updated = Object.keys(data).length ? await updateById("users", id, data) : user;
+  await applyLinks(req.user, updated, links);
+  return userRead(updated);
 });
 
 /** Soft-delete immediately (freeing phone/email), then hard-delete in the background. */

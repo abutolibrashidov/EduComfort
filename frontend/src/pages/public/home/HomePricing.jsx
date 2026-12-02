@@ -9,6 +9,7 @@ import {
 import { SUPPORT_EMAIL } from '../../../components/public/Footer';
 import { PLANS, PLAN_PERIODS, planSaving } from '../../../constants/pricing';
 import Reveal, { RevealGroup, fadeUp } from '../../../components/public/Reveal';
+import WithSoon from './Soon';
 
 const INCLUDED_ICONS = [UsersRound, CalendarDays, ClipboardCheck, GraduationCap, Wallet, MessagesSquare, Trophy, BookOpenCheck, Languages];
 const SLIDER_MAX = 1200;
@@ -89,7 +90,7 @@ const HomePricing = () => {
                                     {saving > 0 && <em>{t('pub.home.pricing.save', { n: saving })}</em>}
                                 </div>
                                 <p className="hm-plan__desc">{copy.desc}</p>
-                                <ul>{copy.features.map((f) => <li key={f}><Check size={16} strokeWidth={2.6} aria-hidden="true" />{f}</li>)}</ul>
+                                <ul>{copy.features.map((f) => <li key={f}><Check size={16} strokeWidth={2.6} aria-hidden="true" /><span><WithSoon text={f} /></span></li>)}</ul>
                                 {p.prices ? (
                                     <Link to={`/register-center?type=CENTER&plan=${p.id}&period=${months}`} className={`hm-btn ${isMatch ? 'hm-btn--primary' : 'hm-btn--outline-ink'}`}>
                                         {t('pub.home.pricing.cta')}

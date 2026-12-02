@@ -130,6 +130,9 @@ class User(Base):
     institution = relationship("Institution", foreign_keys="User.institution_id")
     branch = relationship("Branch", back_populates="users")
 
+    # 🔹 Subjects a teacher teaches (table defined in app.academic.models.subject)
+    subjects = relationship("Subject", secondary="teacher_subjects", lazy="selectin")
+
     # 🔹 Groups Relationship is defined via backref from Group.students
 
     # 🔹 Payments Relationship (COMMENTED OUT - uncomment when Payment model exists)

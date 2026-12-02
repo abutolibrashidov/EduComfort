@@ -1,5 +1,6 @@
 // Landing page (/) — Uzbek (Latin, 2026 alphabet)
 export const uzHome = {
+    soon: "Tez orada",
     meta: {
         title: "EduComfort — maktab va öquv markazlari uçun yagona platforma",
         description: "Hisoblar, guruh va sinflar, dars jadvali, davomat, imtihonlar, tölovlar va xabarlar — maktab va öquv markazlari uçun bitta platformada.",
@@ -145,7 +146,7 @@ export const uzHome = {
         },
         gamification: {
             title: "Reyting va yutuqlar",
-            body: "Ballar, reyting jadvali, yutuqlar va söz öyinlari öquvçilarni ruhlantiradi.",
+            body: "Ballar, reyting jadvali, yutuqlar va söz öyinlari [soon] öquvçilarni ruhlantiradi.",
             board: [
                 { name: "Nodira", points: "1 240" },
                 { name: "Şerzod", points: "1 180" },
@@ -272,7 +273,7 @@ export const uzHome = {
                 "Bir neça filial — bitta paneldan",
                 "Öquvçi tölovlari va öqituvçi maoşlari",
                 "Onlayn imtihonlar, jumladan IELTS maşqlari",
-                "Kurslar uçun marketplace",
+                "Kurslar uçun marketplace [soon]",
             ],
             groups: ["IELTS · B2", "Ingliz tili · A1", "Matematika", "Fizika", "Koreys tili"],
             cta: "Markazni röyxatdan ötkaziş",
@@ -327,10 +328,10 @@ export const uzHome = {
             all: "Har bir tarifda barça imkoniyatlar",
         },
         plans: {
-            small: { name: "Boşlanğiç", desc: "Endigina boşlayotgan kiçik ta'lim markazlari uçun ideal", features: ["Barça imkoniyatlar", "SMS xabarnomalar", "Gamifikatsiya"] },
-            medium: { name: "Standart", desc: "Ösib borayotgan ta'lim muassasalari uçun ideal", features: ["Barça imkoniyatlar", "SMS xabarnomalar", "Gamifikatsiya"] },
-            large: { name: "Professional", desc: "Rivojlangan ta'lim markazlari uçun kengaytirilgan imkoniyatlar", features: ["Barça imkoniyatlar", "Çeklanmagan öqituvçilar"] },
-            enterprise: { name: "Korporativ", desc: "Yirik ta'lim muassasalari uçun keng qamrovli yeçim", features: ["Barça imkoniyatlar", "Ustuvor qöllab-quvvatlaş"] },
+            small: { name: "Boşlanğiç", desc: "Endigina boşlayotgan kiçik ta'lim markazlari uçun ideal", features: ["Barça imkoniyatlar", "Çeklanmagan öqituvçilar", "SMS xabarnomalar [soon]", "Gamifikatsiya"] },
+            medium: { name: "Standart", desc: "Ösib borayotgan ta'lim muassasalari uçun ideal", features: ["Barça imkoniyatlar", "Çeklanmagan öqituvçilar", "SMS xabarnomalar [soon]", "Gamifikatsiya"] },
+            large: { name: "Professional", desc: "Rivojlangan ta'lim markazlari uçun kengaytirilgan imkoniyatlar", features: ["Barça imkoniyatlar", "Çeklanmagan öqituvçilar", "SMS xabarnomalar [soon]"] },
+            enterprise: { name: "Korporativ", desc: "Yirik ta'lim muassasalari uçun keng qamrovli yeçim", features: ["Barça imkoniyatlar", "Çeklanmagan öqituvçilar", "Ustuvor qöllab-quvvatlaş"] },
             premium: { name: "Premium", desc: "Juda katta ta'lim muassasalari uçun maxsus yeçim", features: ["Barça imkoniyatlar", "Şaxsiy menejer", "Maxsus sozlaşlar"] },
         },
         included: {

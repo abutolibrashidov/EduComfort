@@ -372,6 +372,7 @@ export const uzPub = {
         expand: "Menyuni kengaytiriş",
         collapse: "Menyuni yigiş",
         exitView: "Körish rejimidan çiqiş",
+        viewingAs: "Siz {{name}} sifatida körmoqdasiz", backToAdmin: "Admin panelga qaytiş",
         logoutTitle: "Hisobdan çiqasizmi?",
         logoutText: "Rostdan ham hisobingizdan çiqmoqçimisiz?",
         logoutOk: "Ha, çiqiş",

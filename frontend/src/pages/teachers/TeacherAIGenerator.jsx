@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { Button, Form, Input, InputNumber, Segmented, Select, message } from 'antd';
+import { Button, Form, Input, InputNumber, Modal, Segmented, Select, message } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Copy, Eye, EyeOff, Printer, Sparkles, Wand2 } from 'lucide-react';
+import { CheckCircle2, Copy, Eye, EyeOff, FileCheck2, Printer, Send, Sparkles, Wand2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
 import { aiErrorMessage } from '../../api/aiErrors';
+import { apiError, localizedName } from '../../utils/format';
+import { saveAsExam } from './aiToExam';
 import '../../styles/ai.css';
 
 const LANGS = [
@@ -31,6 +34,35 @@ export default function TeacherAIGenerator() {
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [showAnswers, setShowAnswers] = useState(true);
+    // "Save as exam" / "Send to group": publish = false keeps a draft, true publishes to the group
+    const [examDialog, setExamDialog] = useState(null);
+    const [examForm] = Form.useForm();
+    const [groups, setGroups] = useState([]);
+    const [subjects, setSubjects] = useState([]);
+    const [saving, setSaving] = useState(false);
+
+    const openExamDialog = async (publish) => {
+        setExamDialog({ publish });
+        examForm.resetFields();
+        try {
+            const [g, s] = await Promise.all([axiosClient.get('/teacher/groups'), axiosClient.get('/subjects/')]);
+            setGroups(g.data || []);
+            setSubjects(s.data || []);
+        } catch { /* the selects stay empty; saving reports the reason */ }
+    };
+
+    const submitExam = async ({ group_id, subject_id }) => {
+        setSaving(true);
+        try {
+            await saveAsExam(result, { subjectId: subject_id, groupId: group_id, publish: examDialog.publish });
+            message.success(examDialog.publish ? t('ui.ai.sentToGroup') : t('ui.ai.savedAsExam'));
+            setExamDialog(null);
+        } catch (err) {
+            message.error(apiError(err, t('ui.common.xatolik')));
+        } finally {
+            setSaving(false);
+        }
+    };
 
     const generate = async (values) => {
         setLoading(true);
@@ -131,6 +163,8 @@ export default function TeacherAIGenerator() {
                                     </Button>
                                     <Button icon={<Copy size={15} />} onClick={copy}>{t('ui.ai.copy')}</Button>
                                     <Button icon={<Printer size={15} />} onClick={() => window.print()}>{t('ui.ai.print')}</Button>
+                                    <Button icon={<FileCheck2 size={15} />} onClick={() => openExamDialog(false)}>{t('ui.ai.saveAsExam')}</Button>
+                                    <Button type="primary" icon={<Send size={15} />} onClick={() => openExamDialog(true)}>{t('ui.ai.sendToGroup')}</Button>
                                 </div>
                             </div>
                             <ol className="ai-items">
@@ -164,6 +198,36 @@ export default function TeacherAIGenerator() {
                     )}
                 </section>
             </div>
+
+            <Modal
+                open={!!examDialog}
+                title={examDialog?.publish ? t('ui.ai.sendToGroup') : t('ui.ai.saveAsExam')}
+                okText={examDialog?.publish ? t('ui.ai.sendToGroup') : t('ui.ai.saveAsExam')}
+                confirmLoading={saving}
+                onOk={() => examForm.submit()}
+                onCancel={() => setExamDialog(null)}
+                destroyOnHidden
+            >
+                <Form form={examForm} layout="vertical" onFinish={submitExam} style={{ paddingTop: 8 }}
+                    onValuesChange={(changed) => {
+                        // Picking a group fills in its subject
+                        const g = groups.find((x) => x.id === changed.group_id);
+                        if (g?.subject_id) examForm.setFieldValue('subject_id', g.subject_id);
+                    }}>
+                    <Form.Item name="group_id" label={t('ui.common.guruh')}
+                        rules={examDialog?.publish ? [{ required: true, message: t('ui.ai.chooseGroup') }] : []}>
+                        <Select allowClear placeholder={t('ui.ai.chooseGroup')}
+                            options={groups.map((g) => ({ value: g.id, label: g.name }))} />
+                    </Form.Item>
+                    <Form.Item name="subject_id" label={t('ui.common.fan')} rules={[{ required: true, message: t('ui.common.fanni_tanlang') }]}>
+                        <Select placeholder={t('ui.common.fanni_tanlang')}
+                            options={subjects.map((s) => ({ value: s.id, label: localizedName(s) }))} />
+                    </Form.Item>
+                    <p style={{ margin: 0, color: 'var(--pn-muted)' }}>
+                        {t('ui.ai.examNote', { n: result?.items?.length || 0 })} <Link to="/teacher/exams">{t('ui.ai.openExams')}</Link>
+                    </p>
+                </Form>
+            </Modal>
         </div>
     );
 }

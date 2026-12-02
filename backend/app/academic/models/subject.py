@@ -1,6 +1,15 @@
-from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, Table
 from sqlalchemy.orm import relationship
 from app.core.models.base import Base
+
+# Which subjects a teacher teaches (many-to-many)
+teacher_subjects = Table(
+    "teacher_subjects",
+    Base.metadata,
+    Column("teacher_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("subject_id", Integer, ForeignKey("subjects.id", ondelete="CASCADE"), primary_key=True),
+)
+
 
 class Subject(Base):
     __tablename__ = "subjects"

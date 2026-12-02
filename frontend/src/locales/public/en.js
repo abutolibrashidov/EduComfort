@@ -372,6 +372,7 @@ export const enPub = {
         expand: "Expand menu",
         collapse: "Collapse menu",
         exitView: "Exit view mode",
+        viewingAs: "You are viewing as {{name}}", backToAdmin: "Back to admin panel",
         logoutTitle: "Sign out?",
         logoutText: "Are you sure you want to sign out of your account?",
         logoutOk: "Yes, sign out",

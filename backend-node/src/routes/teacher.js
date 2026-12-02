@@ -121,12 +121,13 @@ router.get("/dashboard", async (req) => {
       date: e.start_date ? String(e.start_date).replace("T", " ").slice(0, 16) : "Flexible",
       type: e.subject_name || "General",
     })),
+    // Only measured values: no course-completion or homework tracking exists yet, so those stay null ("—" in the UI)
     progress_snapshot: {
-      average_completion: 75.0,
+      average_completion: null,
       attendance_percentage: await attendanceRate({ teacherId }),
-      assignment_submission: 82.0,
+      assignment_submission: null,
     },
-    quick_notes: ["Review Group A's homework submissions", "Prepare materials for Wednesday's lesson", "Follow up with 3 absent students"],
+    quick_notes: [],
   };
 });
 
@@ -140,8 +141,10 @@ router.get("/groups", async (req) => {
   return groups.map((g) => ({
     id: g.id,
     name: g.name,
+    subject_id: g.subject_id ?? null,
     subject_name: g.subject_name || "N/A",
     student_count: counts.get(g.id) || 0,
+    max_students: g.max_students ?? 30,
     level: g.level || "N/A",
     schedule: g.days_of_week && g.start_time ? `${g.days_of_week} at ${g.start_time}` : null,
     days_of_week: g.days_of_week ?? null,

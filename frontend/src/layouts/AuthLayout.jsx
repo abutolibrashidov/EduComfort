@@ -75,9 +75,14 @@ const AuthLayout = () => {
                                 {t('pub.common.backHome')}
                             </Link>
                         ) : (
-                            <Link to="/" className="auth-topbar__logo" aria-label="EduComfort — home">
-                                <SiteLogo size={46} />
-                            </Link>
+                            <div className="auth-topbar__start">
+                                <Link to="/" className="auth-back auth-back--icon" aria-label={t('pub.common.backHome')}>
+                                    <ArrowLeft size={20} strokeWidth={1.9} aria-hidden="true" />
+                                </Link>
+                                <Link to="/" className="auth-topbar__logo" aria-label="EduComfort — home">
+                                    <SiteLogo size={42} />
+                                </Link>
+                            </div>
                         )}
                         <div className="auth-topbar__actions">
                             <LanguageMenu />

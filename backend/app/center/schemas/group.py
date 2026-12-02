@@ -74,6 +74,9 @@ class GroupMini(BaseModel):
     subject_id: Optional[int] = None
     level: Optional[str] = None
     status: str
+    current_students: Optional[int] = None
+    subject: Optional[SubjectMini] = None
+    teacher: Optional[TeacherMini] = None
 
     class Config:
         from_attributes = True

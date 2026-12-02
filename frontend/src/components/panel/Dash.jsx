@@ -74,8 +74,9 @@ export const DashHero = ({ eyebrow, title, sub, facts = [], actions }) => (
 );
 
 // Headline numbers. Each tile: label, value, optional note and link.
-export const StatGrid = ({ items }) => (
-    <div className="pn-stats">
+// `columns` fixes the tile count per row on wide screens (2 per row on small ones)
+export const StatGrid = ({ items, columns }) => (
+    <div className={`pn-stats${columns ? ` pn-stats--${columns}` : ''}`}>
         {items.map(({ label, value, note, icon: Icon, to }) => {
             const body = (
                 <>

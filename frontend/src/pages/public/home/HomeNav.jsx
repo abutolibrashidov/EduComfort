@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -169,7 +170,8 @@ const HomeNav = () => {
                 </div>
             </div>
 
-            <AnimatePresence>
+            {/* Rendered outside the sticky header: its z-index would otherwise trap the sheet under page content */}
+            {createPortal(<AnimatePresence>
                 {sheet && (
                     <motion.div ref={sheetRef} className="hm-sheet" role="dialog" aria-modal="true" aria-label={t('pub.home.nav.label')}
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
@@ -203,10 +205,9 @@ const HomeNav = () => {
                             <Link to="/register-center?type=CENTER" className="hm-btn hm-btn--primary hm-btn--lg" onClick={closeSheet}>{t('pub.home.nav.cta')}</Link>
                             <Link to="/login" className="hm-btn hm-btn--ghost hm-btn--lg" onClick={closeSheet}>{t('pub.home.nav.login')}</Link>
                         </div>
-                        <div className="hm-sheet__lang"><LanguageMenu align="start" direction="up" /></div>
                     </motion.div>
                 )}
-            </AnimatePresence>
+            </AnimatePresence>, navRef.current?.closest('.hm') || document.body)}
         </header>
     );
 };

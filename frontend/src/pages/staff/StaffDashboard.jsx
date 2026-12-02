@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import axiosClient from "../../api/axiosClient";
 import { getCurrentUser } from "../../api/auth";
 import { DashCard, DashColumns, DashEmpty, DashHero, DashSkeleton, QuickActions, StatGrid, useDateFormat } from "../../components/panel/Dash";
+import { formatMonthYear } from "../../utils/format";
 
 const money = (v) => (Number(v) || 0).toLocaleString("ru-RU").replace(/,/g, " ");
 
@@ -96,7 +97,7 @@ const StaffDashboard = () => {
               <ul className="dash-bars">
                 {months.map((m, i) => (
                   <li key={`${m.year}-${m.month}-${i}`}>
-                    <span className="dash-bars__label">{m.month} {m.year}</span>
+                    <span className="dash-bars__label">{formatMonthYear(m.month, m.year)}</span>
                     <span className="dash-bars__track"><span style={{ width: `${((Number(m.revenue) || 0) / maxRevenue) * 100}%` }} /></span>
                     <span className="dash-bars__value">{money(m.revenue)} {som}</span>
                   </li>

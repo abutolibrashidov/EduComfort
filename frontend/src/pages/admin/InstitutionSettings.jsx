@@ -22,6 +22,7 @@ import { useBranding } from '../../contexts/BrandingContext';
 import { useTranslation } from 'react-i18next';
 import institutionService from '../../services/institutionService';
 import { ASSET_BASE_URL } from '../../api/config';
+import i18n, { intlLocale } from "../../i18n";
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -63,11 +64,11 @@ export default function InstitutionSettings() {
         try {
             const response = await institutionService.uploadLogo(file);
             setLogoPreview(`${ASSET_BASE_URL}${response.logo_url}`);
-            message.success('Logo uploaded successfully!');
+            message.success(t("ui.institutionSettings.logo_yuklandi"));
             refreshBranding();
         } catch (error) {
             console.error('Logo upload error:', error);
-            message.error('Failed to upload logo');
+            message.error(t("ui.institutionSettings.logo_yuklanmadi"));
         } finally {
             setUploading(false);
         }
@@ -105,7 +106,7 @@ export default function InstitutionSettings() {
                 if (updated.secondary_color) setSecondaryColor(updated.secondary_color);
             }
 
-            message.success('Institution settings saved successfully!');
+            message.success(t("ui.institutionSettings.saqlandi"));
 
             // Also refresh context so sidebar/header branding updates
             refreshBranding();
@@ -113,7 +114,7 @@ export default function InstitutionSettings() {
             console.error('Save error:', error);
             const detail = error?.response?.data?.detail;
             message.error(
-                typeof detail === 'string' ? detail : 'Failed to save settings'
+                typeof detail === 'string' ? detail : t("ui.institutionSettings.saqlanmadi")
             );
         } finally {
             setLoading(false);
@@ -129,7 +130,7 @@ export default function InstitutionSettings() {
 
     return (
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-            <Title level={2}>Institution Settings</Title>
+            <Title level={2}>{t("ui.institutionSettings.sarlavha")}</Title>
             <Text type="secondary">
                 Manage your institution's branding, logo, and contact information
             </Text>
@@ -145,9 +146,9 @@ export default function InstitutionSettings() {
                 <Row gutter={24}>
                     {/* Left Column */}
                     <Col xs={24} lg={12}>
-                        <Card title="Branding" style={{ marginBottom: 24 }}>
+                        <Card title={t("ui.institutionSettings.brending")} style={{ marginBottom: 24 }}>
                             {/* Logo Upload */}
-                            <Form.Item label="Institution Logo">
+                            <Form.Item label={t("ui.institutionSettings.logo")}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
                                     {logoPreview && (
                                         <div style={{
@@ -159,7 +160,7 @@ export default function InstitutionSettings() {
                                         }}>
                                             <img
                                                 src={logoPreview}
-                                                alt="Logo Preview"
+                                                alt={t("ui.institutionSettings.logo_korinishi")}
                                                 style={{ maxHeight: 120, maxWidth: '100%', objectFit: 'contain' }}
                                             />
                                         </div>
@@ -174,7 +175,7 @@ export default function InstitutionSettings() {
                                             loading={uploading}
                                             block
                                         >
-                                            {logoPreview ? 'Change Logo' : 'Upload Logo'}
+                                            {logoPreview ? t("ui.institutionSettings.logoni_almashtirish") : t("ui.institutionSettings.logo_yuklash")}
                                         </Button>
                                     </Upload>
                                     <Text type="secondary" style={{ fontSize: 12 }}>
@@ -184,9 +185,9 @@ export default function InstitutionSettings() {
                             </Form.Item>
 
                             <Form.Item
-                                label="Institution Name"
+                                label={t("ui.institutionSettings.nomi")}
                                 name="name"
-                                rules={[{ required: true, message: 'Please enter institution name' }]}
+                                rules={[{ required: true, message: t("ui.institutionSettings.nom_kiriting") }]}
                             >
                                 <Input placeholder="e.g., Seven Plus Academy" size="large" />
                             </Form.Item>
@@ -194,14 +195,14 @@ export default function InstitutionSettings() {
                             <Form.Item
                                 label="Brand Name (Display Name)"
                                 name="brand_name"
-                                tooltip="This is how your institution name appears in the app"
+                                tooltip={t("ui.institutionSettings.nom_izoh")}
                             >
                                 <Input placeholder="e.g., 7PLUS Academy" size="large" />
                             </Form.Item>
 
                             <Row gutter={16}>
                                 <Col span={12}>
-                                    <Form.Item label="Primary Color">
+                                    <Form.Item label={t("ui.institutionSettings.asosiy_rang")}>
                                         <ColorPicker
                                             value={primaryColor}
                                             onChange={(color) => setPrimaryColor(color.toHexString())}
@@ -212,7 +213,7 @@ export default function InstitutionSettings() {
                                     </Form.Item>
                                 </Col>
                                 <Col span={12}>
-                                    <Form.Item label="Secondary Color">
+                                    <Form.Item label={t("ui.institutionSettings.qoshimcha_rang")}>
                                         <ColorPicker
                                             value={secondaryColor}
                                             onChange={(color) => setSecondaryColor(color.toHexString())}
@@ -228,37 +229,41 @@ export default function InstitutionSettings() {
 
                     {/* Right Column */}
                     <Col xs={24} lg={12}>
-                        <Card title="Subscription Status" style={{ marginBottom: 24 }}>
+                        <Card title={t("ui.institutionSettings.obuna_holati")} style={{ marginBottom: 24 }}>
                             <div style={{ textAlign: 'center', marginBottom: 16 }}>
                                 <Title level={4} style={{ margin: 0, color: '#4F46E5' }}>
-                                    {branding?.subscription?.plan
-                                        ? t(`plan.${branding.subscription.plan.toLowerCase()}`) || branding.subscription.plan.toUpperCase()
-                                        : 'UNKNOWN'} PLAN
+                                    {t("ui.institutionSettings.tarif", {
+                                        plan: branding?.subscription?.plan
+                                            ? t(`plan.${branding.subscription.plan.toLowerCase()}`, { defaultValue: branding.subscription.plan.toUpperCase() })
+                                            : t("ui.institutionSettings.nomalum"),
+                                    })}
                                 </Title>
                                 <Tag color={branding?.subscription?.status === 'active' ? 'success' : 'error'}>
-                                    {branding?.subscription?.status?.toUpperCase() || 'INACTIVE'}
+                                    {branding?.subscription?.status
+                                        ? t(`ui.institutionSettings.status_${branding.subscription.status.toLowerCase()}`, { defaultValue: branding.subscription.status.toUpperCase() })
+                                        : t("ui.institutionSettings.nofaol")}
                                 </Tag>
                             </div>
 
                             {branding?.subscription?.next_billing_date && (
-                                <div style={{ background: '#f5f5f5', padding: 16, borderRadius: 8 }}>
+                                <div style={{ background: 'var(--pn-surface-2)', border: '1px solid var(--pn-line)', padding: 16, borderRadius: 8 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                                        <Text>Next Billing Date:</Text>
+                                        <Text>{t("ui.institutionSettings.keyingi_tolov")}:</Text>
                                         <Text strong>
-                                            {new Date(branding.subscription.next_billing_date).toLocaleDateString()}
+                                            {new Date(branding.subscription.next_billing_date).toLocaleDateString(intlLocale(i18n.language))}
                                         </Text>
                                     </div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <Text>Days Remaining:</Text>
+                                        <Text>{t("ui.institutionSettings.qolgan_kun")}:</Text>
                                         <Text strong type={daysRemaining < 7 ? 'danger' : 'success'}>
-                                            {daysRemaining} Days
+                                            {t("ui.institutionSettings.kun", { n: daysRemaining })}
                                         </Text>
                                     </div>
                                     <Divider style={{ margin: '12px 0' }} />
                                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <Text>Auto-Renewal:</Text>
+                                        <Text>{t("ui.institutionSettings.avto_uzaytirish")}:</Text>
                                         <Tag color={branding?.subscription?.auto_renew ? 'blue' : 'orange'}>
-                                            {branding?.subscription?.auto_renew ? 'ON' : 'OFF'}
+                                            {branding?.subscription?.auto_renew ? t("ui.institutionSettings.yoqilgan") : t("ui.institutionSettings.ochirilgan")}
                                         </Tag>
                                     </div>
                                 </div>
@@ -284,30 +289,30 @@ export default function InstitutionSettings() {
                             </Space.Compact>
                         </Card>
 
-                        <Card title="Contact Information" style={{ marginBottom: 24 }}>
+                        <Card title={t("ui.institutionSettings.aloqa")} style={{ marginBottom: 24 }}>
                             <Form.Item
                                 label="Email"
                                 name="contact_email"
-                                rules={[{ type: 'email', message: 'Please enter a valid email' }]}
+                                rules={[{ type: 'email', message: t("ui.institutionSettings.email_xato") }]}
                             >
                                 <Input placeholder="info@institution.com" size="large" />
                             </Form.Item>
 
-                            <Form.Item label="Phone Number" name="contact_phone">
+                            <Form.Item label={t("ui.institutionSettings.telefon")} name="contact_phone">
                                 <Input placeholder="+998 90 123 45 67" size="large" />
                             </Form.Item>
 
-                            <Form.Item label="Address" name="address">
+                            <Form.Item label={t("ui.institutionSettings.manzil")} name="address">
                                 <TextArea
-                                    placeholder="Enter institution address"
+                                    placeholder={t("ui.institutionSettings.manzil_placeholder")}
                                     rows={3}
                                     size="large"
                                 />
                             </Form.Item>
 
-                            <Form.Item label="Description" name="description">
+                            <Form.Item label={t("ui.institutionSettings.tavsif")} name="description">
                                 <TextArea
-                                    placeholder="Brief description of your institution"
+                                    placeholder={t("ui.institutionSettings.tavsif_placeholder")}
                                     rows={4}
                                     size="large"
                                 />

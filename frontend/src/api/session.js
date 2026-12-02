@@ -25,7 +25,11 @@ export function saveSession(data) {
 }
 
 export function clearSession() {
-  [TOKEN_KEY, USER_KEY, REFRESH_KEY].forEach(store.remove);
+  [TOKEN_KEY, USER_KEY, REFRESH_KEY, ...IMPERSONATION_KEYS, "sp_platform_user", "admin_user", "admin_refresh_token"].forEach(store.remove);
+  // "View as" state must not survive sign-out either
+  try {
+    ["impersonatedStudentId", "impersonatedTeacherId", "impersonatedStaffId"].forEach((k) => sessionStorage.removeItem(k));
+  } catch { /* storage unavailable */ }
   // AI chats belong to the signed-out user; don't leave them for the next one
   try {
     Object.keys(sessionStorage).filter((k) => k.startsWith("edu_ai_")).forEach((k) => sessionStorage.removeItem(k));
@@ -33,6 +37,46 @@ export function clearSession() {
 }
 
 export const getRefreshToken = () => store.get(REFRESH_KEY);
+
+// ---- An institution admin viewing the app as one of their users ----
+const ADMIN_KEYS = { token: "admin_token", user: "admin_user", refresh: "admin_refresh_token" };
+
+/** Park the admin's own session and switch to the token POST /auth/impersonate/:id returned. */
+export function startImpersonation(data) {
+  if (!store.get(ADMIN_KEYS.token)) {
+    store.set(ADMIN_KEYS.token, store.get(TOKEN_KEY) || "");
+    store.set(ADMIN_KEYS.user, store.get(USER_KEY) || "");
+    store.set(ADMIN_KEYS.refresh, store.get(REFRESH_KEY) || "");
+  }
+  // The impersonation token has no refresh token; never refresh it with the admin's
+  store.remove(REFRESH_KEY);
+  saveSession({ access_token: data.access_token, user: data.user });
+  try {
+    ["impersonatedStudentId", "impersonatedTeacherId", "impersonatedStaffId"].forEach((k) => sessionStorage.removeItem(k));
+  } catch { /* storage unavailable */ }
+}
+
+/** The admin whose session is parked, or null when nobody is being impersonated. */
+export function impersonatingAdmin() {
+  if (!store.get(ADMIN_KEYS.token)) return null;
+  try { return JSON.parse(store.get(ADMIN_KEYS.user) || "null") || {}; } catch { return {}; }
+}
+
+/** Restore the admin's own session. Returns false when there was nothing to restore. */
+export function stopImpersonation() {
+  const token = store.get(ADMIN_KEYS.token);
+  if (!token) return false;
+  store.set(TOKEN_KEY, token);
+  const user = store.get(ADMIN_KEYS.user);
+  if (user) store.set(USER_KEY, user); else store.remove(USER_KEY);
+  const refresh = store.get(ADMIN_KEYS.refresh);
+  if (refresh) store.set(REFRESH_KEY, refresh); else store.remove(REFRESH_KEY);
+  Object.values(ADMIN_KEYS).forEach(store.remove);
+  try {
+    Object.keys(sessionStorage).filter((k) => k.startsWith("edu_ai_")).forEach((k) => sessionStorage.removeItem(k));
+  } catch { /* storage unavailable */ }
+  return true;
+}
 
 export const isImpersonating = () => IMPERSONATION_KEYS.some((k) => store.get(k));
 

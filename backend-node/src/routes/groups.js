@@ -5,8 +5,7 @@ import { badRequest, forbidden, notFound, validationError } from "../lib/errors.
 import { intParam, optInt, paging } from "../lib/params.js";
 import { requireUser } from "../middleware/auth.js";
 import { isPlatformOwner, isAdminOrHigher } from "../lib/permissions.js";
-import { groupRead, groupReadMany, groupStudents } from "../services/groups.js";
-import { createStudentInvoice } from "../services/invoicing.js";
+import { groupRead, groupReadMany, groupStudents, managedGroupById, addStudentToGroup, removeStudentFromGroup } from "../services/groups.js";
 
 const router = createRouter();
 router.use(requireUser);
@@ -141,19 +140,7 @@ router.delete("/:groupId", async (req) => {
 // ───────────────────────── students ─────────────────────────
 
 async function managedGroup(req) {
-  if (!isAdminOrHigher(req.user) && !isPlatformOwner(req.user)) throw forbidden("Not enough permissions");
-  const group = await findById("groups", intParam(req.params.groupId, "group_id"));
-  if (!group) throw notFound("Group not found");
-  if (!isPlatformOwner(req.user) && group.institution_id !== req.user.institution_id) {
-    throw forbidden("Group belongs to a different institution");
-  }
-  return group;
-}
-
-async function refreshCount(groupId) {
-  const c = Number((await db("group_students").where("group_id", groupId).count({ c: "*" }).first())?.c || 0);
-  await update("groups", { id: groupId }, { current_students: c });
-  return c;
+  return managedGroupById(req.user, intParam(req.params.groupId, "group_id"));
 }
 
 /** Add a student; their monthly payment day is the enrollment day, and this month's fee is created. */
@@ -161,51 +148,12 @@ router.post("/:groupId/students", async (req, res) => {
   const group = await managedGroup(req);
   const studentId = optInt(req.body?.student_id);
   if (studentId == null) throw validationError([["student_id", "Field required", "missing"]]);
-  const student = await findById("users", studentId);
-  if (!student) throw notFound("Student not found");
-  if (!isPlatformOwner(req.user) && student.institution_id !== group.institution_id) {
-    throw forbidden("Student belongs to a different institution");
-  }
-  if (await findOne("group_students", { group_id: group.id, student_id: studentId })) throw badRequest("Student already in this group");
-  const current = Number((await db("group_students").where("group_id", group.id).count({ c: "*" }).first())?.c || 0);
-  if (current >= (group.max_students ?? 30)) throw badRequest("Group is full");
-
-  const now = new Date();
-  const paymentDay = Math.min(now.getUTCDate(), 28); // clamp for February
-  const enrollment = await insert("group_students", { group_id: group.id, student_id: studentId, is_active: true, payment_day: paymentDay });
-  await refreshCount(group.id);
-
-  const inst = await findById("institutions", group.institution_id);
-  const fee = Number(enrollment.custom_monthly_fee || group.monthly_fee || inst?.default_monthly_fee || 0);
-  const month = now.getUTCMonth() + 1;
-  const year = now.getUTCFullYear();
-  const dueDate = `${year}-${String(month).padStart(2, "0")}-${String(paymentDay).padStart(2, "0")}`;
-
-  const existingFee = await findOne("monthly_fees", { student_id: studentId, group_id: group.id, month, year });
-  if (!existingFee) {
-    await insert("monthly_fees", {
-      student_id: studentId, institution_id: group.institution_id, group_id: group.id,
-      amount: fee, month, year, due_date: dueDate, status: "pending",
-    });
-  } else if (inst?.institution_type === "CENTER") {
-    await createStudentInvoice(studentId, group.institution_id, { groupId: group.id });
-  }
-  return status(res, 201, {
-    message: "Student added successfully",
-    payment_day: paymentDay,
-    monthly_fee_created: !existingFee,
-    due_date: dueDate,
-  });
+  return status(res, 201, await addStudentToGroup(req.user, group, studentId));
 });
 
 router.delete("/:groupId/students/:studentId", async (req) => {
   const group = await managedGroup(req);
-  const studentId = intParam(req.params.studentId, "student_id");
-  if (!(await findById("users", studentId))) throw notFound("Student not found");
-  const removed = await remove("group_students", { group_id: group.id, student_id: studentId });
-  if (!removed) throw badRequest("Student is not in this group");
-  await refreshCount(group.id);
-  return { message: "Student removed successfully" };
+  return removeStudentFromGroup(group, intParam(req.params.studentId, "student_id"));
 });
 
 router.get("/:groupId/students", async (req) => {

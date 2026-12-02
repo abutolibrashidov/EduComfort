@@ -32,6 +32,7 @@ import { useNavigate } from "react-router-dom";
 import axiosClient from "../../api/axiosClient";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
+import { formatDays, formatLevel, formatTimeRange } from "../../utils/format";
 
 const { Title, Text } = Typography;
 
@@ -271,7 +272,7 @@ const TeacherGroups = () => {
                       <div>
                         <Title level={4} style={{ margin: 0, marginBottom: 4 }}>{group.name}</Title>
                         <Tag color={getLevelColor(group.level)}>
-                          {group.level.replace("_", " ").toUpperCase()}
+                          {formatLevel(group.level)}
                         </Tag>
                       </div>
                       <Avatar
@@ -289,18 +290,18 @@ const TeacherGroups = () => {
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Text type="secondary"><UserOutlined /> {t('groups.students_count')}</Text>
-                        <Text strong>{group.student_count} / {group.max_students || "N/A"}</Text>
+                        <Text strong>{group.student_count} / {group.max_students ?? "—"}</Text>
                       </div>
                       {group.days_of_week && (
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <Text type="secondary"><CalendarOutlined /> {t('groups.schedule')}</Text>
-                          <Text strong>{group.days_of_week}</Text>
+                          <Text strong>{formatDays(group.days_of_week)}</Text>
                         </div>
                       )}
                       {group.start_time && (
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <Text type="secondary"><ClockCircleOutlined /> {t('groups.time')}</Text>
-                          <Text strong>{group.start_time} - {group.end_time}</Text>
+                          <Text strong>{formatTimeRange(group.start_time, group.end_time)}</Text>
                         </div>
                       )}
 
@@ -373,11 +374,13 @@ const TeacherGroups = () => {
               </Descriptions.Item>
               <Descriptions.Item label={t('groups.level')}>
                 <Tag color={getLevelColor(selectedGroup.level)}>
-                  {selectedGroup.level.replace("_", " ").toUpperCase()}
+                  {formatLevel(selectedGroup.level)}
                 </Tag>
               </Descriptions.Item>
               <Descriptions.Item label={t('groups.schedule')}>
-                {selectedGroup.schedule || "Not set"}
+                {selectedGroup.days_of_week || selectedGroup.start_time
+                  ? [formatDays(selectedGroup.days_of_week), formatTimeRange(selectedGroup.start_time, selectedGroup.end_time)].filter(Boolean).join(' · ')
+                  : '—'}
               </Descriptions.Item>
               <Descriptions.Item label={t('groups.students_count')}>
                 {selectedGroup.student_count}

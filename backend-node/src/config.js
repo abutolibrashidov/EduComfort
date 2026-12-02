@@ -15,6 +15,10 @@ export const settings = {
   ACCESS_TOKEN_EXPIRE_MINUTES: int(env.ACCESS_TOKEN_EXPIRE_MINUTES, 60),
   ALGORITHM: env.ALGORITHM || "HS256",
 
+  // Google Gemini: AI tutor, teacher assistant and question generator (/ai)
+  GEMINI_API_KEY: env.GEMINI_API_KEY || null,
+  GEMINI_MODEL: env.GEMINI_MODEL || "gemini-flash-latest",
+
   OPENAI_API_KEY: env.OPENAI_API_KEY || null,
   OPENAI_MODEL: env.OPENAI_MODEL || "gpt-3.5-turbo",
 

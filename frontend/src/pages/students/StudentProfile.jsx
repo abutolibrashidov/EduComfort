@@ -137,7 +137,7 @@ const StudentProfile = () => {
   }
 
   return (
-    <div style={{ padding: 24, background: "#F5F6FA" }}>
+    <div>
       <PageHeader
         title="My Profile"
         subTitle="Manage your personal information and settings"

@@ -83,11 +83,11 @@ const TeacherBooks = () => {
             await axiosClient.post('/interactive-books/upload', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
-            message.success('Book uploaded successfully! AI processing started.');
+            message.success(t("ui.teacherBooks.yuklandi"));
             uploadForm.resetFields();
             fetchBooks();
         } catch (error) {
-            message.error(error.response?.data?.detail || 'Failed to upload book');
+            message.error(error.response?.data?.detail || t("ui.teacherBooks.yuklanmadi"));
         } finally {
             setUploading(false);
         }
@@ -96,30 +96,30 @@ const TeacherBooks = () => {
     const handleDelete = async (bookId) => {
         try {
             await axiosClient.delete(`/interactive-books/${bookId}`);
-            message.success('Book deleted successfully');
+            message.success(t("ui.teacherBooks.ochirildi"));
             fetchBooks();
         } catch (error) {
-            message.error('Failed to delete book');
+            message.error(t("ui.teacherBooks.ochirilmadi"));
         }
     };
 
     const handleTriggerAI = async (bookId) => {
         try {
             await axiosClient.post(`/interactive-books/${bookId}/process-with-ai`);
-            message.success('AI processing started');
+            message.success(t("ui.teacherBooks.ai_boshlandi"));
             fetchBooks();
         } catch (error) {
-            message.error(error.response?.data?.detail || 'Failed to trigger AI');
+            message.error(error.response?.data?.detail || t("ui.teacherBooks.ai_boshlanmadi"));
         }
     };
 
     const handlePublish = async (bookId) => {
         try {
             await axiosClient.put(`/interactive-books/${bookId}/publish`);
-            message.success('Book published to students!');
+            message.success(t("ui.teacherBooks.nashr_qilindi"));
             fetchBooks();
         } catch (error) {
-            message.error('Failed to publish book');
+            message.error(t("ui.teacherBooks.nashr_qilinmadi"));
         }
     };
 
@@ -142,7 +142,7 @@ const TeacherBooks = () => {
 
     const columns = [
         {
-            title: 'Book Details',
+            title: t("ui.teacherBooks.kitob"),
             dataIndex: 'title',
             key: 'title',
             render: (text, record) => (
@@ -170,14 +170,14 @@ const TeacherBooks = () => {
             )
         },
         {
-            title: 'AI Status',
+            title: t("ui.teacherBooks.ai_holati"),
             key: 'status',
             width: 150,
             render: (_, record) => (
                 <Space orientation="vertical" size={4}>
                     {getStatusTag(record.processing_status)}
                     {record.overall_confidence && (
-                        <Tooltip title="AI Confidence Score">
+                        <Tooltip title={t("ui.teacherBooks.ai_ishonch")}>
                             <Progress
                                 percent={Math.round(record.overall_confidence)}
                                 size="small"
@@ -191,7 +191,7 @@ const TeacherBooks = () => {
             )
         },
         {
-            title: 'Visibility',
+            title: t("ui.teacherBooks.korinish"),
             key: 'visibility',
             width: 120,
             render: (_, record) => (
@@ -201,7 +201,7 @@ const TeacherBooks = () => {
             )
         },
         {
-            title: 'Actions',
+            title: t("ui.teacherBooks.amallar"),
             key: 'actions',
             width: 250,
             render: (_, record) => (
@@ -212,23 +212,23 @@ const TeacherBooks = () => {
                         icon={record.processing_status === 'needs_review' ? <EyeOutlined /> : <FileTextOutlined />}
                         onClick={() => navigate(`/teacher/books/${record.id}/review`)}
                     >
-                        {record.processing_status === 'needs_review' ? 'Review' : 'Content'}
+                        {record.processing_status === 'needs_review' ? t("ui.teacherBooks.korib_chiqish") : t("ui.teacherBooks.mazmun")}
                     </Button>
 
                     {/* Publish / Reprocess Actions */}
                     {record.processing_status === 'completed' && !record.is_published && (
                         <Popconfirm
-                            title="Publish to students?"
-                            description="Students will be able to access this book and exercises."
+                            title={t("ui.teacherBooks.nashr_savol")}
+                            description={t("ui.teacherBooks.nashr_izoh")}
                             onConfirm={() => handlePublish(record.id)}
-                            okText="Publish"
+                            okText={t("ui.teacherBooks.nashr_qilish")}
                         >
-                            <Button icon={<RocketOutlined />} title="Publish Book" />
+                            <Button icon={<RocketOutlined />} title={t("ui.teacherBooks.nashr_qilish_kitob")} />
                         </Popconfirm>
                     )}
 
                     {(record.processing_status === 'failed' || !record.ai_processing_job_id) && (
-                        <Tooltip title="Process with AI">
+                        <Tooltip title={t("ui.teacherBooks.ai_bilan")}>
                             <Button
                                 icon={<RobotOutlined />}
                                 onClick={() => handleTriggerAI(record.id)}
@@ -237,11 +237,11 @@ const TeacherBooks = () => {
                     )}
 
                     <Popconfirm
-                        title="Delete book?"
-                        description="This will permanently delete the book and all associated exercises."
+                        title={t("ui.teacherBooks.ochirish_savol")}
+                        description={t("ui.teacherBooks.ochirish_izoh")}
                         onConfirm={() => handleDelete(record.id)}
-                        okText="Yes"
-                        cancelText="No"
+                        okText={t("ui.teacherBooks.ha")}
+                        cancelText={t("ui.teacherBooks.yoq")}
                     >
                         <Button danger icon={<DeleteOutlined />} />
                     </Popconfirm>
@@ -252,13 +252,13 @@ const TeacherBooks = () => {
 
     return (
         <div style={{ padding: 24 }}>
-            <Card title={<Space><BookOutlined /> Interactive Books Library</Space>}>
+            <Card title={<Space><BookOutlined /> {t("ui.teacherBooks.sarlavha")}</Space>}>
                 <div style={{ textAlign: 'center', padding: '50px 0' }}>
                     <div style={{ fontSize: 60, color: '#d9d9d9', marginBottom: 20 }}>
                         <BookOutlined />
                     </div>
-                    <Title level={4} style={{ color: '#8c8c8c' }}>Books System Locked</Title>
-                    <Text type="secondary">This module is currently disabled by administrative policy.</Text>
+                    <Title level={4} style={{ color: '#8c8c8c' }}>{t("ui.teacherBooks.yopiq")}</Title>
+                    <Text type="secondary">{t("ui.teacherBooks.yopiq_izoh")}</Text>
                 </div>
             </Card>
         </div>

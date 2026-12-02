@@ -112,7 +112,8 @@ router.get("/dashboard-stats", async (req) => {
     totalGroups = await countOf(db("grade_levels").where({ institution_id: institutionId }));
   } else {
     totalStudents = await countOf(users().where("role", "student"));
-    let g = db("groups").where("status", enumValue("groups", "status", "active"));
+    // Every group that exists (upcoming, active, ...), not only those already marked "active"
+    let g = db("groups").where("is_active", where("groups", { is_active: true }).is_active);
     if (institutionId) g = g.where("institution_id", institutionId);
     totalGroups = await countOf(g);
   }

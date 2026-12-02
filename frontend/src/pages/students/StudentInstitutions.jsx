@@ -32,7 +32,7 @@ const StudentInstitutions = () => {
     );
 
     return (
-        <div style={{ padding: '24px' }}>
+        <div>
             <div style={{ marginBottom: 32 }}>
                 <Title level={2}>Institutions</Title>
                 <Text type="secondary">Discover top learning centers and academies.</Text>

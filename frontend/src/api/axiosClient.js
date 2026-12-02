@@ -1,6 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL } from "./config";
-import { clearSession, getRefreshToken, isImpersonating, refreshAccessToken } from "./session";
+import { clearSession, getRefreshToken, isImpersonating, refreshAccessToken, stopImpersonation } from "./session";
 
 // ✅ FIX 1: Removed the fragile `getBaseUrl()` function that checked window.location at runtime.
 //    The correct URL is now always set at BUILD TIME via the VITE_API_URL env variable.
@@ -33,7 +33,7 @@ axiosClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    // Impersonation logic
+    // Legacy "view as" by id (kept for old sessions; new impersonation uses the target's own token)
     const impStudentId = sessionStorage.getItem("impersonatedStudentId");
     const impTeacherId = sessionStorage.getItem("impersonatedTeacherId");
 
@@ -56,6 +56,14 @@ axiosClient.interceptors.response.use(
   async (error) => {
     const status = error.response?.status;
     const original = error.config;
+
+    // No response at all (server restarting, connection dropped): try once more after a short pause.
+    // Safe for POSTs too: the server rejects duplicates (e.g. "Student already in this group").
+    if (!error.response && error.code === "ERR_NETWORK" && original && !original._networkRetried) {
+      original._networkRetried = true;
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      return axiosClient(original);
+    }
 
     // Expired access token: get a new one with the refresh token and replay the request once.
     // Skipped for /auth/* calls and while impersonating (the stored refresh token is the admin's).
@@ -81,6 +89,11 @@ axiosClient.interceptors.response.use(
     if (status === 401) {
       const currentPath = window.location.pathname;
       if (!currentPath.includes("/login")) {
+        // A "view as" token expired: hand the admin back their own session instead of signing them out
+        if (stopImpersonation()) {
+          window.location.href = "/admin/users";
+          return Promise.reject(error);
+        }
         clearSession();
         // Small delay to let any in-flight requests settle
         setTimeout(() => {

@@ -372,6 +372,7 @@ export const ruPub = {
         expand: "Развернуть меню",
         collapse: "Свернуть меню",
         exitView: "Выйти из режима просмотра",
+        viewingAs: "Вы просматриваете как {{name}}", backToAdmin: "Вернуться в админ-панель",
         logoutTitle: "Выйти из аккаунта?",
         logoutText: "Вы уверены, что хотите выйти из аккаунта?",
         logoutOk: "Да, выйти",

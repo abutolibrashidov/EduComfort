@@ -108,7 +108,7 @@ const StudentPayments = () => {
   ];
 
   return (
-    <div style={{ padding: 24, background: "#F5F6FA" }}>
+    <div>
       <PageHeader
         title="Payment History"
         subTitle="Track your payments and transactions"

@@ -30,16 +30,25 @@ function parseBranch(body) {
 
 async function withUsers(branches) {
   if (!branches.length) return [];
+  const branchIds = branches.map((b) => b.id);
   const users = hydrateAll(
     "users",
-    await db("users").whereIn("branch_id", branches.map((b) => b.id)).select("id", "first_name", "last_name", "phone_number", "email", "role", "is_active", "branch_id")
+    await db("users").whereIn("branch_id", branchIds).select("id", "first_name", "last_name", "phone_number", "email", "role", "is_active", "branch_id")
   );
+  // People also belong to a branch through its groups: the group's teacher and its students
+  const groupStudents = await db("groups as g").join("group_students as gs", "gs.group_id", "g.id")
+    .whereIn("g.branch_id", branchIds).select("g.branch_id", "gs.student_id as id");
+  const groupTeachers = await db("groups").whereIn("branch_id", branchIds).whereNotNull("teacher_id").select("branch_id", "teacher_id as id");
+  const idsIn = (rows, branchId) => rows.filter((r) => r.branch_id === branchId).map((r) => r.id);
+
   return branches.map((b) => {
     const list = users.filter((u) => u.branch_id === b.id);
+    const students = new Set([...list.filter((u) => u.role === "student").map((u) => u.id), ...idsIn(groupStudents, b.id)]);
+    const teachers = new Set([...list.filter((u) => ["teacher", "school_teacher"].includes(u.role)).map((u) => u.id), ...idsIn(groupTeachers, b.id)]);
     return {
       ...pick(b, BRANCH_FIELDS),
-      student_count: list.filter((u) => u.role === "student").length,
-      teacher_count: list.filter((u) => u.role === "teacher").length,
+      student_count: students.size,
+      teacher_count: teachers.size,
       users: list.map(({ branch_id, ...u }) => u),
     };
   });

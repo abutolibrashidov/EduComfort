@@ -143,3 +143,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ch-skel, .ch-spin { animation: none; }
 }
+
+/* Dark panels: .ch above resets --ch-theirs to white, so received bubbles need their dark colour here
+   (otherwise the light dark-mode text sits on a white bubble) */
+.pn[data-mode="dark"] .ch { --ch-theirs: #1A1F3A; }
+.pn[data-mode="dark"] .ch-msg:not(.is-mine) .ch-msg__bubble { border-color: rgba(255, 255, 255, .08); color: #E4E6F5; }

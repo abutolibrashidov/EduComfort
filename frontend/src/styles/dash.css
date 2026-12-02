@@ -93,3 +93,14 @@
 .dash-kid__avatar { width: 60px; height: 60px; border-radius: 18px; }
 .dash-kid h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--pn-ink); }
 .dash-kid__tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+/* Rows never push past the card: the icon action stays small, the text truncates */
+.dash-list { min-width: 0; }
+.dash-row { min-width: 0; }
+.dash-row__action { flex-shrink: 0; }
+@media (max-width: 640px) {
+  .dash-row { gap: 10px; padding: 12px 14px; }
+  .dash-row__icon { width: 34px; height: 34px; }
+  .dash-row__main strong { font-size: 14px; }
+  .dash-row__main span { font-size: 12.5px; }
+}

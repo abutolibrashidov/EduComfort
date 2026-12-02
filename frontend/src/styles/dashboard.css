@@ -320,3 +320,36 @@ html[data-pn-mode="dark"] {
 }
 html[data-pn-mode="dark"] * { scrollbar-color: #2C3360 transparent; }
 html[data-pn-mode="dark"] *::-webkit-scrollbar-thumb { background: #2C3360; background-clip: padding-box; }
+
+/* Tables: readable text, quiet row lines and a dark hover instead of the light one */
+html[data-pn-mode="dark"] .pn .ant-table { color: var(--pn-text); }
+html[data-pn-mode="dark"] .pn .ant-table-tbody > tr > td { border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important; }
+html[data-pn-mode="dark"] .pn .ant-table-tbody > tr:hover > td,
+html[data-pn-mode="dark"] .pn .ant-table-tbody > tr > td.ant-table-cell-row-hover { background: rgba(255, 255, 255, 0.04) !important; }
+html[data-pn-mode="dark"] .pn .ant-list-split .ant-list-item { border-block-end-color: rgba(255, 255, 255, 0.06); }
+
+/* Safety net for pages that still hard-code light colours inline: dark ink → panel text, white/near-white blocks → card surface */
+html[data-pn-mode="dark"] .pn [style*="color: rgb(15, 23, 42)"],
+html[data-pn-mode="dark"] .pn [style*="color: rgb(0, 0, 0)"],
+html[data-pn-mode="dark"] .ant-modal [style*="color: rgb(15, 23, 42)"] { color: var(--edu-ink) !important; }
+html[data-pn-mode="dark"] .pn [style*="background: rgb(255, 255, 255)"],
+html[data-pn-mode="dark"] .pn [style*="background-color: rgb(255, 255, 255)"],
+html[data-pn-mode="dark"] .pn [style*="background: rgb(248, 250, 252)"],
+html[data-pn-mode="dark"] .pn [style*="background: rgb(248, 250, 255)"],
+html[data-pn-mode="dark"] .pn [style*="background: rgb(250, 250, 250)"],
+html[data-pn-mode="dark"] .pn [style*="background: rgb(240, 249, 255)"],
+html[data-pn-mode="dark"] .ant-modal [style*="background: rgb(248, 250, 255)"],
+html[data-pn-mode="dark"] .ant-modal [style*="background: rgb(248, 250, 252)"] {
+  background: var(--edu-surface) !important;
+}
+html[data-pn-mode="dark"] .pn [style*="background: rgb(245, 246, 250)"] { background: transparent !important; }
+
+/* Date/time picker popups: solid dark panel, readable cells */
+html[data-pn-mode="dark"] .ant-picker-dropdown .ant-picker-panel-container,
+html[data-pn-mode="dark"] .ant-picker-dropdown .ant-picker-panel {
+  background: #1C1E2A !important;
+  backdrop-filter: none;
+}
+html[data-pn-mode="dark"] .ant-picker-dropdown .ant-picker-time-panel-cell-inner,
+html[data-pn-mode="dark"] .ant-picker-dropdown .ant-picker-cell-in-view { color: #E4E6F5 !important; }
+html[data-pn-mode="dark"] .ant-picker-dropdown .ant-picker-time-panel-column:not(:first-child) { border-inline-start-color: rgba(255, 255, 255, 0.08); }

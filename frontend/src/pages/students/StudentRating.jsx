@@ -69,7 +69,7 @@ const StudentRating = () => {
   }
 
   return (
-    <div style={{ padding: 24, background: "#F5F6FA" }}>
+    <div>
       <PageHeader
         title="Rate Your Teachers"
         subTitle="Help us improve the quality of education by leaving feedback for your active teachers."

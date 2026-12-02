@@ -113,11 +113,11 @@ export default function Subjects() {
                     <Form.Item label={tr("ui.subjects.fan_kodi")} name="code" rules={[{ required: true, message: tr("ui.subjects.kod_kiriting") }]}>
                         <Input placeholder="MATH, ENG, IELTS..." />
                     </Form.Item>
-                    <Form.Item label={tr("ui.subjects.nomi_ingliz")} name="name" rules={[{ required: true, message: tr("ui.subjects.nom_kiriting") }]}>
-                        <Input placeholder="Mathematics" />
-                    </Form.Item>
-                    <Form.Item label={tr("ui.subjects.ozbek_nomi")} name="name_uz">
+                    <Form.Item label={tr("ui.subjects.ozbek_nomi")} name="name_uz" rules={[{ required: true, whitespace: true, message: tr("ui.subjects.nom_kiriting") }]}>
                         <Input placeholder={tr("ui.subjects.matematika")} />
+                    </Form.Item>
+                    <Form.Item label={tr("ui.subjects.nomi_ingliz_ixtiyoriy")} name="name">
+                        <Input placeholder="Mathematics" />
                     </Form.Item>
                     <Form.Item label={tr("ui.subjects.rus_nomi")} name="name_ru">
                         <Input placeholder="Математика" />

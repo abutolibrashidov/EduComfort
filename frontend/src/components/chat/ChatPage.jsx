@@ -30,6 +30,9 @@ const Avatar = ({ name, src, group, hueKey, size = 'md' }) => (
  * Teacher <-> student messaging: conversation list on the left, the open chat on the right.
  * Students see their teachers as contacts, teachers see their students; group chats appear automatically.
  */
+// Case-, space- and apostrophe-insensitive text for search (o'/o‘/oʻ all match)
+const normalize = (v) => String(v ?? '').toLowerCase().replace(/[‘’ʻʼ'`]/g, '').replace(/\s+/g, ' ').trim();
+
 export default function ChatPage() {
     const { t } = useTranslation();
     const fmt = useDateFormat();
@@ -151,13 +154,14 @@ export default function ChatPage() {
     };
 
     const filtered = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        return q ? conversations.filter((c) => c.display_name.toLowerCase().includes(q)) : conversations;
+        const q = normalize(query);
+        if (!q) return conversations;
+        return conversations.filter((c) => [c.display_name, c.last_message, c.last_message_sender].some((v) => normalize(v).includes(q)));
     }, [conversations, query]);
 
     const shownContacts = useMemo(() => {
-        const q = contactQuery.trim().toLowerCase();
-        return (contacts || []).filter((c) => !q || c.name.toLowerCase().includes(q));
+        const q = normalize(contactQuery);
+        return (contacts || []).filter((c) => !q || [c.name, ...(c.groups || [])].some((v) => normalize(v).includes(q)));
     }, [contacts, contactQuery]);
 
     const active = conversations.find((c) => c.id === activeId);

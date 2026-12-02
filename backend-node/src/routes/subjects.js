@@ -1,7 +1,7 @@
 /** /subjects — subjects taught by an institution. */
 import { createRouter, status } from "../lib/router.js";
 import { db, findOne, hydrateAll, insert, updateById, remove, ilike } from "../db/index.js";
-import { badRequest, forbidden, notFound } from "../lib/errors.js";
+import { badRequest, forbidden, notFound, validationError } from "../lib/errors.js";
 import { intParam, optInt, validateBody } from "../lib/params.js";
 import { pick } from "../lib/serialize.js";
 import { requireUser } from "../middleware/auth.js";
@@ -19,14 +19,18 @@ router.post("/", async (req, res) => {
   if (!u.institution_id && !u.is_platform_admin && !u.is_super_admin) {
     throw forbidden("You must belong to an institution to create subjects");
   }
-  const d = validateBody(req.body, { name: "string", name_uz: "string?", name_ru: "string?", code: "string?", color: "string?", description: "string?" });
-  let q = db("subjects").where("name", d.name.trim());
+  const d = validateBody(req.body, { name: "string?", name_uz: "string?", name_ru: "string?", code: "string?", color: "string?", description: "string?" });
+  // The Uzbek name is the required one; the English name is optional and defaults to it
+  const nameUz = (d.name_uz || "").trim();
+  const name = (d.name || "").trim() || nameUz;
+  if (!nameUz && !name) throw validationError([["name_uz", "Field required", "missing"]]);
+  let q = db("subjects").where((b) => b.where("name", name).orWhere("name_uz", nameUz || name));
   if (!u.is_platform_admin && u.institution_id) q = q.where("institution_id", u.institution_id);
   if (await q.first("id")) throw badRequest("Subject already exists in this institution");
 
   const subject = await insert("subjects", {
-    name: d.name.trim(),
-    name_uz: d.name_uz ?? null,
+    name,
+    name_uz: nameUz || name,
     name_ru: d.name_ru ?? null,
     code: d.code ?? null,
     color: d.color ?? "#1890ff",
@@ -69,6 +73,9 @@ router.put("/:subjectId", async (req) => {
   const s = await ownSubject(req);
   const patch = {};
   for (const k of EDITABLE) if (req.body?.[k] !== undefined) patch[k] = req.body[k];
+  if ("name_uz" in patch && !String(patch.name_uz || "").trim()) throw badRequest("Uzbek name is required");
+  // Clearing the optional English name falls back to the Uzbek one
+  if ("name" in patch && !String(patch.name || "").trim()) patch.name = patch.name_uz || s.name_uz || s.name;
   return pick(await updateById("subjects", s.id, patch), FIELDS);
 });
 
