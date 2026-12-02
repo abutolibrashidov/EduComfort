@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from typing import Optional
@@ -11,8 +11,32 @@ from app.core.security import decode_access_token  # ✅ CRITICAL: Use decode fr
 # OAuth2 scheme for token extraction from Authorization header
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
+# Reachable while an institution is blocked for non-payment, so its owner can
+# still sign in, see the subscription and pay for it.
+BLOCKED_INSTITUTION_ALLOWED_PREFIXES = ("/auth/", "/billing/")
+
+
+def ensure_institution_active(user: User, db: Session, request: Optional[Request]) -> None:
+    """Members of a blocked institution get 402 everywhere except auth and billing."""
+    if not user.institution_id or getattr(user, "is_platform_admin", False):
+        return
+    if request is not None and request.url.path.startswith(BLOCKED_INSTITUTION_ALLOWED_PREFIXES):
+        return
+    from app.core.models.institution import Institution
+    from app.security.permissions import is_platform_owner
+    if is_platform_owner(user):
+        return
+    active = db.query(Institution.is_active).filter(Institution.id == user.institution_id).scalar()
+    if active is False:
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail={"code": "institution_blocked",
+                    "message": "Muassasa obunasi to'xtatilgan. Davom etish uchun to'lovni amalga oshiring."},
+        )
+
 
 def get_current_user(
+    request: Request,
     token: str = Depends(oauth2_scheme), 
     db: Session = Depends(get_db)
 ) -> User:
@@ -94,7 +118,8 @@ def get_current_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="AUTH_DEP: User account is inactive"
         )
-    
+
+    ensure_institution_active(user, db, request)
     return user
 
 

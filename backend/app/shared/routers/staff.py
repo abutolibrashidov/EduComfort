@@ -351,6 +351,9 @@ def get_staff_dashboard(
             institution=institution_data
         )
 
+    except HTTPException:
+        # Keep 401/403/404 as they are instead of reporting them as server errors
+        raise
     except Exception as e:
         import traceback
         traceback.print_exc()

@@ -1,20 +1,44 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { message } from 'antd';
-import { ArrowLeft, Building2, Check, GitBranch, Info, Lock, Mail, MapPin, PartyPopper, Phone, School, User } from 'lucide-react';
+import { ArrowLeft, Building2, Check, CheckCircle2, GitBranch, History, Info, KeyRound, Lock, Mail, MapPin, PartyPopper, Pencil, Phone, School, User } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
+import { saveSession } from '../../api/session';
 import { googleLogin, useGoogleSignIn } from '../../api/google';
 import { ROLE_HOME } from '../../api/auth';
 import Button from '../../components/public/Button';
 import Stepper from '../../components/public/Stepper';
 import IconChip from '../../components/public/IconChip';
-import { Checkbox, PasswordField, PhoneField, SelectField, TextField } from '../../components/public/Input';
+import { Checkbox, PasswordField, PhoneField, SelectField, TextField, formatUzPhone } from '../../components/public/Input';
 import { GoogleIcon } from '../../components/public/BrandIcons';
 import { cx, useReducedMotion } from '../../components/public/hooks';
+import { useMascot } from '../../components/mascots/MascotContext';
+import PlanPicker from '../../components/public/PlanPicker';
+import { readPlan } from '../../constants/pricing';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD = 8;
+const MAX_BRANCHES = 20;
+const DRAFT_KEY = 'ec_register_draft';
+// Never persisted: secrets and the consent tick must be re-entered.
+const DRAFT_FIELDS = ['institution_name', 'region', 'branches', 'full_name', 'phone', 'email'];
+
+const readDraft = () => {
+    try {
+        const raw = sessionStorage.getItem(DRAFT_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+};
+const writeDraft = (values) => {
+    try {
+        const data = Object.fromEntries(DRAFT_FIELDS.map((k) => [k, values[k]]));
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+    } catch { /* storage unavailable */ }
+};
+const clearDraft = () => { try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ } };
+
 const STEP_FIELDS = [
     ['institution_name', 'region', 'branches'],
     ['full_name', 'phone', 'email'],
@@ -52,15 +76,24 @@ const Confetti = () => {
     );
 };
 
-// Maps backend errors to translated, actionable messages.
-const registerErrorMessage = (err, t) => {
-    if (!err?.response) return t('pub.login.errNetwork');
+// Maps backend errors to a translated message and, when possible, the field it belongs to.
+const parseRegisterError = (err, t) => {
+    if (!err?.response) return { message: t('pub.login.errNetwork') };
     const { status, data } = err.response;
     const detail = typeof data?.detail === 'string' ? data.detail.toLowerCase() : '';
-    if (status === 429) return t('pub.register.tooMany');
-    if (detail.includes('already')) return t('pub.register.exists');
-    return t('pub.register.failed');
+    if (status === 429) return { message: t('pub.register.tooMany') };
+    if (detail.includes('phone') && detail.includes('already')) return { field: 'phone', message: t('pub.register.phoneTaken') };
+    if (detail.includes('email') && detail.includes('already')) return { field: 'email', message: t('pub.register.emailTaken') };
+    if (detail.includes('already')) return { message: t('pub.register.exists') };
+    if (detail.includes('invalid phone')) return { field: 'phone', message: t('pub.register.phoneInvalid') };
+    if (detail.includes('invalid email')) return { field: 'email', message: t('pub.register.emailInvalid') };
+    if (detail.includes('password too short')) return { field: 'password', message: t('pub.common.minChars', { n: MIN_PASSWORD }) };
+    if (detail.includes('full name')) return { field: 'full_name', message: t('pub.register.nameShort') };
+    if (detail.includes('institution name')) return { field: 'institution_name', message: t('pub.common.required') };
+    return { message: t('pub.register.failed') };
 };
+const registerErrorMessage = (err, t) => parseRegisterError(err, t).message;
+const stepOfField = (field) => STEP_FIELDS.findIndex((keys) => keys.includes(field));
 
 const CenterRegistration = () => {
     const { t } = useTranslation();
@@ -77,17 +110,50 @@ const CenterRegistration = () => {
 
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState(1);
-    const [values, setValues] = useState({
+    const [draft] = useState(readDraft);
+    const [values, setValues] = useState(() => ({
         institution_name: '', region: '', branches: '1',
-        full_name: google ? `${google.first_name} ${google.last_name}`.trim() : '',
-        phone: '', email: google?.email || '',
+        full_name: '', phone: '', email: '',
+        ...(draft || {}),
+        ...(google ? {
+            full_name: `${google.first_name} ${google.last_name}`.trim() || draft?.full_name || '',
+            email: google.email,
+        } : {}),
         password: '', confirm: '', agreement: false,
-    });
+    }));
+    const [showDraftNote, setShowDraftNote] = useState(() => !!draft && DRAFT_FIELDS.some((k) => draft[k] && draft[k] !== '1'));
+    const [serverErrors, setServerErrors] = useState({});
+    const [checking, setChecking] = useState(false);
+    const headRef = useRef(null);
     const [errors, setErrors] = useState({});
     const [touched, setTouched] = useState({});
     const [shake, setShake] = useState(0);
     const [loading, setLoading] = useState(false);
     const [done, setDone] = useState(false);
+    const mascot = useMascot();
+    // SMS check of the owner's phone, only when the backend asks for it (REQUIRE_PHONE_VERIFICATION).
+    // sentFor / verifiedFor hold the number the code belongs to, so editing the phone starts over.
+    const [otp, setOtp] = useState({ required: false, sentFor: null, verifiedFor: null, token: null, code: '', error: '', cooldown: 0 });
+
+    useEffect(() => {
+        axiosClient.get('/auth/config')
+            .then(({ data }) => setOtp((o) => ({ ...o, required: !!data?.phone_verification_required })))
+            .catch(() => {});
+    }, []);
+    useEffect(() => {
+        if (otp.cooldown <= 0) return undefined;
+        const id = setTimeout(() => setOtp((o) => ({ ...o, cooldown: o.cooldown - 1 })), 1000);
+        return () => clearTimeout(id);
+    }, [otp.cooldown]);
+
+    // Keep the non-secret answers across reloads / accidental navigation (this tab only).
+    useEffect(() => { if (!done) writeDraft(values); }, [values, done]);
+    // Move focus to the top of the form on every step so keyboard and screen-reader users follow along.
+    const firstRender = useRef(true);
+    useEffect(() => {
+        if (firstRender.current) { firstRender.current = false; return; }
+        headRef.current?.focus({ preventScroll: false });
+    }, [step]);
 
     const steps = t('pub.register.steps', { returnObjects: true });
     const regions = t('pub.register.regions', { returnObjects: true });
@@ -96,26 +162,38 @@ const CenterRegistration = () => {
         const e = {};
         const req = t('pub.common.required');
         if (!v.institution_name.trim()) e.institution_name = req;
+        else if (v.institution_name.trim().length < 2) e.institution_name = t('pub.common.minChars', { n: 2 });
         if (!v.region) e.region = req;
-        if (!v.branches || Number(v.branches) < 1) e.branches = req;
+        const branches = Number(v.branches);
+        if (!v.branches) e.branches = req;
+        else if (!Number.isInteger(branches) || branches < 1 || branches > MAX_BRANCHES) {
+            e.branches = t('pub.register.branchesRange', { max: MAX_BRANCHES });
+        }
         if (!v.full_name.trim()) e.full_name = req;
+        else if (v.full_name.trim().length < 2) e.full_name = t('pub.register.nameShort');
         if (!v.phone) e.phone = req;
         else if (v.phone.length !== 9) e.phone = t('pub.register.phoneInvalid');
         if (v.email && !EMAIL_RE.test(v.email.trim())) e.email = t('pub.register.emailInvalid');
         const passwordRequired = !google || v.password || v.confirm;
         if (passwordRequired) {
             if (!v.password) e.password = req;
-            else if (v.password.length < 6) e.password = t('pub.common.minChars', { n: 6 });
+            else if (v.password.length < MIN_PASSWORD) e.password = t('pub.common.minChars', { n: MIN_PASSWORD });
             if (!v.confirm) e.confirm = req;
             else if (v.confirm !== v.password) e.confirm = t('pub.register.mismatch');
         }
         if (!v.agreement) e.agreement = t('pub.register.agreeRequired');
+        // Server-side findings (taken phone/email) stay until that field changes.
+        Object.entries(serverErrors).forEach(([k, msg]) => { if (msg && !e[k]) e[k] = msg; });
         return e;
     };
 
     const update = (key, val) => {
         const next = { ...values, [key]: val };
         setValues(next);
+        if (serverErrors[key]) {
+            setServerErrors((s) => ({ ...s, [key]: undefined }));
+            setErrors((e) => ({ ...e, [key]: undefined }));
+        }
         if (touched[key] || (key === 'password' && touched.confirm)) setErrors(validate(next));
     };
     const field = (key) => ({
@@ -132,15 +210,88 @@ const CenterRegistration = () => {
         return STEP_FIELDS[i].filter((k) => all[k]);
     };
 
-    const goNext = () => {
+    // Asks the backend whether the phone/email are free, so a taken number is caught on
+    // step 2 instead of after the password step. Any failure (old backend, offline) just skips it.
+    const checkAvailability = async () => {
+        setChecking(true);
+        try {
+            const { data } = await axiosClient.post('/auth/register/check', {
+                phone_number: `+998${values.phone}`,
+                ...(values.email.trim() && !google ? { email: values.email.trim() } : {}),
+            });
+            const found = {};
+            if (data?.phone === 'taken') found.phone = t('pub.register.phoneTaken');
+            if (data?.email === 'taken') found.email = t('pub.register.emailTaken');
+            return found;
+        } catch {
+            return {};
+        } finally {
+            setChecking(false);
+        }
+    };
+
+    const sendCode = async () => {
+        setChecking(true);
+        try {
+            await axiosClient.post('/auth/phone/send-code', { phone_number: `+998${values.phone}` });
+            setOtp((o) => ({ ...o, sentFor: values.phone, code: '', error: '', cooldown: 60 }));
+            message.success(t('pub.phoneVerify.sent'));
+        } catch (err) {
+            const st = err?.response?.status;
+            message.error(st === 429 ? t('pub.phoneVerify.wait') : registerErrorMessage(err, t));
+        } finally {
+            setChecking(false);
+        }
+    };
+
+    const verifyCode = async () => {
+        if (!/^\d{6}$/.test(otp.code)) { setOtp((o) => ({ ...o, error: t('pub.phoneVerify.wrong') })); return false; }
+        setChecking(true);
+        try {
+            const { data } = await axiosClient.post('/auth/phone/verify', { phone_number: `+998${values.phone}`, code: otp.code });
+            setOtp((o) => ({ ...o, verifiedFor: values.phone, token: data.phone_verification_token, error: '' }));
+            return true;
+        } catch {
+            setOtp((o) => ({ ...o, error: t('pub.phoneVerify.wrong') }));
+            return false;
+        } finally {
+            setChecking(false);
+        }
+    };
+
+    const goNext = async () => {
         const bad = stepErrors(step);
         setErrors(validate(values));
         setTouched((s) => ({ ...s, ...Object.fromEntries(STEP_FIELDS[step].map((k) => [k, true])) }));
         if (bad.length) { setShake((n) => n + 1); return; }
+        if (step === 1) {
+            const found = await checkAvailability();
+            if (Object.keys(found).length) {
+                setServerErrors((s) => ({ ...s, ...found }));
+                setErrors((e) => ({ ...e, ...found }));
+                setShake((n) => n + 1);
+                return;
+            }
+            if (otp.required && otp.verifiedFor !== values.phone) {
+                if (otp.sentFor !== values.phone) { await sendCode(); return; }
+                if (!(await verifyCode())) { setShake((n) => n + 1); return; }
+            }
+        }
         setDirection(1);
         setStep((s) => s + 1);
     };
     const goBack = () => { setDirection(-1); setStep((s) => Math.max(0, s - 1)); };
+    const goTo = (i) => { setDirection(i < step ? -1 : 1); setStep(i); };
+    const resetDraft = () => {
+        clearDraft();
+        setShowDraftNote(false);
+        setValues((v) => ({
+            ...v, institution_name: '', region: '', branches: '1',
+            ...(google ? {} : { full_name: '', email: '' }), phone: '',
+        }));
+        setErrors({}); setTouched({}); setServerErrors({});
+        setStep(0);
+    };
 
     const connectGoogle = async () => {
         let token;
@@ -175,33 +326,46 @@ const CenterRegistration = () => {
     };
 
     const setType = (type) => setSearchParams((p) => { p.set('type', type); return p; }, { replace: true });
+    // Tariff picked on the landing page (?plan=&period=), shown for learning centres
+    const { plan, period } = readPlan(searchParams);
+    const setPlan = (next) => setSearchParams((p) => { p.set('plan', next.plan); p.set('period', String(next.period)); return p; }, { replace: true });
 
     const onFinish = async () => {
         setLoading(true);
+        mascot.setMood('think');
         try {
             const response = await axiosClient.post('/auth/register', {
                 full_name: values.full_name.trim(),
                 phone_number: `+998${values.phone}`,
-                ...(values.email.trim() ? { email: values.email.trim() } : {}),
+                ...(values.email.trim() ? { email: values.email.trim().toLowerCase() } : {}),
                 ...(values.password ? { password: values.password } : {}),
                 ...(google ? { google_token: google.token } : {}),
+                ...(otp.token && otp.verifiedFor === values.phone ? { phone_verification_token: otp.token } : {}),
                 role: 'super_admin',
-                institution_name: values.institution_name.trim(),
+                institution_name: values.institution_name.trim().replace(/\s+/g, ' '),
                 institution_type: instType,
                 institution_id: null,
                 region: values.region,
                 branch_count: Number(values.branches),
             });
 
-            const { access_token, user } = response.data;
+            saveSession(response.data);
 
-            // Save authentication data
-            localStorage.setItem('sp_token', access_token);
-            localStorage.setItem('sp_user', JSON.stringify(user));
-
+            clearDraft();
             setDone(true);
+            mascot.flash('happy', 6000);
         } catch (err) {
-            message.error(registerErrorMessage(err, t));
+            const { field, message: msg } = parseRegisterError(err, t);
+            if (field) {
+                setServerErrors((s) => ({ ...s, [field]: msg }));
+                setErrors((e) => ({ ...e, [field]: msg }));
+                setTouched((s) => ({ ...s, [field]: true }));
+                const target = stepOfField(field);
+                if (target !== -1 && target !== step) goTo(target);
+            } else {
+                message.error(msg);
+            }
+            mascot.flash('oops', 2600);
             setShake((n) => n + 1);
         } finally {
             setLoading(false);
@@ -234,7 +398,26 @@ const CenterRegistration = () => {
                 </motion.div>
                 <h1>{t('pub.register.successTitle')} <span aria-hidden="true">🎉</span></h1>
                 <p>{t('pub.register.successSub', { name: values.institution_name.trim() })}</p>
-                <Button variant="primary" size="lg" arrow onClick={() => { window.location.href = '/admin'; }}>
+
+                <div className="reg-login-chip">
+                    <KeyRound size={18} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{t('pub.register.loginHint', { phone: `+998 ${formatUzPhone(values.phone)}` })}</span>
+                </div>
+
+                <div className="reg-next">
+                    <p className="reg-next__title">{t('pub.register.nextTitle')}</p>
+                    <ol>
+                        {(t('pub.register.nextSteps', { returnObjects: true }) || []).map((item, i) => (
+                            <motion.li key={item}
+                                initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.35 + i * 0.08, duration: 0.3 }}>
+                                <span className="reg-next__num" aria-hidden="true">{i + 1}</span>{item}
+                            </motion.li>
+                        ))}
+                    </ol>
+                </div>
+
+                <Button variant="primary" size="lg" block arrow onClick={() => { window.location.href = '/admin'; }}>
                     {t('pub.register.toPanel')}
                 </Button>
             </div>
@@ -254,7 +437,7 @@ const CenterRegistration = () => {
     return (
         <>
             <div className="auth-head">
-                <h1>{t('pub.register.title')}</h1>
+                <h1 ref={headRef} tabIndex={-1} style={{ outline: 'none' }}>{t('pub.register.title')}</h1>
                 <p>{t('pub.register.sub')}</p>
             </div>
 
@@ -265,6 +448,8 @@ const CenterRegistration = () => {
                     <Link to="/login" className="ui-link">{t('pub.register.ownerNoteLink')}</Link>
                 </p>
             </div>
+
+            {!isSchool && <PlanPicker plan={plan} period={period} onChange={setPlan} />}
 
             <div className="reg-types" role="radiogroup" aria-label={t('pub.register.typeLabel')}>
                 {types.map((ty) => {
@@ -303,6 +488,20 @@ const CenterRegistration = () => {
                 </Button>
             )}
 
+            <AnimatePresence initial={false}>
+                {showDraftNote && (
+                    <motion.div className="auth-note auth-note--draft" role="status"
+                        initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0, marginBottom: 0 }}>
+                        <History size={18} strokeWidth={1.75} aria-hidden="true" />
+                        <p>{t('pub.register.draftRestored')}</p>
+                        <button type="button" className="auth-note__action" onClick={resetDraft}>
+                            {t('pub.register.draftClear')}
+                        </button>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             <Stepper steps={steps} current={step} />
 
             <form className="auth-form" onSubmit={onSubmit} noValidate>
@@ -323,7 +522,7 @@ const CenterRegistration = () => {
                                         placeholder={t('pub.register.regionPlaceholder')}
                                         {...field('region')} />
                                     <TextField label={t('pub.register.branches')} icon={GitBranch} type="number"
-                                        inputMode="numeric" min={1} max={999} {...field('branches')} />
+                                        inputMode="numeric" min={1} max={MAX_BRANCHES} {...field('branches')} />
                                 </div>
                             </>
                         )}
@@ -338,11 +537,55 @@ const CenterRegistration = () => {
                                 <TextField label={t('pub.register.email')} optionalLabel={google ? undefined : t('pub.common.optional')}
                                     icon={Mail} type="email" inputMode="email" autoComplete="email" autoCapitalize="none"
                                     {...field('email')} readOnly={!!google} />
+                                {otp.required && otp.sentFor === values.phone && otp.verifiedFor !== values.phone && (
+                                    <div className="reg-otp">
+                                        <p className="reg-hint">{t('pub.phoneVerify.hint', { phone: `+998 ${formatUzPhone(values.phone)}` })}</p>
+                                        <TextField label={t('pub.phoneVerify.code')} icon={KeyRound} inputMode="numeric"
+                                            autoComplete="one-time-code" maxLength={6} value={otp.code}
+                                            onChange={(e) => setOtp((o) => ({ ...o, code: e.target.value.replace(/\D/g, '').slice(0, 6), error: '' }))}
+                                            error={otp.error || undefined} shake={shake} />
+                                        <button type="button" className="ui-link" disabled={otp.cooldown > 0 || checking} onClick={sendCode}>
+                                            {otp.cooldown > 0 ? t('pub.phoneVerify.resendIn', { s: otp.cooldown }) : t('pub.phoneVerify.resend')}
+                                        </button>
+                                    </div>
+                                )}
+                                {otp.required && otp.verifiedFor === values.phone && (
+                                    <p className="reg-hint"><Check size={14} strokeWidth={2.5} aria-hidden="true" /> {t('pub.phoneVerify.verified')}</p>
+                                )}
                             </>
                         )}
 
                         {step === 2 && (
                             <>
+                                <section className="reg-review" aria-label={t('pub.register.reviewTitle')}>
+                                    <p className="reg-review__title">
+                                        <CheckCircle2 size={16} strokeWidth={2} aria-hidden="true" /> {t('pub.register.reviewTitle')}
+                                    </p>
+                                    <div className="reg-review__row">
+                                        <span className="reg-review__icon" aria-hidden="true">
+                                            {isSchool ? <School size={18} strokeWidth={1.75} /> : <Building2 size={18} strokeWidth={1.75} />}
+                                        </span>
+                                        <span className="reg-review__text">
+                                            <strong>{values.institution_name.trim()}</strong>
+                                            <small>{values.region} · {t('pub.register.branches')}: {values.branches}</small>
+                                        </span>
+                                        <button type="button" className="reg-review__edit" onClick={() => goTo(0)}>
+                                            <Pencil size={14} strokeWidth={2} aria-hidden="true" />
+                                            <span>{t('pub.register.edit')}</span>
+                                        </button>
+                                    </div>
+                                    <div className="reg-review__row">
+                                        <span className="reg-review__icon" aria-hidden="true"><User size={18} strokeWidth={1.75} /></span>
+                                        <span className="reg-review__text">
+                                            <strong>{values.full_name.trim()}</strong>
+                                            <small>+998 {formatUzPhone(values.phone)}{values.email.trim() ? ` · ${values.email.trim()}` : ''}</small>
+                                        </span>
+                                        <button type="button" className="reg-review__edit" onClick={() => goTo(1)}>
+                                            <Pencil size={14} strokeWidth={2} aria-hidden="true" />
+                                            <span>{t('pub.register.edit')}</span>
+                                        </button>
+                                    </div>
+                                </section>
                                 {google && <p className="reg-hint">{t('pub.register.googlePasswordOptional')}</p>}
                                 <PasswordField label={t('pub.register.password')} icon={Lock} autoComplete="new-password"
                                     showStrength {...field('password')} />
@@ -373,7 +616,10 @@ const CenterRegistration = () => {
                         </Button>
                     )}
                     {step < STEP_FIELDS.length - 1 ? (
-                        <Button type="submit" variant="primary" size="lg" arrow>{t('pub.register.next')}</Button>
+                        <Button type="submit" variant="primary" size="lg" arrow loading={checking}
+                            loadingText={t('pub.register.checking')}>
+                            {t('pub.register.next')}
+                        </Button>
                     ) : (
                         <Button type="submit" variant="primary" size="lg" arrow loading={loading}
                             loadingText={t('pub.register.submitting')}>

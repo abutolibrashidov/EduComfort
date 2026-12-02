@@ -174,7 +174,7 @@
   background: var(--grad-brand);
   background-size: 140% 140%;
   background-position: 0% 50%;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 6px 16px rgba(0, 97, 242, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 6px 16px rgba(79, 70, 229, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 /* Shine sweep */
 .ui-btn--primary::after,
@@ -187,11 +187,11 @@
   transition: transform 0.8s var(--ease-out);
   pointer-events: none;
 }
-.ui-btn--white::after { background: linear-gradient(110deg, transparent 30%, rgba(0, 97, 242, 0.12) 48%, transparent 66%); }
+.ui-btn--white::after { background: linear-gradient(110deg, transparent 30%, rgba(79, 70, 229, 0.12) 48%, transparent 66%); }
 @media (hover: hover) {
   .ui-btn--primary:hover:not(:disabled) {
     background-position: 100% 50%;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 12px 28px rgba(0, 97, 242, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 12px 28px rgba(79, 70, 229, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
   .ui-btn--primary:hover::after,
   .ui-btn--white:hover::after { transform: translateX(120%); }
@@ -222,7 +222,7 @@
   background: #fff;
   box-shadow: 0 8px 24px rgba(11, 18, 32, 0.18);
 }
-[data-theme="dark"] .ui-btn--white, [data-theme="dark"] .ui-btn--white:hover { color: #0047c8; }
+[data-theme="dark"] .ui-btn--white, [data-theme="dark"] .ui-btn--white:hover { color: #3730a3; }
 @media (hover: hover) {
   .ui-btn--white:hover:not(:disabled) { box-shadow: 0 14px 34px rgba(11, 18, 32, 0.26); }
 }
@@ -349,7 +349,7 @@
   position: absolute; inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 97, 242, 0.09), transparent 45%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(79, 70, 229, 0.09), transparent 45%);
   opacity: 0;
   transition: opacity var(--dur-slow) var(--ease-out);
 }
@@ -778,7 +778,7 @@
    Cookie banner
    ========================================================================== */
 .cookie-banner {
-  position: fixed; z-index: 1000;
+  position: fixed; z-index: 1100;
   left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom));
   max-width: 380px;
   padding: 18px;

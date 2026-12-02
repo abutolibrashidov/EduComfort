@@ -59,11 +59,11 @@ def get_public_courses(
         results.append({
             "id": g.id,
             "name": g.name,
-            "subject_name": g.subject.name,
+            "subject_name": g.subject_name,
             "level": g.level.value,
             "institution_name": g.institution.brand_name or g.institution.name,
             "institution_logo": g.institution.logo_url,
-            "teacher_name": f"{g.teacher.first_name} {g.teacher.last_name}",
+            "teacher_name": g.teacher_name,
             "teacher_id": g.teacher_id,
             "days": g.days_of_week,
             "time": time_str,

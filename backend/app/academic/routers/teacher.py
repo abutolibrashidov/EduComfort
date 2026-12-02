@@ -269,7 +269,7 @@ def get_teacher_groups_list(
         result.append(GroupSummary(
             id=group.id,
             name=group.name,
-            subject_name=group.subject.name,
+            subject_name=group.subject_name,
             student_count=student_count,
             level=group.level.value if group.level else "N/A",
             schedule=schedule,
@@ -351,7 +351,7 @@ def get_teacher_courses(
     # Group by subject
     courses = {}
     for group in groups:
-        subject_name = group.subject.name
+        subject_name = group.subject_name
         if subject_name not in courses:
             courses[subject_name] = {
                 "subject": subject_name,
@@ -890,7 +890,7 @@ def get_teacher_planner(
                 "type": "group_schedule",
                 "group_id": group.id,
                 "group_name": group.name,
-                "subject": group.subject.name,
+                "subject": group.subject_name,
                 "days": group.days_of_week,
                 "time": str(group.start_time) if group.start_time else None,
                 "recurring": True
@@ -1106,6 +1106,8 @@ def change_teacher_password(
     
     try:
         db.commit()
+        from app.core import auth_sessions
+        auth_sessions.record_audit(db, "password.changed", user=teacher, actor=teacher)
         return {"message": "Password changed successfully"}
     except Exception as e:
         db.rollback()

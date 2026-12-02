@@ -61,7 +61,7 @@ const StudentInstitutions = () => {
                                         size={80}
                                         src={inst.logo_url ? `${axiosClient.defaults.baseURL}${inst.logo_url}` : null}
                                         icon={<ShopOutlined />}
-                                        style={{ backgroundColor: '#f0f5ff', color: '#1890ff', border: '1px solid #d6e4ff' }}
+                                        style={{ backgroundColor: '#f0f5ff', color: '#4F46E5', border: '1px solid #d6e4ff' }}
                                     />
                                     <Title level={4} style={{ marginTop: 12, marginBottom: 4 }}>{inst.name}</Title>
                                     <Rate disabled defaultValue={inst.rating || 4.5} style={{ fontSize: 12 }} />

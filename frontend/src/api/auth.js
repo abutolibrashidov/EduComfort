@@ -1,4 +1,5 @@
 import axiosClient from "./axiosClient";
+import { clearSession, refreshAccessToken, revokeSession, saveSession } from "./session";
 
 // Login
 export async function loginUser(login, password) {
@@ -6,19 +7,7 @@ export async function loginUser(login, password) {
   const res = await axiosClient.post("/auth/login", payload);
 
   if (res?.data?.access_token) {
-    // ✅ Store token
-    localStorage.setItem("sp_token", res.data.access_token);
-
-    // ✅ Store user data (if backend returns it)
-    if (res.data.user) {
-      localStorage.setItem("sp_user", JSON.stringify(res.data.user));
-    } else {
-      // ✅ If backend doesn't return user, decode from token
-      const decoded = decodeToken(res.data.access_token);
-      if (decoded) {
-        localStorage.setItem("sp_user", JSON.stringify(decoded));
-      }
-    }
+    saveSession({ ...res.data, user: res.data.user || decodeToken(res.data.access_token) });
   }
 
   return res.data;
@@ -28,8 +17,7 @@ export async function loginUser(login, password) {
 export async function codeLogin(code) {
   const res = await axiosClient.post("/auth/login-code", { code });
   if (res?.data?.access_token) {
-    localStorage.setItem("sp_token", res.data.access_token);
-    localStorage.setItem("sp_user", JSON.stringify(res.data.user || decodeToken(res.data.access_token)));
+    saveSession({ ...res.data, user: res.data.user || decodeToken(res.data.access_token) });
   }
   return res.data;
 }
@@ -115,24 +103,9 @@ export function getAuthHeaders() {
 
 // Logout
 export function logout() {
-  localStorage.removeItem("sp_token");
-  localStorage.removeItem("sp_user"); // ✅ ADDED
+  revokeSession();
+  clearSession();
 }
 
-// Refresh token (optional, backend must support /auth/refresh)
-export async function refreshToken() {
-  const refresh = localStorage.getItem("sp_refresh_token");
-  if (!refresh) throw new Error("No refresh token");
-
-  const res = await axiosClient.post("/auth/refresh", { refresh });
-  if (res?.data?.access_token) {
-    localStorage.setItem("sp_token", res.data.access_token);
-
-    // ✅ Update user data
-    if (res.data.user) {
-      localStorage.setItem("sp_user", JSON.stringify(res.data.user));
-    }
-  }
-
-  return res.data;
-}
+// Swap the refresh token for a new access token (axiosClient also does this on 401)
+export const refreshToken = refreshAccessToken;

@@ -33,7 +33,7 @@ export default function InstitutionSettings() {
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [logoPreview, setLogoPreview] = useState(null);
-    const [primaryColor, setPrimaryColor] = useState('#1890ff');
+    const [primaryColor, setPrimaryColor] = useState('#4F46E5');
     const [secondaryColor, setSecondaryColor] = useState('#52c41a');
 
     // ✅ FIX: Populate form whenever branding changes (initial load + after save).
@@ -50,7 +50,7 @@ export default function InstitutionSettings() {
                 address: branding.address,
                 description: branding.description,
             });
-            setPrimaryColor(branding.primary_color || '#1890ff');
+            setPrimaryColor(branding.primary_color || '#4F46E5');
             setSecondaryColor(branding.secondary_color || '#52c41a');
             if (branding.logo_url) {
                 setLogoPreview(`${ASSET_BASE_URL}${branding.logo_url}`);
@@ -81,7 +81,7 @@ export default function InstitutionSettings() {
                 ...values,
                 primary_color: typeof primaryColor === 'string'
                     ? primaryColor
-                    : primaryColor?.toHexString?.() || '#1890ff',
+                    : primaryColor?.toHexString?.() || '#4F46E5',
                 secondary_color: typeof secondaryColor === 'string'
                     ? secondaryColor
                     : secondaryColor?.toHexString?.() || '#52c41a',
@@ -230,7 +230,7 @@ export default function InstitutionSettings() {
                     <Col xs={24} lg={12}>
                         <Card title="Subscription Status" style={{ marginBottom: 24 }}>
                             <div style={{ textAlign: 'center', marginBottom: 16 }}>
-                                <Title level={4} style={{ margin: 0, color: '#1890ff' }}>
+                                <Title level={4} style={{ margin: 0, color: '#4F46E5' }}>
                                     {branding?.subscription?.plan
                                         ? t(`plan.${branding.subscription.plan.toLowerCase()}`) || branding.subscription.plan.toUpperCase()
                                         : 'UNKNOWN'} PLAN
@@ -265,8 +265,8 @@ export default function InstitutionSettings() {
                             )}
                         </Card>
 
-                        <Card title="Telegram Bot (Ota-onalar xabarnomasi)" style={{ marginBottom: 24, border: '1px solid #1890ff' }}>
-                            <Text>Ota-onalarni botga ulash uchun quyidagi maxsus havolani yuboring. Ushbu havola orqali profil avtomatik sizning o'quv markazingizga biriktiriladi:</Text>
+                        <Card title={t("ui.institutionSettings.telegram_bot_ota_onalar_xabarnomasi")} style={{ marginBottom: 24, border: '1px solid #4F46E5' }}>
+                            <Text>{t("ui.institutionSettings.ota_onalarni_botga_ulash_uchun")}</Text>
                             <Space.Compact style={{ width: '100%' }}>
                                 <Input
                                     value={`https://t.me/Ogohlanirgich_bot?start=inst_${branding?.id}`}
@@ -276,10 +276,10 @@ export default function InstitutionSettings() {
                                     type="primary"
                                     onClick={() => {
                                         navigator.clipboard.writeText(`https://t.me/Ogohlanirgich_bot?start=inst_${branding?.id}`);
-                                        message.success("Nusxa olindi!");
+                                        message.success(t("ui.institutionSettings.nusxa_olindi"));
                                     }}
                                 >
-                                    Nusxa olish
+                                   {t("ui.institutionSettings.nusxa_olish")}
                                 </Button>
                             </Space.Compact>
                         </Card>

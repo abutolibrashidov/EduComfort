@@ -48,7 +48,7 @@ const FeatureLock = ({ children, featureName = "This Feature" }) => {
             padding: '24px'
         }}>
             <Result
-                icon={<RocketOutlined style={{ color: '#1890ff' }} />}
+                icon={<RocketOutlined style={{ color: '#4F46E5' }} />}
                 title={
                     <span style={{
                         background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -67,7 +67,7 @@ const FeatureLock = ({ children, featureName = "This Feature" }) => {
                             Stay tuned for updates!
                         </p>
                         <div style={{
-                            background: '#f0f2f5',
+                            background: '#F5F6FA',
                             padding: '16px',
                             borderRadius: '8px',
                             marginTop: '24px'

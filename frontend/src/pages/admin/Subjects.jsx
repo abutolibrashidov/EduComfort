@@ -3,10 +3,12 @@ import { Card, Table, Button, Modal, Form, Input, ColorPicker, Space, message, P
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
 import { AdminPage, B, Pill } from '../../components/AdminPage';
+import { useTranslation } from 'react-i18next';
 
 const { TextArea } = Input;
 
 export default function Subjects() {
+    const { t: tr } = useTranslation();
     const [subjects, setSubjects] = useState([]);
     const [loading, setLoading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
@@ -20,7 +22,7 @@ export default function Subjects() {
         try {
             const { data } = await axiosClient.get('/subjects/');
             setSubjects(data);
-        } catch { message.error('Fanlarni yuklashda xatolik'); }
+        } catch { message.error(tr("ui.subjects.fanlarni_yuklashda_xatolik")); }
         finally { setLoading(false); }
     };
 
@@ -41,41 +43,41 @@ export default function Subjects() {
             if (!payload.color) payload.color = B.primary;
             if (editingSubject) {
                 await axiosClient.put(`/subjects/${editingSubject.id}`, payload);
-                message.success("Fan yangilandi!");
+                message.success(tr("ui.subjects.fan_yangilandi"));
             } else {
                 await axiosClient.post('/subjects/', payload);
-                message.success("Fan yaratildi!");
+                message.success(tr("ui.subjects.fan_yaratildi"));
             }
             setModalVisible(false); form.resetFields(); fetchSubjects();
-        } catch (e) { message.error(e.response?.data?.detail || 'Saqlashda xatolik'); }
+        } catch (e) { message.error(e.response?.data?.detail || tr("ui.subjects.saqlashda_xatolik")); }
     };
 
     const handleDelete = async (id) => {
-        try { await axiosClient.delete(`/subjects/${id}`); message.success("O'chirildi!"); fetchSubjects(); }
-        catch { message.error("O'chirib bo'lmadi"); }
+        try { await axiosClient.delete(`/subjects/${id}`); message.success(tr("ui.common.ochirildi")); fetchSubjects(); }
+        catch { message.error(tr("ui.common.ochirib_bolmadi")); }
     };
 
     const columns = [
         {
-            title: 'Kod', dataIndex: 'code', key: 'code', width: 90,
+            title: tr("ui.common.kod"), dataIndex: 'code', key: 'code', width: 90,
             render: (c) => <Pill bg="#dbeafe" color={B.deep}>{c}</Pill>,
         },
         {
-            title: 'Nomi (Ingliz)', dataIndex: 'name', key: 'name',
+            title: tr("ui.subjects.nomi_ingliz"), dataIndex: 'name', key: 'name',
             render: (n) => <span style={{ fontWeight: 600 }}>{n}</span>,
         },
-        { title: "O'zbek", dataIndex: 'name_uz', key: 'name_uz', render: (n) => n || <span style={{ color: '#cbd5e1' }}>—</span> },
-        { title: 'Rus', dataIndex: 'name_ru', key: 'name_ru', render: (n) => n || <span style={{ color: '#cbd5e1' }}>—</span> },
+        { title: tr("ui.subjects.ozbek"), dataIndex: 'name_uz', key: 'name_uz', render: (n) => n || <span style={{ color: '#cbd5e1' }}>—</span> },
+        { title: tr("ui.subjects.rus"), dataIndex: 'name_ru', key: 'name_ru', render: (n) => n || <span style={{ color: '#cbd5e1' }}>—</span> },
         {
-            title: 'Rang', dataIndex: 'color', key: 'color', width: 70,
+            title: tr("ui.subjects.rang"), dataIndex: 'color', key: 'color', width: 70,
             render: (c) => <div style={{ width: 34, height: 20, borderRadius: 6, background: c || B.primary, border: '1px solid rgba(0,0,0,0.1)' }} />,
         },
         {
-            title: 'Amallar', key: 'actions', width: 100,
+            title: tr("ui.common.amallar"), key: 'actions', width: 100,
             render: (_, rec) => (
                 <Space>
                     <Button type="text" size="small" icon={<EditOutlined />} style={{ color: B.primary }} onClick={() => openEdit(rec)} />
-                    <Popconfirm title="O'chirilsinmi?" onConfirm={() => handleDelete(rec.id)} okText="Ha" cancelText="Yo'q">
+                    <Popconfirm title={tr("ui.common.ochirilsinmi")} onConfirm={() => handleDelete(rec.id)} okText={tr("ui.common.ha")} cancelText={tr("ui.common.yoq")}>
                         <Button type="text" size="small" danger icon={<DeleteOutlined />} />
                     </Popconfirm>
                 </Space>
@@ -85,52 +87,52 @@ export default function Subjects() {
 
     return (
         <AdminPage
-            title="Fanlar"
-            subtitle="O'quv fanlarini boshqarish va sozlash"
+            title={tr("ui.subjects.fanlar")}
+            subtitle={tr("ui.subjects.oquv_fanlarini_boshqarish_va_sozlash")}
             extra={
                 <Button type="primary" icon={<PlusOutlined />} size="large" onClick={openCreate}
                     style={{ background: B.primary, borderColor: B.primary, borderRadius: 8, fontWeight: 600 }}>
-                    Fan qo'shish
+                   {tr("ui.subjects.fan_qoshish")}
                 </Button>
             }
         >
             <Card style={{ borderRadius: 12, border: `1px solid ${B.border}` }}>
                 <Table columns={columns} dataSource={subjects} rowKey="id" loading={loading}
-                    pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (t) => `Jami ${t} ta fan` }}
+                    pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (t) => tr("ui.subjects.jami_ta_fan", { t }) }}
                     scroll={{ x: 600 }}
                 />
             </Card>
 
             <Modal
-                title={editingSubject ? "Fanni tahrirlash" : "Yangi fan"}
+                title={editingSubject ? tr("ui.subjects.fanni_tahrirlash") : tr("ui.subjects.yangi_fan")}
                 open={modalVisible} onCancel={() => { setModalVisible(false); form.resetFields(); }}
                 footer={null} width={540}
             >
                 <Form form={form} layout="vertical" onFinish={handleSubmit}
                     initialValues={{ color: B.primary }} style={{ paddingTop: 12 }}>
-                    <Form.Item label="Fan kodi" name="code" rules={[{ required: true, message: 'Kod kiriting' }]}>
+                    <Form.Item label={tr("ui.subjects.fan_kodi")} name="code" rules={[{ required: true, message: tr("ui.subjects.kod_kiriting") }]}>
                         <Input placeholder="MATH, ENG, IELTS..." />
                     </Form.Item>
-                    <Form.Item label="Nomi (Ingliz)" name="name" rules={[{ required: true, message: 'Nom kiriting' }]}>
+                    <Form.Item label={tr("ui.subjects.nomi_ingliz")} name="name" rules={[{ required: true, message: tr("ui.subjects.nom_kiriting") }]}>
                         <Input placeholder="Mathematics" />
                     </Form.Item>
-                    <Form.Item label="O'zbek nomi" name="name_uz">
-                        <Input placeholder="Matematika" />
+                    <Form.Item label={tr("ui.subjects.ozbek_nomi")} name="name_uz">
+                        <Input placeholder={tr("ui.subjects.matematika")} />
                     </Form.Item>
-                    <Form.Item label="Rus nomi" name="name_ru">
+                    <Form.Item label={tr("ui.subjects.rus_nomi")} name="name_ru">
                         <Input placeholder="Математика" />
                     </Form.Item>
-                    <Form.Item label="Tavsif" name="description">
-                        <TextArea rows={3} placeholder="Fan haqida qisqacha..." />
+                    <Form.Item label={tr("ui.subjects.tavsif")} name="description">
+                        <TextArea rows={3} placeholder={tr("ui.subjects.fan_haqida_qisqacha")} />
                     </Form.Item>
-                    <Form.Item label="Rang" name="color">
+                    <Form.Item label={tr("ui.subjects.rang")} name="color">
                         <ColorPicker showText />
                     </Form.Item>
                     <Form.Item style={{ marginBottom: 0 }}>
                         <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-                            <Button onClick={() => setModalVisible(false)}>Bekor qilish</Button>
+                            <Button onClick={() => setModalVisible(false)}>{tr("ui.common.bekor_qilish")}</Button>
                             <Button type="primary" htmlType="submit" style={{ background: B.primary }}>
-                                {editingSubject ? "Saqlash" : "Yaratish"}
+                                {editingSubject ? tr("ui.common.saqlash") : tr("ui.common.yaratish")}
                             </Button>
                         </Space>
                     </Form.Item>

@@ -232,6 +232,31 @@ def regenerate_access_code(
     }
 
 
+def _readable_password() -> str:
+    """8 characters without look-alikes (0/O, 1/l/I) so it can be read out or written down."""
+    alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+    return "".join(secrets.choice(alphabet) for _ in range(8))
+
+
+@router.post("/{user_id}/reset-password")
+def reset_user_password(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Give a user a new password (shown once) so the admin can hand it over with their phone number."""
+    user = db.query(User).filter(User.id == user_id, User.is_active).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    _require_user_manager(current_user)
+    _require_can_manage(current_user, user)
+
+    password = _readable_password()
+    user.password_hash = hash_password(password)
+    db.commit()
+    return {"id": user.id, "login": user.phone_number or user.email, "password": password}
+
+
 @router.get("/{user_id}", response_model=UserRead)
 def get_user(
     user_id: int,
@@ -374,11 +399,19 @@ def update_user(
         if existing:
             raise HTTPException(status_code=400, detail="Email already in use")
 
+    password_changed = "password_hash" in update_data
     for key, value in update_data.items():
         setattr(user, key, value)
 
     db.commit()
     db.refresh(user)
+
+    if password_changed:
+        from app.core import auth_sessions
+        if user.id != current_user.id:
+            # A password set by an admin signs the user out everywhere
+            auth_sessions.revoke_all_for_user(db, user.id)
+        auth_sessions.record_audit(db, "password.changed", user=user, actor=current_user)
 
     return user
 

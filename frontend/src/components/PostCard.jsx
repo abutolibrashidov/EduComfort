@@ -60,7 +60,7 @@ const PostCard = ({ post, onLike, onFollow, onMessage, onDelete, currentUser }) 
             actions={[
                 <Button
                     type="text"
-                    icon={post.is_liked ? <LikeFilled style={{ color: '#1890ff' }} /> : <LikeOutlined />}
+                    icon={post.is_liked ? <LikeFilled style={{ color: '#4F46E5' }} /> : <LikeOutlined />}
                     key="like"
                     onClick={() => onLike && onLike(post.id)}
                 >
@@ -171,7 +171,7 @@ const PostCard = ({ post, onLike, onFollow, onMessage, onDelete, currentUser }) 
             {post.likes_count > 0 && (
                 <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 8, marginBottom: -8 }}>
                     <Text type="secondary" style={{ fontSize: 12 }}>
-                        <LikeFilled style={{ color: '#1890ff', marginRight: 4 }} />
+                        <LikeFilled style={{ color: '#4F46E5', marginRight: 4 }} />
                         {post.likes_count} {t('like')}s
                     </Text>
                 </div>

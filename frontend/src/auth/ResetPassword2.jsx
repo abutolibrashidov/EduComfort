@@ -3,11 +3,13 @@ import { Form, Input, Button, Typography, Alert, Result } from 'antd';
 import { LockOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
-import EduLogo from '../components/EduLogo';
+import Logo from '../components/Logo';
+import { useTranslation } from 'react-i18next';
 
 const { Title, Text } = Typography;
 
 const ResetPassword = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
@@ -19,7 +21,7 @@ const ResetPassword = () => {
   // If no token in URL, show error immediately
   useEffect(() => {
     if (!token) {
-      setError('Havola noto\'g\'ri yoki muddati o\'tgan. / Invalid or expired reset link.');
+      setError(t("ui.resetPassword2.havola_notogri_yoki_muddati_otgan"));
     }
   }, [token]);
 
@@ -45,7 +47,7 @@ const ResetPassword = () => {
       setError(
         typeof detail === 'string'
           ? detail
-          : 'Havola noto\'g\'ri yoki muddati o\'tgan. Iltimos, qaytadan so\'rang. / Link is invalid or expired. Please request a new one.'
+          : t("ui.resetPassword2.havola_notogri_yoki_muddati_otgan_2")
       );
     } finally {
       setLoading(false);
@@ -71,9 +73,9 @@ const ResetPassword = () => {
       }}>
 
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <EduLogo size={52} dark animate={false} />
+          <Logo size={52} onDark />
           <Title level={3} style={{ marginTop: 14, marginBottom: 4, color: '#0f172a' }}>
-            {success ? 'Parol yangilandi!' : 'Yangi parol o\'rnatish'}
+            {success ? t("ui.resetPassword2.parol_yangilandi") : t("ui.resetPassword2.yangi_parol_ornatish")}
           </Title>
           <Text type="secondary" style={{ fontSize: 14 }}>
             {success ? 'You can now log in with your new password.' : 'Enter your new password below.'}
@@ -84,11 +86,11 @@ const ResetPassword = () => {
         {success && (
           <Result
             icon={<CheckCircleOutlined style={{ color: '#52c41a', fontSize: 48 }} />}
-            title="Parol muvaffaqiyatli yangilandi!"
-            subTitle="Siz 3 soniyada login sahifasiga yo'naltirilasiz... / Redirecting to login in 3 seconds..."
+            title={t("ui.resetPassword2.parol_muvaffaqiyatli_yangilandi")}
+            subTitle={t("ui.resetPassword2.siz_3_soniyada_login_sahifasiga")}
             extra={
               <Button type="primary" onClick={() => navigate('/login')} style={{ borderRadius: 8, fontWeight: 700 }}>
-                Hozir kirish / Login Now
+                {t("ui.resetPassword2.hozir_kirish_login_now")}
               </Button>
             }
           />
@@ -101,7 +103,7 @@ const ResetPassword = () => {
               type="error"
               icon={<CloseCircleOutlined />}
               showIcon
-              message="Havola noto'g'ri"
+              message={t("ui.resetPassword2.havola_notogri")}
               description={error}
               style={{ borderRadius: 10, marginBottom: 20 }}
             />
@@ -112,7 +114,7 @@ const ResetPassword = () => {
               onClick={() => navigate('/forgot-password')}
               style={{ borderRadius: 8, fontWeight: 700 }}
             >
-              Yangi havola so'rash / Request New Link
+              {t("ui.resetPassword2.yangi_havola_sorash_request_new")}
             </Button>
           </div>
         )}
@@ -135,13 +137,13 @@ const ResetPassword = () => {
               name="new_password"
               label="Yangi parol / New Password"
               rules={[
-                { required: true, message: 'Parol kiriting' },
+                { required: true, message: t("ui.resetPassword2.parol_kiriting") },
                 { min: 8, message: 'Kamida 8 ta belgi / At least 8 characters' },
               ]}
             >
               <Input.Password
-                prefix={<LockOutlined style={{ color: '#0061f2' }} />}
-                placeholder="Kamida 8 ta belgi"
+                prefix={<LockOutlined style={{ color: '#4F46E5' }} />}
+                placeholder={t("ui.resetPassword2.kamida_8_ta_belgi")}
                 style={{ borderRadius: 8 }}
               />
             </Form.Item>
@@ -149,11 +151,11 @@ const ResetPassword = () => {
             <Form.Item
               name="confirm_password"
               label="Parolni tasdiqlang / Confirm Password"
-              rules={[{ required: true, message: 'Parolni tasdiqlang' }]}
+              rules={[{ required: true, message: t("ui.resetPassword2.parolni_tasdiqlang") }]}
             >
               <Input.Password
-                prefix={<LockOutlined style={{ color: '#0061f2' }} />}
-                placeholder="Parolni qayta kiriting"
+                prefix={<LockOutlined style={{ color: '#4F46E5' }} />}
+                placeholder={t("ui.resetPassword2.parolni_qayta_kiriting")}
                 style={{ borderRadius: 8 }}
               />
             </Form.Item>
@@ -168,7 +170,7 @@ const ResetPassword = () => {
                   borderRadius: 8,
                   fontWeight: 700,
                   height: 44,
-                  background: 'linear-gradient(135deg, #0061f2 0%, #0284c7 100%)',
+                  background: 'linear-gradient(135deg, #4F46E5 0%, #0284c7 100%)',
                   border: 'none',
                 }}
               >
@@ -179,8 +181,8 @@ const ResetPassword = () => {
         )}
 
         <div style={{ textAlign: 'center', marginTop: 8 }}>
-          <Button type="link" onClick={() => navigate('/login')} style={{ color: '#0061f2' }}>
-            ← Loginga qaytish / Back to Login
+          <Button type="link" onClick={() => navigate('/login')} style={{ color: '#4F46E5' }}>
+            {t("ui.resetPassword2.loginga_qaytish_back_to_login")}
           </Button>
         </div>
       </div>

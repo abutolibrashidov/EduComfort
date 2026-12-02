@@ -1,8 +1,10 @@
-const Unauthorized = () => {
+
+import { useTranslation } from 'react-i18next';const Unauthorized = () => {
+  const { t } = useTranslation();
   return (
     <div style={{ padding: 40 }}>
       <h1>403 — Unauthorized</h1>
-      <p>Bu yerga kirishga haqqingiz yo'q.</p>
+      <p>{t("ui.unauthorized.bu_yerga_kirishga_haqqingiz_yoq")}</p>
     </div>
   );
 };

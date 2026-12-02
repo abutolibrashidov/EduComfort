@@ -108,7 +108,7 @@ const StudentPayments = () => {
   ];
 
   return (
-    <div style={{ padding: 24, background: "#f0f2f5" }}>
+    <div style={{ padding: 24, background: "#F5F6FA" }}>
       <PageHeader
         title="Payment History"
         subTitle="Track your payments and transactions"
@@ -123,7 +123,7 @@ const StudentPayments = () => {
               value={stats.total}
               precision={2}
               prefix={<DollarOutlined />}
-              valueStyle={{ color: "#1890ff" }}
+              valueStyle={{ color: "#4F46E5" }}
             />
           </Card>
         </Col>

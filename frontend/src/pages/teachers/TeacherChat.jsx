@@ -1,15 +1,7 @@
 import React from "react";
-import TeacherMessaging from "./TeacherMessaging";
+import ChatPage from "../../components/chat/ChatPage";
 
-/**
- * Teacher Chat
- * Teachers can:
- * - Access all their group chats (with students)
- * - Send private messages to students
- * - Communicate with other teachers
- */
-const TeacherChat = () => {
-  return <TeacherMessaging />;
-};
+// Teachers write to their students; their group chats appear here too.
+const TeacherChat = () => <ChatPage />;
 
 export default TeacherChat;

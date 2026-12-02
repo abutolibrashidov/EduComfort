@@ -1,4 +1,12 @@
 export const uz = {
+    // Greetings and placeholders
+    "good_morning": "Xayrli tong",
+    "good_afternoon": "Xayrli kun",
+    "good_evening": "Xayrli keç",
+    "locked": "Yopiq",
+    "games_hub": "Öyinlar",
+    "achievements_title": "Yutuqlar",
+    "marketplace_title": "Marketpleys",
     // General
     "full_name": "F.I.Ş. (Töliq ism)",
     "phone": "Telefon raqami",
@@ -272,6 +280,7 @@ export const uz = {
     "roles.admin": "Admin",
     "roles.super_admin": "Super Admin",
     "roles.staff": "Xodim",
+    "roles.parent": "Ota-ona",
 
     // Teacher Menu
     "menu.planner": "Rejalaştirgiç",

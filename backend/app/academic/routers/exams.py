@@ -839,8 +839,6 @@ def list_exams(
             or_(
                 Exam.created_by_id == current_user.id,
                 Exam.group_id.in_(teaching_group_ids),
-                Exam.group_id is None  # Also show global/unassigned exams if that's the intention? Or remove this line if strict isolation.
-                # Let's keep strict isolation + explicitly assigned or created.
             )
         )
     

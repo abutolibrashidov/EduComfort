@@ -1,38 +1,111 @@
 <!doctype html>
-<html lang="en">
+<html lang="uz">
 
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <!-- The app has its own uz/ru/en switch; browser auto-translate mangles the UI and brand name -->
   <meta name="google" content="notranslate" />
-  <link rel="icon" type="image/jpeg" href="/logo.jpg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" />
 
-  <!-- Primary SEO -->
-  <title>EduComfort — Smart Learning Management Platform</title>
+  <!-- Primary SEO (pages update title / description / canonical at runtime, see src/seo.js) -->
+  <title>EduComfort — o'quv markazlari va maktablar uchun CRM va LMS platforma</title>
   <meta name="description"
-    content="EduComfort is an all-in-one EdTech SaaS platform for learning centers. Manage students, teachers, groups, payments, exams, and more in one place." />
-  <meta name="theme-color" content="#0061f2" />
+    content="EduComfort — o'quv markazi va maktab uchun yagona platforma: o'quvchilar, o'qituvchilar, guruhlar, dars jadvali, davomat, imtihonlar, to'lovlar, SMS va AI yordamchi. O'zbek, rus va ingliz tillarida." />
+  <meta name="keywords"
+    content="o'quv markazi CRM, maktab boshqaruv tizimi, LMS O'zbekiston, davomat dasturi, o'quv markaz dasturi, elektron jurnal, EduComfort, CRM для учебного центра, LMS Узбекистан" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="author" content="EduComfort" />
+  <meta name="application-name" content="EduComfort" />
+  <link rel="canonical" href="https://educomfort.uz/" />
+
+  <!-- Icons and app install (generated from the EduComfort logo) -->
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#1A1D4A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="EduComfort" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EduComfort" />
+  <meta property="og:locale" content="uz_UZ" />
+  <meta property="og:locale:alternate" content="ru_RU" />
+  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://educomfort.uz/" />
-  <meta property="og:title" content="EduComfort — Smart Learning Management Platform" />
+  <meta property="og:title" content="EduComfort — o'quv markazlari va maktablar uchun yagona platforma" />
   <meta property="og:description"
-    content="An all-in-one EdTech SaaS for learning centers — students, teachers, groups, exams, and payments, all in one place." />
-  <meta property="og:image" content="https://educomfort.uz/og-image.png" />
+    content="O'quvchilar, o'qituvchilar, guruhlar, davomat, imtihonlar, to'lovlar va AI yordamchi — bitta platformada." />
+  <meta property="og:image" content="https://educomfort.uz/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="EduComfort logotipi" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="EduComfort — Smart Learning Management Platform" />
-  <meta name="twitter:description" content="An all-in-one EdTech SaaS for learning centers." />
-  <meta name="twitter:image" content="https://educomfort.uz/og-image.png" />
+  <meta name="twitter:title" content="EduComfort — o'quv markazlari va maktablar uchun yagona platforma" />
+  <meta name="twitter:description" content="O'quvchilar, o'qituvchilar, guruhlar, davomat, imtihonlar va to'lovlar — bitta platformada." />
+  <meta name="twitter:image" content="https://educomfort.uz/og-image.jpg" />
+  <meta name="twitter:image:alt" content="EduComfort logotipi" />
 
-  <!-- Canonical -->
-  <link rel="canonical" href="https://educomfort.uz/" />
+  <!-- Structured data: who we are, the site, and the product with its price range -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://educomfort.uz/#organization",
+        "name": "EduComfort",
+        "url": "https://educomfort.uz/",
+        "logo": { "@type": "ImageObject", "url": "https://educomfort.uz/icon-512.png", "width": 512, "height": 512 },
+        "image": "https://educomfort.uz/og-image.jpg",
+        "email": "support@educomfort.uz",
+        "areaServed": { "@type": "Country", "name": "Uzbekistan" },
+        "contactPoint": { "@type": "ContactPoint", "contactType": "customer support", "email": "support@educomfort.uz", "availableLanguage": ["uz", "ru", "en"] }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://educomfort.uz/#website",
+        "url": "https://educomfort.uz/",
+        "name": "EduComfort",
+        "inLanguage": ["uz", "ru", "en"],
+        "publisher": { "@id": "https://educomfort.uz/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://educomfort.uz/#app",
+        "name": "EduComfort",
+        "applicationCategory": "EducationalApplication",
+        "applicationSubCategory": "School and learning centre management (CRM + LMS)",
+        "operatingSystem": "Web, Android, iOS",
+        "url": "https://educomfort.uz/",
+        "image": "https://educomfort.uz/og-image.jpg",
+        "description": "O'quv markazi va maktab uchun yagona platforma: o'quvchilar, o'qituvchilar, guruhlar, dars jadvali, davomat, imtihonlar, to'lovlar, SMS va AI yordamchi.",
+        "inLanguage": ["uz", "ru", "en"],
+        "publisher": { "@id": "https://educomfort.uz/#organization" },
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "UZS",
+          "lowPrice": "300000",
+          "highPrice": "8500000",
+          "offerCount": "5",
+          "url": "https://educomfort.uz/#pricing"
+        }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Manrope:wght@400..800&family=Unbounded:wght@500..800&display=swap" />
 
   <!-- Google Analytics 4
        The GA_ID is set as an env var VITE_GA_MEASUREMENT_ID in .env.production.
@@ -57,6 +130,12 @@
 
 <body>
   <div id="root"></div>
+  <!-- What crawlers and no-JS visitors see before the app starts -->
+  <noscript>
+    <h1>EduComfort — o'quv markazlari va maktablar uchun yagona platforma</h1>
+    <p>O'quvchilar, o'qituvchilar, guruhlar, dars jadvali, davomat, imtihonlar, to'lovlar, SMS xabarnomalar va AI yordamchi — bitta platformada. O'zbek, rus va ingliz tillarida.</p>
+    <p><a href="https://educomfort.uz/register-center">Muassasani ro'yxatdan o'tkazish</a> · <a href="https://educomfort.uz/login">Kirish</a> · <a href="mailto:support@educomfort.uz">support@educomfort.uz</a></p>
+  </noscript>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

@@ -113,7 +113,7 @@ const BillingManagement = () => {
                 const p = plan.toLowerCase();
                 if (p === 'enterprise') { color = '#fa8c16'; icon = '🏢'; }
                 if (p === 'large') { color = '#722ed1'; icon = '🌳'; }
-                if (p === 'medium') { color = '#1890ff'; icon = '🌿'; }
+                if (p === 'medium') { color = '#4F46E5'; icon = '🌿'; }
                 if (p === 'small') { color = '#52c41a'; icon = '🌱'; }
                 return <Tag color={color}>{icon} {plan.toUpperCase()}</Tag>;
             }

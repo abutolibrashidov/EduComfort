@@ -6,18 +6,20 @@ import {
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined,
   UserOutlined, PhoneOutlined, MailOutlined, LockOutlined,
-  StarOutlined, EyeOutlined, CopyOutlined, ReloadOutlined, KeyOutlined,
+  StarOutlined, EyeOutlined, CopyOutlined, KeyOutlined,
 } from '@ant-design/icons';
 import { Rate, Descriptions, Drawer } from 'antd';
 import axiosClient from '../../api/axiosClient';
 import { AdminPage, B, roleTagStyle, Pill } from '../../components/AdminPage';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const { Search } = Input;
 const { Option } = Select;
 const CODE_ROLES = ['student', 'teacher', 'school_teacher'];
 
 export default function Users() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -37,12 +39,15 @@ export default function Users() {
 
   // View user drawer
   const [viewUser, setViewUser] = useState(null);
-  const [createdCode, setCreatedCode] = useState(null);
-  const [bulkCodes, setBulkCodes] = useState([]);
+  // Phone + password shown once after creating a user or issuing a new password
+  const [credentials, setCredentials] = useState(null);
 
-  const formatCode = (code) => code ? `${code.slice(0, 7)} ${code.slice(7)}` : '—';
-  const copyCode = async (code) => {
-    const text = formatCode(code);
+  const randomPassword = () => {
+    const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+  };
+  const copyText = async (text) => {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -53,7 +58,13 @@ export default function Users() {
       document.execCommand('copy');
       document.body.removeChild(el);
     }
-    message.success('Kod nusxalandi');
+    message.success(t("ui.users.nusxalandi"));
+  };
+  const issuePassword = async (user) => {
+    try {
+      const { data } = await axiosClient.post(`/admin/users/${user.id}/reset-password`);
+      setCredentials({ name: `${user.first_name} ${user.last_name || ''}`.trim(), login: data.login, password: data.password });
+    } catch { message.error(t("ui.users.parolni_yangilab_bolmadi")); }
   };
 
   const fetchUsers = async () => {
@@ -66,27 +77,13 @@ export default function Users() {
       const { data } = await axiosClient.get('/admin/users', { params });
       setUsers(data);
     } catch {
-      message.error("Foydalanuvchilarni yuklashda xatolik");
+      message.error(t("ui.users.foydalanuvchilarni_yuklashda_xatolik"));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => { fetchUsers(); }, [searchText, roleFilter, statusFilter]);
-
-  const generateCodes = async () => {
-    try {
-      const { data } = await axiosClient.post('/admin/users/generate-access-codes');
-      if (data.generated) {
-        setBulkCodes(data.codes);
-      } else {
-        message.info('Kod yaratish kerak bo\'lgan foydalanuvchi yo\'q');
-      }
-      fetchUsers();
-    } catch {
-      message.error('Kodlarni yaratib bo\'lmadi');
-    }
-  };
 
   const handleSubmit = async (values) => {
     try {
@@ -99,21 +96,18 @@ export default function Users() {
 
       if (modalMode === 'create') {
         const { data } = await axiosClient.post('/admin/users', payload);
-        if (data?.access_code) {
-          setCreatedCode(data);
-        } else {
-          message.success("Foydalanuvchi yaratildi!");
-        }
+        message.success(t("ui.users.foydalanuvchi_yaratildi"));
+        setCredentials({ name: `${data.first_name} ${data.last_name || ''}`.trim(), login: data.phone_number || data.email, password: values.password });
       } else {
         await axiosClient.put(`/admin/users/${selectedUser.id}`, payload);
-        message.success("Foydalanuvchi yangilandi!");
+        message.success(t("ui.users.foydalanuvchi_yangilandi"));
       }
       setIsModalVisible(false);
       form.resetFields();
       fetchUsers();
     } catch (e) {
       const err = e.response?.data?.detail;
-      let errMsg = 'Xatolik';
+      let errMsg = t("ui.common.xatolik");
       if (Array.isArray(err)) {
         errMsg = JSON.stringify(err);
       } else if (typeof err === 'string') {
@@ -125,15 +119,15 @@ export default function Users() {
 
   const handleDelete = (user) => {
     Modal.confirm({
-      title: "Foydalanuvchini o'chirish",
-      content: `${user.first_name} ${user.last_name}ni o'chirmoqchimisiz?`,
-      okText: "O'chirish", okType: 'danger',
+      title: t("ui.users.foydalanuvchini_ochirish"),
+      content: t("ui.users.ni_ochirmoqchimisiz", { first_name: user.first_name, last_name: user.last_name }),
+      okText: t("ui.common.ochirish"), okType: 'danger',
       onOk: async () => {
         try {
           await axiosClient.delete(`/admin/users/${user.id}`);
-          message.success("O'chirildi!");
+          message.success(t("ui.common.ochirildi"));
           fetchUsers();
-        } catch { message.error("O'chirib bo'lmadi"); }
+        } catch { message.error(t("ui.common.ochirib_bolmadi")); }
       },
     });
   };
@@ -152,19 +146,19 @@ export default function Users() {
 
 
   const submitRating = async () => {
-    if (!ratingValue) { message.error("Yulduzcha tanlang"); return; }
+    if (!ratingValue) { message.error(t("ui.users.yulduzcha_tanlang")); return; }
     try {
       await axiosClient.post('/admin/users/rate-teacher', {
         teacher_id: ratingTarget.id, rating: ratingValue, comment: ratingComment
       });
-      message.success("Reyting yuborildi!");
+      message.success(t("ui.users.reyting_yuborildi"));
       setRatingModalVisible(false);
-    } catch { message.error("Reyting yuborib bo'lmadi"); }
+    } catch { message.error(t("ui.users.reyting_yuborib_bolmadi")); }
   };
 
   const columns = [
     {
-      title: 'Ism Familiya',
+      title: t("ui.common.ism_familiya"),
       key: 'name',
       render: (_, r) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -182,13 +176,13 @@ export default function Users() {
       sorter: (a, b) => a.first_name.localeCompare(b.first_name),
     },
     {
-      title: 'Telefon',
+      title: t("ui.common.telefon"),
       dataIndex: 'phone_number',
       key: 'phone',
       render: (p) => <span style={{ fontSize: 13 }}>{p || '—'}</span>,
     },
     {
-      title: 'Rol',
+      title: t("ui.users.rol"),
       dataIndex: 'role',
       key: 'role',
       render: (role) => {
@@ -197,35 +191,11 @@ export default function Users() {
       },
     },
     {
-      title: 'Kirish kodi',
-      dataIndex: 'access_code',
-      key: 'access_code',
-      width: 180,
-      render: (code, r) => code ? (
-        <Space size={2}>
-          <code className="admin-access-code">{formatCode(code)}</code>
-          <Button type="text" size="small" icon={<CopyOutlined />}
-            onClick={() => copyCode(code)} title="Kodni nusxalash" />
-        </Space>
-      ) : CODE_ROLES.includes(r.role) ? (
-        <Button type="link" size="small" icon={<KeyOutlined />}
-          onClick={async () => {
-            try {
-              const { data } = await axiosClient.post(`/admin/users/${r.id}/regenerate-access-code`);
-              message.success(`Yangi kod: ${data.formatted}`);
-              setCreatedCode({ ...r, access_code: data.access_code });
-              fetchUsers();
-            } catch { message.error('Kod yaratib bo\'lmadi'); }
-          }}
-        >Kod yaratish</Button>
-      ) : <span style={{ color: '#cbd5e1' }}>—</span>,
-    },
-    {
-      title: 'Guruhlar',
+      title: t("ui.common.guruhlar"),
       key: 'groups',
       render: (_, r) => {
         if (r.role !== 'student') return <span style={{ color: '#cbd5e1' }}>—</span>;
-        if (!r.student_groups?.length) return <Pill bg="#f1f5f9" color="#64748b">Guruh yo'q</Pill>;
+        if (!r.student_groups?.length) return <Pill bg="#f1f5f9" color="#64748b">{t("ui.users.guruh_yoq")}</Pill>;
         return (
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {r.student_groups.slice(0, 2).map(g => (
@@ -239,17 +209,17 @@ export default function Users() {
       },
     },
     {
-      title: 'Holat',
+      title: t("ui.common.holat"),
       dataIndex: 'is_active',
       key: 'status',
       render: (v) => (
         <Pill bg={v ? '#d1fae5' : '#fee2e2'} color={v ? '#065f46' : '#991b1b'}>
-          {v ? 'Faol' : 'Faol emas'}
+          {v ? t("ui.common.faol") : t("ui.common.faol_emas")}
         </Pill>
       ),
     },
     {
-      title: 'Amallar',
+      title: t("ui.common.amallar"),
       key: 'actions',
       render: (_, r) => (
         <Space>
@@ -257,27 +227,18 @@ export default function Users() {
             <Button type="text" size="small" icon={<StarOutlined />}
               style={{ color: '#d97706' }}
               onClick={() => { setRatingTarget(r); setRatingValue(0); setRatingComment(''); setRatingModalVisible(true); }}
-              title="Reyting berish"
+              title={t("ui.users.reyting_berish")}
             />
           )}
           <Button type="text" size="small" icon={<EyeOutlined />}
             style={{ color: '#0891b2' }}
             onClick={() => setViewUser(r)}
-            title="Dashboardni ko'rish"
+            title={t("ui.users.dashboardni_korish")}
           />
-          {CODE_ROLES.includes(r.role) && r.access_code && (
-            <Button type="text" size="small" icon={<ReloadOutlined />}
-              title="Yangi kod yaratish"
-              onClick={async () => {
-                try {
-                  const { data } = await axiosClient.post(`/admin/users/${r.id}/regenerate-access-code`);
-                  message.success(`Yangi kod: ${data.formatted}`);
-                  setCreatedCode({ ...r, access_code: data.access_code });
-                  fetchUsers();
-                } catch { message.error('Kodni yangilab bo\'lmadi'); }
-              }}
-            />
-          )}
+          <Button type="text" size="small" icon={<KeyOutlined />}
+            title={t("ui.users.yangi_parol_berish")}
+            onClick={() => issuePassword(r)}
+          />
           <Button type="text" size="small" icon={<EditOutlined />}
             style={{ color: B.primary }}
             onClick={() => {
@@ -305,20 +266,15 @@ export default function Users() {
 
   return (
     <AdminPage
-      title="Foydalanuvchilar"
-      subtitle="O'quvchi, o'qituvchi, xodim va adminlarni boshqarish"
+      title={t("ui.common.foydalanuvchilar")}
+      subtitle={t("ui.users.oquvchi_oqituvchi_xodim_va_adminlarni")}
       extra={
         <>
-          <Button icon={<KeyOutlined />} size="large"
-            onClick={generateCodes}
-          >
-            Kodlarni yaratish
-          </Button>
           <Button type="primary" icon={<PlusOutlined />} size="large"
             style={{ background: B.primary, borderColor: B.primary, borderRadius: 8, fontWeight: 600 }}
             onClick={() => { setModalMode('create'); setSelectedUser(null); form.resetFields(); setIsModalVisible(true); }}
           >
-            Foydalanuvchi qo'shish
+           {t("ui.users.foydalanuvchi_qoshish")}
           </Button>
         </>
       }
@@ -328,7 +284,7 @@ export default function Users() {
         <Row gutter={[12, 12]}>
           <Col xs={24} sm={12} md={8}>
             <Search
-              placeholder="Ism, telefon yoki email bo'yicha qidiring..."
+              placeholder={t("ui.users.ism_telefon_yoki_email_boyicha")}
               allowClear
               enterButton={<SearchOutlined />}
               onSearch={setSearchText}
@@ -336,20 +292,20 @@ export default function Users() {
             />
           </Col>
           <Col xs={12} sm={6} md={4}>
-            <Select placeholder="Rol bo'yicha" allowClear style={{ width: '100%' }} onChange={setRoleFilter}>
-              <Option value="super_admin">Super Admin</Option>
-              <Option value="admin">Admin</Option>
-              <Option value="teacher">O'qituvchi</Option>
-              <Option value="school_teacher">Maktab o'qituvchisi</Option>
-              <Option value="student">O'quvchi</Option>
-              <Option value="staff">Xodim</Option>
-              <Option value="guest">Mehmon</Option>
+            <Select placeholder={t("ui.users.rol_boyicha")} allowClear style={{ width: '100%' }} onChange={setRoleFilter}>
+              <Option value="super_admin">{t("ui.common.super_admin")}</Option>
+              <Option value="admin">{t("ui.common.admin")}</Option>
+              <Option value="teacher">{t("ui.common.oqituvchi")}</Option>
+              <Option value="school_teacher">{t("ui.common.maktab_oqituvchisi")}</Option>
+              <Option value="student">{t("ui.common.oquvchi")}</Option>
+              <Option value="staff">{t("ui.common.xodim")}</Option>
+              <Option value="guest">{t("ui.common.mehmon")}</Option>
             </Select>
           </Col>
           <Col xs={12} sm={6} md={4}>
-            <Select placeholder="Holat bo'yicha" allowClear style={{ width: '100%' }} onChange={setStatusFilter}>
-              <Option value={true}>Faol</Option>
-              <Option value={false}>Faol emas</Option>
+            <Select placeholder={t("ui.users.holat_boyicha")} allowClear style={{ width: '100%' }} onChange={setStatusFilter}>
+              <Option value={true}>{t("ui.common.faol")}</Option>
+              <Option value={false}>{t("ui.common.faol_emas")}</Option>
             </Select>
           </Col>
         </Row>
@@ -365,7 +321,7 @@ export default function Users() {
           pagination={{
             pageSize: 10,
             showSizeChanger: true,
-            showTotal: (total) => `Jami ${total} ta foydalanuvchi`,
+            showTotal: (total) => t("ui.users.jami_ta_foydalanuvchi", { total }),
           }}
           scroll={{ x: 700 }}
         />
@@ -373,7 +329,7 @@ export default function Users() {
 
       {/* Create/Edit Modal */}
       <Modal
-        title={modalMode === 'create' ? "Yangi foydalanuvchi" : "Foydalanuvchini tahrirlash"}
+        title={modalMode === 'create' ? t("ui.users.yangi_foydalanuvchi") : t("ui.users.foydalanuvchini_tahrirlash")}
         open={isModalVisible}
         onCancel={() => { setIsModalVisible(false); form.resetFields(); }}
         footer={null}
@@ -386,57 +342,56 @@ export default function Users() {
         >
           <Row gutter={14}>
             <Col span={12}>
-              <Form.Item name="first_name" label="Ism" rules={[{ required: true, message: 'Ismni kiriting' }]}>
+              <Form.Item name="first_name" label={t("ui.common.ism")} rules={[{ required: true, message: t("ui.common.ismni_kiriting") }]}>
                 <Input prefix={<UserOutlined />} placeholder="Sardor" />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="last_name" label="Familiya">
+              <Form.Item name="last_name" label={t("ui.common.familiya")}>
                 <Input prefix={<UserOutlined />} placeholder="Karimov" />
               </Form.Item>
             </Col>
           </Row>
-          <Form.Item name="phone_number" label="Telefon raqami"
-            rules={[{ required: true, message: 'Telefon raqamini kiriting' }, { pattern: /^\+?[\d\s-]+$/, message: "Noto'g'ri format" }]}
+          <Form.Item name="phone_number" label={t("ui.common.telefon_raqami")}
+            rules={[{ required: true, message: t("ui.users.telefon_raqamini_kiriting") }, { pattern: /^\+?[\d\s-]+$/, message: t("ui.users.notogri_format") }]}
           >
             <Input prefix={<PhoneOutlined />} placeholder="+998 90 123 45 67" />
           </Form.Item>
-          <Form.Item name="email" label="Email (ixtiyoriy)" rules={[{ type: 'email', message: "Noto'g'ri email" }]}>
+          <Form.Item name="email" label="Email (ixtiyoriy)" rules={[{ type: 'email', message: t("ui.users.notogri_email") }]}>
             <Input prefix={<MailOutlined />} placeholder="user@example.com" />
           </Form.Item>
           {modalMode === 'create' && (
             <Form.Item
               name="password"
-              label={CODE_ROLES.includes(selectedRole) ? 'Parol (ixtiyoriy)' : 'Parol'}
-              extra={CODE_ROLES.includes(selectedRole)
-                ? 'Bu foydalanuvchi 12 xonali kirish kodi bilan kiradi. Parol yozmasangiz avtomatik yaratiladi.'
-                : undefined}
+              label={t("ui.users.parol")}
+              extra={t("ui.users.parol_eslatma")}
               rules={[
-                { required: !CODE_ROLES.includes(selectedRole), message: 'Parolni kiriting' },
-                { min: 6, message: 'Kamida 6 ta belgi' },
+                { required: true, message: t("ui.users.parolni_kiriting") },
+                { min: 6, message: t("ui.users.kamida_6_ta_belgi") },
               ]}
             >
-              <Input.Password prefix={<LockOutlined />} placeholder="Parol" />
+              <Input prefix={<LockOutlined />} placeholder={t("ui.users.parol")} autoComplete="new-password"
+                addonAfter={<a onClick={() => form.setFieldValue('password', randomPassword())}>{t("ui.users.parol_yaratish")}</a>} />
             </Form.Item>
           )}
           <Row gutter={14}>
             <Col span={12}>
-              <Form.Item name="role" label="Rol" rules={[{ required: true }]}>
+              <Form.Item name="role" label={t("ui.users.rol")} rules={[{ required: true }]}>
                 <Select>
-                  <Option value="student">O'quvchi</Option>
-                  <Option value="teacher">O'qituvchi</Option>
-                  <Option value="school_teacher">Maktab o'qituvchisi</Option>
-                  <Option value="staff">Xodim</Option>
-                  <Option value="admin">Admin</Option>
-                  <Option value="super_admin">Super Admin</Option>
+                  <Option value="student">{t("ui.common.oquvchi")}</Option>
+                  <Option value="teacher">{t("ui.common.oqituvchi")}</Option>
+                  <Option value="school_teacher">{t("ui.common.maktab_oqituvchisi")}</Option>
+                  <Option value="staff">{t("ui.common.xodim")}</Option>
+                  <Option value="admin">{t("ui.common.admin")}</Option>
+                  <Option value="super_admin">{t("ui.common.super_admin")}</Option>
                 </Select>
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="is_active" label="Holat">
+              <Form.Item name="is_active" label={t("ui.common.holat")}>
                 <Select>
-                  <Option value={true}>Faol</Option>
-                  <Option value={false}>Faol emas</Option>
+                  <Option value={true}>{t("ui.common.faol")}</Option>
+                  <Option value={false}>{t("ui.common.faol_emas")}</Option>
                 </Select>
               </Form.Item>
             </Col>
@@ -445,13 +400,13 @@ export default function Users() {
           {selectedRole === 'student' && (
             <Row gutter={14} style={{ background: '#f8fafc', padding: '12px 12px 0', borderRadius: 8, marginBottom: 16, border: `1px solid ${B.border}` }}>
               <Col span={12}>
-                <Form.Item name="parent_name" label="Ota-ona (F.I.SH)">
-                  <Input prefix={<UserOutlined style={{ color: '#94a3b8' }} />} placeholder="Ota-ona ismini kiriting" />
+                <Form.Item name="parent_name" label={t("ui.users.ota_ona_f_i_sh")}>
+                  <Input prefix={<UserOutlined style={{ color: '#94a3b8' }} />} placeholder={t("ui.users.ota_ona_ismini_kiriting")} />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="parent_phone_number" label="Ota-ona telefon raqami"
-                  rules={[{ pattern: /^\+?[\d\s-]+$/, message: "Noto'g'ri format" }]}
+                <Form.Item name="parent_phone_number" label={t("ui.users.ota_ona_telefon_raqami")}
+                  rules={[{ pattern: /^\+?[\d\s-]+$/, message: t("ui.users.notogri_format") }]}
                 >
                   <Input prefix={<PhoneOutlined style={{ color: '#94a3b8' }} />} placeholder="+998 90 123 45 67" />
                 </Form.Item>
@@ -460,10 +415,10 @@ export default function Users() {
           )}
           <Form.Item style={{ marginBottom: 0 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={() => setIsModalVisible(false)}>Bekor qilish</Button>
+              <Button onClick={() => setIsModalVisible(false)}>{t("ui.common.bekor_qilish")}</Button>
               <Button type="primary" htmlType="submit"
                 style={{ background: B.primary, borderColor: B.primary }}>
-                {modalMode === 'create' ? "Yaratish" : "Saqlash"}
+                {modalMode === 'create' ? t("ui.common.yaratish") : t("ui.common.saqlash")}
               </Button>
             </Space>
           </Form.Item>
@@ -472,22 +427,22 @@ export default function Users() {
 
       {/* Rate Teacher Modal */}
       <Modal
-        title={`O'qituvchini baholash: ${ratingTarget?.first_name} ${ratingTarget?.last_name}`}
+        title={t("ui.common.oqituvchini_baholash", { v0: ratingTarget?.first_name, v1: ratingTarget?.last_name })}
         open={ratingModalVisible}
         onCancel={() => setRatingModalVisible(false)}
         footer={[
-          <Button key="cancel" onClick={() => setRatingModalVisible(false)}>Bekor qilish</Button>,
+          <Button key="cancel" onClick={() => setRatingModalVisible(false)}>{t("ui.common.bekor_qilish")}</Button>,
           <Button key="submit" type="primary" onClick={submitRating}
-            style={{ background: B.primary }}>Yuborish</Button>,
+            style={{ background: B.primary }}>{t("ui.common.yuborish")}</Button>,
         ]}
       >
         <div style={{ textAlign: 'center', margin: '24px 0 16px' }}>
           <Rate value={ratingValue} onChange={setRatingValue} style={{ fontSize: 36, color: '#d97706' }} />
         </div>
-        <div style={{ fontWeight: 500, marginBottom: 8 }}>Izoh (ixtiyoriy)</div>
+        <div style={{ fontWeight: 500, marginBottom: 8 }}>{t("ui.common.izoh_ixtiyoriy")}</div>
         <Input.TextArea rows={4} value={ratingComment}
           onChange={(e) => setRatingComment(e.target.value)}
-          placeholder="Bu o'qituvchi haqida fikringizni yozing..."
+          placeholder={t("ui.users.bu_oqituvchi_haqida_fikringizni_yozing")}
         />
       </Modal>
 
@@ -539,28 +494,28 @@ export default function Users() {
                 navigate(path);
               }}
             >
-              {viewUser.first_name} dashboardiga o'tish
+              {viewUser.first_name} {t("ui.users.dashboardiga_otish")}
             </Button>
           )
         }
       >
         {viewUser && (
           <Descriptions column={1} bordered size="small">
-            <Descriptions.Item label="Ism">{viewUser.first_name} {viewUser.last_name}</Descriptions.Item>
-            <Descriptions.Item label="Telefon">{viewUser.phone_number || '—'}</Descriptions.Item>
+            <Descriptions.Item label={t("ui.common.ism")}>{viewUser.first_name} {viewUser.last_name}</Descriptions.Item>
+            <Descriptions.Item label={t("ui.common.telefon")}>{viewUser.phone_number || '—'}</Descriptions.Item>
             <Descriptions.Item label="Email">{viewUser.email || '—'}</Descriptions.Item>
-            <Descriptions.Item label="Rol">
+            <Descriptions.Item label={t("ui.users.rol")}>
               <Pill bg={roleTagStyle(viewUser.role).bg} color={roleTagStyle(viewUser.role).color}>
                 {roleTagStyle(viewUser.role).label}
               </Pill>
             </Descriptions.Item>
-            <Descriptions.Item label="Holat">
+            <Descriptions.Item label={t("ui.common.holat")}>
               <Pill bg={viewUser.is_active ? '#d1fae5' : '#fee2e2'} color={viewUser.is_active ? '#065f46' : '#991b1b'}>
-                {viewUser.is_active ? 'Faol' : 'Faol emas'}
+                {viewUser.is_active ? t("ui.common.faol") : t("ui.common.faol_emas")}
               </Pill>
             </Descriptions.Item>
             {viewUser.student_groups?.length > 0 && (
-              <Descriptions.Item label="Guruhlar">
+              <Descriptions.Item label={t("ui.common.guruhlar")}>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                   {viewUser.student_groups.map(g => (
                     <Pill key={g.id} bg="#e0f2fe" color="#0369a1">{g.name}</Pill>
@@ -569,62 +524,35 @@ export default function Users() {
               </Descriptions.Item>
             )}
             {viewUser.role === 'student' && viewUser.parent_name && (
-              <Descriptions.Item label="Ota-ona">{viewUser.parent_name}</Descriptions.Item>
+              <Descriptions.Item label={t("ui.users.ota_ona")}>{viewUser.parent_name}</Descriptions.Item>
             )}
             {viewUser.role === 'student' && viewUser.parent_phone_number && (
-              <Descriptions.Item label="Ota-ona telfoni">{viewUser.parent_phone_number}</Descriptions.Item>
+              <Descriptions.Item label={t("ui.users.ota_ona_telfoni")}>{viewUser.parent_phone_number}</Descriptions.Item>
             )}
           </Descriptions>
         )}
       </Drawer>
 
-      {/* Access code result */}
+      {/* Login details to hand over */}
       <Modal
-        title={<span><KeyOutlined /> Kirish kodi tayyor</span>}
-        open={!!createdCode}
-        onCancel={() => setCreatedCode(null)}
+        title={<span><KeyOutlined /> {t("ui.users.kirish_malumotlari")}</span>}
+        open={!!credentials}
+        onCancel={() => setCredentials(null)}
         footer={[
-          <Button key="close" onClick={() => setCreatedCode(null)}>Yopish</Button>,
+          <Button key="close" onClick={() => setCredentials(null)}>{t("ui.common.yopish")}</Button>,
           <Button key="copy" type="primary" icon={<CopyOutlined />}
-            onClick={() => copyCode(createdCode?.access_code)}>Kodni nusxalash</Button>,
+            onClick={() => copyText(`${credentials?.login}
+${credentials?.password}`)}>{t("ui.users.nusxalash")}</Button>,
         ]}
       >
         <div className="code-result">
-          <p>{createdCode?.first_name} {createdCode?.last_name} uchun kirish kodi:</p>
-          <div className="code-result__value">{formatCode(createdCode?.access_code)}</div>
-          <small>Kodni foydalanuvchiga bering. U shu kod bilan o'z dashboardiga kiradi.</small>
+          <p>{credentials?.name}</p>
+          <Descriptions column={1} bordered size="small">
+            <Descriptions.Item label={t("ui.users.login_telefon")}><code className="admin-access-code">{credentials?.login}</code></Descriptions.Item>
+            <Descriptions.Item label={t("ui.users.parol_label")}><code className="admin-access-code">{credentials?.password}</code></Descriptions.Item>
+          </Descriptions>
+          <small>{t("ui.users.malumotlarni_bering")}</small>
         </div>
-      </Modal>
-
-      {/* Bulk generated codes */}
-      <Modal
-        title={<span><KeyOutlined /> Yaratilgan kirish kodlari</span>}
-        open={bulkCodes.length > 0}
-        onCancel={() => setBulkCodes([])}
-        width={600}
-        footer={[
-          <Button key="close" type="primary" onClick={() => setBulkCodes([])}>Tayyor</Button>,
-        ]}
-      >
-        <Table
-          size="small"
-          rowKey="id"
-          pagination={false}
-          dataSource={bulkCodes}
-          columns={[
-            { title: 'Foydalanuvchi', dataIndex: 'name', key: 'name' },
-            {
-              title: 'Kod', dataIndex: 'formatted', key: 'formatted',
-              render: (formatted, r) => (
-                <Space size={4}>
-                  <code className="admin-access-code">{formatted}</code>
-                  <Button type="text" size="small" icon={<CopyOutlined />}
-                    onClick={() => copyCode(r.access_code)} />
-                </Space>
-              ),
-            },
-          ]}
-        />
       </Modal>
     </AdminPage>
   );

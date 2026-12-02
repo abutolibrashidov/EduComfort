@@ -101,7 +101,7 @@ const TeacherGradebook = () => {
             <Card style={{ marginBottom: 24, borderRadius: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                        <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>Guruhni tanlang:</Text>
+                        <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>{t("ui.teacherGradebook.guruhni_tanlang")}</Text>
                         <Select
                             value={selectedGroup}
                             onChange={setSelectedGroup}
@@ -110,7 +110,7 @@ const TeacherGradebook = () => {
                         />
                     </div>
                     <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsLevelModalVisible(true)}>
-                        Yangi Daraja (Jurnal)
+                       {t("ui.teacherGradebook.yangi_daraja_jurnal")}
                     </Button>
                 </div>
             </Card>
@@ -118,7 +118,7 @@ const TeacherGradebook = () => {
             {/* Levels Display */}
             {loading ? <Spin style={{ display: 'block', margin: '40px auto' }} /> : (
                 levels.length === 0 ? (
-                    <Empty description="Bu guruh uchun jurnallar (Darajalar) mavjud emas." style={{ padding: 40 }} />
+                    <Empty description={t("ui.teacherGradebook.bu_guruh_uchun_jurnallar_darajalar")} style={{ padding: 40 }} />
                 ) : (
                     <Collapse defaultActiveKey={levels.map(l => l.id.toString())} style={{ background: 'transparent', border: 'none' }}>
                         {levels.map(level => (
@@ -128,7 +128,7 @@ const TeacherGradebook = () => {
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
                                         <Title level={5} style={{ margin: 0 }}>{level.title}</Title>
                                         <div>
-                                            <Button size="small" type="dashed" onClick={(e) => openExamModal(level.id, e)}>+ Imtihon Qo'shish</Button>
+                                            <Button size="small" type="dashed" onClick={(e) => openExamModal(level.id, e)}>{t("ui.teacherGradebook.imtihon_qoshish")}</Button>
                                         </div>
                                     </div>
                                 }
@@ -136,13 +136,13 @@ const TeacherGradebook = () => {
                             >
                                 {/* Level info */}
                                 <div style={{ marginBottom: 16, display: 'flex', gap: 24 }}>
-                                    <Text type="secondary">O'tish bali: {level.passing_percentage}%</Text>
-                                    <Text type="secondary">Imtihonlar: {level.exams?.length || 0} / {level.expected_exams}</Text>
+                                    <Text type="secondary">{t("ui.common.otish_bali")} {level.passing_percentage}%</Text>
+                                    <Text type="secondary">{t("ui.teacherGradebook.imtihonlar")} {level.exams?.length || 0} / {level.expected_exams}</Text>
                                 </div>
 
                                 {/* Exams List */}
                                 {(!level.exams || level.exams.length === 0) ? (
-                                    <Empty description="Imtihonlar yo'q" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                                    <Empty description={t("ui.teacherGradebook.imtihonlar_yoq")} image={Empty.PRESENTED_IMAGE_SIMPLE} />
                                 ) : (
                                     <List
                                         grid={{ gutter: 16, xs: 1, sm: 2, md: 3 }}
@@ -156,13 +156,13 @@ const TeacherGradebook = () => {
                                                     extra={<Text type="secondary">{dayjs(exam.exam_date).format('DD.MM.YY')}</Text>}
                                                     actions={[
                                                         <Button type="link" onClick={() => navigate(`/teacher/gradebook/exams/${exam.id}`)}>
-                                                            Baholash
+                                                           {t("ui.common.baholash")}
                                                         </Button>
                                                     ]}
                                                     style={{ borderColor: '#e2e8f0' }}
                                                 >
                                                     <Text type="secondary">Max Ball: {exam.max_score}</Text><br />
-                                                    <Text type="secondary">Baholangan: {exam.scores?.length || 0} o'quvchi</Text>
+                                                    <Text type="secondary">{t("ui.teacherGradebook.baholangan")} {exam.scores?.length || 0} {t("ui.common.oquvchi_2")}</Text>
                                                 </Card>
                                             </List.Item>
                                         )}
@@ -176,48 +176,48 @@ const TeacherGradebook = () => {
 
             {/* Modals */}
             <Modal
-                title="Yangi Daraja (Level) Yaratish"
+                title={t("ui.teacherGradebook.yangi_daraja_level_yaratish")}
                 open={isLevelModalVisible}
                 onCancel={() => setIsLevelModalVisible(false)}
                 footer={null}
             >
                 <Form form={formLevel} layout="vertical" onFinish={handleCreateLevel}>
-                    <Form.Item name="title" label="Daraja Nomi (Masalan: Beginner 1-qism)" rules={[{ required: true }]}>
-                        <Input placeholder="Nomi" />
+                    <Form.Item name="title" label={t("ui.teacherGradebook.daraja_nomi_masalan_beginner_1")} rules={[{ required: true }]}>
+                        <Input placeholder={t("ui.teacherGradebook.nomi")} />
                     </Form.Item>
                     <Row gutter={16}>
                         <Col span={12}>
-                            <Form.Item name="expected_exams" label="Imtihonlar Soni" initialValue={5} rules={[{ required: true }]}>
+                            <Form.Item name="expected_exams" label={t("ui.teacherGradebook.imtihonlar_soni")} initialValue={5} rules={[{ required: true }]}>
                                 <InputNumber min={1} style={{ width: '100%' }} />
                             </Form.Item>
                         </Col>
                         <Col span={12}>
-                            <Form.Item name="passing_percentage" label="O'tish foizi (%)" initialValue={60} rules={[{ required: true }]}>
+                            <Form.Item name="passing_percentage" label={t("ui.teacherGradebook.otish_foizi")} initialValue={60} rules={[{ required: true }]}>
                                 <InputNumber min={1} max={100} style={{ width: '100%' }} />
                             </Form.Item>
                         </Col>
                     </Row>
                     <Form.Item>
-                        <Button type="primary" htmlType="submit" block>Yaratish</Button>
+                        <Button type="primary" htmlType="submit" block>{t("ui.common.yaratish")}</Button>
                     </Form.Item>
                 </Form>
             </Modal>
 
             <Modal
-                title="Yangi Imtihon Qo'shish"
+                title={t("ui.teacherGradebook.yangi_imtihon_qoshish")}
                 open={isExamModalVisible}
                 onCancel={() => setIsExamModalVisible(false)}
                 footer={null}
             >
                 <Form form={formExam} layout="vertical" onFinish={handleCreateExam}>
-                    <Form.Item name="title" label="Imtihon Nomi (Masalan: Unit 1 Test)" rules={[{ required: true }]}>
-                        <Input placeholder="Nomi" />
+                    <Form.Item name="title" label={t("ui.teacherGradebook.imtihon_nomi_masalan_unit_1")} rules={[{ required: true }]}>
+                        <Input placeholder={t("ui.teacherGradebook.nomi")} />
                     </Form.Item>
-                    <Form.Item name="max_score" label="Maksimal Ball" initialValue={100} rules={[{ required: true }]}>
+                    <Form.Item name="max_score" label={t("ui.teacherGradebook.maksimal_ball")} initialValue={100} rules={[{ required: true }]}>
                         <InputNumber min={1} style={{ width: '100%' }} />
                     </Form.Item>
                     <Form.Item>
-                        <Button type="primary" htmlType="submit" block>Saqlash</Button>
+                        <Button type="primary" htmlType="submit" block>{t("ui.common.saqlash")}</Button>
                     </Form.Item>
                 </Form>
             </Modal>

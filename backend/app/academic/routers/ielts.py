@@ -17,11 +17,25 @@ from app.academic.schemas.ielts import (
     IELTSReadingQuestionCreate, IELTSReadingQuestionResponse, IELTSReadingAnswerSubmit,
     IELTSListeningSectionCreate, IELTSListeningSectionResponse, 
     IELTSListeningQuestionCreate, IELTSWritingSubmissionCreate, IELTSWritingGrade,
-    IELTSResultsResponse, StudentIELTSPerformance
+    IELTSSubmissionResponse, StudentIELTSPerformance
 )
-from app.security.permissions import require_role
+from app.security.permissions import is_platform_owner, require_role
 
 router = APIRouter(prefix="/ielts", tags=["IELTS Mock Tests"])
+
+
+def _scoped(query, user: User):
+    """IELTS exams belong to their author's institution."""
+    if is_platform_owner(user):
+        return query
+    return query.join(User, User.id == IELTSExam.created_by_id).filter(User.institution_id == user.institution_id)
+
+
+def _get_exam(db: Session, exam_id: int, user: User) -> IELTSExam:
+    exam = _scoped(db.query(IELTSExam), user).filter(IELTSExam.id == exam_id).first()
+    if not exam:
+        raise HTTPException(status_code=404, detail="Exam not found")
+    return exam
 
 
 # ============ EXAM MANAGEMENT ============
@@ -64,7 +78,7 @@ async def list_ielts_exams(
     db: Session = Depends(get_db),
 ):
     """List all IELTS exams"""
-    query = db.query(IELTSExam)
+    query = _scoped(db.query(IELTSExam), current_user)
     
     # Students only see published exams
     if current_user.role == "student":
@@ -81,7 +95,7 @@ async def get_ielts_exam(
     db: Session = Depends(get_db),
 ):
     """Get IELTS exam details"""
-    exam = db.query(IELTSExam).filter(IELTSExam.id == exam_id).first()
+    exam = _get_exam(db, exam_id, current_user)
     if not exam:
         raise HTTPException(status_code=404, detail="Exam not found")
     
@@ -101,7 +115,7 @@ async def publish_ielts_exam(
     """Publish IELTS exam (Teacher/Admin)"""
     require_role(current_user, ["teacher", "admin"])
     
-    exam = db.query(IELTSExam).filter(IELTSExam.id == exam_id).first()
+    exam = _get_exam(db, exam_id, current_user)
     if not exam:
         raise HTTPException(status_code=404, detail="Exam not found")
     
@@ -128,7 +142,7 @@ async def add_reading_passage(
     """Add reading passage to IELTS exam"""
     require_role(current_user, ["teacher", "admin"])
     
-    exam = db.query(IELTSExam).filter(IELTSExam.id == exam_id).first()
+    exam = _get_exam(db, exam_id, current_user)
     if not exam:
         raise HTTPException(status_code=404, detail="Exam not found")
     
@@ -202,7 +216,7 @@ async def add_listening_section(
     """Add listening section to IELTS exam"""
     require_role(current_user, ["teacher", "admin"])
     
-    exam = db.query(IELTSExam).filter(IELTSExam.id == exam_id).first()
+    exam = _get_exam(db, exam_id, current_user)
     if not exam:
         raise HTTPException(status_code=404, detail="Exam not found")
     
@@ -279,7 +293,7 @@ async def add_writing_task(
     """Add writing task to IELTS exam"""
     require_role(current_user, ["teacher", "admin"])
     
-    exam = db.query(IELTSExam).filter(IELTSExam.id == exam_id).first()
+    exam = _get_exam(db, exam_id, current_user)
     if not exam:
         raise HTTPException(status_code=404, detail="Exam not found")
     
@@ -310,7 +324,7 @@ async def add_writing_task(
 
 # ============ STUDENT SUBMISSIONS ============
 
-@router.post("/exams/{exam_id}/start", response_model=IELTSResultsResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/exams/{exam_id}/start", response_model=IELTSSubmissionResponse, status_code=status.HTTP_201_CREATED)
 async def start_ielts_exam(
     exam_id: int,
     current_user: User = Depends(get_current_user),
@@ -319,7 +333,7 @@ async def start_ielts_exam(
     """Student starts IELTS exam"""
     require_role(current_user, ["student"])
     
-    exam = db.query(IELTSExam).filter(IELTSExam.id == exam_id).first()
+    exam = _get_exam(db, exam_id, current_user)
     if not exam:
         raise HTTPException(status_code=404, detail="Exam not found")
     
@@ -454,7 +468,11 @@ async def get_student_ielts_performance(
     """Get student's IELTS performance analytics"""
     if current_user.role == "student" and current_user.id != student_id:
         raise HTTPException(status_code=403, detail="Cannot view other students' performance")
-    
+    if not is_platform_owner(current_user):
+        student = db.query(User).filter(User.id == student_id).first()
+        if not student or student.institution_id != current_user.institution_id:
+            raise HTTPException(status_code=404, detail="Student not found")
+
     submissions = db.query(IELTSSubmission).filter(
         IELTSSubmission.student_id == student_id,
         IELTSSubmission.status == IELTSSubmissionStatus.fully_graded

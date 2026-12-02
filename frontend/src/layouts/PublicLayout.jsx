@@ -7,8 +7,8 @@ import Navbar from '../components/public/Navbar';
 import Footer from '../components/public/Footer';
 import { useTheme } from '../components/public/theme';
 
-/* Pages fully redesigned for the public theme; other routes keep a light canvas for their antd UI. */
-const THEMED = ['/privacy-policy', '/terms-of-service'];
+/* Pages fully redesigned for the public theme (none left here: legal pages use LegalShell); other routes keep a light canvas for their antd UI. */
+const THEMED = [];
 
 const PublicLayout = () => {
     const { t } = useTranslation();

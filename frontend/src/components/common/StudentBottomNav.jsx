@@ -75,7 +75,7 @@ const StudentBottomNav = ({ menuItems = [] }) => {
                                 flex: 1,
                                 height: '100%',
                                 cursor: 'pointer',
-                                color: isActive ? '#0061f2' : '#8c8c8c',
+                                color: isActive ? '#4F46E5' : '#8A8FAB',
                                 position: 'relative',
                                 transition: 'color 0.3s ease',
                             }}
@@ -88,7 +88,7 @@ const StudentBottomNav = ({ menuItems = [] }) => {
                                         top: 0,
                                         width: '40%',
                                         height: 3,
-                                        backgroundColor: '#0061f2',
+                                        backgroundColor: '#4F46E5',
                                         borderBottomLeftRadius: 4,
                                         borderBottomRightRadius: 4,
                                     }}
@@ -147,8 +147,8 @@ const StudentBottomNav = ({ menuItems = [] }) => {
                                     padding: '16px',
                                     marginBottom: '8px',
                                     borderRadius: '12px',
-                                    backgroundColor: isActive ? '#e6f7ff' : '#f5f5f5',
-                                    color: isActive ? '#0061f2' : '#262626',
+                                    backgroundColor: isActive ? '#EEF0FF' : '#f5f5f5',
+                                    color: isActive ? '#4F46E5' : '#1B1E33',
                                     cursor: 'pointer',
                                     transition: 'all 0.3s ease',
                                 }}

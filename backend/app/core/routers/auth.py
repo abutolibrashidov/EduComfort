@@ -12,8 +12,10 @@ from app.core import telegram_login
 from app.core.schemas.auth import (
     LoginRequest, CodeLoginRequest, TokenResponse, ForgotPasswordRequest,
     ResetPasswordRequest, GoogleAuthRequest, GoogleConfigResponse,
+    RefreshRequest, PhoneSendCodeRequest, PhoneVerifyRequest,
 )
 from app.core.access_code import normalize_access_code, CODE_LENGTH, CODE_ROLES
+from app.core import auth_sessions
 from app.core.security import verify_password, create_access_token, get_password_hash, SECRET_KEY, ALGORITHM
 from app.auth.dependencies import get_current_user
 from app.constants.roles import Role
@@ -77,8 +79,10 @@ def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
     try:
         user = _authenticate(db, data.login, data.password)
         logger.info(f"Login successful for user_id={user.id}")
-        return _token_response(user)
-    except HTTPException:
+        auth_sessions.record_audit(db, "login.success", request, user=user, method="password")
+        return _token_response(user, db, request)
+    except HTTPException as exc:
+        auth_sessions.record_audit(db, "login.failed", request, login=data.login.strip()[:100], status=exc.status_code)
         raise
     except Exception as e:
         logger.exception(f"Login critical error for '{data.login}': {e}")
@@ -99,6 +103,7 @@ def login_with_code(request: Request, data: CodeLoginRequest, db: Session = Depe
     user = db.query(User).filter(User.access_code == code, User.is_active).first()
     if not user:
         logger.warning(f"Code login failed for code={code}")
+        auth_sessions.record_audit(db, "login.failed", request, method="code")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid access code")
     role_value = user.role if isinstance(user.role, str) else user.role.value
     if role_value not in CODE_ROLES:
@@ -106,7 +111,8 @@ def login_with_code(request: Request, data: CodeLoginRequest, db: Session = Depe
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid access code")
 
     logger.info(f"Code login successful for user_id={user.id}")
-    return _token_response(user)
+    auth_sessions.record_audit(db, "login.success", request, user=user, method="code")
+    return _token_response(user, db, request)
 
 
 @router.post("/token", response_model=TokenResponse)
@@ -117,12 +123,68 @@ def login_form(request: Request, form: OAuth2PasswordRequestForm = Depends(), db
     `username` takes the same email or phone number as `/auth/login`.
     """
     user = _authenticate(db, form.username, form.password)
-    return _token_response(user)
+    return _token_response(user, db, request)
+
+
+@router.post("/refresh")
+@limiter.limit("60/minute")
+def refresh_session(request: Request, data: RefreshRequest, db: Session = Depends(get_db)):
+    """Trade a refresh token for a new access token. The refresh token rotates: use the new one next time."""
+    user, new_refresh = auth_sessions.rotate_refresh_token(db, data.refresh, request)
+    result = _token_response(user)
+    result["refresh_token"] = new_refresh
+    return result
+
+
+@router.post("/logout")
+def logout(request: Request, data: RefreshRequest, db: Session = Depends(get_db)):
+    """End this device's session by revoking its refresh token. Always succeeds."""
+    record = auth_sessions.revoke_refresh_token(db, data.refresh)
+    if record:
+        auth_sessions.record_audit(db, "logout", request, user=db.get(User, record.user_id))
+    return {"message": "Logged out"}
+
+
+@router.get("/config")
+def auth_config():
+    """Public sign-up settings the registration form adapts to."""
+    return {"phone_verification_required": settings.REQUIRE_PHONE_VERIFICATION}
+
+
+@router.post("/phone/send-code")
+@limiter.limit("5/minute")
+def phone_send_code(request: Request, data: PhoneSendCodeRequest, db: Session = Depends(get_db)):
+    """Text a 6-digit code to the number (valid 5 minutes, 5 tries, one new code per minute)."""
+    from app.shared.services.sms_service import send_sms
+
+    phone = normalize_uz_phone(data.phone_number)
+    if not phone:
+        raise HTTPException(status_code=400, detail="Invalid phone number")
+    sms_configured = bool(settings.ESKIZ_EMAIL and settings.ESKIZ_PASSWORD)
+    if settings.ENVIRONMENT == "production" and not sms_configured:
+        raise HTTPException(status_code=503, detail="SMS is not configured")
+    code = auth_sessions.start_phone_verification(db, phone)
+    # Without Eskiz credentials (local dev) send_sms only logs the text, code included
+    if not send_sms(phone, f"EduComfort tasdiqlash kodi: {code}. Kodni hech kimga bermang."):
+        raise HTTPException(status_code=503, detail="Could not send SMS")
+    return {"message": "Code sent", "expires_in": int(auth_sessions.PHONE_CODE_TTL.total_seconds())}
+
+
+@router.post("/phone/verify")
+@limiter.limit("20/minute")
+def phone_verify(request: Request, data: PhoneVerifyRequest, db: Session = Depends(get_db)):
+    """Check the SMS code. Returns `phone_verification_token` to pass to /auth/register."""
+    phone = normalize_uz_phone(data.phone_number)
+    if not phone:
+        raise HTTPException(status_code=400, detail="Invalid phone number")
+    token = auth_sessions.check_phone_code(db, phone, data.code)
+    return {"verified": True, "phone_verification_token": token}
 
 
 @router.post("/impersonate/{user_id}")
 def impersonate_user(
     user_id: int,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -145,6 +207,7 @@ def impersonate_user(
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot impersonate Platform Owner")
 
     logger.warning(f"Impersonation: user_id={current_user.id} -> user_id={target_user.id}")
+    auth_sessions.record_audit(db, "impersonate", request, user=target_user, actor=current_user)
 
     role_value = target_user.role if isinstance(target_user.role, str) else target_user.role.value
 
@@ -180,8 +243,11 @@ def impersonate_user(
     }
 
 
-def _token_response(user: User) -> dict:
-    """Same token + user payload /auth/login returns."""
+def _token_response(user: User, db: Session | None = None, request: Request | None = None) -> dict:
+    """Same token + user payload /auth/login returns.
+
+    With a db session it also starts a refresh-token session (`refresh_token`).
+    """
     role_value = user.role if isinstance(user.role, str) else user.role.value
     profile = {
         "id": user.id,
@@ -204,7 +270,10 @@ def _token_response(user: User) -> dict:
         "user_id": user.id,
         "is_platform_admin": user.is_platform_admin,
     })
-    return {"access_token": access_token, "token_type": "bearer", "user": profile}
+    result = {"access_token": access_token, "token_type": "bearer", "user": profile}
+    if db is not None:
+        result["refresh_token"] = auth_sessions.issue_refresh_token(db, user, request)
+    return result
 
 
 @router.get("/google/config", response_model=GoogleConfigResponse)
@@ -251,7 +320,8 @@ def google_login(request: Request, data: GoogleAuthRequest, db: Session = Depend
         db.commit()
 
     logger.info(f"Google login successful for user_id={user.id}")
-    return _token_response(user)
+    auth_sessions.record_audit(db, "login.success", request, user=user, method="google")
+    return _token_response(user, db, request)
 
 
 @router.get("/telegram/config")
@@ -271,7 +341,7 @@ def telegram_start(request: Request):
 
 
 @router.get("/telegram/status/{nonce}")
-def telegram_status(nonce: str, db: Session = Depends(get_db)):
+def telegram_status(nonce: str, request: Request, db: Session = Depends(get_db)):
     """Poll a Telegram sign-in. `status` is pending, ok (with the token), not_registered or expired."""
     state = telegram_login.read_status(nonce)
     if not state:
@@ -286,163 +356,233 @@ def telegram_status(nonce: str, db: Session = Depends(get_db)):
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive")
     logger.info(f"Telegram login successful for user_id={user.id}")
-    return {"status": "ok", **_token_response(user)}
+    auth_sessions.record_audit(db, "login.success", request, user=user, method="telegram")
+    return {"status": "ok", **_token_response(user, db, request)}
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
-@limiter.limit("3/minute")
-def register(request: Request, data: dict, db: Session = Depends(get_db)):
+# ─────────────────────────── Registration ───────────────────────────
+
+_EMAIL_RE = None
+MIN_PASSWORD_LENGTH = 8
+MAX_BRANCHES_ON_SIGNUP = 20
+
+
+def normalize_uz_phone(raw) -> str | None:
+    """Return the canonical "+998XXXXXXXXX" form, or None if it isn't a valid Uzbek number.
+
+    Accepts "90 123 45 67", "901234567", "998901234567", "+998 (90) 123-45-67".
     """
-    Register a new user.
-    - If role is 'super_admin', creates a new Institution (Center).
-    - If role is 'student', registers as Individual Learner.
+    import re
+    if not raw or not isinstance(raw, str):
+        return None
+    digits = re.sub(r"\D", "", raw)
+    if len(digits) == 9:
+        digits = "998" + digits
+    if len(digits) != 12 or not digits.startswith("998"):
+        return None
+    return "+" + digits
+
+
+def _clean_email(raw) -> str | None:
+    import re
+    global _EMAIL_RE
+    if _EMAIL_RE is None:
+        _EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    if not raw or not isinstance(raw, str) or not raw.strip():
+        return None
+    email = raw.strip().lower()
+    if len(email) > 255 or not _EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Invalid email address")
+    return email
+
+
+def _taken(db: Session, phone: str | None, email: str | None) -> dict:
+    """Which of phone/email already belong to an account."""
+    from sqlalchemy import func
+    result = {"phone": False, "email": False}
+    if phone:
+        # Older rows may hold the number without "+"
+        result["phone"] = db.query(User.id).filter(
+            User.phone_number.in_([phone, phone.lstrip("+")])
+        ).first() is not None
+    if email:
+        result["email"] = db.query(User.id).filter(func.lower(User.email) == email).first() is not None
+    return result
+
+
+@router.post("/register/check")
+@limiter.limit("20/minute")
+def register_check(request: Request, data: dict, db: Session = Depends(get_db)):
+    """Lets the sign-up form flag a taken phone/email before the last step.
+
+    Returns availability only for the values sent; invalid values are reported as such.
     """
-    from app.core.security import get_password_hash
-    from app.core.models.institution import Institution
+    phone_raw = data.get("phone_number")
+    phone = normalize_uz_phone(phone_raw) if phone_raw else None
+    try:
+        email = _clean_email(data.get("email"))
+    except HTTPException:
+        email = None
+    taken = _taken(db, phone, email)
+    out = {}
+    if phone_raw:
+        out["phone"] = "invalid" if not phone else ("taken" if taken["phone"] else "available")
+    if data.get("email"):
+        out["email"] = "invalid" if not email else ("taken" if taken["email"] else "available")
+    return out
+
+
+def _seed_school(db: Session, institution_id: int):
+    """Default academic year, grades 1–11 and four terms (chorak) for a new school."""
     from app.school.models.academic_year import AcademicYear
     from app.school.models.grade_level import GradeLevel
     from app.school.models.term import Term
+
+    now = datetime.utcnow()
+    # The school year starts in September: in Jan–Jul we are still in last year's.
+    start_year = now.year if now.month >= 8 else now.year - 1
+    year = AcademicYear(
+        institution_id=institution_id,
+        name=f"{start_year}-{start_year + 1}",
+        start_date=datetime(start_year, 9, 1).date(),
+        end_date=datetime(start_year + 1, 6, 30).date(),
+        is_active=True,
+    )
+    db.add(year)
+    db.flush()
+
+    for grade_num in range(1, 12):
+        db.add(GradeLevel(institution_id=institution_id, name=f"{grade_num}-sinf", sequence=grade_num))
+
+    terms = [
+        ("1-chorak", 1, (start_year, 9, 1), (start_year, 10, 31)),
+        ("2-chorak", 2, (start_year, 11, 5), (start_year, 12, 28)),
+        ("3-chorak", 3, (start_year + 1, 1, 10), (start_year + 1, 3, 20)),
+        ("4-chorak", 4, (start_year + 1, 4, 1), (start_year + 1, 5, 25)),
+    ]
+    for name, seq, start, end in terms:
+        db.add(Term(
+            institution_id=institution_id,
+            academic_year_id=year.id,
+            name=name,
+            sequence=seq,
+            start_date=datetime(*start).date(),
+            end_date=datetime(*end).date(),
+            is_active=(seq == 1),
+        ))
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+@limiter.limit("5/minute")
+def register(request: Request, data: dict, db: Session = Depends(get_db)):
+    """
+    Self-service sign-up.
+    - role 'super_admin': creates a new Institution (CENTER or SCHOOL) with its branches
+      and, for schools, a default academic year, grades and terms. Everything is created
+      in ONE transaction, so a failure never leaves an orphan institution behind.
+    - role 'student': individual learner (not attached to any institution).
+
+    Error `detail` strings are stable; the frontend maps them to fields:
+      "Phone number already registered", "Email already registered",
+      "Invalid phone number", "Invalid email address", "Password too short", ...
+    """
+    import re
     import secrets
     import string
+    from sqlalchemy.exc import IntegrityError
+    from app.core.models.institution import Institution
+    from app.core.models.branch import Branch
 
     role = data.get("role", "student")
     # Self-registration may only create a learner or a new center/school owner.
-    # Every other role is assigned by an admin of the institution.
     if role not in ("student", "super_admin"):
         raise HTTPException(status_code=403, detail="This role cannot be self-registered")
-    email = data.get("email")
-    phone = data.get("phone_number")
+
+    full_name = " ".join(str(data.get("full_name") or "").split())
     password = data.get("password")
-    full_name = data.get("full_name", "")
-    institution_type = str(data.get("institution_type") or "CENTER").upper() # "CENTER" or "SCHOOL"
+    institution_type = str(data.get("institution_type") or "CENTER").upper()
+    if institution_type not in ("CENTER", "SCHOOL"):
+        raise HTTPException(status_code=400, detail="institution_type must be CENTER or SCHOOL")
+
+    phone = normalize_uz_phone(data.get("phone_number"))
+    if not data.get("phone_number"):
+        raise HTTPException(status_code=400, detail="Phone number required")
+    if not phone:
+        raise HTTPException(status_code=400, detail="Invalid phone number")
+    if settings.REQUIRE_PHONE_VERIFICATION and not auth_sessions.phone_proof_matches(
+            data.get("phone_verification_token"), phone):
+        raise HTTPException(status_code=400, detail="Phone number not verified")
+    email = _clean_email(data.get("email"))
 
     # Google sign-up: the verified Google email replaces any typed one, and the
     # password becomes optional (the account can always sign in with Google).
     google_token = data.get("google_token")
     if google_token:
         identity = verify_google_token(google_token)
-        email = identity.email
-        if not full_name.strip():
+        email = identity.email.strip().lower()
+        if not full_name:
             full_name = f"{identity.first_name} {identity.last_name}".strip()
         if not password:
             password = secrets.token_urlsafe(32)
 
-    if not phone:
-        raise HTTPException(status_code=400, detail="Phone number required")
-    if not password or not isinstance(password, str) or len(password) < 6:
-        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    if len(full_name) < 2 or len(full_name) > 150:
+        raise HTTPException(status_code=400, detail="Full name required")
+    if not isinstance(password, str) or len(password) < MIN_PASSWORD_LENGTH:
+        raise HTTPException(status_code=400, detail="Password too short")
+    if len(password) > 128:
+        raise HTTPException(status_code=400, detail="Password too long")
 
-    filters = []
-    if phone:
-        filters.append(User.phone_number == phone)
-    if email:
-        from sqlalchemy import func
-        filters.append(func.lower(User.email) == email.strip().lower())
+    taken = _taken(db, phone, email)
+    if taken["phone"]:
+        raise HTTPException(status_code=400, detail="Phone number already registered")
+    if taken["email"]:
+        raise HTTPException(status_code=400, detail="Email already registered")
 
-    if filters:
-        from sqlalchemy import or_
-        existing = db.query(User).filter(or_(*filters)).first()
-        if existing:
-            raise HTTPException(status_code=400, detail="User already exists")
+    first_name, _, last_name = full_name.partition(" ")
 
-    parts = full_name.split(" ", 1)
-    first_name = parts[0]
-    last_name = parts[1] if len(parts) > 1 else ""
-
-    # Never trust a client-supplied institution_id: owners get a fresh institution,
-    # learners register unattached and are linked by an institution admin later.
-    institution_id = None
     new_inst = None
-    if institution_type not in ("CENTER", "SCHOOL"):
-        raise HTTPException(status_code=400, detail="institution_type must be CENTER or SCHOOL")
+    try:
+        if role == "super_admin":
+            inst_name = " ".join(str(data.get("institution_name") or "").split())
+            if len(inst_name) < 2 or len(inst_name) > 200:
+                raise HTTPException(status_code=400, detail="Institution name required")
+            region = " ".join(str(data.get("region") or "").split())[:120] or None
+            try:
+                branch_count = int(data.get("branch_count") or 1)
+            except (TypeError, ValueError):
+                branch_count = 1
+            branch_count = max(1, min(branch_count, MAX_BRANCHES_ON_SIGNUP))
 
-    if role == "super_admin":
-        inst_name = data.get("institution_name")
-        if not inst_name:
-            raise HTTPException(status_code=400, detail="Institution Name required for Center Owners")
-
-        try:
-            import re
-            base_subdomain = re.sub(r'[^a-z0-9]', '', inst_name.lower())
-            if not base_subdomain:
-                base_subdomain = "inst" + str(int(datetime.utcnow().timestamp()))
-
-            subdomain = base_subdomain
-            counter = 1
-            while db.query(Institution).filter(Institution.subdomain == subdomain).first():
+            base_subdomain = re.sub(r"[^a-z0-9]", "", inst_name.lower())[:40] or f"inst{int(datetime.utcnow().timestamp())}"
+            subdomain, counter = base_subdomain, 1
+            while db.query(Institution.id).filter(Institution.subdomain == subdomain).first():
                 subdomain = f"{base_subdomain}{counter}"
                 counter += 1
 
             new_inst = Institution(
-                name=inst_name, 
-                brand_name=inst_name, 
+                name=inst_name,
+                brand_name=inst_name,
                 subdomain=subdomain,
-                institution_type=institution_type
+                institution_type=institution_type,
+                address=region,
+                contact_phone=phone,
+                contact_email=email,
             )
             db.add(new_inst)
-            db.commit()
-            db.refresh(new_inst)
-            institution_id = new_inst.id
-            
-            # If it's a SCHOOL, seed default Academic Year and Grade Levels
+            db.flush()  # get new_inst.id without committing
+
+            # Branches the owner asked for; they rename them later in Filiallar.
+            for i in range(1, branch_count + 1):
+                db.add(Branch(
+                    institution_id=new_inst.id,
+                    name="Asosiy filial" if i == 1 else f"{i}-filial",
+                    address=region,
+                    phone_number=phone if i == 1 else None,
+                ))
+
             if institution_type == "SCHOOL":
-                logger.info(f"Seeding Academic Year and Grade Levels for School {institution_id}")
-                
-                # Seed Academic Year
-                current_year = datetime.utcnow().year
-                new_academic_year = AcademicYear(
-                    institution_id=institution_id,
-                    name=f"{current_year}-{current_year + 1}",
-                    start_date=datetime(current_year, 9, 1).date(),
-                    end_date=datetime(current_year + 1, 6, 30).date(),
-                    is_active=True
-                )
-                db.add(new_academic_year)
-                db.flush()
-                
-                # Seed Grade Levels 1 through 11
-                for grade_num in range(1, 12):
-                    new_grade = GradeLevel(
-                        institution_id=institution_id,
-                        name=f"Level {grade_num}",
-                        sequence=grade_num
-                    )
-                    db.add(new_grade)
-                
-                # Seed 4 Terms (Quarters/Chorak)
-                term_data = [
-                    ("1-chorak", 1, datetime(current_year, 9, 1).date(), datetime(current_year, 10, 31).date()),
-                    ("2-chorak", 2, datetime(current_year, 11, 5).date(), datetime(current_year, 12, 28).date()),
-                    ("3-chorak", 3, datetime(current_year, 1, 10).date(), datetime(current_year, 3, 20).date()),
-                    ("4-chorak", 4, datetime(current_year, 4, 1).date(), datetime(current_year, 5, 25).date()),
-                ]
-                for name, seq, start, end in term_data:
-                    # Adjust years for term 3 & 4 (since they cross the calendar year)
-                    s_date = start if seq < 3 else start.replace(year=current_year + 1)
-                    e_date = end if seq < 3 else end.replace(year=current_year + 1)
-                    new_term = Term(
-                        institution_id=institution_id,
-                        academic_year_id=new_academic_year.id,
-                        name=name,
-                        sequence=seq,
-                        start_date=s_date,
-                        end_date=e_date,
-                        is_active=(seq == 1) # Set 1st chorak as active by default
-                    )
-                    db.add(new_term)
-                
-                db.commit()
-                
-        except Exception as e:
-            db.rollback()
-            logger.exception(f"Error creating institution: {e}")
-            raise HTTPException(status_code=500, detail="Failed to register center/school")
+                _seed_school(db, new_inst.id)
 
-    if role in ["admin", "super_admin"] and not institution_id:
-        logger.error(f"Registration Attempt Failed: Role={role} but institution_id={institution_id}")
-        raise HTTPException(status_code=400, detail="Admins must have an institution. Please provide institution_name.")
-
-    try:
         new_user = User(
             email=email,
             phone_number=phone,
@@ -450,85 +590,44 @@ def register(request: Request, data: dict, db: Session = Depends(get_db)):
             first_name=first_name,
             last_name=last_name,
             role=role,
-            institution_id=institution_id,
+            institution_id=new_inst.id if new_inst else None,
             is_active=True,
             is_super_admin=(role == "super_admin"),
-            is_platform_admin=False
+            is_platform_admin=False,
         )
 
-        # Generate student_token for students to link with Parents
+        # Students get a 6-character token so parents can link to them
         if role == "student":
-            # 6-character alphanumeric token
-            token_chars = string.ascii_uppercase + string.digits
+            alphabet = string.ascii_uppercase + string.digits
             while True:
-                token = ''.join(secrets.choice(token_chars) for _ in range(6))
-                if not db.query(User).filter(User.student_token == token).first():
+                token = "".join(secrets.choice(alphabet) for _ in range(6))
+                if not db.query(User.id).filter(User.student_token == token).first():
                     new_user.student_token = token
                     break
 
         db.add(new_user)
-        db.commit()
+        db.commit()  # institution + branches + school seed + user, all or nothing
         db.refresh(new_user)
-        logger.info(f"User created: {new_user.id} ({role})")
+    except HTTPException:
+        db.rollback()
+        raise
+    except IntegrityError as e:
+        db.rollback()
+        msg = str(e.orig).lower() if getattr(e, "orig", None) else str(e).lower()
+        logger.warning(f"Registration integrity error: {msg}")
+        if "email" in msg:
+            raise HTTPException(status_code=400, detail="Email already registered")
+        if "phone" in msg:
+            raise HTTPException(status_code=400, detail="Phone number already registered")
+        raise HTTPException(status_code=500, detail="Registration failed")
     except Exception as e:
         db.rollback()
-        logger.error(f"Error creating user: {e}")
-        if new_inst is not None:
-            try:
-                db.delete(new_inst)
-                db.commit()
-            except:
-                pass
-
-        error_msg = str(e).lower()
-        if "unique" in error_msg or "integrity" in error_msg:
-            if "email" in error_msg:
-                raise HTTPException(status_code=400, detail="Email already registered")
-            if "phone" in error_msg:
-                raise HTTPException(status_code=400, detail="Phone number already registered")
-
+        logger.exception(f"Registration failed: {e}")
         raise HTTPException(status_code=500, detail="Registration failed")
 
-    role_value = new_user.role if isinstance(new_user.role, str) else new_user.role.value
-
-    access_token = create_access_token({
-        "sub": str(new_user.id),
-        "user_id": new_user.id,
-        "role": role_value,
-        "email": new_user.email,
-        "phone_number": new_user.phone_number,
-        "first_name": new_user.first_name,
-        "last_name": new_user.last_name,
-        "branch_id": new_user.branch_id,
-        "institution_id": new_user.institution_id,
-        "institution_name": new_user.institution.name if new_user.institution else None,
-        "institution_logo": new_user.institution.logo_url if new_user.institution else None,
-        "institution_type": new_user.institution.institution_type if new_user.institution else "CENTER",
-        "is_super_admin": new_user.is_super_admin,
-        "is_platform_admin": new_user.is_platform_admin,
-        "is_active": new_user.is_active
-    })
-
-    return {
-        "message": "User registered successfully",
-        "access_token": access_token,
-        "token_type": "bearer",
-        "user": {
-            "id": new_user.id,
-            "email": new_user.email,
-            "phone_number": new_user.phone_number,
-            "first_name": new_user.first_name,
-            "last_name": new_user.last_name,
-            "role": role_value,
-            "branch_id": new_user.branch_id,
-            "institution_id": new_user.institution_id,
-            "institution_name": new_user.institution.name if new_user.institution else None,
-            "institution_logo": new_user.institution.logo_url if new_user.institution else None,
-            "institution_type": new_user.institution.institution_type if new_user.institution else "CENTER",
-            "is_super_admin": new_user.is_super_admin,
-            "is_active": new_user.is_active
-        }
-    }
+    logger.info(f"User registered: id={new_user.id} role={role} institution={new_user.institution_id}")
+    auth_sessions.record_audit(db, "register", request, user=new_user, role=role)
+    return {"message": "User registered successfully", **_token_response(new_user, db, request)}
 
 
 @router.get("/me")
@@ -679,6 +778,7 @@ def forgot_password(
             html=password_reset_email(reset_url, user.first_name or "User"),
         )
         logger.info(f"Password reset email sent to user_id={user.id}")
+        auth_sessions.record_audit(db, "password.reset_requested", request, user=user)
     else:
         logger.warning(f"Password reset requested for unknown login: '{login_val}'")
 
@@ -726,6 +826,9 @@ def reset_password(
 
     user.password_hash = get_password_hash(data.new_password)
     db.commit()
+    # A new password ends every existing session
+    auth_sessions.revoke_all_for_user(db, user.id)
+    auth_sessions.record_audit(db, "password.reset", request, user=user)
     logger.info(f"Password reset successful for user_id={user.id}")
     return {"message": "Password updated successfully. You can now log in."}
 

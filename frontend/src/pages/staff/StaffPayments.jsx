@@ -58,13 +58,13 @@ const StaffPayments = () => {
             title: t('payments.description', 'Tavsif'),
             dataIndex: "description",
             key: "description",
-            render: (text) => text || "Maosh",
+            render: (text) => text || t("ui.staffPayments.maosh"),
         },
         {
             title: t('payments.amount', 'Miqdor'),
             dataIndex: "amount",
             key: "amount",
-            render: (amount) => <Text strong style={{ color: '#10b981' }}>{Number(amount).toLocaleString()} so'm</Text>,
+            render: (amount) => <Text strong style={{ color: '#10b981' }}>{Number(amount).toLocaleString()} {t("ui.common.som")}</Text>,
         },
     ];
 
@@ -94,7 +94,7 @@ const StaffPayments = () => {
                                 {t('payments.my_salary', 'Mening maoshim')}
                             </Title>
                             <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 16 }}>
-                                Maoshlar to'lovi tarixini kuzatish
+                               {t("ui.staffPayments.maoshlar_tolovi_tarixini_kuzatish")}
                             </Text>
                         </Col>
                         <Col>
@@ -115,7 +115,7 @@ const StaffPayments = () => {
                         rowKey="id"
                         loading={loadingSalary}
                         pagination={{ pageSize: 15 }}
-                        locale={{ emptyText: <Empty description="Maosh tarixi topilmadi" image={Empty.PRESENTED_IMAGE_SIMPLE} /> }}
+                        locale={{ emptyText: <Empty description={t("ui.staffPayments.maosh_tarixi_topilmadi")} image={Empty.PRESENTED_IMAGE_SIMPLE} /> }}
                     />
                 </Card>
             </motion.div>

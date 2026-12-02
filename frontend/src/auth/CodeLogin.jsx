@@ -5,6 +5,7 @@ import { Hash, Lock, ShieldCheck } from "lucide-react";
 import { codeLogin, decodeToken, ROLE_HOME } from "../api/auth";
 import Button from "../components/public/Button";
 import { PasswordField, TextField } from "../components/public/Input";
+import { useMascot } from "../components/mascots/MascotContext";
 
 const FIRST_LEN = 7;
 const SECOND_LEN = 5;
@@ -16,6 +17,7 @@ export default function CodeLogin() {
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(0);
   const secondRef = useRef(null);
+  const mascot = useMascot();
 
   const digits = (value, max) => value.replace(/\D/g, "").slice(0, max);
 
@@ -34,20 +36,29 @@ export default function CodeLogin() {
     setSecond(digits(event.target.value, SECOND_LEN));
   };
 
+  // Calm Bars down once focus leaves the form (but not when it moves between its own controls)
+  const relax = () => setTimeout(() => {
+    if (!document.activeElement?.closest?.(".auth-form")) mascot.setMood("idle");
+  }, 0);
+
   const onSubmit = async (event) => {
     event.preventDefault();
     const code = `${first}${second}`;
     if (code.length !== FIRST_LEN + SECOND_LEN) {
       message.warning(t("pub.login.codeIncomplete"));
+      mascot.flash("oops", 1800);
       setShake((n) => n + 1);
       return;
     }
 
     setLoading(true);
+    mascot.setMood("think");
     try {
       const res = await codeLogin(code);
       const payload = decodeToken(res.access_token);
       message.success(t("welcome_back", { name: payload?.first_name || "User" }));
+      mascot.setMood("happy");
+      await new Promise((r) => setTimeout(r, 900));
       window.location.href = ROLE_HOME[payload?.role] || "/";
     } catch (err) {
       const status = err?.response?.status;
@@ -57,6 +68,7 @@ export default function CodeLogin() {
       else message.error(t("pub.login.codeInvalid"));
       setFirst("");
       setSecond("");
+      mascot.flash("oops", 2600);
       setShake((n) => n + 1);
     } finally {
       setLoading(false);
@@ -64,7 +76,7 @@ export default function CodeLogin() {
   };
 
   return (
-    <form className="auth-form code-form" onSubmit={onSubmit} noValidate>
+    <form className="auth-form code-form" onSubmit={onSubmit} onBlur={relax} noValidate>
       <div className={`code-stack${shake ? " is-shake" : ""}`} key={shake}>
         <TextField
           label={t("pub.login.codePart1")}
@@ -75,7 +87,8 @@ export default function CodeLogin() {
           autoFocus
           maxLength={FIRST_LEN + SECOND_LEN}
           value={first}
-          onChange={handleFirst}
+          onChange={(e) => { handleFirst(e); mascot.setLook(e.target.value.length * 2); }}
+          onFocus={() => { mascot.setMood("watch"); mascot.setLook(first.length * 2); }}
           disabled={loading}
           valid={first.length === FIRST_LEN}
         />
@@ -92,6 +105,8 @@ export default function CodeLogin() {
           maxLength={SECOND_LEN}
           value={second}
           onChange={handleSecond}
+          onFocus={() => mascot.setMood("hide")}
+          onVisibleChange={(v) => mascot.setMood(v ? "peek" : "hide")}
           disabled={loading}
           valid={second.length === SECOND_LEN}
         />

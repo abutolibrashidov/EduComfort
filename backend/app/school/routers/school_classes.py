@@ -37,7 +37,7 @@ def create_school_class(
 @router.get("/", response_model=List[SchoolClassResponse])
 def get_school_classes(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=100),
+    limit: int = Query(100, ge=1, le=500),
     search: str = None,
     academic_year_id: int = None,
     grade_level_id: int = None,

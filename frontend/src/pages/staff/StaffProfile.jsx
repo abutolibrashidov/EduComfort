@@ -116,7 +116,7 @@ const StaffProfile = () => {
   }
 
   return (
-    <div style={{ padding: 24, background: "#f0f2f5" }}>
+    <div style={{ padding: 24, background: "#F5F6FA" }}>
       <PageHeader
         title="My Profile"
         subTitle="Manage your personal information and settings"

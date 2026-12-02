@@ -37,10 +37,10 @@ const PublicProfile = () => {
         try {
             await axiosClient.post(`/feed/users/${id}/follow`);
             setProfile(prev => ({ ...prev, is_following: !prev.is_following }));
-            antMessage.success(profile.is_following ? "Bog'lanish bekor qilindi" : "Bog'lanish o'rnatildi");
+            antMessage.success(profile.is_following ? t("ui.publicProfile.boglanish_bekor_qilindi") : t("ui.publicProfile.boglanish_ornatildi"));
         } catch (error) {
             console.error("Follow error:", error);
-            antMessage.error("Xatolik yuz berdi");
+            antMessage.error(t("ui.common.xatolik_yuz_berdi"));
         } finally {
             setFollowingLoading(false);
         }
@@ -155,7 +155,7 @@ const PublicProfile = () => {
                                         onClick={handleToggleFollow}
                                         style={{ borderRadius: 10, height: 45, minWidth: 150 }}
                                     >
-                                        {profile.is_following ? "Bog'langan" : "Bog'lanish"}
+                                        {profile.is_following ? t("ui.common.boglangan") : t("ui.common.boglanish")}
                                     </Button>
                                 )}
                             </>

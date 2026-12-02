@@ -1,9 +1,19 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useMemo } from 'react';
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { trackPageView } from './analytics';
 import { BrandingProvider } from "./contexts/BrandingContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
-import { Spin } from 'antd';
+import { ConfigProvider, Spin, theme as antdTheme } from 'antd';
+import uzUZ from 'antd/locale/uz_UZ';
+import ruRU from 'antd/locale/ru_RU';
+import enUS from 'antd/locale/en_US';
+import { useTranslation } from 'react-i18next';
+import dayjs from 'dayjs';
+import 'dayjs/locale/uz-latn';
+import 'dayjs/locale/uz';
+import 'dayjs/locale/ru';
+import { panelSurfaces, usePanelAppearance } from './components/panel/appearance';
+import InstitutionBlocked from "./components/InstitutionBlocked";
 
 // Auth
 import RequireAuth from "./auth/RequireAuth";
@@ -19,6 +29,8 @@ import TeacherLayout from "./layouts/TeacherLayout";
 import StaffLayout from "./layouts/StaffLayout";
 import PublicLayout from "./layouts/PublicLayout";
 import AuthLayout from "./layouts/AuthLayout";
+import NotFound from "./pages/NotFound";
+import LegalShell from "./pages/public/LegalShell";
 import PlatformOwnerLayout from './layouts/PlatformOwnerLayout';
 
 // Components
@@ -26,7 +38,6 @@ import ProtectedHome from "./components/ProtectedHome";
 
 // PUBLIC PAGES
 const LandingPage = React.lazy(() => import("./pages/public/LandingPage"));
-const LearnerRegistration = React.lazy(() => import("./pages/public/LearnerRegistration"));
 const CenterRegistration = React.lazy(() => import('./pages/public/CenterRegistration'));
 const ProfileSetup = React.lazy(() => import("./pages/public/ProfileSetup"));
 const InstitutionProfile = React.lazy(() => import('./pages/public/InstitutionProfile'));
@@ -35,6 +46,8 @@ const PrivacyPolicyLazy = React.lazy(() => import("./pages/public/PrivacyPolicy"
 const TermsOfServiceLazy = React.lazy(() => import("./pages/public/TermsOfService"));
 
 // PLATFORM OWNER PAGES
+const TeacherAIGenerator = React.lazy(() => import("./pages/teachers/TeacherAIGenerator"));
+const StudentAITutor = React.lazy(() => import("./pages/students/StudentAITutor"));
 const PlatformDashboard = React.lazy(() => import('./pages/platform/PlatformDashboard'));
 const AllInstitutions = React.lazy(() => import('./pages/platform/AllInstitutions'));
 const AllLearners = React.lazy(() => import('./pages/platform/AllLearners'));
@@ -62,6 +75,7 @@ const BillingSettings = React.lazy(() => import("./pages/admin/BillingSettings")
 const Subjects = React.lazy(() => import("./pages/admin/Subjects"));
 const Marketplace = React.lazy(() => import("./pages/Marketplace"));
 const AdminAnnouncements = React.lazy(() => import("./pages/admin/AdminAnnouncements"));
+const AuditLog = React.lazy(() => import("./pages/admin/AuditLog"));
 const AdminTeacherPayments = React.lazy(() => import("./pages/admin/AdminTeacherPayments"));
 const FinanceManagement = React.lazy(() => import("./pages/admin/FinanceManagement"));
 const RegistrarDashboard = React.lazy(() => import("./pages/admin/RegistrarDashboard"));
@@ -138,31 +152,115 @@ function RouteTracker() {
   return null;
 }
 
+// One antd theme for every panel: Manrope, soft radii, and the user's chosen mode + accent colour
+const buildPanelTheme = ({ colors, isDark }) => {
+  const surfaces = panelSurfaces(colors, isDark);
+  // Inputs and selects: a clear border, a faintly tinted fill and readable placeholders
+  const control = {
+    borderRadius: 12,
+    hoverBorderColor: colors.soft,
+    activeBorderColor: colors.main,
+    activeShadow: `0 0 0 3px ${colors.ring}`,
+    ...(isDark ? {} : { colorBorder: "#C9CDDF", colorBgContainer: surfaces.surface2 }),
+  };
+  return {
+    algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+    token: {
+      colorPrimary: colors.main,
+      colorInfo: colors.main,
+      colorLink: colors.main,
+      colorSuccess: "#16A34A",
+      colorWarning: "#F5A524",
+      colorError: "#E5484D",
+      fontFamily: "Manrope, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
+      borderRadius: 10,
+      borderRadiusLG: 16,
+      controlHeight: 42,
+      controlHeightLG: 48,
+      controlOutline: colors.ring,
+      ...(isDark ? {
+        colorBgBase: surfaces.bg,
+        colorBgContainer: surfaces.surface,
+        colorBgElevated: surfaces.elevated,
+        colorBgLayout: surfaces.bg,
+        colorBorder: "rgba(255, 255, 255, 0.12)",
+        colorBorderSecondary: "rgba(255, 255, 255, 0.07)",
+      } : {
+        colorText: "#1B1E33",
+        colorTextSecondary: "#5B6180",
+        colorTextPlaceholder: "#7D82A3",
+        colorBorder: "#D9DBE8",
+        colorBorderSecondary: "#E6E7F0",
+        colorBgLayout: surfaces.bg,
+        controlItemBgActive: colors.tint,
+      }),
+    },
+    components: {
+      Button: { fontWeight: 700, primaryShadow: "none", defaultShadow: "none", dangerShadow: "none" },
+      Table: isDark ? { headerBg: surfaces.surface2 } : { headerBg: surfaces.surface2, headerColor: "#5B6180", rowHoverBg: colors.tint },
+      Card: { headerFontSize: 15.5 },
+      // Form controls: soft corners, accent hover/focus ring, roomy dropdown options
+      Select: {
+        ...control,
+        activeOutlineColor: colors.ring,
+        optionHeight: 38,
+        optionPadding: "8px 12px",
+        optionFontSize: 14,
+        optionSelectedFontWeight: 700,
+        ...(isDark ? {} : { optionSelectedBg: colors.tint, optionSelectedColor: colors.main, multipleItemBg: colors.tint, selectorBg: surfaces.surface2 }),
+      },
+      Input: control,
+      InputNumber: control,
+      DatePicker: control,
+      Modal: { borderRadiusLG: 18 },
+    },
+  };
+};
+
+const ANTD_LOCALES = { uz: uzUZ, "uz-Latn": uzUZ, "uz-Cyrl": uzUZ, ru: ruRU, en: enUS };
+const DAYJS_LOCALES = { uz: "uz-latn", "uz-Latn": "uz-latn", "uz-Cyrl": "uz", ru: "ru", en: "en" };
+
 function App() {
+  const appearance = usePanelAppearance();
+  const { i18n } = useTranslation();
+  // Month and weekday names in date pickers follow the interface language
+  useEffect(() => { dayjs.locale(DAYJS_LOCALES[i18n.language] || "uz-latn"); }, [i18n.language]);
+  // Dark mode belongs to the signed-in panels only; public pages keep their own palette
+  const { pathname } = useLocation();
+  const inPanel = /^\/(admin|parent|student|teacher|staff|platform)(\/|$)/.test(pathname);
+  const colors = appearance.colors;
+  const isDark = appearance.isDark && inPanel;
+  const panelTheme = useMemo(() => buildPanelTheme({ colors, isDark }), [colors, isDark]);
   return (
+    <ConfigProvider theme={panelTheme} locale={ANTD_LOCALES[i18n.language] || uzUZ}>
     <LanguageProvider>
       <BrandingProvider>
         <CookieConsent />
+        <InstitutionBlocked />
         <RouteTracker />
         <Routes>
           {/* STANDALONE PUBLIC ROUTES - own layout/navbar */}
           <Route path="/" element={<LandingPage />} />
 
-          {/* AUTH ROUTES - shared AuthLayout (brand panel + animated page transitions) */}
+          {/* AUTH ROUTES - shared AuthLayout (Edu on the night stage + the form card) */}
+          <Route path="/login-code" element={<Navigate to="/login" replace />} />
+          {/* Accounts are opened by an administrator; the old learner waitlist now leads to institution sign-up */}
+          <Route path="/register" element={<Navigate to="/register-center" replace />} />
+
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />
-            <Route path="/login-code" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/register" element={<LearnerRegistration />} />
             <Route path="/register-center" element={<CenterRegistration />} />
           </Route>
+
+          {/* LEGAL - the landing page's header and footer */}
+          <Route path="/privacy-policy" element={<LegalShell><PrivacyPolicyLazy /></LegalShell>} />
+          <Route path="/terms-of-service" element={<LegalShell><TermsOfServiceLazy /></LegalShell>} />
 
           {/* OTHER PUBLIC ROUTES - Wrapped in PublicLayout */}
           <Route element={<PublicLayout />}>
             <Route path="/home" element={<ProtectedHome />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicyLazy />} />
-            <Route path="/terms-of-service" element={<TermsOfServiceLazy />} />
             <Route path="/profile-setup" element={<ProfileSetup />} />
             <Route path="/institutions/:id" element={<InstitutionProfile />} />
             <Route path="/profile/:id" element={<PublicProfile />} />
@@ -183,6 +281,8 @@ function App() {
               <Route path="billing" element={<BillingManagement />} />
               <Route path="subscriptions" element={<PlatformSubscriptions />} />
               <Route path="messaging" element={<PlatformMessaging />} />
+              <Route path="audit-log" element={<AuditLog />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Route>
           </Route>
 
@@ -200,6 +300,7 @@ function App() {
               <Route path="messages" element={<Messaging />} />
               <Route path="profile" element={<AdminProfile />} />
               <Route path="announcements" element={<AdminAnnouncements />} />
+              <Route path="audit-log" element={<AuditLog />} />
               <Route path="teacher-payments" element={<AdminTeacherPayments />} />
               <Route path="finance" element={<FinanceManagement />} />
               <Route path="my-salary" element={<StaffPayments />} />
@@ -216,6 +317,7 @@ function App() {
                 <Route path="settings/institution" element={<InstitutionSettings />} />
                 <Route path="settings/billing" element={<BillingSettings />} />
               </Route>
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Route>
           </Route>
 
@@ -226,6 +328,7 @@ function App() {
               <Route path="dashboard" element={<FamilyDashboard />} />
               <Route path="messages" element={<Messaging />} />
               <Route path="profile" element={<AdminProfile />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Route>
           </Route>
 
@@ -235,6 +338,7 @@ function App() {
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="feed" element={<NewsFeed />} />
               <Route path="dashboard" element={<StudentDashboard />} />
+              <Route path="ai" element={<StudentAITutor />} />
               <Route path="catalog" element={<CourseCatalog />} />
               <Route path="institutions" element={<StudentInstitutions />} />
               <Route path="teachers" element={<StudentTeachers />} />
@@ -251,6 +355,7 @@ function App() {
               <Route path="books/:bookId/read" element={<BookReader />} />
               <Route path="games" element={<GamesHub />} />
               <Route path="games/word-match/:levelId" element={<WordMatchGame />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Route>
           </Route>
 
@@ -258,6 +363,7 @@ function App() {
           <Route element={<RequireAuth allowedRoles={["teacher", "school_teacher", "super_admin"]} />}>
             <Route path="/teacher" element={<TeacherLayout />}>
               <Route index element={<TeacherDashboard />} />
+              <Route path="ai" element={<TeacherAIGenerator />} />
               <Route path="groups" element={<TeacherGroups />} />
               <Route path="courses" element={<TeacherCourses />} />
 
@@ -283,6 +389,7 @@ function App() {
               <Route path="leaderboards" element={<TeacherLeaderboards />} />
               <Route path="profile" element={<TeacherProfile />} />
               <Route path="marketplace" element={<Marketplace />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Route>
           </Route>
 
@@ -295,14 +402,16 @@ function App() {
               <Route path="messages" element={<StaffMessaging />} />
               <Route path="profile" element={<StaffProfile />} />
               <Route path="payments" element={<StaffPayments />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Route>
           </Route>
 
           {/* Catch all */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrandingProvider>
     </LanguageProvider>
+    </ConfigProvider>
   );
 }
 

@@ -1,0 +1,254 @@
+import React, { Suspense, useEffect, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Dropdown, Modal, Popover, Spin } from 'antd';
+import { motion } from 'framer-motion';
+import { Bell, Check, ChevronsLeft, ChevronsRight, Globe, LogOut, Menu, MessageSquareText, Moon, Palette, Sun, UserRound, X } from 'lucide-react';
+import { LANGUAGES, findLanguage } from '../../i18n';
+import Logo from '../Logo';
+import FeedbackWidget from '../FeedbackWidget';
+import AiLauncher from '../ai/AiLauncher';
+import { ACCENT_IDS, ACCENTS, accentVars, usePanelAppearance } from './appearance';
+import { usePageMeta } from '../../seo';
+import '../../styles/panel.css';
+
+const COLLAPSE_KEY = 'pn_sidebar_collapsed';
+
+const readCollapsed = () => {
+    try { return localStorage.getItem(COLLAPSE_KEY) === '1'; } catch { return false; }
+};
+
+// The nav item whose path is the longest prefix of the current URL is the active one.
+const findActive = (sections, pathname) => {
+    let best = null;
+    sections.forEach((s) => s.items.forEach((item) => {
+        const hit = pathname === item.key || pathname.startsWith(`${item.key}/`);
+        if (hit && (!best || item.key.length > best.key.length)) best = item;
+    }));
+    return best;
+};
+
+const initialsOf = (user) => {
+    const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.name || user?.email || '';
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'E';
+};
+
+/*
+ * Shared frame for every signed-in panel (admin, teacher, student, staff, parent, platform).
+ * Dark navy sidebar with grouped navigation, a light work area and a slim sticky top bar —
+ * the same palette and type as the public site.
+ *
+ * sections: [{ title?, items: [{ key, icon: LucideIcon, label, badge? }] }]
+ * ai: { fullPath?, kind? } shows Edu, the floating AI (kind 'tutor' for students, 'assistant' for teachers;
+ *     fullPath = the role's full AI page)
+ */
+export default function PanelShell({
+    sections, brand, roleLabel, user, unread = 0, messagesPath, profilePath,
+    onLogout, actions, bottomNav, fallbackTitle, ai,
+}) {
+    const { t, i18n } = useTranslation();
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [collapsed, setCollapsed] = useState(readCollapsed);
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const [confirmLogout, setConfirmLogout] = useState(false);
+    const [feedbackOpen, setFeedbackOpen] = useState(false);
+    const { mode, accent, colors, isDark, setMode, setAccent } = usePanelAppearance();
+
+    // Mode + accent also go on <html>, so antd popups rendered outside the panel (modals, dropdowns) match it
+    useEffect(() => {
+        const root = document.documentElement;
+        const vars = accentVars(colors, isDark);
+        root.dataset.pnMode = mode;
+        Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+        return () => {
+            delete root.dataset.pnMode;
+            Object.keys(vars).forEach((k) => root.style.removeProperty(k));
+        };
+    }, [mode, colors, isDark]);
+    // Every sign-out button asks first, so a stray click never ends the session
+    const askLogout = () => setConfirmLogout(true);
+
+    useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+    useEffect(() => {
+        try { localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'); } catch { /* ignore */ }
+    }, [collapsed]);
+
+    const active = findActive(sections, location.pathname);
+    // Signed-in panels are private: tab title only, never indexed
+    usePageMeta({ title: `${active?.label || fallbackTitle || roleLabel} — EduComfort`, noindex: true });
+    const userName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.name || roleLabel;
+    const lang = findLanguage(i18n.language);
+
+    const changeLanguage = (code) => {
+        i18n.changeLanguage(code);
+        try { localStorage.setItem('language', code); } catch { /* ignore */ }
+    };
+
+    const sidebar = (
+        <aside className={`pn-side${collapsed ? ' is-collapsed' : ''}${mobileOpen ? ' is-open' : ''}`} aria-label={t('pub.panel.navigation', 'Navigation')}>
+            <div className="pn-side__brand">
+                <Link to={sections[0]?.items[0]?.key || '/'} className="pn-side__logo" title={brand?.name}>
+                    {brand?.logoUrl
+                        ? <img src={brand.logoUrl} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                        : <Logo size={40} onDark />}
+                    <span className="pn-side__name">
+                        <strong>{brand?.name || 'EduComfort'}</strong>
+                        <small>{roleLabel}</small>
+                    </span>
+                </Link>
+                <button type="button" className="pn-side__close" onClick={() => setMobileOpen(false)} aria-label={t('pub.panel.closeMenu', 'Close menu')}>
+                    <X size={18} />
+                </button>
+            </div>
+
+            <nav className="pn-nav">
+                {sections.map((section, i) => (
+                    <div className="pn-nav__group" key={section.title || i}>
+                        {section.title && <div className="pn-nav__title">{section.title}</div>}
+                        {section.items.map((item) => {
+                            const Icon = item.icon;
+                            const isActive = active?.key === item.key;
+                            return (
+                                <Link key={item.key} to={item.key} className={`pn-nav__item${isActive ? ' is-active' : ''}`}
+                                    aria-current={isActive ? 'page' : undefined} title={collapsed ? item.label : undefined}>
+                                    <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
+                                    <span className="pn-nav__label">{item.label}</span>
+                                    {item.badge > 0 && <span className="pn-nav__badge">{item.badge > 99 ? '99+' : item.badge}</span>}
+                                </Link>
+                            );
+                        })}
+                    </div>
+                ))}
+            </nav>
+
+            <div className="pn-side__foot">
+                <button type="button" className="pn-side__user" onClick={() => profilePath && navigate(profilePath)} title={userName}>
+                    <span className="pn-avatar">{user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initialsOf(user)}</span>
+                    <span className="pn-side__who"><strong>{userName}</strong><small>{roleLabel}</small></span>
+                </button>
+                <button type="button" className="pn-icon-btn pn-icon-btn--dark" onClick={askLogout} title={t('logout', 'Logout')} aria-label={t('logout', 'Logout')}>
+                    <LogOut size={17} />
+                </button>
+            </div>
+
+            <button type="button" className="pn-side__collapse" onClick={() => setCollapsed((c) => !c)}
+                aria-label={collapsed ? t('pub.panel.expand', 'Expand menu') : t('pub.panel.collapse', 'Collapse menu')}>
+                {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
+            </button>
+        </aside>
+    );
+
+    return (
+        <div className={`pn${collapsed ? ' pn--collapsed' : ''}${bottomNav ? ' pn--has-bottom' : ''}`}
+            data-mode={mode} style={accentVars(colors, isDark)}>
+            {sidebar}
+            {mobileOpen && <div className="pn-scrim" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
+
+            <div className="pn-main">
+                <header className="pn-top">
+                    <div className="pn-top__left">
+                        <button type="button" className="pn-icon-btn pn-top__burger" onClick={() => setMobileOpen(true)} aria-label={t('pub.common.openMenu', 'Open menu')}>
+                            <Menu size={20} />
+                        </button>
+                        <div className="pn-top__title">
+                            <h1>{active?.label || fallbackTitle}</h1>
+                            {brand?.institution && <span>{brand.institution}</span>}
+                        </div>
+                    </div>
+                    <div className="pn-top__right">
+                        {actions}
+                        <Popover trigger="click" placement="bottomRight" arrow={false} overlayClassName="pn-look-pop"
+                            content={(
+                                <div className="pn-look">
+                                    <p className="pn-look__title">{t('pub.panel.look.mode')}</p>
+                                    <div className="pn-look__modes" role="radiogroup" aria-label={t('pub.panel.look.mode')}>
+                                        {[['light', Sun], ['dark', Moon]].map(([m, Icon]) => (
+                                            <button key={m} type="button" role="radio" aria-checked={mode === m}
+                                                className={`pn-look__mode${mode === m ? ' is-active' : ''}`} onClick={() => setMode(m)}>
+                                                <Icon size={16} aria-hidden="true" />{t(`pub.panel.look.${m}`)}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <p className="pn-look__title">{t('pub.panel.look.color')}</p>
+                                    <div className="pn-look__swatches" role="radiogroup" aria-label={t('pub.panel.look.color')}>
+                                        {ACCENT_IDS.map((id) => (
+                                            <button key={id} type="button" role="radio" aria-checked={accent === id}
+                                                className={`pn-look__swatch${accent === id ? ' is-active' : ''}`}
+                                                style={{ '--sw': ACCENTS[id].main }} onClick={() => setAccent(id)}
+                                                title={t(`pub.panel.look.colors.${id}`)} aria-label={t(`pub.panel.look.colors.${id}`)}>
+                                                {accent === id && <Check size={15} strokeWidth={3} aria-hidden="true" />}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}>
+                            <button type="button" className="pn-icon-btn" aria-label={t('pub.panel.look.title')} title={t('pub.panel.look.title')}>
+                                <Palette size={18} />
+                            </button>
+                        </Popover>
+                        <Dropdown trigger={['click']} placement="bottomRight"
+                            menu={{ items: LANGUAGES.map((l) => ({ key: l.code, label: l.label })), selectedKeys: [lang.code], onClick: ({ key }) => changeLanguage(key) }}>
+                            <button type="button" className="pn-chip" aria-label={lang.label}>
+                                <Globe size={16} aria-hidden="true" /><span>{lang.short}</span>
+                            </button>
+                        </Dropdown>
+                        {messagesPath && (
+                            <button type="button" className="pn-icon-btn" onClick={() => navigate(messagesPath)} aria-label={t('messages', 'Messages')}>
+                                <Bell size={19} />
+                                {unread > 0 && <span className="pn-dot">{unread > 9 ? '9+' : unread}</span>}
+                            </button>
+                        )}
+                        <Dropdown trigger={['click']} placement="bottomRight"
+                            menu={{
+                                items: [
+                                    ...(profilePath ? [{ key: 'profile', label: t('profile', 'Profile'), icon: <UserRound size={15} /> }] : []),
+                                    { key: 'feedback', label: t('feedback.leave_feedback', 'Leave feedback'), icon: <MessageSquareText size={15} /> },
+                                    { type: 'divider' },
+                                    { key: 'logout', label: t('logout', 'Logout'), icon: <LogOut size={15} />, danger: true },
+                                ],
+                                onClick: ({ key }) => {
+                                    if (key === 'logout') askLogout();
+                                    else if (key === 'feedback') setFeedbackOpen(true);
+                                    else navigate(profilePath);
+                                },
+                            }}>
+                            <button type="button" className="pn-me" aria-label={userName}>
+                                <span className="pn-avatar pn-avatar--sm">{user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initialsOf(user)}</span>
+                                <span className="pn-me__text"><strong>{userName}</strong><small>{roleLabel}</small></span>
+                            </button>
+                        </Dropdown>
+                    </div>
+                </header>
+
+                <main className="pn-content" id="main">
+                    <Suspense fallback={<div className="pn-loading"><Spin size="large" /></div>}>
+                        <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
+                            <Outlet />
+                        </motion.div>
+                    </Suspense>
+                </main>
+            </div>
+
+            {bottomNav}
+            <FeedbackWidget open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+            {ai && <AiLauncher fullPath={ai.fullPath} kind={ai.kind} />}
+
+            <Modal
+                open={confirmLogout}
+                centered
+                width={400}
+                className="pn-logout"
+                title={<span className="pn-logout__title"><span className="pn-logout__icon"><LogOut size={18} /></span>{t('pub.panel.logoutTitle')}</span>}
+                okText={t('pub.panel.logoutOk')}
+                cancelText={t('pub.panel.logoutCancel')}
+                okButtonProps={{ danger: true }}
+                onOk={() => { setConfirmLogout(false); onLogout(); }}
+                onCancel={() => setConfirmLogout(false)}
+            >
+                <p className="pn-logout__text">{t('pub.panel.logoutText')}</p>
+            </Modal>
+        </div>
+    );
+}

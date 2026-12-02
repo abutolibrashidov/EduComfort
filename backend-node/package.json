@@ -1,0 +1,38 @@
+{
+  "name": "educomfort-backend",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EduComfort API (Express + Knex). Drop-in replacement for the FastAPI backend: same routes, same database.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "db:init": "node scripts/db-init.js",
+    "job": "node scripts/run-job.js",
+    "telegram:webhook": "node scripts/telegram-webhook.js",
+    "test:smoke": "node test/smoke.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1178.0",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "ioredis": "^6.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "knex": "^3.3.0",
+    "mammoth": "^1.13.0",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.1",
+    "pdf-parse": "^1.1.1",
+    "pg": "^8.23.1"
+  },
+  "main": "src/server.js"
+}

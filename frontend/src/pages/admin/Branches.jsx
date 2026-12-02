@@ -182,7 +182,7 @@ export default function Branches() {
       key: "name",
       render: (text) => (
         <Space>
-          <BranchesOutlined style={{ color: "#1890ff" }} />
+          <BranchesOutlined style={{ color: "#4F46E5" }} />
           <span style={{ fontWeight: 500 }}>{text}</span>
         </Space>
       ),
@@ -278,7 +278,7 @@ export default function Branches() {
   ];
 
   return (
-    <div style={{ padding: 24, background: "#f0f2f5" }}>
+    <div style={{ padding: 24, background: "#F5F6FA" }}>
       <MyPageHeader
         title="Branch Management"
         subTitle="Manage academy branches and locations"
@@ -296,7 +296,7 @@ export default function Branches() {
             <Statistic
               title="Total Branches"
               value={stats.total}
-              prefix={<BranchesOutlined style={{ color: "#1890ff" }} />}
+              prefix={<BranchesOutlined style={{ color: "#4F46E5" }} />}
             />
           </Card>
         </Col>

@@ -14,6 +14,8 @@ import axiosClient from '../../api/axiosClient';
 import { AdminPage, B, Pill, statusTagStyle } from '../../components/AdminPage';
 import { Avatar, Typography } from 'antd';
 import { useBranding } from '../../contexts/BrandingContext';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 const { Search } = Input;
 const { Option } = Select;
@@ -21,24 +23,25 @@ const { RangePicker } = DatePicker;
 const { Text } = Typography;
 
 const levelLabel = {
-  beginner: 'Boshlang\'ich', elementary: 'Elementar',
-  pre_intermediate: 'Pre-Intermediate', intermediate: 'O\'rta',
-  upper_intermediate: 'O\'rta yuqori', advanced: 'Yuqori',
+  get beginner() { return i18n.t("ui.groups.boshlangich"); }, elementary: 'Elementar',
+  pre_intermediate: 'Pre-Intermediate', get intermediate() { return i18n.t("ui.groups.orta"); },
+  get upper_intermediate() { return i18n.t("ui.groups.orta_yuqori"); }, get advanced() { return i18n.t("ui.groups.yuqori"); },
 };
 
 const daysOfWeek = [
-  { label: 'Du', value: 'Mon' }, { label: 'Se', value: 'Tue' },
-  { label: 'Ch', value: 'Wed' }, { label: 'Pa', value: 'Thu' },
-  { label: 'Ju', value: 'Fri' }, { label: 'Sh', value: 'Sat' },
+  { get label() { return i18n.t("ui.groups.du"); }, value: 'Mon' }, { get label() { return i18n.t("ui.groups.se"); }, value: 'Tue' },
+  { get label() { return i18n.t("ui.groups.ch"); }, value: 'Wed' }, { get label() { return i18n.t("ui.groups.pa"); }, value: 'Thu' },
+  { get label() { return i18n.t("ui.groups.ju"); }, value: 'Fri' }, { get label() { return i18n.t("ui.groups.sh"); }, value: 'Sat' },
 ];
 
 export default function Groups() {
   // Detect if this is a SCHOOL institution — changes all terminology
+  const { t: tr } = useTranslation();
   const { branding } = useBranding();
   const isSchool = branding?.institution_type === 'SCHOOL';
   const T = isSchool
-    ? { page: 'Sinflar', item: 'Sinf', items: 'Sinflar', create: 'Sinf yaratish', search: 'Sinf qidirish...' }
-    : { page: 'Guruhlar', item: 'Guruh', items: 'Guruhlar', create: 'Guruh yaratish', search: 'Guruh qidirish...' };
+    ? { page: tr("ui.common.sinflar"), item: tr("ui.common.sinf"), items: tr("ui.common.sinflar"), create: tr("ui.common.sinf_yaratish"), search: tr("ui.groups.sinf_qidirish") }
+    : { page: tr("ui.common.guruhlar"), item: tr("ui.common.guruh"), items: tr("ui.common.guruhlar"), create: tr("ui.groups.guruh_yaratish"), search: tr("ui.groups.guruh_qidirish") };
 
   const [groups, setGroups] = useState([]);
   const [subjects, setSubjects] = useState([]);
@@ -77,14 +80,14 @@ export default function Groups() {
       if (searchText) params.search = searchText;
       const { data } = await axiosClient.get('/admin/groups/', { params });
       setGroups(data);
-    } catch { message.error("Guruhlarni yuklashda xatolik"); }
+    } catch { message.error(tr("ui.groups.guruhlarni_yuklashda_xatolik")); }
     finally { setLoading(false); }
   };
   const fetchSubjects = async () => { try { const { data } = await axiosClient.get('/subjects/'); setSubjects(data); } catch { } };
   const fetchTeachers = async () => { try { const { data } = await axiosClient.get('/admin/users/', { params: { role: 'teacher', limit: 1000 } }); setTeachers(data); } catch { } };
   const fetchBranches = async () => { try { const { data } = await axiosClient.get('/branches/'); setBranches(data); } catch { } };
   const fetchAllStudents = async () => { try { const { data } = await axiosClient.get('/admin/users/', { params: { limit: 1000 } }); setAllStudents(data); } catch { } };
-  const fetchGroupStudents = async (id) => { try { const { data } = await axiosClient.get(`/admin/groups/${id}/students`); setGroupStudents(data); } catch { message.error("Guruh o'quvchilari yuklanmadi"); } };
+  const fetchGroupStudents = async (id) => { try { const { data } = await axiosClient.get(`/admin/groups/${id}/students`); setGroupStudents(data); } catch { message.error(tr("ui.groups.guruh_oquvchilari_yuklanmadi")); } };
 
   const handleSubmit = async (values) => {
     try {
@@ -98,43 +101,43 @@ export default function Groups() {
       };
       if (modalMode === 'create') {
         await axiosClient.post('/admin/groups', payload);
-        message.success("Guruh yaratildi!");
+        message.success(tr("ui.groups.guruh_yaratildi"));
       } else {
         await axiosClient.put(`/admin/groups/${selectedGroup.id}`, payload);
-        message.success("Guruh yangilandi!");
+        message.success(tr("ui.groups.guruh_yangilandi"));
       }
       setIsModalVisible(false); form.resetFields(); fetchGroups();
-    } catch (e) { message.error(e.response?.data?.detail || 'Xatolik'); }
+    } catch (e) { message.error(e.response?.data?.detail || tr("ui.common.xatolik")); }
   };
 
   const handleDelete = (group) => {
     Modal.confirm({
-      title: "Guruhni o'chirish",
-      content: `"${group.name}" guruhini o'chirmoqchimisiz?`,
-      okText: "O'chirish", okType: 'danger',
-      onOk: async () => { try { await axiosClient.delete(`/admin/groups/${group.id}`); message.success("O'chirildi!"); fetchGroups(); } catch { message.error("O'chirib bo'lmadi"); } },
+      title: tr("ui.groups.guruhni_ochirish"),
+      content: tr("ui.groups.guruhini_ochirmoqchimisiz", { name: group.name }),
+      okText: tr("ui.common.ochirish"), okType: 'danger',
+      onOk: async () => { try { await axiosClient.delete(`/admin/groups/${group.id}`); message.success(tr("ui.common.ochirildi")); fetchGroups(); } catch { message.error(tr("ui.common.ochirib_bolmadi")); } },
     });
   };
 
   const submitTeacherAssignment = async (values) => {
     try {
       await axiosClient.put(`/admin/groups/${selectedGroup.id}`, { teacher_id: values.teacher_id });
-      message.success("O'qituvchi biriktirildi!");
+      message.success(tr("ui.groups.oqituvchi_biriktirildi"));
       setIsTeacherModalVisible(false); fetchGroups();
-    } catch { message.error("Biriktirb bo'lmadi"); }
+    } catch { message.error(tr("ui.groups.biriktirb_bolmadi")); }
   };
 
   const handleAddStudentToGroup = async (values) => {
     try {
       await axiosClient.post(`/admin/groups/${selectedGroup.id}/students`, values);
-      message.success("O'quvchi guruhga qo'shildi!");
+      message.success(tr("ui.groups.oquvchi_guruhga_qoshildi"));
       studentForm.resetFields(); fetchGroupStudents(selectedGroup.id); fetchGroups();
-    } catch (e) { message.error(e.response?.data?.detail || "Qo'shib bo'lmadi"); }
+    } catch (e) { message.error(e.response?.data?.detail || tr("ui.common.qoshib_bolmadi")); }
   };
 
   const handleRemoveStudent = async (studentId) => {
-    try { await axiosClient.delete(`/admin/groups/${selectedGroup.id}/students/${studentId}`); message.success("O'quvchi guruhdan chiqarildi!"); fetchGroupStudents(selectedGroup.id); fetchGroups(); }
-    catch { message.error("Chiqarib bo'lmadi"); }
+    try { await axiosClient.delete(`/admin/groups/${selectedGroup.id}/students/${studentId}`); message.success(tr("ui.groups.oquvchi_guruhdan_chiqarildi")); fetchGroupStudents(selectedGroup.id); fetchGroups(); }
+    catch { message.error(tr("ui.common.chiqarib_bolmadi")); }
   };
 
   const fetchHistory = async (group) => {
@@ -145,7 +148,7 @@ export default function Groups() {
       const { data } = await axiosClient.get(`/admin/groups/${group.id}/attendance/history`);
       setHistoryData(data);
     } catch {
-      message.error("Guruh davomat tarixini yuklashda xatolik yuz berdi.");
+      message.error(tr("ui.groups.guruh_davomat_tarixini_yuklashda_xatolik"));
     } finally {
       setLoadingHistory(false);
     }
@@ -167,7 +170,7 @@ export default function Groups() {
 
   const historyColumns = [
     {
-      title: 'O\'quvchi',
+      title: tr("ui.common.oquvchi"),
       key: "student",
       fixed: 'left',
       width: 200,
@@ -197,24 +200,24 @@ export default function Groups() {
 
   const columns = [
     {
-      title: `${T.item} nomi`, dataIndex: 'name', key: 'name',
+      title: tr("ui.groups.nomi", { item: T.item }), dataIndex: 'name', key: 'name',
       render: (n) => <span style={{ fontWeight: 700, color: '#0f172a' }}>{n}</span>,
     },
     {
-      title: 'Fan', dataIndex: 'subject', key: 'subject',
+      title: tr("ui.common.fan"), dataIndex: 'subject', key: 'subject',
       render: (s) => s ? <Pill bg="#dbeafe" color={B.deep}>{s.name}</Pill> : '—',
     },
     {
-      title: "O'qituvchi", dataIndex: 'teacher', key: 'teacher',
+      title: tr("ui.common.oqituvchi"), dataIndex: 'teacher', key: 'teacher',
       render: (t) => t ? <span><UserOutlined style={{ color: B.primary, marginRight: 5 }} />{t.first_name} {t.last_name}</span> : '—',
     },
     // Only show Level column for learning centers (not schools)
     ...(!isSchool ? [{
-      title: 'Daraja', dataIndex: 'level', key: 'level',
+      title: tr("ui.groups.daraja"), dataIndex: 'level', key: 'level',
       render: (l) => <Pill bg="#ede9fe" color="#6d28d9">{levelLabel[l] || l}</Pill>,
     }] : []),
     {
-      title: 'Jadval', key: 'schedule',
+      title: tr("ui.common.jadval"), key: 'schedule',
       render: (_, r) => (
         <div style={{ fontSize: 12 }}>
           {r.days_of_week && <div><CalendarOutlined style={{ marginRight: 4 }} />{r.days_of_week}</div>}
@@ -223,7 +226,7 @@ export default function Groups() {
       ),
     },
     {
-      title: "O'quvchilar", key: 'students',
+      title: tr("ui.common.oquvchilar"), key: 'students',
       render: (_, r) => (
         <Pill bg={r.current_students >= r.max_students ? '#fee2e2' : '#d1fae5'}
           color={r.current_students >= r.max_students ? '#991b1b' : '#065f46'}>
@@ -232,22 +235,22 @@ export default function Groups() {
       ),
     },
     {
-      title: 'Holat', dataIndex: 'status', key: 'status',
+      title: tr("ui.common.holat"), dataIndex: 'status', key: 'status',
       render: (s) => { const st = statusTagStyle(s); return <Pill bg={st.bg} color={st.color}>{st.label}</Pill>; },
     },
     {
-      title: 'Amallar', key: 'actions',
+      title: tr("ui.common.amallar"), key: 'actions',
       render: (_, r) => (
         <Space>
-          <Tooltip title="O'qituvchi biriktirish">
+          <Tooltip title={tr("ui.groups.oqituvchi_biriktirish")}>
             <Button type="text" size="small" icon={<UserOutlined />} style={{ color: B.teal }}
               onClick={() => { setSelectedGroup(r); teacherForm.setFieldsValue({ teacher_id: r.teacher_id }); setIsTeacherModalVisible(true); }} />
           </Tooltip>
-          <Tooltip title="O'quvchilarni boshqarish">
+          <Tooltip title={tr("ui.groups.oquvchilarni_boshqarish")}>
             <Button type="text" size="small" icon={<TeamOutlined />} style={{ color: B.primary }}
               onClick={() => { setSelectedGroup(r); fetchGroupStudents(r.id); setIsStudentsModalVisible(true); }} />
           </Tooltip>
-          <Tooltip title="Davomat Tarixi">
+          <Tooltip title={tr("ui.common.davomat_tarixi")}>
             <Button type="text" size="small" icon={<HistoryOutlined />} style={{ color: '#f59e0b' }}
               onClick={() => fetchHistory(r)} />
           </Tooltip>
@@ -261,7 +264,7 @@ export default function Groups() {
   return (
     <AdminPage
       title={T.page}
-      subtitle={isSchool ? "Sinflar va o'quvchilarni boshqarish" : "Sinflar, jadvallar va o'quvchilarni boshqarish"}
+      subtitle={isSchool ? tr("ui.groups.sinflar_va_oquvchilarni_boshqarish") : tr("ui.groups.sinflar_jadvallar_va_oquvchilarni_boshqarish")}
       extra={
         <Button type="primary" icon={<PlusOutlined />} size="large"
           style={{ background: B.primary, borderColor: B.primary, borderRadius: 8, fontWeight: 600 }}
@@ -278,15 +281,15 @@ export default function Groups() {
               onSearch={setSearchText} onChange={(e) => !e.target.value && setSearchText('')} />
           </Col>
           <Col xs={12} sm={6} md={4}>
-            <Select placeholder="Fan" allowClear style={{ width: '100%' }} onChange={setSubjectFilter}>
+            <Select placeholder={tr("ui.common.fan")} allowClear style={{ width: '100%' }} onChange={setSubjectFilter}>
               {subjects.map(s => <Option key={s.id} value={s.id}>{s.name}</Option>)}
             </Select>
           </Col>
           <Col xs={12} sm={6} md={4}>
-            <Select placeholder="Holat" allowClear style={{ width: '100%' }} onChange={setStatusFilter}>
-              <Option value="upcoming">Kutilayotgan</Option>
-              <Option value="active">Faol</Option>
-              <Option value="completed">Tugallangan</Option>
+            <Select placeholder={tr("ui.common.holat")} allowClear style={{ width: '100%' }} onChange={setStatusFilter}>
+              <Option value="upcoming">{tr("ui.common.kutilayotgan")}</Option>
+              <Option value="active">{tr("ui.common.faol")}</Option>
+              <Option value="completed">{tr("ui.common.tugallangan")}</Option>
             </Select>
           </Col>
         </Row>
@@ -294,32 +297,32 @@ export default function Groups() {
 
       <Card style={{ borderRadius: 12, border: `1px solid ${B.border}` }}>
         <Table columns={columns} dataSource={groups} rowKey="id" loading={loading}
-          pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (t) => `Jami ${t} ta ${T.item.toLowerCase()}` }}
+          pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (t) => tr("ui.groups.jami_ta", { t, v1: T.item.toLowerCase() }) }}
           scroll={{ x: 900 }}
         />
       </Card>
 
       {/* ── Create/Edit Modal ── */}
-      <Modal title={modalMode === 'create' ? `Yangi ${T.item}` : `${T.item}ni tahrirlash`}
+      <Modal title={modalMode === 'create' ? tr("ui.groups.yangi", { item: T.item }) : tr("ui.groups.ni_tahrirlash", { item: T.item })}
         open={isModalVisible} onCancel={() => { setIsModalVisible(false); form.resetFields(); }}
         footer={null} width={680}>
         <Form form={form} layout="vertical" onFinish={handleSubmit}
           initialValues={{ max_students: 12, status: 'upcoming', level: 'beginner' }}
           style={{ paddingTop: 12 }}>
-          <Form.Item name="name" label={`${T.item} nomi`} rules={[{ required: true, message: 'Nomni kiriting' }]}>
-            <Input placeholder={isSchool ? '1-A sinf, 2-B sinf...' : 'Ingliz tili · Ertalab · IELTS'} />
+          <Form.Item name="name" label={tr("ui.groups.nomi", { item: T.item })} rules={[{ required: true, message: tr("ui.groups.nomni_kiriting") }]}>
+            <Input placeholder={isSchool ? tr("ui.groups.1_a_sinf_2_b") : tr("ui.groups.ingliz_tili_ertalab_ielts")} />
           </Form.Item>
           <Row gutter={14}>
             <Col span={12}>
-              <Form.Item name="subject_id" label="Fan" rules={[{ required: true, message: 'Fanni tanlang' }]}>
-                <Select placeholder="Fan tanlang">
+              <Form.Item name="subject_id" label={tr("ui.common.fan")} rules={[{ required: true, message: tr("ui.common.fanni_tanlang") }]}>
+                <Select placeholder={tr("ui.groups.fan_tanlang")}>
                   {subjects.map(s => <Option key={s.id} value={s.id}>{s.name}</Option>)}
                 </Select>
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="teacher_id" label="O'qituvchi" rules={[{ required: true, message: "O'qituvchini tanlang" }]}>
-                <Select placeholder="O'qituvchi tanlang" showSearch
+              <Form.Item name="teacher_id" label={tr("ui.common.oqituvchi")} rules={[{ required: true, message: tr("ui.common.oqituvchini_tanlang") }]}>
+                <Select placeholder={tr("ui.common.oqituvchi_tanlang")} showSearch
                   filterOption={(inp, opt) => opt.children.toLowerCase().includes(inp.toLowerCase())}>
                   {teachers.map(t => <Option key={t.id} value={t.id}>{t.first_name} {t.last_name}</Option>)}
                 </Select>
@@ -328,8 +331,8 @@ export default function Groups() {
           </Row>
           <Row gutter={14}>
             <Col span={12}>
-              <Form.Item name="branch_id" label="Filial" rules={[{ required: true, message: 'Filialni tanlang' }]}>
-                <Select placeholder="Filial tanlang">
+              <Form.Item name="branch_id" label={tr("ui.groups.filial")} rules={[{ required: true, message: tr("ui.groups.filialni_tanlang") }]}>
+                <Select placeholder={tr("ui.groups.filial_tanlang")}>
                   {branches.map(b => <Option key={b.id} value={b.id}>{b.name}</Option>)}
                 </Select>
               </Form.Item>
@@ -337,7 +340,7 @@ export default function Groups() {
             <Col span={12}>
               {/* Only relevant for learning centers, not schools */}
               {!isSchool && (
-                <Form.Item name="level" label="Daraja">
+                <Form.Item name="level" label={tr("ui.groups.daraja")}>
                   <Select>
                     {Object.entries(levelLabel).map(([v, l]) => <Option key={v} value={v}>{l}</Option>)}
                   </Select>
@@ -345,33 +348,33 @@ export default function Groups() {
               )}
             </Col>
           </Row>
-          <Form.Item name="days_of_week" label="Dars kunlari">
+          <Form.Item name="days_of_week" label={tr("ui.groups.dars_kunlari")}>
             <Checkbox.Group options={daysOfWeek} />
           </Form.Item>
           <Row gutter={14}>
-            <Col span={12}><Form.Item name="start_time" label="Boshlanish vaqti"><TimePicker format="HH:mm" style={{ width: '100%' }} /></Form.Item></Col>
-            <Col span={12}><Form.Item name="end_time" label="Tugash vaqti"><TimePicker format="HH:mm" style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={12}><Form.Item name="start_time" label={tr("ui.groups.boshlanish_vaqti")}><TimePicker format="HH:mm" style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={12}><Form.Item name="end_time" label={tr("ui.groups.tugash_vaqti")}><TimePicker format="HH:mm" style={{ width: '100%' }} /></Form.Item></Col>
           </Row>
-          <Form.Item name="dates" label="Boshlanish va tugash sanasi">
+          <Form.Item name="dates" label={tr("ui.groups.boshlanish_va_tugash_sanasi")}>
             <RangePicker style={{ width: '100%' }} />
           </Form.Item>
           <Row gutter={14}>
-            <Col span={12}><Form.Item name="max_students" label={isSchool ? "Sinfdagi o'quvchi soni" : "Max o'quvchi"}><InputNumber min={1} max={60} style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={12}><Form.Item name="max_students" label={isSchool ? tr("ui.groups.sinfdagi_oquvchi_soni") : tr("ui.groups.max_oquvchi")}><InputNumber min={1} max={60} style={{ width: '100%' }} /></Form.Item></Col>
             <Col span={12}>
-              <Form.Item name="status" label="Holat">
+              <Form.Item name="status" label={tr("ui.common.holat")}>
                 <Select>
-                  <Option value="upcoming">Kutilayotgan</Option>
-                  <Option value="active">Faol</Option>
-                  <Option value="completed">Tugallangan</Option>
+                  <Option value="upcoming">{tr("ui.common.kutilayotgan")}</Option>
+                  <Option value="active">{tr("ui.common.faol")}</Option>
+                  <Option value="completed">{tr("ui.common.tugallangan")}</Option>
                 </Select>
               </Form.Item>
             </Col>
           </Row>
           <Form.Item style={{ marginBottom: 0 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={() => setIsModalVisible(false)}>Bekor qilish</Button>
+              <Button onClick={() => setIsModalVisible(false)}>{tr("ui.common.bekor_qilish")}</Button>
               <Button type="primary" htmlType="submit" style={{ background: B.primary }}>
-                {modalMode === 'create' ? "Yaratish" : "Saqlash"}
+                {modalMode === 'create' ? tr("ui.common.yaratish") : tr("ui.common.saqlash")}
               </Button>
             </Space>
           </Form.Item>
@@ -379,33 +382,33 @@ export default function Groups() {
       </Modal>
 
       {/* ── Assign Teacher Modal ── */}
-      <Modal title={`O'qituvchi biriktirish — ${selectedGroup?.name}`}
+      <Modal title={tr("ui.groups.oqituvchi_biriktirish_2", { v0: selectedGroup?.name })}
         open={isTeacherModalVisible} onCancel={() => setIsTeacherModalVisible(false)}
         footer={null} width={440}>
         <Form form={teacherForm} layout="vertical" onFinish={submitTeacherAssignment} style={{ paddingTop: 12 }}>
-          <Form.Item name="teacher_id" label="O'qituvchi tanlang" rules={[{ required: true }]}>
-            <Select showSearch placeholder="Qidirish..." optionFilterProp="children"
+          <Form.Item name="teacher_id" label={tr("ui.common.oqituvchi_tanlang")} rules={[{ required: true }]}>
+            <Select showSearch placeholder={tr("ui.groups.qidirish")} optionFilterProp="children"
               filterOption={(inp, opt) => opt.children && opt.children.toLowerCase().includes(inp.toLowerCase())}>
               {teachers.map(t => <Option key={t.id} value={t.id}>{t.first_name} {t.last_name}</Option>)}
             </Select>
           </Form.Item>
           <Form.Item style={{ marginBottom: 0 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={() => setIsTeacherModalVisible(false)}>Bekor</Button>
-              <Button type="primary" htmlType="submit" style={{ background: B.primary }}>Biriktirish</Button>
+              <Button onClick={() => setIsTeacherModalVisible(false)}>{tr("ui.common.bekor")}</Button>
+              <Button type="primary" htmlType="submit" style={{ background: B.primary }}>{tr("ui.groups.biriktirish")}</Button>
             </Space>
           </Form.Item>
         </Form>
       </Modal>
 
       {/* ── Students Modal ── */}
-      <Modal title={`${selectedGroup?.name} ${T.item.toLowerCase()}iga o'quvchi qo'shish`}
+      <Modal title={tr("ui.groups.iga_oquvchi_qoshish", { v0: selectedGroup?.name, v1: T.item.toLowerCase() })}
         open={isStudentsModalVisible} onCancel={() => setIsStudentsModalVisible(false)}
         footer={null} width={720}>
-        <Card title="O'quvchi qo'shish" size="small" style={{ marginBottom: 14, borderRadius: 10, background: '#f8faff' }}>
+        <Card title={tr("ui.common.oquvchi_qoshish")} size="small" style={{ marginBottom: 14, borderRadius: 10, background: '#f8faff' }}>
           <Form form={studentForm} layout="inline" onFinish={handleAddStudentToGroup}>
             <Form.Item name="student_id" rules={[{ required: true }]} style={{ flex: 1 }}>
-              <Select showSearch placeholder="O'quvchi tanlang" optionFilterProp="children"
+              <Select showSearch placeholder={tr("ui.groups.oquvchi_tanlang")} optionFilterProp="children"
                 filterOption={(inp, opt) => opt.children.toLowerCase().includes(inp.toLowerCase())}>
                 {allStudents.filter(s => s.role === 'student' || !s.role).map(s => (
                   <Option key={s.id} value={s.id} disabled={groupStudents.some(gs => gs.id === s.id)}>
@@ -415,20 +418,20 @@ export default function Groups() {
               </Select>
             </Form.Item>
             <Form.Item>
-              <Button type="primary" htmlType="submit" icon={<PlusOutlined />} style={{ background: B.primary }}>Qo'shish</Button>
+              <Button type="primary" htmlType="submit" icon={<PlusOutlined />} style={{ background: B.primary }}>{tr("ui.common.qoshish")}</Button>
             </Form.Item>
           </Form>
         </Card>
 
         <Table dataSource={groupStudents} rowKey="id" pagination={false} size="small"
           columns={[
-            { title: 'Ism Familiya', key: 'name', render: (_, r) => `${r.first_name} ${r.last_name}` },
-            { title: 'Telefon', dataIndex: 'phone_number', key: 'phone' },
+            { title: tr("ui.common.ism_familiya"), key: 'name', render: (_, r) => `${r.first_name} ${r.last_name}` },
+            { title: tr("ui.common.telefon"), dataIndex: 'phone_number', key: 'phone' },
             {
               title: '', key: 'action',
               render: (_, r) => (
                 <Button size="small" danger type="text" icon={<DeleteOutlined />}
-                  onClick={() => handleRemoveStudent(r.id)}>Chiqarish</Button>
+                  onClick={() => handleRemoveStudent(r.id)}>{tr("ui.common.chiqarish")}</Button>
               )
             },
           ]}
@@ -437,7 +440,7 @@ export default function Groups() {
 
       {/* ── Attendance History Modal ── */}
       <Modal
-        title={`Davomat Tarixi — ${selectedGroup?.name}`}
+        title={tr("ui.groups.davomat_tarixi_2", { v0: selectedGroup?.name })}
         open={isHistoryModalVisible}
         onCancel={() => setIsHistoryModalVisible(false)}
         footer={null}

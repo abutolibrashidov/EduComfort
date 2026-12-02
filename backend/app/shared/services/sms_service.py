@@ -71,7 +71,7 @@ def send_sms(phone: str, message: str) -> bool:
     token = _token_cache.get("token") or _get_token()
     if not token:
         logger.warning("Eskiz token yo'q — SMS simulyatsiya qilinadi (dev mode)")
-        logger.info(f"[DEV SMS] → {phone}: {message}")
+        logger.warning(f"[DEV SMS] → {phone}: {message}")
         return True  # Development'da "muvaffaqiyatli" deb qaytaramiz
     
     try:

@@ -118,7 +118,7 @@ const PlatformAnalytics = () => {
                         value: stats?.system_health ?? 100,
                         suffix: '%',
                         icon: <BarChartOutlined />,
-                        color: '#1890ff',
+                        color: '#4F46E5',
                     },
                 ].map((kpi, i) => (
                     <Col xs={12} sm={12} lg={6} key={i}>
@@ -140,7 +140,7 @@ const PlatformAnalytics = () => {
                 <Text strong>System Health</Text>
                 <Progress
                     percent={stats?.system_health ?? 100}
-                    strokeColor={{ '0%': '#1890ff', '100%': '#52c41a' }}
+                    strokeColor={{ '0%': '#4F46E5', '100%': '#52c41a' }}
                     style={{ marginTop: 8 }}
                 />
             </Card>

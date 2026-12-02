@@ -121,7 +121,7 @@ const FinanceManagement = () => {
             title: t('payments.amount'),
             dataIndex: 'amount',
             key: 'amount',
-            render: (a) => <Text strong>{Number(a).toLocaleString()} so'm</Text>
+            render: (a) => <Text strong>{Number(a).toLocaleString()} {t("ui.common.som")}</Text>
         },
         {
             title: t('payments.date'),
@@ -133,7 +133,7 @@ const FinanceManagement = () => {
             title: '',
             key: 'actions',
             render: (_, r) => (
-                <Popconfirm title="Ishonchingiz komilmi?" onConfirm={() => handleDelete(r.id)}>
+                <Popconfirm title={t("ui.financeManagement.ishonchingiz_komilmi")} onConfirm={() => handleDelete(r.id)}>
                     <Button type="text" danger icon={<DeleteOutlined />} />
                 </Popconfirm>
             )
@@ -158,7 +158,7 @@ const FinanceManagement = () => {
                         <Statistic
                             title={t('total_revenue')}
                             value={stats.revenue}
-                            suffix="so'm"
+                            suffix={t("ui.common.som")}
                             styles={{ content: { color: '#059669', fontWeight: 800 } }}
                             prefix={<RiseOutlined />}
                         />
@@ -169,7 +169,7 @@ const FinanceManagement = () => {
                         <Statistic
                             title={t('finance.total_expenses')}
                             value={stats.expenses}
-                            suffix="so'm"
+                            suffix={t("ui.common.som")}
                             styles={{ content: { color: '#dc2626', fontWeight: 800 } }}
                             prefix={<FallOutlined />}
                         />
@@ -180,7 +180,7 @@ const FinanceManagement = () => {
                         <Statistic
                             title={t('finance.net_profit')}
                             value={stats.profit}
-                            suffix="so'm"
+                            suffix={t("ui.common.som")}
                             styles={{ content: { color: stats.profit >= 0 ? '#2563eb' : '#dc2626', fontWeight: 900 } }}
                             prefix={<CalculatorOutlined />}
                         />
@@ -241,7 +241,7 @@ const FinanceManagement = () => {
                         <DatePicker style={{ width: '100%' }} />
                     </Form.Item>
                     <Form.Item name="description" label={t('payments.description')} rules={[{ required: true }]}>
-                        <Input placeholder="Masalan: Yanvar oyi ijarasi" />
+                        <Input placeholder={t("ui.financeManagement.masalan_yanvar_oyi_ijarasi")} />
                     </Form.Item>
                     <Button type="primary" htmlType="submit" block>{t('common.save')}</Button>
                 </Form>
@@ -269,7 +269,7 @@ const FinanceManagement = () => {
                         <DatePicker style={{ width: '100%' }} />
                     </Form.Item>
                     <Form.Item name="description" label={t('payments.description')}>
-                        <Input placeholder="Masalan: Fevral oyi maoshi" />
+                        <Input placeholder={t("ui.financeManagement.masalan_fevral_oyi_maoshi")} />
                     </Form.Item>
                     <Button type="primary" htmlType="submit" block>{t('common.save')}</Button>
                 </Form>

@@ -1,4 +1,9 @@
 export const ru = {
+    // Greetings and placeholders
+    "locked": "Закрыто",
+    "games_hub": "Игры",
+    "achievements_title": "Достижения",
+    "marketplace_title": "Маркетплейс",
     // Auth & Navigation
     "login": "Вход",
     "register": "Регистрация",

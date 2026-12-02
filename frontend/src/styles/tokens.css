@@ -4,15 +4,19 @@
    Public pages (landing, auth, legal) must only use these variables.
    ========================================================================== */
 
+/* The page itself is the scroll container for framer-motion's useScroll; it must not be position: static */
+html { position: relative; }
+
 :root {
   /* Brand */
-  --brand-50: #eef4ff;
-  --brand-100: #dbe7ff;
-  --brand-200: #bfd4ff;
-  --brand-400: #4d8dff;
-  --brand-500: #0061f2;
-  --brand-600: #0052d4;
-  --brand-700: #0047c8;
+  /* Indigo, the landing page's one brand colour (also --pn-indigo in the panels) */
+  --brand-50: #eef0ff;
+  --brand-100: #e1e3ff;
+  --brand-200: #c9c6ff;
+  --brand-400: #8f88ff;
+  --brand-500: #4f46e5;
+  --brand-600: #4338ca;
+  --brand-700: #3730a3;
 
   /* Accents */
   --violet-50: #f5f3ff;
@@ -61,13 +65,13 @@
   --glass-blur: blur(16px);
 
   /* Gradients */
-  --grad-brand: linear-gradient(135deg, #0061f2 0%, #3b82f6 50%, #7c3aed 100%);
+  --grad-brand: linear-gradient(135deg, #4f46e5 0%, #5b52f0 55%, #6359f7 100%);
   --grad-brand-soft: linear-gradient(135deg, var(--brand-50) 0%, var(--brand-100) 100%);
   --grad-mesh:
-    radial-gradient(40% 50% at 15% 20%, rgba(0, 97, 242, 0.16) 0%, transparent 70%),
-    radial-gradient(35% 45% at 85% 15%, rgba(124, 58, 237, 0.14) 0%, transparent 70%),
-    radial-gradient(45% 55% at 70% 85%, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
-  --grad-text: linear-gradient(120deg, #0061f2 0%, #3b82f6 45%, #7c3aed 100%);
+    radial-gradient(40% 50% at 15% 20%, rgba(79, 70, 229, 0.16) 0%, transparent 70%),
+    radial-gradient(35% 45% at 85% 15%, rgba(143, 136, 255, 0.14) 0%, transparent 70%),
+    radial-gradient(45% 55% at 70% 85%, rgba(245, 165, 36, 0.08) 0%, transparent 70%);
+  --grad-text: linear-gradient(120deg, #4f46e5 0%, #6359f7 45%, #8f88ff 100%);
 
   /* Typography */
   --font-sans: "Inter", "InterVariable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -100,11 +104,11 @@
   --r-block: 28px;
   --r-full: 999px;
 
-  /* Shadows (blue tinted) */
+  /* Shadows (indigo tinted) */
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-md: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(0, 97, 242, 0.08);
-  --shadow-lg: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(0, 97, 242, 0.08), 0 24px 64px rgba(0, 97, 242, 0.12);
-  --shadow-brand: 0 8px 24px rgba(0, 97, 242, 0.28);
+  --shadow-md: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(79, 70, 229, 0.08);
+  --shadow-lg: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(79, 70, 229, 0.08), 0 24px 64px rgba(79, 70, 229, 0.12);
+  --shadow-brand: 0 8px 24px rgba(79, 70, 229, 0.28);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -126,11 +130,11 @@
 /* ---------- Dark theme ---------- */
 [data-theme="dark"] {
   color-scheme: dark;
-  --brand-50: rgba(77, 141, 255, 0.10);
-  --brand-100: rgba(77, 141, 255, 0.18);
-  --brand-200: rgba(77, 141, 255, 0.30);
-  --brand-600: #6ea2ff;
-  --brand-700: #8fb7ff;
+  --brand-50: rgba(143, 136, 255, 0.10);
+  --brand-100: rgba(143, 136, 255, 0.18);
+  --brand-200: rgba(143, 136, 255, 0.30);
+  --brand-600: #a9a3ff;
+  --brand-700: #c9c6ff;
   --violet-50: rgba(139, 92, 246, 0.12);
   --violet-100: rgba(139, 92, 246, 0.2);
   --success-50: rgba(16, 185, 129, 0.12);
@@ -148,17 +152,17 @@
   --text-secondary: #b6c2d4;
   --text-muted: #8a99b0;
   --link: #8fb7ff;
-  --ring: #4d8dff;
-  --ring-soft: rgba(77, 141, 255, 0.25);
+  --ring: #8f88ff;
+  --ring-soft: rgba(143, 136, 255, 0.25);
 
   --glass-bg: rgba(10, 16, 28, 0.7);
   --glass-border: rgba(148, 163, 184, 0.14);
 
   --grad-mesh:
-    radial-gradient(40% 50% at 15% 20%, rgba(0, 97, 242, 0.26) 0%, transparent 70%),
+    radial-gradient(40% 50% at 15% 20%, rgba(79, 70, 229, 0.26) 0%, transparent 70%),
     radial-gradient(35% 45% at 85% 15%, rgba(124, 58, 237, 0.24) 0%, transparent 70%),
     radial-gradient(45% 55% at 70% 85%, rgba(59, 130, 246, 0.16) 0%, transparent 70%);
-  --grad-text: linear-gradient(120deg, #6ea2ff 0%, #60a5fa 45%, #a78bfa 100%);
+  --grad-text: linear-gradient(120deg, #a9a3ff 0%, #8f88ff 45%, #a78bfa 100%);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);

@@ -90,5 +90,16 @@ class Group(Base):
     # Students M2M
     students = relationship("User", secondary="group_students", backref=backref("student_groups", overlaps="group_enrollments,student_enrollments"), overlaps="group_enrollments,student_enrollments")
 
+    # Subject and teacher are optional on a group; these keep listings from crashing without them
+    @property
+    def subject_name(self) -> str:
+        return self.subject.name if self.subject else ""
+
+    @property
+    def teacher_name(self) -> str:
+        if not self.teacher:
+            return ""
+        return f"{self.teacher.first_name or ''} {self.teacher.last_name or ''}".strip()
+
     def __repr__(self):
         return f"<Group {self.name}>"

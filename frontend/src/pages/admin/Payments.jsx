@@ -11,18 +11,21 @@ import {
 import axiosClient from '../../api/axiosClient';
 import { AdminPage, B, Pill } from '../../components/AdminPage';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 const { Option } = Select;
 
 const payStatusStyle = (s) => ({
-  completed: { bg: '#d1fae5', color: '#065f46', label: 'Bajarilgan' },
-  pending: { bg: '#fef3c7', color: '#92400e', label: 'Kutilmoqda' },
-  failed: { bg: '#fee2e2', color: '#991b1b', label: 'Rad etilgan' },
+  completed: { bg: '#d1fae5', color: '#065f46', get label() { return i18n.t("ui.payments.bajarilgan"); } },
+  pending: { bg: '#fef3c7', color: '#92400e', get label() { return i18n.t("ui.common.kutilmoqda"); } },
+  failed: { bg: '#fee2e2', color: '#991b1b', get label() { return i18n.t("ui.payments.rad_etilgan"); } },
 }[s] || { bg: '#f1f5f9', color: '#475569', label: s });
 
-const methodLabel = { cash: "Naqd", card: "Karta", transfer: "Bank o'tkazma", online: "Online" };
+const methodLabel = { cash: "Naqd", get card() { return i18n.t("ui.common.karta"); }, get transfer() { return i18n.t("ui.common.bank_otkazma"); }, online: "Online" };
 
 export default function Payments() {
+  const { t: tr } = useTranslation();
   const [payments, setPayments] = useState([]);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -44,7 +47,7 @@ export default function Payments() {
         completed: completed.length,
         pending: pending.length,
       });
-    } catch { message.error("To'lovlarni yuklashda xatolik"); }
+    } catch { message.error(tr("ui.payments.tolovlarni_yuklashda_xatolik")); }
     finally { setLoading(false); }
   };
 
@@ -64,21 +67,21 @@ export default function Payments() {
         description: values.description,
         status: values.status || 'completed',
       });
-      message.success("To'lov qayd etildi!");
+      message.success(tr("ui.payments.tolov_qayd_etildi"));
       setIsModalVisible(false); form.resetFields(); fetchPayments();
-    } catch (e) { message.error(e.response?.data?.detail || "Xatolik"); }
+    } catch (e) { message.error(e.response?.data?.detail || tr("ui.common.xatolik")); }
   };
 
   const handleStatusChange = async (id, newStatus) => {
-    try { await axiosClient.patch(`/payments/${id}`, { status: newStatus }); message.success("Holat yangilandi!"); fetchPayments(); }
-    catch { message.error("Yangilab bo'lmadi"); }
+    try { await axiosClient.patch(`/payments/${id}`, { status: newStatus }); message.success(tr("ui.payments.holat_yangilandi")); fetchPayments(); }
+    catch { message.error(tr("ui.common.yangilab_bolmadi")); }
   };
 
   const filteredPayments = filterStatus === 'all' ? payments : payments.filter(p => p.status === filterStatus);
 
   const columns = [
     {
-      title: "O'quvchi", key: 'student',
+      title: tr("ui.common.oquvchi"), key: 'student',
       render: (_, r) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 32, height: 32, borderRadius: '50%', background: B.primary, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>
@@ -89,40 +92,40 @@ export default function Payments() {
       ),
     },
     {
-      title: "Summa", dataIndex: 'amount', key: 'amount',
-      render: (v) => <span style={{ fontWeight: 700, color: B.primary, fontSize: 15 }}>{v?.toLocaleString()} so'm</span>,
+      title: tr("ui.common.summa"), dataIndex: 'amount', key: 'amount',
+      render: (v) => <span style={{ fontWeight: 700, color: B.primary, fontSize: 15 }}>{v?.toLocaleString()} {tr("ui.common.som")}</span>,
       sorter: (a, b) => a.amount - b.amount,
     },
     {
-      title: "Usul", dataIndex: 'payment_method', key: 'method',
+      title: tr("ui.payments.usul"), dataIndex: 'payment_method', key: 'method',
       render: (m) => <Pill bg="#dbeafe" color={B.deep}>{methodLabel[m] || m}</Pill>,
     },
     {
-      title: "Sana", dataIndex: 'payment_date', key: 'date',
+      title: tr("ui.common.sana"), dataIndex: 'payment_date', key: 'date',
       render: (d) => <span style={{ fontSize: 13, color: '#64748b' }}>{dayjs(d).format('DD MMM YYYY')}</span>,
       sorter: (a, b) => dayjs(a.payment_date).unix() - dayjs(b.payment_date).unix(),
     },
     {
-      title: "Holat", dataIndex: 'status', key: 'status',
+      title: tr("ui.common.holat"), dataIndex: 'status', key: 'status',
       render: (s) => { const st = payStatusStyle(s); return <Pill bg={st.bg} color={st.color}>{st.label}</Pill>; },
       filters: [
-        { text: 'Bajarilgan', value: 'completed' },
-        { text: 'Kutilmoqda', value: 'pending' },
-        { text: 'Rad etilgan', value: 'failed' },
+        { text: tr("ui.payments.bajarilgan"), value: 'completed' },
+        { text: tr("ui.common.kutilmoqda"), value: 'pending' },
+        { text: tr("ui.payments.rad_etilgan"), value: 'failed' },
       ],
       onFilter: (v, r) => r.status === v,
     },
     {
-      title: "Izoh", dataIndex: 'description', key: 'description', ellipsis: true,
+      title: tr("ui.common.izoh"), dataIndex: 'description', key: 'description', ellipsis: true,
       render: (t) => <span style={{ fontSize: 12, color: '#94a3b8' }}>{t}</span>,
     },
     {
-      title: "O'zgartirish", key: 'actions',
+      title: tr("ui.payments.ozgartirish"), key: 'actions',
       render: (_, r) => (
         <Select value={r.status} onChange={(v) => handleStatusChange(r.id, v)} style={{ width: 130 }} size="small">
-          <Option value="completed">Bajarilgan</Option>
-          <Option value="pending">Kutilmoqda</Option>
-          <Option value="failed">Rad etilgan</Option>
+          <Option value="completed">{tr("ui.payments.bajarilgan")}</Option>
+          <Option value="pending">{tr("ui.common.kutilmoqda")}</Option>
+          <Option value="failed">{tr("ui.payments.rad_etilgan")}</Option>
         </Select>
       ),
     },
@@ -134,24 +137,24 @@ export default function Payments() {
 
   return (
     <AdminPage
-      title="To'lovlar"
-      subtitle="O'quvchilarning to'lovlarini kuzatish va boshqarish"
+      title={tr("ui.common.tolovlar")}
+      subtitle={tr("ui.payments.oquvchilarning_tolovlarini_kuzatish_va_boshqarish")}
       extra={
         <Button type="primary" icon={<PlusOutlined />} size="large"
           style={{ background: B.primary, borderColor: B.primary, borderRadius: 8, fontWeight: 600 }}
           onClick={() => { form.resetFields(); setIsModalVisible(true); }}
         >
-          To'lov qo'shish
+         {tr("ui.payments.tolov_qoshish")}
         </Button>
       }
     >
       {/* Stats row */}
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
         {[
-          { grad: 'linear-gradient(135deg,#0061f2,#0041c2)', shadow: '0 4px 14px rgba(0,97,242,0.22)', title: "Jami daromad", value: stats.total, suffix: " so'm", icon: <DollarOutlined /> },
-          { grad: 'linear-gradient(135deg,#0891b2,#0061f2)', shadow: '0 4px 14px rgba(8,145,178,0.22)', title: "Bu oy", value: stats.thisMonth, suffix: " so'm", icon: <CalendarOutlined /> },
-          { grad: 'linear-gradient(135deg,#059669,#0891b2)', shadow: '0 4px 14px rgba(5,150,105,0.2)', title: "Bajarilgan", value: stats.completed, suffix: " ta", icon: <CheckCircleOutlined /> },
-          { grad: 'linear-gradient(135deg,#d97706,#f59e0b)', shadow: '0 4px 14px rgba(217,119,6,0.2)', title: "Kutilmoqda", value: stats.pending, suffix: " ta", icon: <ClockCircleOutlined /> },
+          { grad: 'linear-gradient(135deg,#4F46E5,#3F37C9)', shadow: '0 4px 14px rgba(79, 70, 229,0.22)', title: tr("ui.payments.jami_daromad"), value: stats.total, suffix: tr("ui.common.som_2"), icon: <DollarOutlined /> },
+          { grad: 'linear-gradient(135deg,#0891b2,#4F46E5)', shadow: '0 4px 14px rgba(8,145,178,0.22)', title: tr("ui.payments.bu_oy"), value: stats.thisMonth, suffix: tr("ui.common.som_2"), icon: <CalendarOutlined /> },
+          { grad: 'linear-gradient(135deg,#059669,#0891b2)', shadow: '0 4px 14px rgba(5,150,105,0.2)', title: tr("ui.payments.bajarilgan"), value: stats.completed, suffix: tr("ui.payments.ta"), icon: <CheckCircleOutlined /> },
+          { grad: 'linear-gradient(135deg,#d97706,#f59e0b)', shadow: '0 4px 14px rgba(217,119,6,0.2)', title: tr("ui.common.kutilmoqda"), value: stats.pending, suffix: tr("ui.payments.ta"), icon: <ClockCircleOutlined /> },
         ].map((s, i) => (
           <Col xs={24} sm={12} xl={6} key={i}>
             <Card variant="borderless" style={statCardStyle(s.grad, s.shadow)}>
@@ -171,25 +174,25 @@ export default function Payments() {
       <Card style={{ marginBottom: 14, borderRadius: 12, border: `1px solid ${B.border}` }}>
         <Space wrap>
           <FilterOutlined style={{ color: B.primary }} />
-          <span style={{ fontWeight: 500 }}>Holat bo'yicha:</span>
+          <span style={{ fontWeight: 500 }}>{tr("ui.payments.holat_boyicha")}</span>
           <Select value={filterStatus} onChange={setFilterStatus} style={{ width: 160 }}>
-            <Option value="all">Barchasini ko'rish</Option>
-            <Option value="completed">Bajarilgan</Option>
-            <Option value="pending">Kutilmoqda</Option>
-            <Option value="failed">Rad etilgan</Option>
+            <Option value="all">{tr("ui.common.barchasini_korish")}</Option>
+            <Option value="completed">{tr("ui.payments.bajarilgan")}</Option>
+            <Option value="pending">{tr("ui.common.kutilmoqda")}</Option>
+            <Option value="failed">{tr("ui.payments.rad_etilgan")}</Option>
           </Select>
         </Space>
       </Card>
 
       <Card style={{ borderRadius: 12, border: `1px solid ${B.border}` }}>
         <Table columns={columns} dataSource={filteredPayments} rowKey="id" loading={loading}
-          pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (t) => `Jami ${t} ta to'lov` }}
+          pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (t) => tr("ui.payments.jami_ta_tolov", { t }) }}
           scroll={{ x: 750 }}
         />
       </Card>
 
       <Modal
-        title="Yangi to'lov qayd etish"
+        title={tr("ui.payments.yangi_tolov_qayd_etish")}
         open={isModalVisible}
         onCancel={() => { setIsModalVisible(false); form.resetFields(); }}
         footer={null} width={580}
@@ -197,8 +200,8 @@ export default function Payments() {
         <Form form={form} layout="vertical" onFinish={handleSubmit}
           initialValues={{ payment_date: dayjs(), status: 'completed', payment_method: 'cash' }}
           style={{ paddingTop: 12 }}>
-          <Form.Item name="student_id" label="O'quvchi" rules={[{ required: true, message: "O'quvchini tanlang" }]}>
-            <Select showSearch placeholder="O'quvchini tanlang" optionFilterProp="children" size="large">
+          <Form.Item name="student_id" label={tr("ui.common.oquvchi")} rules={[{ required: true, message: tr("ui.payments.oquvchini_tanlang") }]}>
+            <Select showSearch placeholder={tr("ui.payments.oquvchini_tanlang")} optionFilterProp="children" size="large">
               {students.map(s => (
                 <Option key={s.id} value={s.id}>{s.first_name} {s.last_name} — {s.phone_number}</Option>
               ))}
@@ -206,46 +209,46 @@ export default function Payments() {
           </Form.Item>
           <Row gutter={14}>
             <Col span={12}>
-              <Form.Item name="amount" label="Summa (so'm)" rules={[{ required: true, message: 'Summani kiriting' }]}>
+              <Form.Item name="amount" label={tr("ui.common.summa_som")} rules={[{ required: true, message: tr("ui.common.summani_kiriting") }]}>
                 <InputNumber style={{ width: '100%' }} size="large" min={0}
                   formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                   parser={v => v.replace(/\$\s?|(,*)/g, '')} placeholder="500,000" />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="payment_date" label="Sana" rules={[{ required: true }]}>
+              <Form.Item name="payment_date" label={tr("ui.common.sana")} rules={[{ required: true }]}>
                 <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" />
               </Form.Item>
             </Col>
           </Row>
           <Row gutter={14}>
             <Col span={12}>
-              <Form.Item name="payment_method" label="To'lov usuli" rules={[{ required: true }]}>
+              <Form.Item name="payment_method" label={tr("ui.common.tolov_usuli")} rules={[{ required: true }]}>
                 <Select size="large">
-                  <Option value="cash">Naqd</Option>
-                  <Option value="card">Karta</Option>
-                  <Option value="transfer">Bank o'tkazma</Option>
+                  <Option value="cash">{tr("ui.payments.naqd")}</Option>
+                  <Option value="card">{tr("ui.common.karta")}</Option>
+                  <Option value="transfer">{tr("ui.common.bank_otkazma")}</Option>
                   <Option value="online">Online</Option>
                 </Select>
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="status" label="Holat" rules={[{ required: true }]}>
+              <Form.Item name="status" label={tr("ui.common.holat")} rules={[{ required: true }]}>
                 <Select size="large">
-                  <Option value="completed">Bajarilgan</Option>
-                  <Option value="pending">Kutilmoqda</Option>
-                  <Option value="failed">Rad etilgan</Option>
+                  <Option value="completed">{tr("ui.payments.bajarilgan")}</Option>
+                  <Option value="pending">{tr("ui.common.kutilmoqda")}</Option>
+                  <Option value="failed">{tr("ui.payments.rad_etilgan")}</Option>
                 </Select>
               </Form.Item>
             </Col>
           </Row>
-          <Form.Item name="description" label="Izoh">
-            <Input.TextArea rows={3} placeholder="Yanvar uchun oylik to'lov, IELTS kursi..." />
+          <Form.Item name="description" label={tr("ui.common.izoh")}>
+            <Input.TextArea rows={3} placeholder={tr("ui.payments.yanvar_uchun_oylik_tolov_ielts")} />
           </Form.Item>
           <Form.Item style={{ marginBottom: 0 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={() => setIsModalVisible(false)}>Bekor qilish</Button>
-              <Button type="primary" htmlType="submit" style={{ background: B.primary }}>Qayd etish</Button>
+              <Button onClick={() => setIsModalVisible(false)}>{tr("ui.common.bekor_qilish")}</Button>
+              <Button type="primary" htmlType="submit" style={{ background: B.primary }}>{tr("ui.common.qayd_etish")}</Button>
             </Space>
           </Form.Item>
         </Form>

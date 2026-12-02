@@ -3,10 +3,12 @@ import { Table, Button, Modal, Form, Input, DatePicker, Switch, message, Tag, Po
 import { PlusOutlined, EditOutlined, DeleteOutlined, CalendarOutlined } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 
 const { Title, Text } = Typography;
 
 const AcademicYears = () => {
+    const { t } = useTranslation();
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
@@ -19,7 +21,7 @@ const AcademicYears = () => {
             const { data: res } = await axiosClient.get('/academic-years/');
             setData(res);
         } catch {
-            message.error("O'quv yillarini yuklashda xato");
+            message.error(t("ui.academicYears.oquv_yillarini_yuklashda_xato"));
         } finally {
             setLoading(false);
         }
@@ -37,17 +39,17 @@ const AcademicYears = () => {
         try {
             if (editingId) {
                 await axiosClient.put(`/academic-years/${editingId}`, payload);
-                message.success("O'quv yili yangilandi");
+                message.success(t("ui.academicYears.oquv_yili_yangilandi"));
             } else {
                 await axiosClient.post('/academic-years/', payload);
-                message.success("O'quv yili muvaffaqiyatli yaratildi");
+                message.success(t("ui.academicYears.oquv_yili_muvaffaqiyatli_yaratildi"));
             }
             setModalOpen(false);
             form.resetFields();
             setEditingId(null);
             fetchYears();
         } catch {
-            message.error("Saqlashda xato yuz berdi");
+            message.error(t("ui.common.saqlashda_xato_yuz_berdi"));
         }
     };
 
@@ -65,53 +67,53 @@ const AcademicYears = () => {
     const handleDelete = async (id) => {
         try {
             await axiosClient.delete(`/academic-years/${id}`);
-            message.success("O'quv yili o'chirildi");
+            message.success(t("ui.academicYears.oquv_yili_ochirildi"));
             fetchYears();
         } catch {
-            message.error("O'chirishda xato");
+            message.error(t("ui.common.ochirishda_xato"));
         }
     };
 
     const columns = [
         {
-            title: 'Nom',
+            title: t("ui.academicYears.nom"),
             dataIndex: 'name',
             key: 'name',
             render: name => <Text strong style={{ fontSize: 15 }}>{name}</Text>,
         },
         {
-            title: 'Boshlanish sanasi',
+            title: t("ui.academicYears.boshlanish_sanasi"),
             dataIndex: 'start_date',
             key: 'start_date',
         },
         {
-            title: 'Tugash sanasi',
+            title: t("ui.academicYears.tugash_sanasi"),
             dataIndex: 'end_date',
             key: 'end_date',
         },
         {
-            title: 'Holat',
+            title: t("ui.common.holat"),
             dataIndex: 'is_active',
             key: 'is_active',
             render: v => v
-                ? <Tag color="green">Faol o'quv yili</Tag>
-                : <Tag color="default">Tugagan</Tag>
+                ? <Tag color="green">{t("ui.academicYears.faol_oquv_yili")}</Tag>
+                : <Tag color="default">{t("ui.academicYears.tugagan")}</Tag>
         },
         {
-            title: 'Amallar',
+            title: t("ui.common.amallar"),
             key: 'actions',
             render: (_, rec) => (
                 <Space>
                     <Button size="small" icon={<EditOutlined />} onClick={() => handleEdit(rec)}>
-                        Tahrirlash
+                       {t("ui.common.tahrirlash")}
                     </Button>
                     <Popconfirm
-                        title="O'quv yilini o'chirishni tasdiqlaysizmi?"
-                        okText="Ha, o'chirish"
-                        cancelText="Bekor qilish"
+                        title={t("ui.academicYears.oquv_yilini_ochirishni_tasdiqlaysizmi")}
+                        okText={t("ui.common.ha_ochirish")}
+                        cancelText={t("ui.common.bekor_qilish")}
                         onConfirm={() => handleDelete(rec.id)}
                     >
-                        <Button size="small" danger icon={<DeleteOutlined />}>O'chirish</Button>
+                        <Button size="small" danger icon={<DeleteOutlined />}>{t("ui.common.ochirish")}</Button>
                     </Popconfirm>
                 </Space>
             ),
@@ -124,17 +126,17 @@ const AcademicYears = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                     <div>
                         <Title level={4} style={{ marginBottom: 4 }}>
-                            <CalendarOutlined style={{ marginRight: 8, color: '#1677ff' }} />
-                            O'quv Yillari
+                            <CalendarOutlined style={{ marginRight: 8, color: '#4F46E5' }} />
+                           {t("ui.academicYears.oquv_yillari")}
                         </Title>
-                        <Text type="secondary">Maktabning barcha o'quv yillarini boshqaring</Text>
+                        <Text type="secondary">{t("ui.academicYears.maktabning_barcha_oquv_yillarini_boshqaring")}</Text>
                     </div>
                     <Button
                         type="primary"
                         icon={<PlusOutlined />}
                         onClick={() => { setEditingId(null); form.resetFields(); setModalOpen(true); }}
                     >
-                        Yangi O'quv Yili
+                       {t("ui.academicYears.yangi_oquv_yili")}
                     </Button>
                 </div>
                 <Table
@@ -142,48 +144,48 @@ const AcademicYears = () => {
                     columns={columns}
                     dataSource={data}
                     loading={loading}
-                    locale={{ emptyText: "Hali o'quv yillari qo'shilmagan" }}
+                    locale={{ emptyText: t("ui.academicYears.hali_oquv_yillari_qoshilmagan") }}
                     rowClassName={rec => rec.is_active ? 'ant-table-row-selected' : ''}
                 />
             </Card>
 
             <Modal
-                title={editingId ? "O'quv yilini tahrirlash" : "Yangi o'quv yili qo'shish"}
+                title={editingId ? t("ui.academicYears.oquv_yilini_tahrirlash") : t("ui.academicYears.yangi_oquv_yili_qoshish")}
                 open={modalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={() => form.submit()}
-                okText="Saqlash"
-                cancelText="Bekor qilish"
+                okText={t("ui.common.saqlash")}
+                cancelText={t("ui.common.bekor_qilish")}
             >
                 <Form form={form} layout="vertical" onFinish={handleSubmit}>
                     <Form.Item
                         name="name"
-                        label="O'quv yili nomi"
-                        rules={[{ required: true, message: 'Nom kiritish majburiy' }]}
+                        label={t("ui.academicYears.oquv_yili_nomi")}
+                        rules={[{ required: true, message: t("ui.academicYears.nom_kiritish_majburiy") }]}
                     >
-                        <Input placeholder="masalan: 2024-2025" />
+                        <Input placeholder={t("ui.academicYears.masalan_2024_2025")} />
                     </Form.Item>
                     <Form.Item
                         name="start_date"
-                        label="Boshlanish sanasi"
-                        rules={[{ required: true, message: 'Sana kiritish majburiy' }]}
+                        label={t("ui.academicYears.boshlanish_sanasi")}
+                        rules={[{ required: true, message: t("ui.academicYears.sana_kiritish_majburiy") }]}
                     >
-                        <DatePicker style={{ width: '100%' }} placeholder="Boshlanish sanasini tanlang" />
+                        <DatePicker style={{ width: '100%' }} placeholder={t("ui.academicYears.boshlanish_sanasini_tanlang")} />
                     </Form.Item>
                     <Form.Item
                         name="end_date"
-                        label="Tugash sanasi"
-                        rules={[{ required: true, message: 'Sana kiritish majburiy' }]}
+                        label={t("ui.academicYears.tugash_sanasi")}
+                        rules={[{ required: true, message: t("ui.academicYears.sana_kiritish_majburiy") }]}
                     >
-                        <DatePicker style={{ width: '100%' }} placeholder="Tugash sanasini tanlang" />
+                        <DatePicker style={{ width: '100%' }} placeholder={t("ui.academicYears.tugash_sanasini_tanlang")} />
                     </Form.Item>
                     <Form.Item
                         name="is_active"
-                        label="Joriy faol o'quv yili"
+                        label={t("ui.academicYears.joriy_faol_oquv_yili")}
                         valuePropName="checked"
-                        extra="Faol qilsangiz, avvalgi faol o'quv yili avtomatik o'chiriladi"
+                        extra={t("ui.academicYears.faol_qilsangiz_avvalgi_faol_oquv")}
                     >
-                        <Switch checkedChildren="Faol" unCheckedChildren="Tugagan" />
+                        <Switch checkedChildren={t("ui.common.faol")} unCheckedChildren={t("ui.academicYears.tugagan")} />
                     </Form.Item>
                 </Form>
             </Modal>

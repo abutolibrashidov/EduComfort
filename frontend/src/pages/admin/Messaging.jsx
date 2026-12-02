@@ -35,6 +35,7 @@ import MyPageHeader from "../../components/PageHeader";
 import { getCurrentUser } from "../../api/auth";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import { useTranslation } from 'react-i18next';
 
 dayjs.extend(relativeTime);
 
@@ -44,6 +45,7 @@ const { Option } = Select;
 const { useBreakpoint } = Grid;
 
 export default function Messaging() {
+  const { t } = useTranslation();
   const [conversations, setConversations] = useState([]);
   const [messages, setMessages] = useState([]);
   const [selectedChat, setSelectedChat] = useState(null);
@@ -256,7 +258,7 @@ export default function Messaging() {
   return (
     <div className="messaging-container" style={{
       padding: isMobile ? 0 : 24,
-      background: "#f0f2f5",
+      background: "#F5F6FA",
       // On mobile, take full height minus header and bottom nav
       height: isMobile ? 'calc(100vh - 120px)' : 'auto',
       display: isMobile ? 'flex' : 'block',
@@ -316,8 +318,8 @@ export default function Messaging() {
               {/* Mobile: New Chat button */}
               {isMobile && (
                 <div style={{ padding: '8px 16px', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text strong>Suhbatlar</Text>
-                  <Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => { setNewChatModal(true); fetchUsers(); }}>Yangi</Button>
+                  <Text strong>{t("ui.messaging.suhbatlar")}</Text>
+                  <Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => { setNewChatModal(true); fetchUsers(); }}>{t("ui.messaging.yangi")}</Button>
                 </div>
               )}
               <div
@@ -368,11 +370,11 @@ export default function Messaging() {
                           padding: "12px 16px",
                           background:
                             selectedChat?.id === conv.id
-                              ? "#e6f7ff"
+                              ? "#EEF0FF"
                               : "transparent",
                           borderLeft:
                             selectedChat?.id === conv.id
-                              ? "3px solid #1890ff"
+                              ? "3px solid #4F46E5"
                               : "3px solid transparent",
                         }}
                       >
@@ -476,7 +478,7 @@ export default function Messaging() {
                       </div>
                       <Space size={4}>
                         <Tag color={getConversationColor(selectedChat.type)} style={{ fontSize: 10 }}>
-                          {selectedChat.type === "group" ? "Guruh suhbati" : "Shaxsiy suhbat"}
+                          {selectedChat.type === "group" ? t("ui.messaging.guruh_suhbati") : t("ui.messaging.shaxsiy_suhbat")}
                         </Tag>
                         {selectedChat.type === "group" && (
                           <Tag style={{ fontSize: 10 }}>{selectedChat.participant_count} a'zo</Tag>
@@ -533,7 +535,7 @@ export default function Messaging() {
                                 maxWidth: "70%",
                                 padding: "10px 14px",
                                 borderRadius: 12,
-                                background: isCurrentUser ? "#1890ff" : "#fff",
+                                background: isCurrentUser ? "#4F46E5" : "#fff",
                                 color: isCurrentUser ? "#fff" : "#000",
                                 boxShadow: "0 1px 2px rgba(0,0,0,0.1)",
                               }}
@@ -543,7 +545,7 @@ export default function Messaging() {
                                   strong
                                   style={{
                                     fontSize: 12,
-                                    color: "#1890ff",
+                                    color: "#4F46E5",
                                     display: "block",
                                     marginBottom: 4,
                                   }}
@@ -597,7 +599,7 @@ export default function Messaging() {
                             handleSendMessage();
                           }
                         }}
-                        placeholder={isMobile ? "Xabar yozing..." : "Type a message... (Shift+Enter for new line)"}
+                        placeholder={isMobile ? t("ui.messaging.xabar_yozing") : "Type a message... (Shift+Enter for new line)"}
                         autoSize={{ minRows: 1, maxRows: 4 }}
                         style={{ resize: "none" }}
                       />

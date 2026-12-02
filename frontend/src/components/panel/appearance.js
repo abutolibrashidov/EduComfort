@@ -1,0 +1,99 @@
+import { useCallback, useSyncExternalStore } from 'react';
+
+/*
+ * Look of the signed-in panels, chosen by each user in the header: light/dark mode and an accent colour.
+ * Saved per browser. The panel shell turns it into CSS variables; App.jsx feeds it to antd.
+ */
+const KEY = 'pn_appearance';
+
+// Premium accents: main colour, hover shade, soft (light text on dark), tint (light background)
+export const ACCENTS = {
+    // Deep navy, almost black: the default look on first sign-in
+    navy: { main: '#1E3A8A', hi: '#2B4BB0', soft: '#8FA8FF', tint: '#E8EDFB', ring: 'rgba(30, 58, 138, .16)' },
+    indigo: { main: '#4F46E5', hi: '#6359F7', soft: '#8F88FF', tint: '#EEF0FF', ring: 'rgba(79, 70, 229, .14)' },
+    blue: { main: '#2563EB', hi: '#3B82F6', soft: '#7FB0FF', tint: '#EAF2FF', ring: 'rgba(37, 99, 235, .14)' },
+    emerald: { main: '#059669', hi: '#10B981', soft: '#5EE0B0', tint: '#E6F8F1', ring: 'rgba(5, 150, 105, .14)' },
+    amber: { main: '#D97706', hi: '#F59E0B', soft: '#FCC46A', tint: '#FFF4E0', ring: 'rgba(217, 119, 6, .16)' },
+    rose: { main: '#E11D48', hi: '#F43F5E', soft: '#FF8DA4', tint: '#FFE9EE', ring: 'rgba(225, 29, 72, .14)' },
+    violet: { main: '#7C3AED', hi: '#8B5CF6', soft: '#C2A3FF', tint: '#F3ECFF', ring: 'rgba(124, 58, 237, .14)' },
+};
+export const ACCENT_IDS = Object.keys(ACCENTS);
+
+const DEFAULT = { mode: 'light', accent: 'navy' };
+const listeners = new Set();
+
+const read = () => {
+    try {
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        return {
+            mode: saved?.mode === 'dark' ? 'dark' : 'light',
+            accent: ACCENTS[saved?.accent] ? saved.accent : DEFAULT.accent,
+        };
+    } catch { return DEFAULT; }
+};
+
+let current = typeof window !== 'undefined' ? read() : DEFAULT;
+
+const update = (patch) => {
+    current = { ...current, ...patch };
+    try { localStorage.setItem(KEY, JSON.stringify(current)); } catch { /* storage unavailable */ }
+    listeners.forEach((l) => l());
+};
+
+const subscribe = (cb) => {
+    listeners.add(cb);
+    return () => listeners.delete(cb);
+};
+
+export const usePanelAppearance = () => {
+    const value = useSyncExternalStore(subscribe, () => current, () => DEFAULT);
+    const setMode = useCallback((mode) => update({ mode }), []);
+    const setAccent = useCallback((accent) => update({ accent }), []);
+    return { ...value, colors: ACCENTS[value.accent], isDark: value.mode === 'dark', setMode, setAccent };
+};
+
+// Blends two #RRGGBB colours: t = 0 gives `a`, 1 gives `b`
+const mix = (a, b, t) => {
+    const p = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+    return `#${[0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * t).toString(16).padStart(2, '0')).join('')}`;
+};
+
+/*
+ * Backgrounds carry a little of the accent, so a blue panel feels blue and a red one warm —
+ * gently in light mode, a bit more in dark mode where neutral greys look flat.
+ */
+export const panelSurfaces = (colors, isDark) => (isDark ? {
+    bg: mix('#0A0B11', colors.main, 0.07),
+    surface: mix('#12131B', colors.main, 0.08),
+    surface2: mix('#181A24', colors.main, 0.10),
+    elevated: mix('#1C1E2A', colors.main, 0.10),
+    side: mix('#07080D', colors.main, 0.10),
+    side2: mix('#0B0C14', colors.main, 0.18),
+} : {
+    bg: mix('#F6F6F9', colors.main, 0.045),
+    surface: '#FFFFFF',
+    surface2: mix('#FAFAFC', colors.main, 0.03),
+    elevated: '#FFFFFF',
+    side: mix('#0A0B14', colors.main, 0.06),
+    side2: mix('#0E1020', colors.main, 0.14),
+});
+
+// CSS variables for the panel root (panel.css reads --pn-* everywhere; the legacy layer reads --edu-*)
+export const accentVars = (colors, isDark) => {
+    const s = panelSurfaces(colors, isDark);
+    return {
+        '--pn-indigo': colors.main,
+        '--pn-indigo-hi': colors.hi,
+        '--pn-indigo-soft': colors.soft,
+        '--pn-indigo-tint': isDark ? colors.ring.replace(/[\d.]+\)$/, '.18)') : colors.tint,
+        '--pn-ring': colors.ring,
+        '--pn-bg': s.bg,
+        '--pn-surface': s.surface,
+        '--pn-surface-2': s.surface2,
+        '--pn-side': s.side,
+        '--pn-side-2': s.side2,
+        '--edu-canvas': s.bg,
+        '--edu-surface': s.surface,
+        '--edu-soft': s.surface2,
+    };
+};

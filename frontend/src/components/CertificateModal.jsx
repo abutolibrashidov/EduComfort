@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Modal, Button } from 'antd';
 import { PrinterOutlined, DownloadOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Premium EduComfort Certificate Modal
@@ -29,12 +30,13 @@ const Corner = ({ rotate }) => (
 );
 
 const CertificateModal = ({ open, onClose, cert, studentName }) => {
+    const { t } = useTranslation();
     const certRef = useRef(null);
 
     if (!cert || !open) return null;
 
     const m = medal(cert.rank);
-    const rankLabel = `${cert.rank}-O'RIN`;
+    const rankLabel = t("ui.certificateModal.orin", { rank: cert.rank });
     const dateStr = cert.end_date
         ? new Date(cert.end_date).toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' })
         : new Date().toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -68,12 +70,12 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
             {/* Buttons above certificate */}
             <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 16 }}>
                 <Button icon={<PrinterOutlined />} onClick={openPrint} style={{ borderRadius: 8, height: 38 }}>
-                    Chop etish
+                   {t("ui.certificateModal.chop_etish")}
                 </Button>
                 <Button
                     type="primary" icon={<DownloadOutlined />} onClick={openPrint}
                     style={{ background: GOLD, borderColor: GOLD, borderRadius: 8, height: 38, fontWeight: 600 }}>
-                    Yuklab olish (PDF)
+                   {t("ui.certificateModal.yuklab_olish_pdf")}
                 </Button>
             </div>
 
@@ -153,7 +155,7 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
                                 EduComfort sizni tabriklaidi!
                             </div>
                             <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)', fontStyle: 'italic', marginTop: 4, fontFamily: "'Georgia', serif" }}>
-                                Ushbu sertifikat
+                               {t("ui.certificateModal.ushbu_sertifikat")}
                             </div>
                         </div>
 
@@ -171,7 +173,7 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                             }}>
-                                {studentName || "O'quvchi"}
+                                {studentName || t("ui.common.oquvchi")}
                             </div>
                         </div>
 
@@ -208,11 +210,11 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
                             <div style={{ flex: 1, textAlign: 'center' }}>
                                 {cert.group_name && (
                                     <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)', fontFamily: "'Georgia', serif", marginBottom: 2 }}>
-                                        {cert.group_name} guruhida
+                                        {cert.group_name} {t("ui.certificateModal.guruhida")}
                                     </div>
                                 )}
                                 <div style={{ fontSize: 20, fontWeight: 800, color: '#fff', fontFamily: "'Georgia', serif", marginBottom: 10 }}>
-                                    {cert.rank}-o'rinni egalladi
+                                    {cert.rank}{t("ui.certificateModal.orinni_egalladi")}
                                 </div>
                                 {/* Points */}
                                 <div style={{
@@ -225,7 +227,7 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
                                     fontWeight: 600,
                                     marginBottom: 10,
                                 }}>
-                                    {cert.total_points} ball
+                                    {cert.total_points} {t("ui.common.ball")}
                                 </div>
                                 {/* Stars */}
                                 <div style={{ fontSize: 20, letterSpacing: 4, color: GOLD }}>
@@ -247,7 +249,7 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
                             <div style={{ textAlign: 'center', minWidth: 120 }}>
                                 <div style={{ height: 1, background: 'rgba(201,164,78,0.4)', marginBottom: 6 }} />
                                 <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', letterSpacing: 0.5 }}>
-                                    {cert.teacher_name ? cert.teacher_name : "O'qituvchi"}
+                                    {cert.teacher_name ? cert.teacher_name : t("ui.common.oqituvchi")}
                                 </div>
                             </div>
 
@@ -270,7 +272,7 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
                         {/* ── FOOTER LINE ── */}
                         <div style={{ height: 1, background: `linear-gradient(to right, transparent, ${GOLD}, transparent)`, margin: '12px 0 8px' }} />
                         <div style={{ textAlign: 'center', fontSize: 10, color: `rgba(201,164,78,0.5)`, letterSpacing: 2 }}>
-                            EduComfort — Ta'lim sifatini baholash tizimi
+                           {t("ui.certificateModal.educomfort_talim_sifatini_baholash_tizimi")}
                         </div>
 
                     </div>

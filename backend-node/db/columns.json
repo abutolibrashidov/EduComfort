@@ -1,0 +1,4094 @@
+{
+ "achievements": {
+  "id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "description": {
+   "type": "String"
+  },
+  "icon": {
+   "type": "String"
+  },
+  "xp_reward": {
+   "type": "Integer",
+   "default": 0
+  },
+  "requirement_type": {
+   "type": "String"
+  },
+  "requirement_value": {
+   "type": "Integer"
+  }
+ },
+ "institutions": {
+  "id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "subdomain": {
+   "type": "String"
+  },
+  "contact_email": {
+   "type": "String"
+  },
+  "contact_phone": {
+   "type": "String"
+  },
+  "address": {
+   "type": "Text"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "institution_type": {
+   "type": "String",
+   "default": "CENTER"
+  },
+  "grading_system": {
+   "type": "String",
+   "default": "5-point"
+  },
+  "logo_url": {
+   "type": "String"
+  },
+  "brand_name": {
+   "type": "String"
+  },
+  "primary_color": {
+   "type": "String",
+   "default": "#1890ff"
+  },
+  "secondary_color": {
+   "type": "String",
+   "default": "#52c41a"
+  },
+  "slogan": {
+   "type": "String"
+  },
+  "subscription_tier": {
+   "type": "String",
+   "default": "basic"
+  },
+  "commission_rate": {
+   "type": "Float",
+   "default": 0.1
+  },
+  "ai_credits_balance": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  },
+  "default_monthly_fee": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "onupdate": "$now"
+  }
+ },
+ "learning_levels": {
+  "id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "sequence_order": {
+   "type": "Integer",
+   "default": 0
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  }
+ },
+ "platform_settings": {
+  "id": {
+   "type": "Integer"
+  },
+  "key": {
+   "type": "String"
+  },
+  "value": {
+   "type": "JSON"
+  },
+  "description": {
+   "type": "String"
+  }
+ },
+ "rating_cycles": {
+  "id": {
+   "type": "Integer"
+  },
+  "start_date": {
+   "type": "DateTime"
+  },
+  "end_date": {
+   "type": "DateTime"
+  },
+  "is_processed": {
+   "type": "Integer",
+   "default": 0
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "waitlist_entries": {
+  "id": {
+   "type": "Integer"
+  },
+  "email": {
+   "type": "String"
+  },
+  "source": {
+   "type": "String",
+   "default": "learner"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "academic_years": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "start_date": {
+   "type": "Date"
+  },
+  "end_date": {
+   "type": "Date"
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  }
+ },
+ "branches": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "address": {
+   "type": "String"
+  },
+  "phone_number": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  }
+ },
+ "grade_levels": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "sequence": {
+   "type": "Integer"
+  },
+  "monthly_fee": {
+   "type": "Float"
+  }
+ },
+ "institution_subscriptions": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "plan": {
+   "type": "Enum",
+   "default": "small"
+  },
+  "status": {
+   "type": "Enum",
+   "default": "active"
+  },
+  "start_date": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "end_date": {
+   "type": "DateTime"
+  },
+  "next_billing_date": {
+   "type": "DateTime"
+  },
+  "monthly_price": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "contact_phone": {
+   "type": "String"
+  },
+  "last_notified_at": {
+   "type": "DateTime"
+  },
+  "payment_received_at": {
+   "type": "DateTime"
+  },
+  "blocked_at": {
+   "type": "DateTime"
+  },
+  "auto_renew": {
+   "type": "Boolean",
+   "default": true
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "learning_modules": {
+  "id": {
+   "type": "Integer"
+  },
+  "level_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "sequence_order": {
+   "type": "Integer",
+   "default": 0
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  }
+ },
+ "platform_notifications": {
+  "id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "message": {
+   "type": "Text"
+  },
+  "notification_type": {
+   "type": "String",
+   "default": "info"
+  },
+  "is_read": {
+   "type": "Boolean",
+   "default": false
+  },
+  "related_institution_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "subjects": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "code": {
+   "type": "String"
+  },
+  "color": {
+   "type": "String",
+   "default": "#1890ff"
+  },
+  "name": {
+   "type": "String"
+  },
+  "name_uz": {
+   "type": "String"
+  },
+  "name_ru": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  }
+ },
+ "courses": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "course_code": {
+   "type": "String"
+  },
+  "level": {
+   "type": "String"
+  },
+  "category": {
+   "type": "String"
+  },
+  "branch_id": {
+   "type": "Integer"
+  },
+  "duration_weeks": {
+   "type": "Integer"
+  },
+  "max_students": {
+   "type": "Integer"
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "learning_lessons": {
+  "id": {
+   "type": "Integer"
+  },
+  "module_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "content": {
+   "type": "Text"
+  },
+  "sequence_order": {
+   "type": "Integer",
+   "default": 0
+  },
+  "xp_reward": {
+   "type": "Integer",
+   "default": 10
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  }
+ },
+ "terms": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "academic_year_id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "sequence": {
+   "type": "Integer",
+   "default": 1
+  },
+  "start_date": {
+   "type": "Date"
+  },
+  "end_date": {
+   "type": "Date"
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  }
+ },
+ "users": {
+  "id": {
+   "type": "Integer"
+  },
+  "first_name": {
+   "type": "String"
+  },
+  "last_name": {
+   "type": "String"
+  },
+  "phone_number": {
+   "type": "String"
+  },
+  "parent_phone_number": {
+   "type": "String"
+  },
+  "parent_name": {
+   "type": "String"
+  },
+  "parent_telegram_chat_id": {
+   "type": "String"
+  },
+  "address": {
+   "type": "String"
+  },
+  "bio": {
+   "type": "String"
+  },
+  "employee_id": {
+   "type": "String"
+  },
+  "department": {
+   "type": "String"
+  },
+  "status": {
+   "type": "String",
+   "default": "active"
+  },
+  "email": {
+   "type": "String"
+  },
+  "password_hash": {
+   "type": "String"
+  },
+  "role": {
+   "type": "String",
+   "default": "student"
+  },
+  "is_super_admin": {
+   "type": "Boolean",
+   "default": false
+  },
+  "is_platform_admin": {
+   "type": "Boolean",
+   "default": false
+  },
+  "user_type": {
+   "type": "String",
+   "default": "institution"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "branch_id": {
+   "type": "Integer"
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "onupdate": "$now"
+  },
+  "next_payment_date": {
+   "type": "DateTime"
+  },
+  "monthly_fee": {
+   "type": "Integer",
+   "default": 0
+  },
+  "xp": {
+   "type": "Integer",
+   "default": 0
+  },
+  "level": {
+   "type": "Integer",
+   "default": 1
+  },
+  "streak_days": {
+   "type": "Integer",
+   "default": 0
+  },
+  "last_activity_date": {
+   "type": "DateTime"
+  },
+  "profile_views": {
+   "type": "Integer",
+   "default": 0
+  },
+  "avatar": {
+   "type": "String"
+  },
+  "student_token": {
+   "type": "String"
+  },
+  "access_code": {
+   "type": "String"
+  }
+ },
+ "announcements": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "content": {
+   "type": "Text"
+  },
+  "author_id": {
+   "type": "Integer"
+  },
+  "target_audience": {
+   "type": "String",
+   "default": "all"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "books": {
+  "id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "author": {
+   "type": "String"
+  },
+  "isbn": {
+   "type": "String"
+  },
+  "publisher": {
+   "type": "String"
+  },
+  "publication_year": {
+   "type": "Integer"
+  },
+  "subject": {
+   "type": "String"
+  },
+  "grade_level": {
+   "type": "String"
+  },
+  "language": {
+   "type": "String",
+   "default": "en"
+  },
+  "file_path": {
+   "type": "String"
+  },
+  "file_type": {
+   "type": "String"
+  },
+  "file_size_bytes": {
+   "type": "Integer"
+  },
+  "total_pages": {
+   "type": "Integer"
+  },
+  "file_hash": {
+   "type": "String"
+  },
+  "processing_status": {
+   "type": "String",
+   "default": "pending"
+  },
+  "ai_processing_job_id": {
+   "type": "String"
+  },
+  "ai_model_used": {
+   "type": "String"
+  },
+  "ai_processing_cost": {
+   "type": "Float"
+  },
+  "ai_processed_at": {
+   "type": "DateTime"
+  },
+  "overall_confidence": {
+   "type": "Float"
+  },
+  "ocr_confidence": {
+   "type": "Float"
+  },
+  "extraction_quality": {
+   "type": "String"
+  },
+  "needs_manual_review": {
+   "type": "Boolean",
+   "default": false
+  },
+  "reviewed_by_user_id": {
+   "type": "Integer"
+  },
+  "reviewed_at": {
+   "type": "DateTime"
+  },
+  "review_notes": {
+   "type": "Text"
+  },
+  "is_published": {
+   "type": "Boolean",
+   "default": false
+  },
+  "book_metadata": {
+   "type": "JSON"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "uploaded_by_user_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "expenses": {
+  "id": {
+   "type": "Integer"
+  },
+  "category": {
+   "type": "String"
+  },
+  "amount": {
+   "type": "Float"
+  },
+  "description": {
+   "type": "String"
+  },
+  "date": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "recipient_id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "created_by_id": {
+   "type": "Integer"
+  }
+ },
+ "feedbacks": {
+  "id": {
+   "type": "Integer"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "content": {
+   "type": "Text"
+  },
+  "type": {
+   "type": "String",
+   "default": "general"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "groups": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "branch_id": {
+   "type": "Integer"
+  },
+  "level": {
+   "type": "Enum"
+  },
+  "status": {
+   "type": "Enum",
+   "default": "active"
+  },
+  "current_students": {
+   "type": "Integer",
+   "default": 0
+  },
+  "max_students": {
+   "type": "Integer",
+   "default": 30
+  },
+  "monthly_fee": {
+   "type": "Float"
+  },
+  "academic_year_id": {
+   "type": "Integer"
+  },
+  "days_of_week": {
+   "type": "String"
+  },
+  "start_time": {
+   "type": "Time"
+  },
+  "end_time": {
+   "type": "Time"
+  },
+  "start_date": {
+   "type": "Date"
+  },
+  "end_date": {
+   "type": "Date"
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "onupdate": "$now"
+  }
+ },
+ "ielts_exams": {
+  "id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "exam_type": {
+   "type": "Enum",
+   "default": "full"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "created_by_id": {
+   "type": "Integer"
+  },
+  "duration_minutes": {
+   "type": "Integer",
+   "default": 180
+  },
+  "total_band_score": {
+   "type": "Float",
+   "default": 9.0
+  },
+  "passing_band_score": {
+   "type": "Float",
+   "default": 6.5
+  },
+  "status": {
+   "type": "String",
+   "default": "draft"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  },
+  "published_at": {
+   "type": "DateTime"
+  },
+  "start_date": {
+   "type": "DateTime"
+  },
+  "end_date": {
+   "type": "DateTime"
+  }
+ },
+ "interactive_workbooks": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "created_by_id": {
+   "type": "Integer"
+  },
+  "level": {
+   "type": "String"
+  },
+  "book_type": {
+   "type": "String",
+   "default": "student_book"
+  },
+  "total_exercises": {
+   "type": "Integer",
+   "default": 0
+  },
+  "status": {
+   "type": "String",
+   "default": "draft"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  },
+  "published_at": {
+   "type": "DateTime"
+  },
+  "extracted_text": {
+   "type": "Text"
+  }
+ },
+ "learning_certificates": {
+  "id": {
+   "type": "BigInteger"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "level_id": {
+   "type": "Integer"
+  },
+  "certificate_url": {
+   "type": "String"
+  },
+  "issued_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "learning_exam_results": {
+  "id": {
+   "type": "BigInteger"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "level_id": {
+   "type": "Integer"
+  },
+  "module_id": {
+   "type": "Integer"
+  },
+  "exam_type": {
+   "type": "String"
+  },
+  "score": {
+   "type": "Float"
+  },
+  "passed": {
+   "type": "Boolean",
+   "default": false
+  },
+  "taken_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "learning_lesson_progress": {
+  "id": {
+   "type": "BigInteger"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "lesson_id": {
+   "type": "Integer"
+  },
+  "is_completed": {
+   "type": "Boolean",
+   "default": false
+  },
+  "score": {
+   "type": "Float"
+  },
+  "time_spent_seconds": {
+   "type": "Integer",
+   "default": 0
+  },
+  "started_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "completed_at": {
+   "type": "DateTime"
+  },
+  "last_accessed_at": {
+   "type": "DateTime",
+   "server_default": true,
+   "onupdate": "$now"
+  }
+ },
+ "online_courses": {
+  "id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "instructor_id": {
+   "type": "Integer"
+  },
+  "course_type": {
+   "type": "Enum",
+   "default": "self_paced"
+  },
+  "difficulty_level": {
+   "type": "Enum",
+   "default": "intermediate"
+  },
+  "status": {
+   "type": "Enum",
+   "default": "draft"
+  },
+  "duration_weeks": {
+   "type": "Integer",
+   "default": 4
+  },
+  "start_date": {
+   "type": "DateTime"
+  },
+  "end_date": {
+   "type": "DateTime"
+  },
+  "max_students": {
+   "type": "Integer",
+   "default": 50
+  },
+  "enrolled_count": {
+   "type": "Integer",
+   "default": 0
+  },
+  "is_paid": {
+   "type": "Boolean",
+   "default": false
+  },
+  "price": {
+   "type": "Float"
+  },
+  "currency": {
+   "type": "String",
+   "default": "USD"
+  },
+  "image_url": {
+   "type": "String"
+  },
+  "language": {
+   "type": "String",
+   "default": "English"
+  },
+  "prerequisites": {
+   "type": "Text"
+  },
+  "learning_outcomes": {
+   "type": "Text"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  },
+  "published_at": {
+   "type": "DateTime"
+  }
+ },
+ "parent_students": {
+  "id": {
+   "type": "Integer"
+  },
+  "parent_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "relationship_type": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "payments": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "amount": {
+   "type": "Float"
+  },
+  "commission_amount": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "payment_method": {
+   "type": "String"
+  },
+  "payment_date": {
+   "type": "Date"
+  },
+  "status": {
+   "type": "String",
+   "default": "completed"
+  },
+  "description": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "posts": {
+  "id": {
+   "type": "Integer"
+  },
+  "content": {
+   "type": "Text"
+  },
+  "image_url": {
+   "type": "String"
+  },
+  "author_id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "likes_count": {
+   "type": "Integer",
+   "default": 0
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "onupdate": "$now"
+  }
+ },
+ "school_classes": {
+  "id": {
+   "type": "Integer"
+  },
+  "name": {
+   "type": "String"
+  },
+  "max_students": {
+   "type": "Integer",
+   "default": 30
+  },
+  "status": {
+   "type": "String",
+   "default": "active"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "academic_year_id": {
+   "type": "Integer"
+  },
+  "grade_level_id": {
+   "type": "Integer"
+  },
+  "homeroom_teacher_id": {
+   "type": "Integer"
+  }
+ },
+ "student_performance": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "total_exams_taken": {
+   "type": "Integer",
+   "default": 0
+  },
+  "exams_passed": {
+   "type": "Integer",
+   "default": 0
+  },
+  "exams_failed": {
+   "type": "Integer",
+   "default": 0
+  },
+  "average_exam_score": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "best_exam_score": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "worst_exam_score": {
+   "type": "Float",
+   "default": 100.0
+  },
+  "total_workbooks_completed": {
+   "type": "Integer",
+   "default": 0
+  },
+  "average_workbook_score": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "best_workbook_score": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "worst_workbook_score": {
+   "type": "Float",
+   "default": 100.0
+  },
+  "overall_percentage": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "grade": {
+   "type": "String",
+   "default": "F"
+  },
+  "score_trend": {
+   "type": "String",
+   "default": "stable"
+  },
+  "last_score": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  },
+  "last_assessed_at": {
+   "type": "DateTime"
+  }
+ },
+ "teacher_awards": {
+  "id": {
+   "type": "Integer"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "cycle_id": {
+   "type": "Integer"
+  },
+  "award_title": {
+   "type": "String"
+  },
+  "award_date": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "certificate_url": {
+   "type": "String"
+  }
+ },
+ "teacher_payments": {
+  "id": {
+   "type": "Integer"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "amount": {
+   "type": "Float"
+  },
+  "payment_date": {
+   "type": "Date"
+  },
+  "status": {
+   "type": "String",
+   "default": "completed"
+  },
+  "description": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "created_by_id": {
+   "type": "Integer"
+  }
+ },
+ "teacher_ratings": {
+  "id": {
+   "type": "Integer"
+  },
+  "rater_id": {
+   "type": "Integer"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "rating": {
+   "type": "Integer"
+  },
+  "comment": {
+   "type": "Text"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "user_achievements": {
+  "id": {
+   "type": "Integer"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "achievement_id": {
+   "type": "Integer"
+  },
+  "earned_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "user_follows": {
+  "id": {
+   "type": "Integer"
+  },
+  "follower_id": {
+   "type": "Integer"
+  },
+  "followed_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "workbooks": {
+  "id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "created_by_id": {
+   "type": "Integer"
+  },
+  "file_path": {
+   "type": "String"
+  },
+  "file_name": {
+   "type": "String"
+  },
+  "file_type": {
+   "type": "String"
+  },
+  "file_size": {
+   "type": "Integer"
+  },
+  "level": {
+   "type": "String"
+  },
+  "total_tasks": {
+   "type": "Integer",
+   "default": 0
+  },
+  "max_points": {
+   "type": "Float",
+   "default": 100.0
+  },
+  "status": {
+   "type": "Enum",
+   "default": "draft"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  },
+  "published_at": {
+   "type": "DateTime"
+  }
+ },
+ "ai_processing_logs": {
+  "id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "job_id": {
+   "type": "String"
+  },
+  "operation_type": {
+   "type": "String"
+  },
+  "ai_model": {
+   "type": "String"
+  },
+  "input_data": {
+   "type": "JSON"
+  },
+  "output_data": {
+   "type": "JSON"
+  },
+  "tokens_used": {
+   "type": "Integer"
+  },
+  "processing_time_ms": {
+   "type": "Integer"
+  },
+  "cost_usd": {
+   "type": "Float"
+  },
+  "confidence_score": {
+   "type": "Float"
+  },
+  "error_count": {
+   "type": "Integer",
+   "default": 0
+  },
+  "warning_count": {
+   "type": "Integer",
+   "default": 0
+  },
+  "status": {
+   "type": "String"
+  },
+  "error_message": {
+   "type": "Text"
+  },
+  "started_at": {
+   "type": "DateTime"
+  },
+  "completed_at": {
+   "type": "DateTime"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "attendance": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "date": {
+   "type": "Date"
+  },
+  "status": {
+   "type": "Enum",
+   "default": "present"
+  },
+  "remarks": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "onupdate": "$now"
+  }
+ },
+ "comments": {
+  "id": {
+   "type": "Integer"
+  },
+  "post_id": {
+   "type": "Integer"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "content": {
+   "type": "Text"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "conversations": {
+  "id": {
+   "type": "Integer"
+  },
+  "type": {
+   "type": "Enum"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "onupdate": "$now"
+  }
+ },
+ "course_assignments": {
+  "id": {
+   "type": "Integer"
+  },
+  "course_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "instructions": {
+   "type": "Text"
+  },
+  "assignment_type": {
+   "type": "String",
+   "default": "general"
+  },
+  "points_possible": {
+   "type": "Float",
+   "default": 100.0
+  },
+  "created_date": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "due_date": {
+   "type": "DateTime"
+  },
+  "submission_close_date": {
+   "type": "DateTime"
+  },
+  "allow_late_submission": {
+   "type": "Boolean",
+   "default": true
+  },
+  "late_penalty_percentage": {
+   "type": "Float",
+   "default": 10.0
+  }
+ },
+ "course_modules": {
+  "id": {
+   "type": "Integer"
+  },
+  "course_id": {
+   "type": "Integer"
+  },
+  "module_number": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "order_sequence": {
+   "type": "Integer",
+   "default": 1
+  },
+  "is_locked": {
+   "type": "Boolean",
+   "default": false
+  },
+  "unlock_date": {
+   "type": "DateTime"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "daily_attendance": {
+  "id": {
+   "type": "Integer"
+  },
+  "date": {
+   "type": "Date",
+   "default_fn": "date.today"
+  },
+  "status": {
+   "type": "Enum"
+  },
+  "note": {
+   "type": "String"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "school_class_id": {
+   "type": "Integer"
+  },
+  "recorded_by_id": {
+   "type": "Integer"
+  }
+ },
+ "enrollments": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "academic_year_id": {
+   "type": "Integer"
+  },
+  "grade_level_id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "status": {
+   "type": "String",
+   "default": "active"
+  },
+  "school_class_id": {
+   "type": "Integer"
+  }
+ },
+ "exams": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "created_by_id": {
+   "type": "Integer"
+  },
+  "total_points": {
+   "type": "Float",
+   "default": 100.0
+  },
+  "duration_minutes": {
+   "type": "Integer"
+  },
+  "passing_score": {
+   "type": "Float",
+   "default": 50.0
+  },
+  "status": {
+   "type": "Enum",
+   "default": "draft"
+  },
+  "auto_grade": {
+   "type": "Boolean",
+   "default": true
+  },
+  "show_answers": {
+   "type": "Boolean",
+   "default": false
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  },
+  "published_at": {
+   "type": "DateTime"
+  },
+  "start_date": {
+   "type": "DateTime"
+  },
+  "end_date": {
+   "type": "DateTime"
+  },
+  "is_file_based": {
+   "type": "Boolean",
+   "default": false
+  },
+  "file_path": {
+   "type": "String"
+  },
+  "file_name": {
+   "type": "String"
+  },
+  "custom_data": {
+   "type": "Text"
+  },
+  "is_imported": {
+   "type": "Boolean",
+   "default": false
+  }
+ },
+ "gradebook_levels": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "created_by_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "passing_percentage": {
+   "type": "Float",
+   "default": 60.0
+  },
+  "expected_exams": {
+   "type": "Integer",
+   "default": 5
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "grades": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "term_id": {
+   "type": "Integer"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "value": {
+   "type": "Float"
+  },
+  "weight": {
+   "type": "String",
+   "default": "KUNDALIK"
+  },
+  "date": {
+   "type": "Date",
+   "default": "$now"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "group_students": {
+  "id": {
+   "type": "Integer"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "enrolled_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  },
+  "payment_day": {
+   "type": "Integer"
+  },
+  "custom_monthly_fee": {
+   "type": "Float"
+  }
+ },
+ "ielts_listening_sections": {
+  "id": {
+   "type": "Integer"
+  },
+  "exam_id": {
+   "type": "Integer"
+  },
+  "section_number": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "audio_file_path": {
+   "type": "String"
+  },
+  "audio_url": {
+   "type": "String"
+  },
+  "duration_seconds": {
+   "type": "Integer"
+  },
+  "transcript": {
+   "type": "Text"
+  },
+  "difficulty_level": {
+   "type": "String",
+   "default": "intermediate"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "ielts_reading_passages": {
+  "id": {
+   "type": "Integer"
+  },
+  "exam_id": {
+   "type": "Integer"
+  },
+  "passage_number": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "passage_text": {
+   "type": "Text"
+  },
+  "word_count": {
+   "type": "Integer"
+  },
+  "difficulty_level": {
+   "type": "String",
+   "default": "intermediate"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "ielts_submissions": {
+  "id": {
+   "type": "Integer"
+  },
+  "exam_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "reading_score": {
+   "type": "Float"
+  },
+  "reading_correct": {
+   "type": "Integer"
+  },
+  "reading_band": {
+   "type": "String"
+  },
+  "listening_score": {
+   "type": "Float"
+  },
+  "listening_correct": {
+   "type": "Integer"
+  },
+  "listening_band": {
+   "type": "String"
+  },
+  "writing_task1_band": {
+   "type": "String"
+  },
+  "writing_task2_band": {
+   "type": "String"
+  },
+  "writing_overall_band": {
+   "type": "String"
+  },
+  "overall_band_score": {
+   "type": "Float"
+  },
+  "status": {
+   "type": "Enum",
+   "default": "in_progress"
+  },
+  "started_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "submitted_at": {
+   "type": "DateTime"
+  },
+  "graded_at": {
+   "type": "DateTime"
+  }
+ },
+ "ielts_writing_tasks": {
+  "id": {
+   "type": "Integer"
+  },
+  "exam_id": {
+   "type": "Integer"
+  },
+  "task_number": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "task_instructions": {
+   "type": "Text"
+  },
+  "word_count_min": {
+   "type": "Integer",
+   "default": 250
+  },
+  "word_count_max": {
+   "type": "Integer",
+   "default": 400
+  },
+  "time_limit_minutes": {
+   "type": "Integer",
+   "default": 40
+  },
+  "max_band_score": {
+   "type": "Float",
+   "default": 9.0
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "leaderboard_events": {
+  "id": {
+   "type": "Integer"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "start_date": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "end_date": {
+   "type": "DateTime"
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  }
+ },
+ "lessons": {
+  "id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "lesson_date": {
+   "type": "Date"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "live_classes": {
+  "id": {
+   "type": "Integer"
+  },
+  "course_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "class_date": {
+   "type": "DateTime"
+  },
+  "duration_minutes": {
+   "type": "Integer",
+   "default": 60
+  },
+  "class_time": {
+   "type": "String"
+  },
+  "meeting_platform": {
+   "type": "String"
+  },
+  "meeting_url": {
+   "type": "String"
+  },
+  "meeting_id": {
+   "type": "String"
+  },
+  "password": {
+   "type": "String"
+  },
+  "is_recorded": {
+   "type": "Boolean",
+   "default": false
+  },
+  "recording_url": {
+   "type": "String"
+  },
+  "recording_file_path": {
+   "type": "String"
+  },
+  "status": {
+   "type": "String",
+   "default": "scheduled"
+  },
+  "max_participants": {
+   "type": "Integer"
+  },
+  "actual_participants": {
+   "type": "Integer",
+   "default": 0
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "materials": {
+  "id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "file_path": {
+   "type": "String"
+  },
+  "file_name": {
+   "type": "String"
+  },
+  "file_type": {
+   "type": "String"
+  },
+  "file_size": {
+   "type": "Integer"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "monthly_fees": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "amount": {
+   "type": "Float"
+  },
+  "billing_date": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "month": {
+   "type": "Integer"
+  },
+  "year": {
+   "type": "Integer"
+  },
+  "status": {
+   "type": "String",
+   "default": "pending"
+  },
+  "due_date": {
+   "type": "Date"
+  },
+  "paid_at": {
+   "type": "DateTime"
+  },
+  "payment_id": {
+   "type": "Integer"
+  },
+  "notes": {
+   "type": "String"
+  },
+  "group_id": {
+   "type": "Integer"
+  },
+  "grade_level_id": {
+   "type": "Integer"
+  }
+ },
+ "post_likes": {
+  "id": {
+   "type": "Integer"
+  },
+  "post_id": {
+   "type": "Integer"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "student_books": {
+  "id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "author": {
+   "type": "String"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "file_path": {
+   "type": "String"
+  },
+  "cover_image": {
+   "type": "String"
+  },
+  "file_size": {
+   "type": "Integer"
+  },
+  "file_type": {
+   "type": "String"
+  },
+  "assigned_by_id": {
+   "type": "Integer"
+  },
+  "assigned_to_group_id": {
+   "type": "Integer"
+  },
+  "assigned_to_student_id": {
+   "type": "Integer"
+  },
+  "is_required": {
+   "type": "Boolean",
+   "default": false
+  },
+  "is_active": {
+   "type": "Boolean",
+   "default": true
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "student_enrollments": {
+  "id": {
+   "type": "Integer"
+  },
+  "course_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "status": {
+   "type": "Enum",
+   "default": "active"
+  },
+  "enrollment_date": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "completion_date": {
+   "type": "DateTime"
+  },
+  "completion_percentage": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "lessons_completed": {
+   "type": "Integer",
+   "default": 0
+  },
+  "total_lessons": {
+   "type": "Integer",
+   "default": 0
+  },
+  "overall_grade": {
+   "type": "String"
+  },
+  "overall_score": {
+   "type": "Float"
+  },
+  "last_activity_date": {
+   "type": "DateTime"
+  },
+  "total_time_spent_minutes": {
+   "type": "Integer",
+   "default": 0
+  },
+  "certificate_earned": {
+   "type": "Boolean",
+   "default": false
+  },
+  "certificate_issued_at": {
+   "type": "DateTime"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "timetables": {
+  "id": {
+   "type": "Integer"
+  },
+  "day_of_week": {
+   "type": "Enum"
+  },
+  "start_time": {
+   "type": "Time"
+  },
+  "end_time": {
+   "type": "Time"
+  },
+  "room_number": {
+   "type": "String"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "school_class_id": {
+   "type": "Integer"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "academic_year_id": {
+   "type": "Integer"
+  }
+ },
+ "units": {
+  "id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "unit_number": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "start_page": {
+   "type": "Integer"
+  },
+  "end_page": {
+   "type": "Integer"
+  },
+  "page_count": {
+   "type": "Integer",
+   "server_default": true
+  },
+  "learning_objectives": {
+   "type": "JSON"
+  },
+  "prerequisites": {
+   "type": "JSON"
+  },
+  "ai_confidence": {
+   "type": "Float"
+  },
+  "ai_generated": {
+   "type": "Boolean",
+   "default": true
+  },
+  "extraction_method": {
+   "type": "String"
+  },
+  "needs_review": {
+   "type": "Boolean",
+   "default": false
+  },
+  "reviewed_by_user_id": {
+   "type": "Integer"
+  },
+  "reviewed_at": {
+   "type": "DateTime"
+  },
+  "teacher_notes": {
+   "type": "Text"
+  },
+  "content_text": {
+   "type": "Text"
+  },
+  "content_html": {
+   "type": "Text"
+  },
+  "estimated_duration_min": {
+   "type": "Integer"
+  },
+  "difficulty_level": {
+   "type": "String"
+  },
+  "tags": {
+   "type": "JSON"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "workbook_exercises": {
+  "id": {
+   "type": "Integer"
+  },
+  "workbook_id": {
+   "type": "Integer"
+  },
+  "unit_name": {
+   "type": "String"
+  },
+  "lesson_name": {
+   "type": "String"
+  },
+  "exercise_number": {
+   "type": "Integer"
+  },
+  "exercise_type": {
+   "type": "String"
+  },
+  "exercise_text": {
+   "type": "Text"
+  },
+  "instructions": {
+   "type": "Text"
+  },
+  "options": {
+   "type": "JSON"
+  },
+  "correct_answer": {
+   "type": "String"
+  },
+  "correct_answers_list": {
+   "type": "JSON"
+  },
+  "case_sensitive": {
+   "type": "Boolean",
+   "default": false
+  },
+  "accept_partial": {
+   "type": "Boolean",
+   "default": false
+  },
+  "points": {
+   "type": "Integer",
+   "default": 1
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "workbook_progress": {
+  "id": {
+   "type": "Integer"
+  },
+  "workbook_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "total_exercises": {
+   "type": "Integer",
+   "default": 0
+  },
+  "exercises_completed": {
+   "type": "Integer",
+   "default": 0
+  },
+  "exercises_correct": {
+   "type": "Integer",
+   "default": 0
+  },
+  "total_points": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "points_earned": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "completion_percentage": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "time_spent_minutes": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "started_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "completed_at": {
+   "type": "DateTime"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "workbook_submissions": {
+  "id": {
+   "type": "Integer"
+  },
+  "workbook_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "submission_file_path": {
+   "type": "String"
+  },
+  "submission_notes": {
+   "type": "Text"
+  },
+  "score_obtained": {
+   "type": "Float"
+  },
+  "max_score": {
+   "type": "Float"
+  },
+  "percentage": {
+   "type": "Float"
+  },
+  "teacher_feedback": {
+   "type": "Text"
+  },
+  "status": {
+   "type": "Enum",
+   "default": "not_started"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "started_at": {
+   "type": "DateTime"
+  },
+  "submitted_at": {
+   "type": "DateTime"
+  },
+  "graded_at": {
+   "type": "DateTime"
+  },
+  "submitted_to_teacher": {
+   "type": "Boolean",
+   "default": false
+  },
+  "teacher_notified_at": {
+   "type": "DateTime"
+  }
+ },
+ "assignment_submissions": {
+  "id": {
+   "type": "Integer"
+  },
+  "assignment_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "submission_text": {
+   "type": "Text"
+  },
+  "submission_file_path": {
+   "type": "String"
+  },
+  "submission_file_name": {
+   "type": "String"
+  },
+  "submitted_date": {
+   "type": "DateTime"
+  },
+  "submission_status": {
+   "type": "Enum",
+   "default": "not_started"
+  },
+  "is_late": {
+   "type": "Boolean",
+   "default": false
+  },
+  "score_earned": {
+   "type": "Float"
+  },
+  "percentage": {
+   "type": "Float"
+  },
+  "teacher_feedback": {
+   "type": "Text"
+  },
+  "graded_date": {
+   "type": "DateTime"
+  },
+  "graded_by_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "book_contents": {
+  "id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "chapter_number": {
+   "type": "Integer"
+  },
+  "chapter_title": {
+   "type": "String"
+  },
+  "page_number": {
+   "type": "Integer"
+  },
+  "page_content": {
+   "type": "Text"
+  },
+  "exercises": {
+   "type": "JSON"
+  },
+  "processing_method": {
+   "type": "String"
+  },
+  "ocr_confidence": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "needs_review": {
+   "type": "Boolean",
+   "default": false
+  },
+  "reviewed_text": {
+   "type": "Text"
+  },
+  "reviewed_by": {
+   "type": "Integer"
+  },
+  "reviewed_at": {
+   "type": "DateTime"
+  },
+  "is_reviewed": {
+   "type": "Boolean",
+   "default": false
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "book_processing_jobs": {
+  "id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "status": {
+   "type": "String",
+   "default": "queued"
+  },
+  "job_type": {
+   "type": "String"
+  },
+  "priority": {
+   "type": "Integer",
+   "default": 5
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "started_at": {
+   "type": "DateTime"
+  },
+  "completed_at": {
+   "type": "DateTime"
+  },
+  "retry_count": {
+   "type": "Integer",
+   "default": 0
+  },
+  "max_retries": {
+   "type": "Integer",
+   "default": 3
+  },
+  "error_message": {
+   "type": "Text"
+  },
+  "job_metadata": {
+   "type": "JSON",
+   "default": {}
+  },
+  "celery_task_id": {
+   "type": "String"
+  }
+ },
+ "book_progress": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "status": {
+   "type": "String",
+   "default": "not_started"
+  },
+  "completion_percentage": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "total_units": {
+   "type": "Integer",
+   "default": 0
+  },
+  "units_started": {
+   "type": "Integer",
+   "default": 0
+  },
+  "units_completed": {
+   "type": "Integer",
+   "default": 0
+  },
+  "total_exercises": {
+   "type": "Integer",
+   "default": 0
+  },
+  "exercises_attempted": {
+   "type": "Integer",
+   "default": 0
+  },
+  "exercises_correct": {
+   "type": "Integer",
+   "default": 0
+  },
+  "total_points_earned": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "total_points_possible": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "overall_score_percentage": {
+   "type": "Float",
+   "server_default": true
+  },
+  "total_time_spent_seconds": {
+   "type": "Integer",
+   "default": 0
+  },
+  "current_unit_id": {
+   "type": "Integer"
+  },
+  "current_page": {
+   "type": "Integer"
+  },
+  "bookmarks": {
+   "type": "JSON"
+  },
+  "started_at": {
+   "type": "DateTime"
+  },
+  "last_accessed_at": {
+   "type": "DateTime"
+  },
+  "completed_at": {
+   "type": "DateTime"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "conversation_participants": {
+  "id": {
+   "type": "Integer"
+  },
+  "conversation_id": {
+   "type": "Integer"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "joined_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "last_read_at": {
+   "type": "DateTime"
+  }
+ },
+ "course_lessons": {
+  "id": {
+   "type": "Integer"
+  },
+  "module_id": {
+   "type": "Integer"
+  },
+  "lesson_number": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "lesson_content": {
+   "type": "Text"
+  },
+  "video_url": {
+   "type": "String"
+  },
+  "video_file_path": {
+   "type": "String"
+  },
+  "duration_minutes": {
+   "type": "Integer"
+  },
+  "order_sequence": {
+   "type": "Integer",
+   "default": 1
+  },
+  "is_published": {
+   "type": "Boolean",
+   "default": false
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "exam_questions": {
+  "id": {
+   "type": "Integer"
+  },
+  "exam_id": {
+   "type": "Integer"
+  },
+  "question_text": {
+   "type": "Text"
+  },
+  "question_type": {
+   "type": "Enum",
+   "default": "multiple_choice"
+  },
+  "points": {
+   "type": "Float",
+   "default": 1.0
+  },
+  "sequence_order": {
+   "type": "Integer"
+  },
+  "option_a": {
+   "type": "String"
+  },
+  "option_b": {
+   "type": "String"
+  },
+  "option_c": {
+   "type": "String"
+  },
+  "option_d": {
+   "type": "String"
+  },
+  "correct_answer": {
+   "type": "String"
+  },
+  "explanation": {
+   "type": "Text"
+  },
+  "input_mode": {
+   "type": "String"
+  },
+  "reference_passage_id": {
+   "type": "Integer"
+  },
+  "gaps": {
+   "type": "Text"
+  },
+  "left_items": {
+   "type": "Text"
+  },
+  "right_items": {
+   "type": "Text"
+  },
+  "correct_matches": {
+   "type": "Text"
+  },
+  "items_to_order": {
+   "type": "Text"
+  },
+  "correct_sequence": {
+   "type": "Text"
+  },
+  "diagram_image_url": {
+   "type": "String"
+  },
+  "label_points": {
+   "type": "Text"
+  },
+  "requires_teacher_grading": {
+   "type": "Boolean",
+   "default": false
+  },
+  "allow_multiple_answers": {
+   "type": "Boolean",
+   "default": false
+  },
+  "additional_data": {
+   "type": "Text"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "exam_submissions": {
+  "id": {
+   "type": "Integer"
+  },
+  "exam_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "score_obtained": {
+   "type": "Float"
+  },
+  "total_score": {
+   "type": "Float"
+  },
+  "percentage": {
+   "type": "Float"
+  },
+  "is_passed": {
+   "type": "Boolean"
+  },
+  "status": {
+   "type": "Enum",
+   "default": "in_progress"
+  },
+  "tab_switch_count": {
+   "type": "Integer",
+   "default": 0
+  },
+  "warning_count": {
+   "type": "Integer",
+   "default": 0
+  },
+  "started_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "submitted_at": {
+   "type": "DateTime"
+  },
+  "graded_at": {
+   "type": "DateTime"
+  },
+  "submitted_to_admin": {
+   "type": "Boolean",
+   "default": false
+  },
+  "admin_notified_at": {
+   "type": "DateTime"
+  },
+  "admin_feedback": {
+   "type": "Text"
+  },
+  "response_text": {
+   "type": "Text"
+  },
+  "response_file_path": {
+   "type": "String"
+  }
+ },
+ "exercises": {
+  "id": {
+   "type": "Integer"
+  },
+  "unit_id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "exercise_number": {
+   "type": "String"
+  },
+  "sequence_order": {
+   "type": "Integer"
+  },
+  "exercise_type": {
+   "type": "String"
+  },
+  "question_text": {
+   "type": "Text"
+  },
+  "instructions": {
+   "type": "Text"
+  },
+  "context_passage": {
+   "type": "Text"
+  },
+  "options": {
+   "type": "JSON"
+  },
+  "correct_answer": {
+   "type": "JSON"
+  },
+  "alternative_answers": {
+   "type": "JSON"
+  },
+  "points": {
+   "type": "Float",
+   "default": 1.0
+  },
+  "auto_gradable": {
+   "type": "Boolean",
+   "default": true
+  },
+  "requires_teacher_grading": {
+   "type": "Boolean",
+   "default": false
+  },
+  "ai_confidence": {
+   "type": "Float"
+  },
+  "ai_generated": {
+   "type": "Boolean",
+   "default": true
+  },
+  "extraction_source": {
+   "type": "String"
+  },
+  "needs_review": {
+   "type": "Boolean",
+   "default": false
+  },
+  "review_reason": {
+   "type": "String"
+  },
+  "reviewed_by_user_id": {
+   "type": "Integer"
+  },
+  "reviewed_at": {
+   "type": "DateTime"
+  },
+  "teacher_corrections": {
+   "type": "JSON"
+  },
+  "difficulty_level": {
+   "type": "String"
+  },
+  "bloom_taxonomy_level": {
+   "type": "String"
+  },
+  "estimated_time_seconds": {
+   "type": "Integer"
+  },
+  "hints": {
+   "type": "JSON"
+  },
+  "explanation": {
+   "type": "Text"
+  },
+  "image_url": {
+   "type": "String"
+  },
+  "diagram_url": {
+   "type": "String"
+  },
+  "source_page_number": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "gradebook_exams": {
+  "id": {
+   "type": "Integer"
+  },
+  "level_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "max_score": {
+   "type": "Float",
+   "default": 100.0
+  },
+  "exam_date": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "ielts_listening_questions": {
+  "id": {
+   "type": "Integer"
+  },
+  "section_id": {
+   "type": "Integer"
+  },
+  "question_number": {
+   "type": "Integer"
+  },
+  "question_text": {
+   "type": "Text"
+  },
+  "question_type": {
+   "type": "Enum",
+   "default": "mcq"
+  },
+  "option_a": {
+   "type": "String"
+  },
+  "option_b": {
+   "type": "String"
+  },
+  "option_c": {
+   "type": "String"
+  },
+  "option_d": {
+   "type": "String"
+  },
+  "correct_answer": {
+   "type": "String"
+  },
+  "points": {
+   "type": "Float",
+   "default": 1.0
+  },
+  "explanation": {
+   "type": "Text"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "ielts_reading_questions": {
+  "id": {
+   "type": "Integer"
+  },
+  "passage_id": {
+   "type": "Integer"
+  },
+  "question_number": {
+   "type": "Integer"
+  },
+  "question_text": {
+   "type": "Text"
+  },
+  "question_type": {
+   "type": "Enum",
+   "default": "mcq"
+  },
+  "option_a": {
+   "type": "String"
+  },
+  "option_b": {
+   "type": "String"
+  },
+  "option_c": {
+   "type": "String"
+  },
+  "option_d": {
+   "type": "String"
+  },
+  "correct_answer": {
+   "type": "String"
+  },
+  "points": {
+   "type": "Float",
+   "default": 1.0
+  },
+  "explanation": {
+   "type": "Text"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "ielts_writing_submissions": {
+  "id": {
+   "type": "Integer"
+  },
+  "task_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "written_text": {
+   "type": "Text"
+  },
+  "word_count": {
+   "type": "Integer"
+  },
+  "band_score": {
+   "type": "Float"
+  },
+  "grammatical_accuracy_score": {
+   "type": "Float"
+  },
+  "vocabulary_score": {
+   "type": "Float"
+  },
+  "task_response_score": {
+   "type": "Float"
+  },
+  "coherence_cohesion_score": {
+   "type": "Float"
+  },
+  "teacher_feedback": {
+   "type": "Text"
+  },
+  "grammar_comments": {
+   "type": "Text"
+  },
+  "vocabulary_comments": {
+   "type": "Text"
+  },
+  "task_response_comments": {
+   "type": "Text"
+  },
+  "coherence_comments": {
+   "type": "Text"
+  },
+  "graded_at": {
+   "type": "DateTime"
+  },
+  "submitted_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "leaderboard_winners": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "event_id": {
+   "type": "Integer"
+  },
+  "rank": {
+   "type": "Integer"
+  },
+  "total_points": {
+   "type": "Integer"
+  },
+  "certificate_url": {
+   "type": "String"
+  },
+  "prize_awarded": {
+   "type": "Boolean",
+   "default": false
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "live_class_attendances": {
+  "id": {
+   "type": "Integer"
+  },
+  "live_class_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "joined_at": {
+   "type": "DateTime"
+  },
+  "left_at": {
+   "type": "DateTime"
+  },
+  "duration_minutes": {
+   "type": "Integer"
+  },
+  "is_present": {
+   "type": "Boolean",
+   "default": false
+  }
+ },
+ "messages": {
+  "id": {
+   "type": "Integer"
+  },
+  "conversation_id": {
+   "type": "Integer"
+  },
+  "sender_id": {
+   "type": "Integer"
+  },
+  "content": {
+   "type": "Text"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "edited_at": {
+   "type": "DateTime"
+  },
+  "is_deleted": {
+   "type": "Boolean",
+   "default": false
+  }
+ },
+ "passages": {
+  "id": {
+   "type": "Integer"
+  },
+  "exam_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "text": {
+   "type": "Text"
+  },
+  "images": {
+   "type": "Text"
+  },
+  "sequence_order": {
+   "type": "Integer",
+   "default": 0
+  }
+ },
+ "student_book_progress": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "current_page": {
+   "type": "Integer",
+   "default": 1
+  },
+  "current_chapter": {
+   "type": "Integer",
+   "default": 1
+  },
+  "total_pages_read": {
+   "type": "Integer",
+   "default": 0
+  },
+  "completion_percentage": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "time_spent_minutes": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "last_read_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "bookmarks": {
+   "type": "JSON"
+  },
+  "started_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "completed_at": {
+   "type": "DateTime"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "student_course_progress": {
+  "id": {
+   "type": "Integer"
+  },
+  "enrollment_id": {
+   "type": "Integer"
+  },
+  "modules_completed": {
+   "type": "Integer",
+   "default": 0
+  },
+  "total_modules": {
+   "type": "Integer",
+   "default": 0
+  },
+  "lessons_completed": {
+   "type": "Integer",
+   "default": 0
+  },
+  "total_lessons": {
+   "type": "Integer",
+   "default": 0
+  },
+  "assignments_submitted": {
+   "type": "Integer",
+   "default": 0
+  },
+  "total_assignments": {
+   "type": "Integer",
+   "default": 0
+  },
+  "average_assignment_score": {
+   "type": "Float"
+  },
+  "quiz_score": {
+   "type": "Float"
+  },
+  "last_updated": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "student_exercise_submissions": {
+  "id": {
+   "type": "Integer"
+  },
+  "workbook_id": {
+   "type": "Integer"
+  },
+  "exercise_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "student_answer": {
+   "type": "String"
+  },
+  "is_correct": {
+   "type": "Boolean",
+   "default": false
+  },
+  "points_earned": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "feedback": {
+   "type": "Text"
+  },
+  "teacher_feedback": {
+   "type": "Text"
+  },
+  "submitted_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "graded_at": {
+   "type": "DateTime"
+  }
+ },
+ "student_rating_logs": {
+  "id": {
+   "type": "Integer"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "event_id": {
+   "type": "Integer"
+  },
+  "points": {
+   "type": "Integer"
+  },
+  "reason": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "unit_progress": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "unit_id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "status": {
+   "type": "String",
+   "default": "not_started"
+  },
+  "completion_percentage": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "total_exercises": {
+   "type": "Integer",
+   "default": 0
+  },
+  "exercises_attempted": {
+   "type": "Integer",
+   "default": 0
+  },
+  "exercises_correct": {
+   "type": "Integer",
+   "default": 0
+  },
+  "total_points_earned": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "total_points_possible": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "score_percentage": {
+   "type": "Float",
+   "server_default": true
+  },
+  "time_spent_seconds": {
+   "type": "Integer",
+   "default": 0
+  },
+  "estimated_time_remaining": {
+   "type": "Integer"
+  },
+  "current_page": {
+   "type": "Integer"
+  },
+  "pages_read": {
+   "type": "Integer",
+   "default": 0
+  },
+  "reading_percentage": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "last_accessed_at": {
+   "type": "DateTime"
+  },
+  "access_count": {
+   "type": "Integer",
+   "default": 0
+  },
+  "mastery_level": {
+   "type": "String"
+  },
+  "needs_help": {
+   "type": "Boolean",
+   "default": false
+  },
+  "flagged_for_teacher": {
+   "type": "Boolean",
+   "default": false
+  },
+  "started_at": {
+   "type": "DateTime"
+  },
+  "completed_at": {
+   "type": "DateTime"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "workbook_performance_detail": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "workbook_id": {
+   "type": "Integer"
+  },
+  "submission_id": {
+   "type": "Integer"
+  },
+  "total_questions": {
+   "type": "Integer",
+   "default": 0
+  },
+  "correct_answers": {
+   "type": "Integer",
+   "default": 0
+  },
+  "wrong_answers": {
+   "type": "Integer",
+   "default": 0
+  },
+  "partially_correct": {
+   "type": "Integer",
+   "default": 0
+  },
+  "time_spent_minutes": {
+   "type": "Integer"
+  },
+  "strong_topics": {
+   "type": "String"
+  },
+  "weak_topics": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "exam_answers": {
+  "id": {
+   "type": "Integer"
+  },
+  "submission_id": {
+   "type": "Integer"
+  },
+  "question_id": {
+   "type": "Integer"
+  },
+  "answer_text": {
+   "type": "Text"
+  },
+  "is_correct": {
+   "type": "Boolean"
+  },
+  "points_earned": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "answered_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "exam_performance_detail": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "exam_id": {
+   "type": "Integer"
+  },
+  "submission_id": {
+   "type": "Integer"
+  },
+  "total_questions": {
+   "type": "Integer",
+   "default": 0
+  },
+  "correct_answers": {
+   "type": "Integer",
+   "default": 0
+  },
+  "wrong_answers": {
+   "type": "Integer",
+   "default": 0
+  },
+  "skipped_questions": {
+   "type": "Integer",
+   "default": 0
+  },
+  "time_taken_minutes": {
+   "type": "Integer"
+  },
+  "weak_topics": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "gradebook_scores": {
+  "id": {
+   "type": "Integer"
+  },
+  "exam_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "score": {
+   "type": "Float"
+  },
+  "comment": {
+   "type": "Text"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "ielts_listening_answers": {
+  "id": {
+   "type": "Integer"
+  },
+  "submission_id": {
+   "type": "Integer"
+  },
+  "question_id": {
+   "type": "Integer"
+  },
+  "student_answer": {
+   "type": "String"
+  },
+  "is_correct": {
+   "type": "Boolean"
+  },
+  "points_earned": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "answered_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "ielts_reading_answers": {
+  "id": {
+   "type": "Integer"
+  },
+  "submission_id": {
+   "type": "Integer"
+  },
+  "question_id": {
+   "type": "Integer"
+  },
+  "student_answer": {
+   "type": "String"
+  },
+  "is_correct": {
+   "type": "Boolean"
+  },
+  "points_earned": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "answered_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "lesson_resources": {
+  "id": {
+   "type": "Integer"
+  },
+  "lesson_id": {
+   "type": "Integer"
+  },
+  "title": {
+   "type": "String"
+  },
+  "description": {
+   "type": "Text"
+  },
+  "resource_type": {
+   "type": "String",
+   "default": "document"
+  },
+  "file_path": {
+   "type": "String"
+  },
+  "file_name": {
+   "type": "String"
+  },
+  "file_size": {
+   "type": "Integer"
+  },
+  "download_count": {
+   "type": "Integer",
+   "default": 0
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ },
+ "student_answers": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "exercise_id": {
+   "type": "Integer"
+  },
+  "unit_id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "submitted_answer": {
+   "type": "JSON"
+  },
+  "is_correct": {
+   "type": "Boolean"
+  },
+  "points_earned": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "points_possible": {
+   "type": "Float"
+  },
+  "auto_feedback": {
+   "type": "Text"
+  },
+  "teacher_feedback": {
+   "type": "Text"
+  },
+  "graded_by_user_id": {
+   "type": "Integer"
+  },
+  "graded_at": {
+   "type": "DateTime"
+  },
+  "attempt_number": {
+   "type": "Integer",
+   "default": 1
+  },
+  "is_final_attempt": {
+   "type": "Boolean",
+   "default": false
+  },
+  "time_spent_seconds": {
+   "type": "Integer"
+  },
+  "confidence_level": {
+   "type": "String"
+  },
+  "submitted_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "default": "$now",
+   "onupdate": "$now"
+  }
+ },
+ "student_book_answers": {
+  "id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "content_id": {
+   "type": "Integer"
+  },
+  "exercise_number": {
+   "type": "String"
+  },
+  "student_answer": {
+   "type": "Text"
+  },
+  "is_correct": {
+   "type": "Boolean"
+  },
+  "points_earned": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "auto_feedback": {
+   "type": "Text"
+  },
+  "teacher_feedback": {
+   "type": "Text"
+  },
+  "submitted_at": {
+   "type": "DateTime",
+   "default": "$now"
+  },
+  "graded_at": {
+   "type": "DateTime"
+  }
+ },
+ "student_lesson_progress": {
+  "id": {
+   "type": "Integer"
+  },
+  "lesson_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "is_completed": {
+   "type": "Boolean",
+   "default": false
+  },
+  "completion_percentage": {
+   "type": "Float",
+   "default": 0.0
+  },
+  "started_at": {
+   "type": "DateTime"
+  },
+  "completed_at": {
+   "type": "DateTime"
+  },
+  "time_spent_minutes": {
+   "type": "Integer",
+   "default": 0
+  }
+ },
+ "teacher_reviews": {
+  "id": {
+   "type": "Integer"
+  },
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "book_id": {
+   "type": "Integer"
+  },
+  "unit_id": {
+   "type": "Integer"
+  },
+  "exercise_id": {
+   "type": "Integer"
+  },
+  "review_type": {
+   "type": "String"
+  },
+  "action": {
+   "type": "String"
+  },
+  "original_data": {
+   "type": "JSON"
+  },
+  "corrected_data": {
+   "type": "JSON"
+  },
+  "changes_summary": {
+   "type": "Text"
+  },
+  "review_notes": {
+   "type": "Text"
+  },
+  "quality_rating": {
+   "type": "Integer"
+  },
+  "reviewed_at": {
+   "type": "DateTime",
+   "default": "$now"
+  }
+ }
+}

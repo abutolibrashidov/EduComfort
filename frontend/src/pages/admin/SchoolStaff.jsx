@@ -10,6 +10,8 @@ import {
     MailOutlined, IdcardOutlined,
 } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -17,10 +19,10 @@ const { Search } = Input;
 
 // Map system roles to Uzbek display names
 const ROLE_LABELS = {
-    teacher: "O'qituvchi",
-    admin: 'Direktor / Müdir o\'rinbosari',
-    staff: 'Xodim (moliyachi, kotib va b.)',
-    super_admin: 'Bosh administrator',
+    get teacher() { return i18n.t("ui.common.oqituvchi"); },
+    get admin() { return i18n.t("ui.schoolStaff.direktor_mu_dir_orinbosari"); },
+    get staff() { return i18n.t("ui.schoolStaff.xodim_moliyachi_kotib_va_b"); },
+    get super_admin() { return i18n.t("ui.schoolStaff.bosh_administrator"); },
 };
 
 const ROLE_COLORS = {
@@ -32,12 +34,13 @@ const ROLE_COLORS = {
 
 // For the creation form — which roles can be assigned
 const CREATABLE_ROLES = [
-    { value: 'teacher', label: "O'qituvchi" },
-    { value: 'admin', label: 'Direktor o\'rinbosari / Müdir' },
-    { value: 'staff', label: 'Xodim (moliyachi, kotib, qo\'riqchi)' },
+    { value: 'teacher', get label() { return i18n.t("ui.common.oqituvchi"); } },
+    { value: 'admin', get label() { return i18n.t("ui.schoolStaff.direktor_orinbosari_mu_dir"); } },
+    { value: 'staff', get label() { return i18n.t("ui.schoolStaff.xodim_moliyachi_kotib_qoriqchi"); } },
 ];
 
 export default function SchoolStaff() {
+    const { t: tr } = useTranslation();
     const [staff, setStaff] = useState([]);
     const [loading, setLoading] = useState(false);
     const [searchText, setSearchText] = useState('');
@@ -61,7 +64,7 @@ export default function SchoolStaff() {
             );
             setStaff(filtered);
         } catch {
-            message.error("Xodimlarni yuklashda xato");
+            message.error(tr("ui.schoolStaff.xodimlarni_yuklashda_xato"));
         } finally {
             setLoading(false);
         }
@@ -85,7 +88,7 @@ export default function SchoolStaff() {
         try {
             if (editingId) {
                 await axiosClient.put(`/admin/users/${editingId}`, values);
-                message.success("Xodim ma'lumotlari yangilandi");
+                message.success(tr("ui.schoolStaff.xodim_malumotlari_yangilandi"));
             } else {
                 // Create user with a default password
                 const payload = {
@@ -94,24 +97,24 @@ export default function SchoolStaff() {
                     is_active: true,
                 };
                 await axiosClient.post('/admin/users/', payload);
-                message.success("Xodim muvaffaqiyatli qo'shildi! Dastlabki parol: telefon raqami");
+                message.success(tr("ui.schoolStaff.xodim_muvaffaqiyatli_qoshildi_dastlabki_parol"));
             }
             setIsModalOpen(false);
             form.resetFields();
             setEditingId(null);
             fetchStaff();
         } catch (e) {
-            message.error(e.response?.data?.detail || "Saqlashda xato yuz berdi");
+            message.error(e.response?.data?.detail || tr("ui.common.saqlashda_xato_yuz_berdi"));
         }
     };
 
     const handleDelete = async (id) => {
         try {
             await axiosClient.delete(`/admin/users/${id}`);
-            message.success("Xodim o'chirildi");
+            message.success(tr("ui.schoolStaff.xodim_ochirildi"));
             fetchStaff();
         } catch {
-            message.error("O'chirishda xato");
+            message.error(tr("ui.common.ochirishda_xato"));
         }
     };
 
@@ -122,12 +125,12 @@ export default function SchoolStaff() {
 
     const columns = [
         {
-            title: 'Xodim',
+            title: tr("ui.common.xodim"),
             key: 'name',
             render: (_, r) => (
                 <Space>
                     <Avatar
-                        style={{ backgroundColor: ROLE_COLORS[r.role] === 'blue' ? '#1677ff' : ROLE_COLORS[r.role] === 'purple' ? '#722ed1' : '#52c41a' }}
+                        style={{ backgroundColor: ROLE_COLORS[r.role] === 'blue' ? '#4F46E5' : ROLE_COLORS[r.role] === 'purple' ? '#722ed1' : '#52c41a' }}
                         icon={<UserOutlined />}
                     >
                         {r.first_name?.[0]}
@@ -140,7 +143,7 @@ export default function SchoolStaff() {
             ),
         },
         {
-            title: 'Lavozim (rol)',
+            title: tr("ui.schoolStaff.lavozim_rol"),
             dataIndex: 'role',
             key: 'role',
             render: role => (
@@ -150,7 +153,7 @@ export default function SchoolStaff() {
             ),
         },
         {
-            title: 'Telefon',
+            title: tr("ui.common.telefon"),
             dataIndex: 'phone_number',
             key: 'phone',
             render: p => p ? (
@@ -166,36 +169,36 @@ export default function SchoolStaff() {
             key: 'email',
             render: e => e ? (
                 <Space>
-                    <MailOutlined style={{ color: '#1677ff' }} />
+                    <MailOutlined style={{ color: '#4F46E5' }} />
                     <Text>{e}</Text>
                 </Space>
             ) : '—',
         },
         {
-            title: 'Holat',
+            title: tr("ui.common.holat"),
             dataIndex: 'is_active',
             key: 'is_active',
             render: v => v
-                ? <Tag color="green">Faol</Tag>
-                : <Tag color="red">Faol emas</Tag>,
+                ? <Tag color="green">{tr("ui.common.faol")}</Tag>
+                : <Tag color="red">{tr("ui.common.faol_emas")}</Tag>,
         },
         {
-            title: 'Amallar',
+            title: tr("ui.common.amallar"),
             key: 'actions',
             render: (_, r) => (
                 <Space>
-                    <Tooltip title="Tahrirlash">
+                    <Tooltip title={tr("ui.common.tahrirlash")}>
                         <Button size="small" icon={<EditOutlined />} onClick={() => handleEdit(r)}>
-                            Tahrirlash
+                           {tr("ui.common.tahrirlash")}
                         </Button>
                     </Tooltip>
                     <Popconfirm
-                        title={`${r.first_name} ${r.last_name}ni o'chirishni tasdiqlaysizmi?`}
-                        okText="Ha, o'chirish"
-                        cancelText="Bekor"
+                        title={tr("ui.schoolStaff.ni_ochirishni_tasdiqlaysizmi", { first_name: r.first_name, last_name: r.last_name })}
+                        okText={tr("ui.common.ha_ochirish")}
+                        cancelText={tr("ui.common.bekor")}
                         onConfirm={() => handleDelete(r.id)}
                     >
-                        <Button size="small" danger icon={<DeleteOutlined />}>O'chirish</Button>
+                        <Button size="small" danger icon={<DeleteOutlined />}>{tr("ui.common.ochirish")}</Button>
                     </Popconfirm>
                 </Space>
             ),
@@ -209,9 +212,9 @@ export default function SchoolStaff() {
                 <Col xs={24} sm={8}>
                     <Card>
                         <Statistic
-                            title={<Text strong><TeamOutlined /> Jami xodimlar</Text>}
+                            title={<Text strong><TeamOutlined /> {tr("ui.schoolStaff.jami_xodimlar")}</Text>}
                             value={staff.length}
-                            valueStyle={{ color: '#1677ff', fontSize: 28 }}
+                            valueStyle={{ color: '#4F46E5', fontSize: 28 }}
                             suffix="kishi"
                         />
                     </Card>
@@ -219,20 +222,20 @@ export default function SchoolStaff() {
                 <Col xs={24} sm={8}>
                     <Card>
                         <Statistic
-                            title={<Text strong><IdcardOutlined /> O'qituvchilar</Text>}
+                            title={<Text strong><IdcardOutlined /> {tr("ui.common.oqituvchilar")}</Text>}
                             value={teacherCount}
                             valueStyle={{ color: '#52c41a', fontSize: 28 }}
-                            suffix="ta"
+                            suffix={tr("ui.common.ta")}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={8}>
                     <Card>
                         <Statistic
-                            title={<Text strong><DollarOutlined /> Boshqaruv + Boshqa xodimlar</Text>}
+                            title={<Text strong><DollarOutlined /> {tr("ui.schoolStaff.boshqaruv_boshqa_xodimlar")}</Text>}
                             value={adminCount + otherCount}
                             valueStyle={{ color: '#722ed1', fontSize: 28 }}
-                            suffix="ta"
+                            suffix={tr("ui.common.ta")}
                         />
                     </Card>
                 </Col>
@@ -243,11 +246,11 @@ export default function SchoolStaff() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                     <div>
                         <Title level={4} style={{ marginBottom: 4 }}>
-                            <TeamOutlined style={{ marginRight: 8, color: '#1677ff' }} />
-                            Maktab Xodimlari
+                            <TeamOutlined style={{ marginRight: 8, color: '#4F46E5' }} />
+                           {tr("ui.schoolStaff.maktab_xodimlari")}
                         </Title>
                         <Text type="secondary">
-                            O'qituvchilar, direktorlar, moliyachilar va barcha xodimlarni boshqaring
+                           {tr("ui.schoolStaff.oqituvchilar_direktorlar_moliyachilar_va_barcha")}
                         </Text>
                     </div>
                     <Button
@@ -256,7 +259,7 @@ export default function SchoolStaff() {
                         icon={<PlusOutlined />}
                         onClick={() => { setEditingId(null); form.resetFields(); setIsModalOpen(true); }}
                     >
-                        Yangi Xodim
+                       {tr("ui.schoolStaff.yangi_xodim")}
                     </Button>
                 </div>
 
@@ -264,7 +267,7 @@ export default function SchoolStaff() {
                 <Row gutter={12} style={{ marginBottom: 16 }}>
                     <Col xs={24} sm={14}>
                         <Search
-                            placeholder="Ism, familiya yoki telefon bo'yicha qidirish..."
+                            placeholder={tr("ui.schoolStaff.ism_familiya_yoki_telefon_boyicha")}
                             allowClear
                             enterButton={<SearchOutlined />}
                             onSearch={setSearchText}
@@ -273,14 +276,14 @@ export default function SchoolStaff() {
                     </Col>
                     <Col xs={24} sm={10}>
                         <Select
-                            placeholder="Rol bo'yicha filtrlash"
+                            placeholder={tr("ui.schoolStaff.rol_boyicha_filtrlash")}
                             allowClear
                             style={{ width: '100%' }}
                             onChange={setRoleFilter}
                         >
-                            <Option value="teacher">O'qituvchilar</Option>
-                            <Option value="admin">Direktorlar / Müdirlar</Option>
-                            <Option value="staff">Boshqa xodimlar</Option>
+                            <Option value="teacher">{tr("ui.common.oqituvchilar")}</Option>
+                            <Option value="admin">{tr("ui.schoolStaff.direktorlar_mu_dirlar")}</Option>
+                            <Option value="staff">{tr("ui.schoolStaff.boshqa_xodimlar")}</Option>
                         </Select>
                     </Col>
                 </Row>
@@ -290,33 +293,33 @@ export default function SchoolStaff() {
                     columns={columns}
                     dataSource={staff}
                     loading={loading}
-                    locale={{ emptyText: "Hali xodimlar qo'shilmagan" }}
+                    locale={{ emptyText: tr("ui.schoolStaff.hali_xodimlar_qoshilmagan") }}
                     pagination={{
                         pageSize: 15,
-                        showTotal: t => `Jami ${t} ta xodim`,
+                        showTotal: t => tr("ui.schoolStaff.jami_ta_xodim", { t }),
                     }}
                 />
             </Card>
 
             {/* Add/Edit Modal */}
             <Modal
-                title={editingId ? "Xodim ma'lumotlarini tahrirlash" : "Yangi xodim qo'shish"}
+                title={editingId ? tr("ui.schoolStaff.xodim_malumotlarini_tahrirlash") : tr("ui.schoolStaff.yangi_xodim_qoshish")}
                 open={isModalOpen}
                 onCancel={() => { setIsModalOpen(false); form.resetFields(); setEditingId(null); }}
                 onOk={() => form.submit()}
-                okText="Saqlash"
-                cancelText="Bekor qilish"
+                okText={tr("ui.common.saqlash")}
+                cancelText={tr("ui.common.bekor_qilish")}
                 width={600}
             >
                 <Form form={form} layout="vertical" onFinish={handleSubmit} style={{ paddingTop: 12 }}>
                     <Row gutter={14}>
                         <Col span={12}>
-                            <Form.Item name="first_name" label="Ism" rules={[{ required: true, message: 'Ismni kiriting' }]}>
+                            <Form.Item name="first_name" label={tr("ui.common.ism")} rules={[{ required: true, message: tr("ui.common.ismni_kiriting") }]}>
                                 <Input placeholder="Sarvar" prefix={<UserOutlined />} />
                             </Form.Item>
                         </Col>
                         <Col span={12}>
-                            <Form.Item name="last_name" label="Familiya" rules={[{ required: true, message: 'Familiyani kiriting' }]}>
+                            <Form.Item name="last_name" label={tr("ui.common.familiya")} rules={[{ required: true, message: tr("ui.schoolStaff.familiyani_kiriting") }]}>
                                 <Input placeholder="Umarov" />
                             </Form.Item>
                         </Col>
@@ -324,7 +327,7 @@ export default function SchoolStaff() {
 
                     <Row gutter={14}>
                         <Col span={12}>
-                            <Form.Item name="phone_number" label="Telefon raqami" rules={[{ required: true, message: 'Telefon kiriting' }]}>
+                            <Form.Item name="phone_number" label={tr("ui.common.telefon_raqami")} rules={[{ required: true, message: tr("ui.schoolStaff.telefon_kiriting") }]}>
                                 <Input placeholder="+998901234567" prefix={<PhoneOutlined />} />
                             </Form.Item>
                         </Col>
@@ -339,11 +342,11 @@ export default function SchoolStaff() {
                         <Col span={12}>
                             <Form.Item
                                 name="role"
-                                label="Tizim roli"
-                                rules={[{ required: true, message: 'Rolni tanlang' }]}
-                                extra="O'qituvchilar dars berish imkoniyatiga ega bo'ladi"
+                                label={tr("ui.schoolStaff.tizim_roli")}
+                                rules={[{ required: true, message: tr("ui.schoolStaff.rolni_tanlang") }]}
+                                extra={tr("ui.schoolStaff.oqituvchilar_dars_berish_imkoniyatiga_ega")}
                             >
-                                <Select placeholder="Rolni tanlang">
+                                <Select placeholder={tr("ui.schoolStaff.rolni_tanlang")}>
                                     {CREATABLE_ROLES.map(r => (
                                         <Option key={r.value} value={r.value}>{r.label}</Option>
                                     ))}
@@ -353,10 +356,10 @@ export default function SchoolStaff() {
                         <Col span={12}>
                             <Form.Item
                                 name="position"
-                                label="Lavozim nomi (ixtiyoriy)"
-                                extra="Masalan: Matematika o'qituvchisi, Moliyachi"
+                                label={tr("ui.schoolStaff.lavozim_nomi_ixtiyoriy")}
+                                extra={tr("ui.schoolStaff.masalan_matematika_oqituvchisi_moliyachi")}
                             >
-                                <Input placeholder="masalan: Biologiya o'qituvchisi" prefix={<IdcardOutlined />} />
+                                <Input placeholder={tr("ui.schoolStaff.masalan_biologiya_oqituvchisi")} prefix={<IdcardOutlined />} />
                             </Form.Item>
                         </Col>
                     </Row>
@@ -370,7 +373,7 @@ export default function SchoolStaff() {
                             marginBottom: 12,
                             fontSize: 13,
                         }}>
-                            💡 Dastlabki parol sifatida <b>telefon raqami</b> ishlatiladi. Xodim tizimga kirgandan keyin o'zgartirishi mumkin.
+                           {tr("ui.schoolStaff.dastlabki_parol_sifatida")} <b>{tr("ui.schoolStaff.telefon_raqami_2")}</b> {tr("ui.schoolStaff.ishlatiladi_xodim_tizimga_kirgandan_keyin")}
                         </div>
                     )}
                 </Form>

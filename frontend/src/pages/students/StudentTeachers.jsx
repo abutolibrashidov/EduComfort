@@ -3,11 +3,13 @@ import { Card, Row, Col, Typography, Input, Avatar, Spin, Empty, Button, Tag, Sp
 import { SearchOutlined, UserOutlined, ArrowRightOutlined, TeamOutlined, PhoneOutlined, StarOutlined, MessageOutlined, CheckOutlined, UserAddOutlined } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
 const StudentTeachers = () => {
+    const { t: tr } = useTranslation();
     const [teachers, setTeachers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchText, setSearchText] = useState('');
@@ -28,7 +30,7 @@ const StudentTeachers = () => {
                 setTeachers(res.data);
             } catch (error) {
                 console.error("Failed to load teachers", error);
-                message.error("O'qituvchilarni yuklashda xatolik yuz berdi");
+                message.error(tr("ui.studentTeachers.oqituvchilarni_yuklashda_xatolik_yuz_berdi"));
             } finally {
                 setLoading(false);
             }
@@ -54,16 +56,16 @@ const StudentTeachers = () => {
             setTeachers(prev => prev.map(t =>
                 t.id === teacherId ? { ...t, is_following: !t.is_following } : t
             ));
-            message.success("Muvaffaqiyatli!");
+            message.success(tr("ui.studentTeachers.muvaffaqiyatli"));
         } catch (error) {
             console.error("Follow error:", error);
-            message.error("Xatolik yuz berdi");
+            message.error(tr("ui.common.xatolik_yuz_berdi"));
         }
     };
 
     const submitRating = async () => {
         if (!ratingValue) {
-            message.warning("Iltimos, bahoni tanlang.");
+            message.warning(tr("ui.studentTeachers.iltimos_bahoni_tanlang"));
             return;
         }
 
@@ -74,12 +76,12 @@ const StudentTeachers = () => {
                 rating: ratingValue,
                 comment: ratingComment
             });
-            message.success("O'qituvchiga baho berildi!");
+            message.success(tr("ui.studentTeachers.oqituvchiga_baho_berildi"));
             setRatingModalVisible(false);
             setSelectedTeacher(null);
         } catch (error) {
             console.error("Rating error:", error);
-            message.error("Baho berishda xatolik yuz berdi.");
+            message.error(tr("ui.studentTeachers.baho_berishda_xatolik_yuz_berdi"));
         } finally {
             setSubmittingRating(false);
         }
@@ -88,13 +90,13 @@ const StudentTeachers = () => {
     return (
         <div style={{ padding: '24px' }}>
             <div style={{ marginBottom: 32 }}>
-                <Title level={2}>Mening O'qituvchilarim</Title>
-                <Text type="secondary">O'qituvchilaringizni ko'ring va ularning dars sifatini baholang.</Text>
+                <Title level={2}>{tr("ui.studentTeachers.mening_oqituvchilarim")}</Title>
+                <Text type="secondary">{tr("ui.studentTeachers.oqituvchilaringizni_koring_va_ularning_dars")}</Text>
             </div>
 
             <Input
                 size="large"
-                placeholder="Ism yoki telefon raqami bo'yicha izlash..."
+                placeholder={tr("ui.studentTeachers.ism_yoki_telefon_raqami_boyicha")}
                 prefix={<SearchOutlined />}
                 style={{ maxWidth: 400, marginBottom: 24, borderRadius: 8 }}
                 onChange={e => setSearchText(e.target.value)}
@@ -121,7 +123,7 @@ const StudentTeachers = () => {
                                             marginBottom: 16,
                                             border: '4px solid #fff',
                                             boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                                            background: 'linear-gradient(135deg, #0061f2 0%, #00c6f9 100%)',
+                                            background: 'linear-gradient(135deg, #4F46E5 0%, #8F88FF 100%)',
                                             color: '#fff'
                                         }}
                                     >
@@ -140,20 +142,20 @@ const StudentTeachers = () => {
                                 {teacher.stats && (
                                     <div style={{ textAlign: 'left', background: '#f9fafb', padding: '16px', borderRadius: '12px', marginBottom: '16px', border: '1px solid #f0f0f0' }}>
                                         <Row justify="space-between" style={{ marginBottom: 8 }}>
-                                            <Col><Text type="secondary"><StarOutlined style={{ color: '#faad14' }} /> Reyting:</Text></Col>
+                                            <Col><Text type="secondary"><StarOutlined style={{ color: '#faad14' }} /> {tr("ui.studentTeachers.reyting")}</Text></Col>
                                             <Col><Rate disabled defaultValue={teacher.stats.average_rating} style={{ fontSize: 12 }} /> <Text strong>{teacher.stats.average_rating}</Text></Col>
                                         </Row>
                                         <Row justify="space-between" style={{ marginBottom: 8 }}>
-                                            <Col><Text type="secondary"><TeamOutlined /> Guruhlar:</Text></Col>
+                                            <Col><Text type="secondary"><TeamOutlined /> {tr("ui.studentTeachers.guruhlar")}</Text></Col>
                                             <Col><Text strong>{teacher.stats.group_count}</Text></Col>
                                         </Row>
                                         <Row justify="space-between" style={{ marginBottom: 8 }}>
-                                            <Col><Text type="secondary"><UserOutlined /> O'quvchilar:</Text></Col>
+                                            <Col><Text type="secondary"><UserOutlined /> {tr("ui.studentTeachers.oquvchilar")}</Text></Col>
                                             <Col><Text strong>{teacher.stats.student_count}</Text></Col>
                                         </Row>
                                         {teacher.stats.subjects?.length > 0 && (
                                             <div style={{ marginTop: 8 }}>
-                                                <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>Fanlar:</Text>
+                                                <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>{tr("ui.studentTeachers.fanlar")}</Text>
                                                 {teacher.stats.subjects.map(sub => <Tag color="cyan" key={sub} style={{ borderRadius: 4 }}>{sub}</Tag>)}
                                             </div>
                                         )}
@@ -169,7 +171,7 @@ const StudentTeachers = () => {
                                                 onClick={() => navigate(`/student/chat?chatUser=${teacher.id}`)}
                                                 style={{ borderRadius: 8 }}
                                             >
-                                                Xabar
+                                               {tr("ui.studentTeachers.xabar")}
                                             </Button>
                                         </Col>
                                         <Col span={12}>
@@ -180,7 +182,7 @@ const StudentTeachers = () => {
                                                 onClick={() => handleToggleFollow(teacher.id)}
                                                 style={{ borderRadius: 8 }}
                                             >
-                                                {teacher.is_following ? "Bog'langan" : "Bog'lanish"}
+                                                {teacher.is_following ? tr("ui.common.boglangan") : tr("ui.common.boglanish")}
                                             </Button>
                                         </Col>
                                     </Row>
@@ -192,7 +194,7 @@ const StudentTeachers = () => {
                                                 block
                                                 onClick={() => handleRateClick(teacher)}
                                             >
-                                                Baho berish
+                                               {tr("ui.studentTeachers.baho_berish")}
                                             </Button>
                                         </Col>
                                         <Col span={12}>
@@ -202,39 +204,39 @@ const StudentTeachers = () => {
                                                 block
                                                 onClick={() => navigate(`/profile/${teacher.id}`)}
                                             >
-                                                Batafsil
+                                               {tr("ui.studentTeachers.batafsil")}
                                             </Button>
                                         </Col>
                                     </Row>
                                 </Space>
                             </Card>
                         </Col>
-                    )) : <Empty description="Guruhlaringizda o'qituvchilar topilmadi" />}
+                    )) : <Empty description={tr("ui.studentTeachers.guruhlaringizda_oqituvchilar_topilmadi")} />}
                 </Row>
             )}
 
             <Modal
-                title={`O'qituvchini baholash: ${selectedTeacher?.first_name} ${selectedTeacher?.last_name}`}
+                title={tr("ui.common.oqituvchini_baholash", { v0: selectedTeacher?.first_name, v1: selectedTeacher?.last_name })}
                 open={ratingModalVisible}
                 onOk={submitRating}
                 confirmLoading={submittingRating}
                 onCancel={() => setRatingModalVisible(false)}
-                okText="Yuborish"
-                cancelText="Bekor qilish"
+                okText={tr("ui.common.yuborish")}
+                cancelText={tr("ui.common.bekor_qilish")}
                 centered
             >
                 <div style={{ textAlign: 'center', padding: '20px 0' }}>
-                    <Text>Bahoni tanlang (1 dan 5 gacha):</Text>
+                    <Text>{tr("ui.studentTeachers.bahoni_tanlang_1_dan_5")}</Text>
                     <div style={{ margin: '15px 0' }}>
                         <Rate value={ratingValue} onChange={setRatingValue} style={{ fontSize: 36, color: '#faad14' }} />
                     </div>
                 </div>
 
                 <Form layout="vertical">
-                    <Form.Item label="Izoh (ixtiyoriy)">
+                    <Form.Item label={tr("ui.common.izoh_ixtiyoriy")}>
                         <TextArea
                             rows={4}
-                            placeholder="O'qituvchi haqida o'z fikringizni yozib qoldiring..."
+                            placeholder={tr("ui.studentTeachers.oqituvchi_haqida_oz_fikringizni_yozib")}
                             value={ratingComment}
                             onChange={(e) => setRatingComment(e.target.value)}
                         />

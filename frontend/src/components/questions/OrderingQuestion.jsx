@@ -38,7 +38,7 @@ const SortableItem = ({ id, item, index, disabled, isCorrect, isWrong, showCorre
         transition,
         marginBottom: '8px',
         cursor: disabled ? 'not-allowed' : 'grab',
-        backgroundColor: isDragging ? '#e6f7ff' : '#fff',
+        backgroundColor: isDragging ? '#EEF0FF' : '#fff',
         border: `2px solid ${isCorrect ? '#52c41a' : isWrong ? '#ff4d4f' : '#d9d9d9'}`,
         opacity: isDragging ? 0.5 : 1,
     };
@@ -51,14 +51,14 @@ const SortableItem = ({ id, item, index, disabled, isCorrect, isWrong, showCorre
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div {...attributes} {...listeners} style={{ cursor: disabled ? 'not-allowed' : 'grab' }}>
-                    <MenuOutlined style={{ color: disabled ? '#d9d9d9' : '#1890ff', fontSize: '16px' }} />
+                    <MenuOutlined style={{ color: disabled ? '#d9d9d9' : '#4F46E5', fontSize: '16px' }} />
                 </div>
 
                 <div style={{
                     minWidth: '24px',
                     height: '24px',
                     borderRadius: '50%',
-                    backgroundColor: '#1890ff',
+                    backgroundColor: '#4F46E5',
                     color: '#fff',
                     display: 'flex',
                     alignItems: 'center',
@@ -146,16 +146,16 @@ const OrderingQuestion = ({
         <div>
             <div style={{
                 padding: '12px',
-                backgroundColor: '#e6f7ff',
-                border: '1px solid #91d5ff',
+                backgroundColor: '#EEF0FF',
+                border: '1px solid #C3C6FF',
                 borderRadius: '4px',
                 marginBottom: '16px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px'
             }}>
-                <MenuOutlined style={{ color: '#1890ff', fontSize: '16px' }} />
-                <Text strong style={{ color: '#1890ff' }}>
+                <MenuOutlined style={{ color: '#4F46E5', fontSize: '16px' }} />
+                <Text strong style={{ color: '#4F46E5' }}>
                     Drag the items up or down using the ☰ handle to arrange them in the correct order
                 </Text>
             </div>
@@ -193,7 +193,7 @@ const OrderingQuestion = ({
             </DndContext>
 
             {showCorrectAnswer && (
-                <Card size="small" style={{ marginTop: '16px', backgroundColor: '#f0f2f5' }}>
+                <Card size="small" style={{ marginTop: '16px', backgroundColor: '#F5F6FA' }}>
                     <Text type="secondary">
                         <strong>Correct order:</strong>
                         {correctSeq.map((itemId, index) => {

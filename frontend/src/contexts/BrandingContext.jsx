@@ -4,8 +4,18 @@
  */
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import institutionService from '../services/institutionService';
+import i18n from '../i18n';
 
 const BrandingContext = createContext();
+
+// Getters so the labels follow the current language
+function makeTerms(isSchool) {
+    return {
+        get groups() { return i18n.t(isSchool ? "ui.common.sinf" : "ui.common.guruhlar"); },
+        get teacher() { return i18n.t("ui.common.oqituvchi"); },
+        get students() { return i18n.t("ui.common.oquvchilar"); },
+    };
+}
 
 // Default EduComfort branding
 const DEFAULT_BRANDING = {
@@ -16,11 +26,7 @@ const DEFAULT_BRANDING = {
     secondary_color: '#52c41a', // Green
     subdomain: 'educomfort',
     institution_type: 'CENTER', // Default
-    customTerms: {
-        groups: 'Guruhlar',
-        teacher: 'O\'qituvchi',
-        students: 'O\'quvchilar'
-    }
+    customTerms: makeTerms(false)
 };
 
 export const BrandingProvider = ({ children }) => {
@@ -44,11 +50,7 @@ export const BrandingProvider = ({ children }) => {
             const data = await institutionService.getCurrentInstitution();
             // Set terms dynamically based on the tenant kind
             const isSchool = data.institution_type === 'SCHOOL';
-            const customTerms = {
-                groups: isSchool ? "Sinf" : "Guruhlar",
-                teacher: isSchool ? "O'qituvchi" : "O'qituvchi", // Adjust as necessary
-                students: isSchool ? "O'quvchilar" : "O'quvchilar"
-            };
+            const customTerms = makeTerms(isSchool);
 
             const primary = data.primary_color || '#1890ff';
 

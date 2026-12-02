@@ -336,11 +336,11 @@ export default function StaffMessaging() {
                         padding: "12px 16px",
                         background:
                           selectedChat?.id === conv.id
-                            ? "#e6f7ff"
+                            ? "#EEF0FF"
                             : "transparent",
                         borderLeft:
                           selectedChat?.id === conv.id
-                            ? "3px solid #1890ff"
+                            ? "3px solid #4F46E5"
                             : "3px solid transparent",
                       }}
                     >
@@ -496,7 +496,7 @@ export default function StaffMessaging() {
                               maxWidth: "70%",
                               padding: "10px 14px",
                               borderRadius: 12,
-                              background: isCurrentUser ? "#1890ff" : "#fff",
+                              background: isCurrentUser ? "#4F46E5" : "#fff",
                               color: isCurrentUser ? "#fff" : "#000",
                               boxShadow: "0 1px 2px rgba(0,0,0,0.1)",
                             }}
@@ -506,7 +506,7 @@ export default function StaffMessaging() {
                                 strong
                                 style={{
                                   fontSize: 12,
-                                  color: "#1890ff",
+                                  color: "#4F46E5",
                                   display: "block",
                                   marginBottom: 4,
                                 }}

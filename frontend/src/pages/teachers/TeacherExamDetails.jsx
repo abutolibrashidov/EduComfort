@@ -373,7 +373,7 @@ const TeacherExamDetails = () => {
                             showUploadList={false}
                         >
                             <p className="ant-upload-drag-icon">
-                                <UploadOutlined style={{ fontSize: '48px', color: '#1890ff' }} />
+                                <UploadOutlined style={{ fontSize: '48px', color: '#4F46E5' }} />
                             </p>
                             <p className="ant-upload-text">Click or drag PDF file to this area to upload</p>
                             <p className="ant-upload-hint">

@@ -2,7 +2,7 @@
 Book Processing Jobs Router
 API endpoints for managing async book processing jobs
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from pydantic import BaseModel
@@ -14,6 +14,7 @@ from app.core.models.user import User
 from app.academic.models.book_processing_job import BookProcessingJob
 from app.academic.models.student_book import StudentBook
 from app.tasks.book_processing import process_text_extraction, process_ocr
+from app.core.celery_app import dispatch_task
 
 router = APIRouter(prefix="/book-jobs", tags=["Book Processing Jobs"])
 
@@ -125,6 +126,7 @@ async def get_book_jobs(
 
 @router.post("/{job_id}/retry")
 async def retry_job(
+    background_tasks: BackgroundTasks,
     job_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
@@ -172,9 +174,9 @@ async def retry_job(
     
     # Dispatch to appropriate task
     if job.job_type == "text_extraction":
-        task = process_text_extraction.delay(job.id)
+        task_id = dispatch_task(process_text_extraction, background_tasks, job.id)
     elif job.job_type in ["ocr_tesseract", "ocr_cloud"]:
-        task = process_ocr.delay(job.id)
+        task_id = dispatch_task(process_ocr, background_tasks, job.id)
     else:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -182,13 +184,13 @@ async def retry_job(
         )
     
     # Update celery task ID
-    job.celery_task_id = task.id
+    job.celery_task_id = task_id
     db.commit()
     
     return {
         "message": "Job retry initiated",
         "job_id": job.id,
-        "celery_task_id": task.id,
+        "celery_task_id": task_id,
         "status": job.status
     }
 

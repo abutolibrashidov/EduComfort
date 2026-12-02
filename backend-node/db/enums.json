@@ -1,0 +1,68 @@
+{
+ "groups": {
+  "level": {
+   "BEGINNER": "beginner",
+   "ELEMENTARY": "elementary",
+   "PRE_INTERMEDIATE": "pre_intermediate",
+   "INTERMEDIATE": "intermediate",
+   "UPPER_INTERMEDIATE": "upper_intermediate",
+   "ADVANCED": "advanced"
+  },
+  "status": {
+   "UPCOMING": "upcoming",
+   "ACTIVE": "active",
+   "COMPLETED": "completed",
+   "CANCELLED": "cancelled"
+  }
+ },
+ "attendance": {
+  "status": {
+   "PRESENT": "present",
+   "ABSENT": "absent",
+   "LATE": "late",
+   "EXCUSED": "excused"
+  }
+ },
+ "conversations": {
+  "type": {
+   "PRIVATE": "private",
+   "GROUP": "group"
+  }
+ },
+ "daily_attendance": {
+  "status": {
+   "PRESENT": "Keldi",
+   "ABSENT": "Kelmadi",
+   "EXCUSED": "Sababli"
+  }
+ },
+ "timetables": {
+  "day_of_week": {
+   "MONDAY": "Dushanba",
+   "TUESDAY": "Seshanba",
+   "WEDNESDAY": "Chorshanba",
+   "THURSDAY": "Payshanba",
+   "FRIDAY": "Juma",
+   "SATURDAY": "Shanba",
+   "SUNDAY": "Yakshanba"
+  }
+ },
+ "ielts_listening_questions": {
+  "question_type": {
+   "mcq": "mcq",
+   "tf": "true_false",
+   "matching": "matching",
+   "fill_gap": "fill_gap",
+   "short_answer": "short_answer"
+  }
+ },
+ "ielts_reading_questions": {
+  "question_type": {
+   "mcq": "mcq",
+   "tf": "true_false",
+   "matching": "matching",
+   "fill_gap": "fill_gap",
+   "short_answer": "short_answer"
+  }
+ }
+}

@@ -246,7 +246,7 @@ const TeacherPlanner = () => {
                       <List.Item.Meta
                         avatar={
                           <div style={{ background: '#f0f5ff', padding: 10, borderRadius: 10 }}>
-                            <BookOutlined style={{ fontSize: 20, color: "#1890ff" }} />
+                            <BookOutlined style={{ fontSize: 20, color: "#4F46E5" }} />
                           </div>
                         }
                         title={

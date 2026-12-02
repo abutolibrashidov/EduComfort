@@ -9,7 +9,7 @@ const ComingSoon = () => {
     return (
         <div style={{ padding: '50px', background: '#fff', minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Result
-                icon={<RocketOutlined style={{ color: '#1890ff' }} />}
+                icon={<RocketOutlined style={{ color: '#4F46E5' }} />}
                 title="Exam System Coming Soon!"
                 subTitle="We are currently finetuning the Exam experience. This feature will be available in the next update."
                 extra={

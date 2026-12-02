@@ -9,7 +9,7 @@ const TeacherCourses = () => {
   return (
     <div style={{ padding: "50px", background: "#fff", borderRadius: 8, textAlign: "center", minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <Result
-        icon={<BookOutlined style={{ color: "#1890ff" }} />}
+        icon={<BookOutlined style={{ color: "#4F46E5" }} />}
         title="Course Management"
         subTitle="This module is coming soon! You will be able to manage your courses and curriculum here."
         extra={

@@ -123,7 +123,7 @@ const TeacherPayments = () => {
       render: (text) => (
         <Space>
           <div style={{ padding: 8, background: '#f0f5ff', borderRadius: '50%', display: 'flex' }}>
-            <UserOutlined style={{ color: '#1890ff' }} />
+            <UserOutlined style={{ color: '#4F46E5' }} />
           </div>
           <Text strong>{text}</Text>
         </Space>

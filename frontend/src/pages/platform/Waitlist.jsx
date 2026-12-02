@@ -7,7 +7,7 @@ import { getWaitlist } from '../../services/platformService';
 const { Title, Text } = Typography;
 
 const DAY = 24 * 60 * 60 * 1000;
-const AVATAR_COLORS = ['#0061f2', '#6d3df0', '#10b981', '#f59e0b', '#ec4899', '#0ea5e9'];
+const AVATAR_COLORS = ['#4F46E5', '#6d3df0', '#10b981', '#f59e0b', '#ec4899', '#0ea5e9'];
 
 const relativeTime = (iso) => {
     if (!iso) return '—';
@@ -107,8 +107,8 @@ const Waitlist = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
                 <div style={{
                     width: 48, height: 48, borderRadius: 14, display: 'grid', placeItems: 'center', flex: 'none',
-                    color: '#fff', fontSize: 22, background: 'linear-gradient(135deg, #0061f2, #6d3df0)',
-                    boxShadow: '0 8px 20px rgba(0,97,242,0.25)',
+                    color: '#fff', fontSize: 22, background: 'linear-gradient(135deg, #4F46E5, #6d3df0)',
+                    boxShadow: '0 8px 20px rgba(79, 70, 229,0.25)',
                 }}>
                     <MailOutlined />
                 </div>
@@ -122,7 +122,7 @@ const Waitlist = () => {
             </div>
 
             <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
-                <Col xs={24} sm={8}><StatCard icon={<MailOutlined />} label="Total signups" value={entries.length} color="#0061f2" /></Col>
+                <Col xs={24} sm={8}><StatCard icon={<MailOutlined />} label="Total signups" value={entries.length} color="#4F46E5" /></Col>
                 <Col xs={12} sm={8}><StatCard icon={<RiseOutlined />} label="Last 7 days" value={since(7 * DAY)} color="#10b981" /></Col>
                 <Col xs={12} sm={8}><StatCard icon={<CalendarOutlined />} label="Today" value={since(DAY)} color="#6d3df0" /></Col>
             </Row>

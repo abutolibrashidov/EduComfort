@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import LanguageMenu from './LanguageMenu';
 import { InstagramIcon, TelegramIcon, YoutubeIcon } from './BrandIcons';
 import { SectionLink, SiteLogo } from './PublicRoot';
 
@@ -83,7 +82,6 @@ const Footer = () => {
                 </div>
                 <div className="site-footer__bottom">
                     <p>© {new Date().getFullYear()} EduComfort. {t('pub.footer.rights')}</p>
-                    <LanguageMenu direction="up" />
                 </div>
             </div>
         </footer>

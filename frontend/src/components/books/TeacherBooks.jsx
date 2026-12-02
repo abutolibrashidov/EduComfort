@@ -16,6 +16,7 @@ const { Dragger } = Upload;
 const { Option } = Select;
 
 const TeacherBooks = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [books, setBooks] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -156,7 +157,7 @@ const TeacherBooks = () => {
             )
         },
         {
-            title: 'Format',
+            title: t("ui.teacherBooks.format"),
             key: 'format',
             width: 120,
             render: (_, record) => (

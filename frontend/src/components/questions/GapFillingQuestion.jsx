@@ -80,14 +80,14 @@ const GapFillingQuestion = ({
                 style={{
                     width: 150,
                     margin: '0 4px',
-                    borderBottom: '2px solid #1890ff',
+                    borderBottom: '2px solid #4F46E5',
                     borderTop: 'none',
                     borderLeft: 'none',
                     borderRight: 'none',
                     borderRadius: 0,
                     textAlign: 'center',
                     fontWeight: 'bold',
-                    color: isCorrect ? '#52c41a' : isWrong ? '#ff4d4f' : '#1890ff',
+                    color: isCorrect ? '#52c41a' : isWrong ? '#ff4d4f' : '#4F46E5',
                     backgroundColor: 'transparent'
                 }}
             />
@@ -104,7 +104,7 @@ const GapFillingQuestion = ({
             ))}
 
             {showCorrectAnswer && parsedGaps && (
-                <div style={{ marginTop: '12px', padding: '8px', backgroundColor: '#f0f2f5', borderRadius: '4px' }}>
+                <div style={{ marginTop: '12px', padding: '8px', backgroundColor: '#F5F6FA', borderRadius: '4px' }}>
                     <Text type="secondary" style={{ fontSize: '14px' }}>
                         <strong>Correct answers:</strong> {parsedGaps.map(g => g.answer).join(', ')}
                     </Text>

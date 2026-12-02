@@ -207,7 +207,7 @@ export default function TeacherMessaging() {
   };
 
   const getConversationColor = (type) => {
-    return type === "group" ? "#7c3aed" : "#0061f2";
+    return type === "group" ? "#7c3aed" : "#4F46E5";
   };
 
   const filteredConversations = conversations.filter((conv) => {
@@ -267,7 +267,7 @@ export default function TeacherMessaging() {
                 className="hover:bg-gray-50"
               >
                 {selectedChat?.id === conv.id && (
-                  <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, background: '#0061f2' }} />
+                  <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, background: '#4F46E5' }} />
                 )}
                 <List.Item.Meta
                   avatar={
@@ -318,7 +318,7 @@ export default function TeacherMessaging() {
   );
 
   return (
-    <div style={{ padding: 24, background: "#f0f2f5", height: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ padding: 24, background: "#F5F6FA", height: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column' }}>
       {/* Mobile Header (Only visible on small screens usually, but here keeping consistent) */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <Title level={3} style={{ margin: 0 }}>{t('chat.title')}</Title>
@@ -326,7 +326,7 @@ export default function TeacherMessaging() {
           type="primary"
           icon={<PlusOutlined />}
           size="large"
-          style={{ borderRadius: 8, boxShadow: '0 4px 14px rgba(0, 97, 242, 0.3)' }}
+          style={{ borderRadius: 8, boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)' }}
           onClick={() => {
             setNewChatModal(true);
             fetchUsers();
@@ -430,7 +430,7 @@ export default function TeacherMessaging() {
                           <div style={{
                             padding: '12px 18px',
                             borderRadius: isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
-                            background: isMe ? 'linear-gradient(135deg, #0061f2 0%, #00c6f9 100%)' : '#fff',
+                            background: isMe ? 'linear-gradient(135deg, #4F46E5 0%, #8F88FF 100%)' : '#fff',
                             color: isMe ? '#fff' : '#1f2937',
                             boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
                             position: 'relative',

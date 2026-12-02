@@ -5,18 +5,20 @@
    ========================================================================== */
 
 :root {
-  --edu-primary: #0061f2;
-  --edu-primary-dark: #0047c8;
+  --edu-primary: var(--pn-indigo, #4F46E5);
+  --edu-primary-dark: #3F37C9;
   --edu-violet: #7c3aed;
   --edu-ink: #0f172a;
   --edu-muted: #64748b;
   --edu-line: #dbe7ff;
   --edu-surface: #ffffff;
   --edu-canvas: #f4f7fd;
+  --edu-soft: #f5f7ff;
+  --edu-label: #334155;
   --edu-radius: 16px;
   --edu-radius-sm: 10px;
   --edu-shadow: 0 4px 18px rgba(15, 23, 42, 0.055);
-  --edu-shadow-hover: 0 14px 34px rgba(0, 97, 242, 0.13);
+  --edu-shadow-hover: 0 14px 34px color-mix(in srgb, var(--pn-indigo, #4F46E5) 13%, transparent);
 }
 
 /* ---------- Canvas ---------- */
@@ -27,7 +29,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-::selection { background: rgba(0, 97, 242, 0.18); color: var(--edu-ink); }
+::selection { background: color-mix(in srgb, var(--pn-indigo, #4F46E5) 18%, transparent); color: var(--edu-ink); }
 
 .ant-layout {
   background: transparent !important;
@@ -35,7 +37,7 @@ body {
 .ant-layout-content {
   background:
     radial-gradient(900px 420px at 100% 0%, rgba(124, 58, 237, 0.055), transparent 65%),
-    radial-gradient(760px 400px at 0% 0%, rgba(0, 97, 242, 0.075), transparent 62%),
+    radial-gradient(760px 400px at 0% 0%, color-mix(in srgb, var(--pn-indigo, #4F46E5) 8%, transparent), transparent 62%),
     var(--edu-canvas) !important;
 }
 
@@ -51,10 +53,10 @@ body {
 .ant-card:hover {
   box-shadow: var(--edu-shadow-hover) !important;
   transform: translateY(-2px);
-  border-color: rgba(0, 97, 242, 0.32) !important;
+  border-color: color-mix(in srgb, var(--pn-indigo, #4F46E5) 32%, transparent) !important;
 }
 .ant-card-head {
-  border-bottom: 1px solid rgba(0, 97, 242, 0.11) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--pn-indigo, #4F46E5) 11%, transparent) !important;
   padding: 16px 22px !important;
   min-height: 56px !important;
 }
@@ -86,22 +88,22 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
 .ant-btn-primary {
   background: linear-gradient(135deg, var(--edu-primary), var(--edu-primary-dark)) !important;
   border-color: transparent !important;
-  box-shadow: 0 6px 16px rgba(0, 97, 242, 0.22);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--pn-indigo, #4F46E5) 22%, transparent);
 }
 .ant-btn-primary:not(:disabled):hover {
-  background: linear-gradient(135deg, #1475ff, #0056d6) !important;
-  box-shadow: 0 10px 22px rgba(0, 97, 242, 0.3);
+  background: var(--pn-indigo-hi, #6359F7) !important;
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--pn-indigo, #4F46E5) 30%, transparent);
   transform: translateY(-1px);
 }
 .ant-btn-default {
   border-color: var(--edu-line) !important;
-  background: #fff !important;
+  background: var(--edu-surface) !important;
   color: var(--edu-primary) !important;
 }
 .ant-btn-default:not(:disabled):hover {
   border-color: var(--edu-primary) !important;
   color: var(--edu-primary-dark) !important;
-  background: #f5f9ff !important;
+  background: var(--edu-soft) !important;
 }
 .ant-btn-lg { min-height: 44px; padding-inline: 20px; }
 .ant-btn-text { box-shadow: none !important; }
@@ -119,22 +121,22 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
 .ant-select-focused .ant-select-selector,
 .ant-picker-focused {
   border-color: var(--edu-primary) !important;
-  box-shadow: 0 0 0 3px rgba(0, 97, 242, 0.11) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pn-indigo, #4F46E5) 11%, transparent) !important;
 }
-.ant-input-group-addon { background: #f5f9ff !important; color: var(--edu-primary) !important; }
-.ant-form-item-label > label { font-weight: 600 !important; color: #334155 !important; }
+.ant-input-group-addon { background: var(--edu-soft) !important; color: var(--edu-primary) !important; }
+.ant-form-item-label > label { font-weight: 600 !important; color: var(--edu-label) !important; }
 .ant-form-item-extra { color: var(--edu-muted) !important; }
 
 /* ---------- Tables ---------- */
 .ant-table-wrapper { border-radius: var(--edu-radius); }
 .ant-table {
   border-radius: var(--edu-radius) !important;
-  background: #fff !important;
+  background: var(--edu-surface) !important;
   font-size: 13px !important;
 }
 .ant-table-thead > tr > th {
-  background: linear-gradient(180deg, #f7faff, #eef4ff) !important;
-  color: #334155 !important;
+  background: var(--edu-soft) !important;
+  color: var(--edu-label) !important;
   font-weight: 700 !important;
   font-size: 12px !important;
   text-transform: uppercase;
@@ -146,9 +148,9 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   border-bottom: 1px solid rgba(219, 231, 255, 0.65) !important;
   transition: background-color 0.15s ease;
 }
-.ant-table-tbody > tr:hover > td { background: rgba(0, 97, 242, 0.045) !important; }
-.ant-table-tbody > tr.ant-table-row-selected > td { background: rgba(0, 97, 242, 0.08) !important; }
-.ant-table-cell-fix-left, .ant-table-cell-fix-right { background: #fff !important; }
+.ant-table-tbody > tr:hover > td { background: color-mix(in srgb, var(--pn-indigo, #4F46E5) 4%, transparent) !important; }
+.ant-table-tbody > tr.ant-table-row-selected > td { background: color-mix(in srgb, var(--pn-indigo, #4F46E5) 8%, transparent) !important; }
+.ant-table-cell-fix-left, .ant-table-cell-fix-right { background: var(--edu-surface) !important; }
 .ant-pagination { margin: 18px 0 2px !important; }
 .ant-pagination .ant-pagination-item-active {
   background: var(--edu-primary) !important;
@@ -164,7 +166,7 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   font-weight: 550 !important;
 }
 .ant-menu-item-selected {
-  background: linear-gradient(135deg, rgba(0, 97, 242, 0.13), rgba(124, 58, 237, 0.08)) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pn-indigo, #4F46E5) 13%, transparent), rgba(124, 58, 237, 0.08)) !important;
   box-shadow: inset 3px 0 0 var(--edu-primary);
 }
 .ant-layout-header {
@@ -185,7 +187,7 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   box-shadow: 0 24px 70px rgba(15, 23, 42, 0.2) !important;
   overflow: hidden;
 }
-.ant-modal-header { border-bottom: 1px solid var(--edu-line) !important; background: #fbfdff !important; }
+.ant-modal-header { border-bottom: 1px solid var(--edu-line) !important; background: var(--edu-soft) !important; }
 .ant-modal-title { font-weight: 750 !important; color: var(--edu-ink) !important; }
 .ant-modal-footer { border-top: 1px solid var(--edu-line) !important; padding: 14px 22px !important; }
 .ant-drawer-content { border-radius: 18px 0 0 18px; }
@@ -196,12 +198,12 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   box-shadow: 0 16px 44px rgba(15, 23, 42, 0.14) !important;
 }
 .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-  background: rgba(0, 97, 242, 0.09) !important;
+  background: color-mix(in srgb, var(--pn-indigo, #4F46E5) 9%, transparent) !important;
 }
 
 /* ---------- Data display ---------- */
 .ant-tag { border-radius: 20px !important; font-weight: 600 !important; padding-inline: 9px; }
-.ant-badge-count { box-shadow: 0 0 0 2px #fff; }
+.ant-badge-count { box-shadow: 0 0 0 2px var(--edu-surface); }
 .ant-avatar { font-weight: 700; }
 .ant-statistic-title { color: var(--edu-muted) !important; font-size: 12px !important; font-weight: 600; }
 .ant-statistic-content { font-weight: 800 !important; letter-spacing: -0.03em; color: var(--edu-ink) !important; }
@@ -210,14 +212,14 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
 .ant-tabs-tab-active .ant-tabs-tab-btn { color: var(--edu-primary) !important; font-weight: 700 !important; }
 .ant-tabs-ink-bar { background: linear-gradient(90deg, var(--edu-primary), var(--edu-violet)) !important; height: 3px !important; border-radius: 3px; }
 .ant-descriptions-bordered .ant-descriptions-item-label {
-  background: #f7faff !important;
+  background: var(--edu-soft) !important;
   font-weight: 600 !important;
-  color: #334155 !important;
+  color: var(--edu-label) !important;
 }
 .ant-empty-image { opacity: 0.75; }
 .ant-alert { border-radius: var(--edu-radius-sm) !important; }
-.ant-segmented { background: #eef4ff !important; padding: 3px; }
-.ant-segmented-item-selected { border-radius: 8px !important; box-shadow: 0 2px 8px rgba(0, 97, 242, 0.16) !important; }
+.ant-segmented { background: var(--edu-soft) !important; padding: 3px; }
+.ant-segmented-item-selected { border-radius: 8px !important; box-shadow: 0 2px 8px color-mix(in srgb, var(--pn-indigo, #4F46E5) 16%, transparent) !important; }
 .ant-divider-text-middle { color: var(--edu-muted) !important; }
 
 /* ---------- Shared admin page shell ---------- */
@@ -234,7 +236,7 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   border-radius: var(--edu-radius);
   background:
     radial-gradient(420px 180px at 100% 0%, rgba(124, 58, 237, 0.12), transparent 70%),
-    linear-gradient(120deg, #fff, #f7fbff);
+    linear-gradient(120deg, var(--edu-surface), var(--edu-soft));
   border: 1px solid var(--edu-line);
   box-shadow: var(--edu-shadow);
   overflow: hidden;
@@ -261,8 +263,8 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   display: inline-block;
   padding: 4px 9px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #eef4ff, #f5f3ff);
-  border: 1px dashed rgba(0, 97, 242, 0.4);
+  background: var(--edu-soft);
+  border: 1px dashed color-mix(in srgb, var(--pn-indigo, #4F46E5) 40%, transparent);
   color: var(--edu-primary-dark) !important;
   font-size: 13px !important;
   font-weight: 700 !important;
@@ -276,7 +278,7 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   display: inline-block;
   padding: 14px 26px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #eef4ff, #f5f3ff);
+  background: var(--edu-soft);
   border: 1px solid var(--edu-line);
   color: var(--edu-primary-dark);
   font-size: 28px;
@@ -304,3 +306,17 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   .ant-card, .ant-btn, .ant-menu-item { transition: none !important; }
   .ant-card:hover, .ant-btn:not(:disabled):hover { transform: none !important; }
 }
+
+/* ---------- Dark panels (PanelShell sets html[data-pn-mode] so portals follow too) ---------- */
+html[data-pn-mode="dark"] {
+  --edu-ink: #E4E6F5;
+  --edu-muted: #A6ABC8;
+  --edu-line: rgba(160, 170, 255, 0.16);
+  --edu-surface: #141830;
+  --edu-canvas: #0B0D1A;
+  --edu-soft: #1A1F3A;
+  --edu-label: #C9CCE3;
+  color-scheme: dark;
+}
+html[data-pn-mode="dark"] * { scrollbar-color: #2C3360 transparent; }
+html[data-pn-mode="dark"] *::-webkit-scrollbar-thumb { background: #2C3360; background-clip: padding-box; }

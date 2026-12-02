@@ -101,7 +101,7 @@ const TeacherWorkbooks = () => {
     };
 
     return (
-        <div style={{ padding: 24, background: "#f0f2f5" }}>
+        <div style={{ padding: 24, background: "#F5F6FA" }}>
             <PageHeader
                 title="Interactive Workbooks"
                 subTitle="Create and manage auto-graded workbooks"
@@ -143,7 +143,7 @@ const TeacherWorkbooks = () => {
                                     ]}
                                 >
                                     <Card.Meta
-                                        avatar={<FileTextOutlined style={{ fontSize: 24, color: "#1890ff" }} />}
+                                        avatar={<FileTextOutlined style={{ fontSize: 24, color: "#4F46E5" }} />}
                                         title={
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
                                                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 150 }}>

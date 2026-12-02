@@ -11,8 +11,10 @@ import {
 import { useNavigate } from "react-router-dom";
 import { getStudentCourses } from "../../services/users.service";
 import PageHeader from "../../components/PageHeader";
+import { useTranslation } from 'react-i18next';
 
 const StudentCourses = () => {
+  const { t } = useTranslation();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -54,7 +56,7 @@ const StudentCourses = () => {
   };
 
   return (
-    <div style={{ padding: isMobile ? 8 : 24, background: "#f0f2f5" }}>
+    <div style={{ padding: isMobile ? 8 : 24, background: "#F5F6FA" }}>
       <PageHeader
         title="My Courses"
         subTitle={`You are enrolled in ${courses.length} course(s)`}
@@ -107,14 +109,14 @@ const StudentCourses = () => {
                 {isMobile ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {[
-                      { icon: <BookOutlined />, label: 'Fan', value: course.subject_name },
-                      { icon: <UserOutlined />, label: "O'qituvchi", value: course.teacher_name },
-                      course.days_of_week && { icon: <CalendarOutlined />, label: 'Jadval', value: course.days_of_week },
-                      course.start_time && { icon: <ClockCircleOutlined />, label: 'Vaqt', value: `${course.start_time} - ${course.end_time}` },
-                      { icon: <TeamOutlined />, label: "O'quvchilar", value: `${course.current_students} / ${course.max_students}` },
+                      { icon: <BookOutlined />, label: t("ui.common.fan"), value: course.subject_name },
+                      { icon: <UserOutlined />, label: t("ui.common.oqituvchi"), value: course.teacher_name },
+                      course.days_of_week && { icon: <CalendarOutlined />, label: t("ui.common.jadval"), value: course.days_of_week },
+                      course.start_time && { icon: <ClockCircleOutlined />, label: t("ui.studentCourses.vaqt"), value: `${course.start_time} - ${course.end_time}` },
+                      { icon: <TeamOutlined />, label: t("ui.common.oquvchilar"), value: `${course.current_students} / ${course.max_students}` },
                     ].filter(Boolean).map((item, i) => (
                       <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13 }}>
-                        <span style={{ color: '#1890ff', flexShrink: 0, marginTop: 2 }}>{item.icon}</span>
+                        <span style={{ color: '#4F46E5', flexShrink: 0, marginTop: 2 }}>{item.icon}</span>
                         <span style={{ color: '#8c8c8c', flexShrink: 0, minWidth: 80 }}>{item.label}:</span>
                         <span style={{ color: '#1f2937', wordBreak: 'normal', overflowWrap: 'break-word', flex: 1 }}>{item.value}</span>
                       </div>

@@ -94,6 +94,10 @@ class ConversationListItem(BaseModel):
     # Display info
     display_name: str  # Group name or other user's name
     display_avatar: Optional[str] = None
+
+    # For private chats: who the other person is
+    other_user_id: Optional[int] = None
+    other_user_role: Optional[str] = None
     
     # For group chats
     group_id: Optional[int] = None

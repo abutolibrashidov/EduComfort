@@ -21,12 +21,14 @@ import {
 } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
 import { AdminPage, B, Pill, statusTagStyle } from '../../components/AdminPage';
+import { useTranslation } from 'react-i18next';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 const { Search } = Input;
 
 export default function Sinflar() {
+    const { t: tr } = useTranslation();
     const [sinflar, setSinflar] = useState([]);
     const [teachers, setTeachers] = useState([]);
     const [academicYears, setAcademicYears] = useState([]);
@@ -51,12 +53,12 @@ export default function Sinflar() {
     const fetchSinflar = async () => {
         setLoading(true);
         try {
-            const params = { skip: 0, limit: 1000 };
+            const params = { skip: 0, limit: 500 };
             if (searchText) params.search = searchText;
             const { data } = await axiosClient.get('/school_classes/', { params });
             setSinflar(data);
         } catch {
-            message.error("Sinflarni yuklashda xatolik");
+            message.error(tr("ui.sinflar.sinflarni_yuklashda_xatolik"));
         } finally {
             setLoading(false);
         }
@@ -88,7 +90,7 @@ export default function Sinflar() {
             const { data } = await axiosClient.get(`/school_classes/${id}/students`);
             setSinfStudents(data);
         } catch {
-            message.error("Sinf o'quvchilari yuklanmadi");
+            message.error(tr("ui.sinflar.sinf_oquvchilari_yuklanmadi"));
         }
     };
 
@@ -104,17 +106,17 @@ export default function Sinflar() {
         try {
             if (editingId) {
                 await axiosClient.put(`/school_classes/${editingId}`, payload);
-                message.success("Sinf ma'lumotlari yangilandi");
+                message.success(tr("ui.sinflar.sinf_malumotlari_yangilandi"));
             } else {
                 await axiosClient.post('/school_classes/', payload);
-                message.success("Sinf muvaffaqiyatli yaratildi");
+                message.success(tr("ui.common.sinf_muvaffaqiyatli_yaratildi"));
             }
             setIsModalOpen(false);
             form.resetFields();
             setEditingId(null);
             fetchSinflar();
         } catch (e) {
-            message.error(e.response?.data?.detail || "Saqlashda xato yuz berdi");
+            message.error(e.response?.data?.detail || tr("ui.common.saqlashda_xato_yuz_berdi"));
         }
     };
 
@@ -132,18 +134,18 @@ export default function Sinflar() {
 
     const handleDelete = (sinf) => {
         Modal.confirm({
-            title: "Sinfni o'chirish",
-            content: `"${sinf.name}" sinfini o'chirmoqchimisiz? Barcha bog'liq ma'lumotlar ham o'chiriladi.`,
-            okText: "Ha, o'chirish",
+            title: tr("ui.sinflar.sinfni_ochirish"),
+            content: tr("ui.sinflar.sinfini_ochirmoqchimisiz_barcha_bogliq_malumotlar", { name: sinf.name }),
+            okText: tr("ui.common.ha_ochirish"),
             okType: 'danger',
-            cancelText: 'Bekor qilish',
+            cancelText: tr("ui.common.bekor_qilish"),
             onOk: async () => {
                 try {
                     await axiosClient.delete(`/school_classes/${sinf.id}`);
-                    message.success("Sinf o'chirildi");
+                    message.success(tr("ui.common.sinf_ochirildi"));
                     fetchSinflar();
                 } catch {
-                    message.error("O'chirib bo'lmadi");
+                    message.error(tr("ui.common.ochirib_bolmadi"));
                 }
             },
         });
@@ -152,23 +154,23 @@ export default function Sinflar() {
     const handleAddStudent = async (values) => {
         try {
             await axiosClient.post(`/school_classes/${selectedSinf.id}/students`, values);
-            message.success("O'quvchi sinfga qo'shildi");
+            message.success(tr("ui.sinflar.oquvchi_sinfga_qoshildi"));
             studentForm.resetFields();
             fetchSinfStudents(selectedSinf.id);
             fetchSinflar();
         } catch (e) {
-            message.error(e.response?.data?.detail || "Qo'shib bo'lmadi");
+            message.error(e.response?.data?.detail || tr("ui.common.qoshib_bolmadi"));
         }
     };
 
     const handleRemoveStudent = async (studentId) => {
         try {
             await axiosClient.delete(`/school_classes/${selectedSinf.id}/students/${studentId}`);
-            message.success("O'quvchi sinfdan chiqarildi");
+            message.success(tr("ui.sinflar.oquvchi_sinfdan_chiqarildi"));
             fetchSinfStudents(selectedSinf.id);
             fetchSinflar();
         } catch {
-            message.error("Chiqarib bo'lmadi");
+            message.error(tr("ui.common.chiqarib_bolmadi"));
         }
     };
 
@@ -178,19 +180,19 @@ export default function Sinflar() {
 
     const columns = [
         {
-            title: 'Sinf',
+            title: tr("ui.common.sinf"),
             dataIndex: 'name',
             key: 'name',
             width: 90,
             render: (n) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Avatar style={{ background: '#1677ff', fontWeight: 700, minWidth: 32 }}>{n?.charAt(0)}</Avatar>
+                    <Avatar style={{ background: '#4F46E5', fontWeight: 700, minWidth: 32 }}>{n?.charAt(0)}</Avatar>
                     <Text strong style={{ fontSize: 15 }}>{n}</Text>
                 </div>
             ),
         },
         {
-            title: 'Sinfxona rahbari',
+            title: tr("ui.sinflar.sinfxona_rahbari"),
             dataIndex: 'teacher',
             key: 'teacher',
             width: 160,
@@ -199,15 +201,15 @@ export default function Sinflar() {
                 ? (
                     <Tooltip title={`${t.first_name} ${t.last_name}`}>
                         <Space style={{ flexWrap: 'nowrap' }}>
-                            <UserOutlined style={{ color: '#1677ff', flexShrink: 0 }} />
+                            <UserOutlined style={{ color: '#4F46E5', flexShrink: 0 }} />
                             <span style={{ whiteSpace: 'nowrap' }}>{t.first_name} {t.last_name}</span>
                         </Space>
                     </Tooltip>
                 )
-                : <Tag color="orange">Tayinlanmagan</Tag>,
+                : <Tag color="orange">{tr("ui.sinflar.tayinlanmagan")}</Tag>,
         },
         {
-            title: "O'quv yili",
+            title: tr("ui.sinflar.oquv_yili"),
             dataIndex: 'academic_year_id',
             key: 'academic_year',
             width: 130,
@@ -217,7 +219,7 @@ export default function Sinflar() {
             },
         },
         {
-            title: "O'quvchilar",
+            title: tr("ui.common.oquvchilar"),
             key: 'students',
             width: 110,
             render: (_, r) => {
@@ -227,13 +229,13 @@ export default function Sinflar() {
                         bg={full ? '#fee2e2' : '#d1fae5'}
                         color={full ? '#991b1b' : '#065f46'}
                     >
-                        {r.current_students}/{r.max_students} ta
+                        {r.current_students}/{r.max_students} {tr("ui.common.ta")}
                     </Pill>
                 );
             },
         },
         {
-            title: 'Holat',
+            title: tr("ui.common.holat"),
             dataIndex: 'status',
             key: 'status',
             width: 100,
@@ -243,22 +245,22 @@ export default function Sinflar() {
             },
         },
         {
-            title: 'Amallar',
+            title: tr("ui.common.amallar"),
             key: 'actions',
             width: 220,
             render: (_, r) => (
                 <Space size={4}>
-                    <Tooltip title="To'lovlar">
+                    <Tooltip title={tr("ui.common.tolovlar")}>
                         <Button
                             size="small"
                             type="primary"
                             icon={<BookOutlined />}
                             onClick={() => window.location.href = `/admin/sinf-payments/${r.id}`}
                         >
-                            To'lovlar
+                           {tr("ui.common.tolovlar")}
                         </Button>
                     </Tooltip>
-                    <Tooltip title="O'quvchilar">
+                    <Tooltip title={tr("ui.common.oquvchilar")}>
                         <Button
                             size="small"
                             ghost
@@ -280,8 +282,8 @@ export default function Sinflar() {
 
     return (
         <AdminPage
-            title="Sinflar"
-            subtitle="Maktab sinflarini boshqaring — sinfxona rahbarlari va o'quvchilarni biriktiring"
+            title={tr("ui.common.sinflar")}
+            subtitle={tr("ui.sinflar.maktab_sinflarini_boshqaring_sinfxona_rahbarlari")}
             extra={
                 <Button
                     type="primary"
@@ -290,7 +292,7 @@ export default function Sinflar() {
                     style={{ background: B.primary, borderColor: B.primary, borderRadius: 8, fontWeight: 600 }}
                     onClick={() => { setEditingId(null); form.resetFields(); setIsModalOpen(true); }}
                 >
-                    Sinf yaratish
+                   {tr("ui.common.sinf_yaratish")}
                 </Button>
             }
         >
@@ -299,19 +301,19 @@ export default function Sinflar() {
                 <Col xs={24} sm={8}>
                     <Card style={{ borderRadius: 12 }}>
                         <Statistic
-                            title="Jami sinflar"
+                            title={tr("ui.sinflar.jami_sinflar")}
                             value={sinflar.length}
-                            suffix="ta"
-                            styles={{ content: { color: '#1677ff', fontSize: 26 } }}
+                            suffix={tr("ui.common.ta")}
+                            styles={{ content: { color: '#4F46E5', fontSize: 26 } }}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={8}>
                     <Card style={{ borderRadius: 12 }}>
                         <Statistic
-                            title="Faol sinflar"
+                            title={tr("ui.sinflar.faol_sinflar")}
                             value={activeCount}
-                            suffix="ta"
+                            suffix={tr("ui.common.ta")}
                             styles={{ content: { color: '#52c41a', fontSize: 26 } }}
                         />
                     </Card>
@@ -319,9 +321,9 @@ export default function Sinflar() {
                 <Col xs={24} sm={8}>
                     <Card style={{ borderRadius: 12 }}>
                         <Statistic
-                            title="Jami o'quvchilar"
+                            title={tr("ui.sinflar.jami_oquvchilar")}
                             value={totalStudents}
-                            suffix="ta"
+                            suffix={tr("ui.common.ta")}
                             styles={{ content: { color: '#722ed1', fontSize: 26 } }}
                         />
                     </Card>
@@ -333,7 +335,7 @@ export default function Sinflar() {
                 <Row gutter={12}>
                     <Col xs={24} sm={12}>
                         <Search
-                            placeholder="Sinf qidirish... (1-A, 5-B ...)"
+                            placeholder={tr("ui.sinflar.sinf_qidirish_1_a_5")}
                             allowClear
                             enterButton={<SearchOutlined />}
                             onSearch={setSearchText}
@@ -350,30 +352,30 @@ export default function Sinflar() {
                     dataSource={sinflar}
                     rowKey="id"
                     loading={loading}
-                    locale={{ emptyText: "Hali sinflar yaratilmagan. Yuqoridagi tugmani bosing!" }}
+                    locale={{ emptyText: tr("ui.sinflar.hali_sinflar_yaratilmagan_yuqoridagi_tugmani") }}
                     pagination={{
                         pageSize: 15,
                         showSizeChanger: true,
-                        showTotal: (t) => `Jami ${t} ta sinf`,
+                        showTotal: (t) => tr("ui.sinflar.jami_ta_sinf", { t }),
                     }}
                 />
             </Card>
 
             {/* ── Create / Edit Modal ── */}
             <Modal
-                title={editingId ? "Sinfni tahrirlash" : "Yangi sinf yaratish"}
+                title={editingId ? tr("ui.common.sinfni_tahrirlash") : tr("ui.sinflar.yangi_sinf_yaratish")}
                 open={isModalOpen}
                 onCancel={() => { setIsModalOpen(false); form.resetFields(); setEditingId(null); }}
                 onOk={() => form.submit()}
-                okText="Saqlash"
-                cancelText="Bekor qilish"
+                okText={tr("ui.common.saqlash")}
+                cancelText={tr("ui.common.bekor_qilish")}
                 width={540}
             >
                 <Form form={form} layout="vertical" onFinish={handleSubmit} style={{ paddingTop: 12 }}>
                     <Form.Item
                         name="name"
-                        label="Sinf nomi"
-                        rules={[{ required: true, message: 'Sinf nomini kiriting' }]}
+                        label={tr("ui.common.sinf_nomi")}
+                        rules={[{ required: true, message: tr("ui.common.sinf_nomini_kiriting") }]}
                         extra="Masalan: 1-A, 2-B, 5-V, 11-D"
                     >
                         <Input
@@ -385,11 +387,11 @@ export default function Sinflar() {
 
                     <Form.Item
                         name="teacher_id"
-                        label="Sinfxona rahbari (Sinf o'qituvchisi)"
-                        extra="Sinfxona rahbari ushbu sinf uchun mas'ul o'qituvchi"
+                        label={tr("ui.sinflar.sinfxona_rahbari_sinf_oqituvchisi")}
+                        extra={tr("ui.sinflar.sinfxona_rahbari_ushbu_sinf_uchun")}
                     >
                         <Select
-                            placeholder="O'qituvchi tanlang"
+                            placeholder={tr("ui.common.oqituvchi_tanlang")}
                             showSearch
                             allowClear
                             filterOption={(inp, opt) =>
@@ -406,13 +408,13 @@ export default function Sinflar() {
 
                     <Form.Item
                         name="academic_year_id"
-                        label="O'quv yili"
-                        extra="Bu sinf qaysi o'quv yiliga tegishli"
+                        label={tr("ui.sinflar.oquv_yili")}
+                        extra={tr("ui.sinflar.bu_sinf_qaysi_oquv_yiliga")}
                     >
-                        <Select placeholder="O'quv yilini tanlang" allowClear>
+                        <Select placeholder={tr("ui.sinflar.oquv_yilini_tanlang")} allowClear>
                             {academicYears.map(ay => (
                                 <Option key={ay.id} value={ay.id}>
-                                    {ay.name} {ay.is_active && <Tag color="green" style={{ marginLeft: 6 }}>Joriy</Tag>}
+                                    {ay.name} {ay.is_active && <Tag color="green" style={{ marginLeft: 6 }}>{tr("ui.sinflar.joriy")}</Tag>}
                                 </Option>
                             ))}
                         </Select>
@@ -420,12 +422,12 @@ export default function Sinflar() {
 
                     <Form.Item
                         name="max_students"
-                        label="Sinfdagi o'quvchilar soni (maksimal)"
+                        label={tr("ui.sinflar.sinfdagi_oquvchilar_soni_maksimal")}
                         initialValue={30}
                     >
                         <Space.Compact style={{ width: '100%' }}>
                             <InputNumber min={5} max={60} style={{ flex: 1 }} />
-                            <div style={{ background: '#fafafa', border: '1px solid #d9d9d9', borderLeft: 0, padding: '0 11px', lineHeight: '30px', color: 'rgba(0, 0, 0, 0.45)' }}>ta o'quvchi</div>
+                            <div style={{ background: '#fafafa', border: '1px solid #d9d9d9', borderLeft: 0, padding: '0 11px', lineHeight: '30px', color: 'rgba(0, 0, 0, 0.45)' }}>{tr("ui.common.ta_oquvchi")}</div>
                         </Space.Compact>
                     </Form.Item>
                 </Form>
@@ -433,7 +435,7 @@ export default function Sinflar() {
 
             {/* ── Students Management Modal ── */}
             <Modal
-                title={`${selectedSinf?.name} sinfi — O'quvchilarni boshqarish`}
+                title={tr("ui.sinflar.sinfi_oquvchilarni_boshqarish", { v0: selectedSinf?.name })}
                 open={studentsModalOpen}
                 onCancel={() => setStudentsModalOpen(false)}
                 footer={null}
@@ -441,7 +443,7 @@ export default function Sinflar() {
             >
                 {/* Add student */}
                 <Card
-                    title={<><PlusOutlined /> O'quvchi qo'shish</>}
+                    title={<><PlusOutlined /> {tr("ui.common.oquvchi_qoshish")}</>}
                     size="small"
                     style={{ marginBottom: 16, borderRadius: 10, background: '#f8faff' }}
                 >
@@ -449,7 +451,7 @@ export default function Sinflar() {
                         <Form.Item name="student_id" rules={[{ required: true }]} style={{ flex: 1 }}>
                             <Select
                                 showSearch
-                                placeholder="O'quvchi tanlang yoki qidiring..."
+                                placeholder={tr("ui.sinflar.oquvchi_tanlang_yoki_qidiring")}
                                 filterOption={(inp, opt) => opt.children.toLowerCase().includes(inp.toLowerCase())}
                                 style={{ minWidth: 320 }}
                             >
@@ -465,7 +467,7 @@ export default function Sinflar() {
                         </Form.Item>
                         <Form.Item>
                             <Button type="primary" htmlType="submit" icon={<PlusOutlined />}>
-                                Qo'shish
+                               {tr("ui.common.qoshish")}
                             </Button>
                         </Form.Item>
                     </Form>
@@ -477,33 +479,33 @@ export default function Sinflar() {
                     rowKey="id"
                     pagination={false}
                     size="small"
-                    locale={{ emptyText: "Bu sinfda hali o'quvchilar yo'q" }}
+                    locale={{ emptyText: tr("ui.sinflar.bu_sinfda_hali_oquvchilar_yoq") }}
                     columns={[
                         {
-                            title: "O'quvchi",
+                            title: tr("ui.common.oquvchi"),
                             key: 'name',
                             render: (_, r) => (
                                 <Space>
-                                    <Avatar size="small" style={{ background: '#1677ff' }}>
+                                    <Avatar size="small" style={{ background: '#4F46E5' }}>
                                         {r.first_name?.[0]}
                                     </Avatar>
                                     <Text strong>{r.first_name} {r.last_name}</Text>
                                 </Space>
                             ),
                         },
-                        { title: 'Telefon', dataIndex: 'phone_number', key: 'phone' },
+                        { title: tr("ui.common.telefon"), dataIndex: 'phone_number', key: 'phone' },
                         {
                             title: '',
                             key: 'action',
                             render: (_, r) => (
                                 <Popconfirm
-                                    title="O'quvchini sinfdan chiqarish?"
-                                    okText="Ha"
-                                    cancelText="Yo'q"
+                                    title={tr("ui.sinflar.oquvchini_sinfdan_chiqarish")}
+                                    okText={tr("ui.common.ha")}
+                                    cancelText={tr("ui.common.yoq")}
                                     onConfirm={() => handleRemoveStudent(r.id)}
                                 >
                                     <Button size="small" danger type="text" icon={<DeleteOutlined />}>
-                                        Chiqarish
+                                       {tr("ui.common.chiqarish")}
                                     </Button>
                                 </Popconfirm>
                             ),

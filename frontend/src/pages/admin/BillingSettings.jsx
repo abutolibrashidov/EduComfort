@@ -5,10 +5,12 @@ import { useBranding } from '../../contexts/BrandingContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { getCurrentUser } from '../../api/auth';
 import axiosClient from '../../api/axiosClient';
+import { useTranslation } from 'react-i18next';
 
 const { Title, Text } = Typography;
 
 const BillingSettings = () => {
+    const { t: tr } = useTranslation();
     const { t } = useLanguage();
     const { branding } = useBranding();
     const [loading, setLoading] = useState(false);
@@ -51,11 +53,11 @@ const BillingSettings = () => {
             if (data.url) {
                 window.location.href = data.url;
             } else {
-                message.error("To'lov havolasini yaratishda xatolik");
+                message.error(tr("ui.billingSettings.tolov_havolasini_yaratishda_xatolik"));
             }
         } catch (error) {
             console.error("Click xatosi:", error);
-            message.error(error.response?.data?.detail || "Kutilmagan xato yuz berdi");
+            message.error(error.response?.data?.detail || tr("ui.billingSettings.kutilmagan_xato_yuz_berdi"));
         } finally {
             setLoading(false);
         }
@@ -74,11 +76,11 @@ const BillingSettings = () => {
             if (data.url) {
                 window.location.href = data.url;
             } else {
-                message.error("Uzum to'lov havolasini yaratishda xatolik");
+                message.error(tr("ui.billingSettings.uzum_tolov_havolasini_yaratishda_xatolik"));
             }
         } catch (error) {
             console.error("Uzum xatosi:", error);
-            message.error(error.response?.data?.detail || "Kutilmagan xato yuz berdi");
+            message.error(error.response?.data?.detail || tr("ui.billingSettings.kutilmagan_xato_yuz_berdi"));
         } finally {
             setUzumLoading(false);
         }
@@ -97,16 +99,16 @@ const BillingSettings = () => {
                         children: (
                             <Card>
                                 <Alert
-                                    title={`Joriy Obuna Rejangiz: ${t(`plan.${currentPlanCode.toLowerCase()}`) || currentPlanCode.toUpperCase()}`}
-                                    description={`Holat: ${status.toUpperCase()} | Keyingi to'lov sanasi: ${nextBilling}`}
+                                    title={tr("ui.billingSettings.joriy_obuna_rejangiz", { v0: t(`plan.${currentPlanCode.toLowerCase()}`) || currentPlanCode.toUpperCase() })}
+                                    description={tr("ui.billingSettings.holat_keyingi_tolov_sanasi", { v0: status.toUpperCase(), nextBilling })}
                                     type="info"
                                     showIcon
                                     style={{ marginBottom: 24 }}
                                 />
                                 <div style={{ marginBottom: 16 }}>
                                     <Alert
-                                        title="Avtomatlashtirilgan to'lovlar vaqtinchalik mavjud emas"
-                                        description="Click va Uzum orqali avtomatik to'lovlar hozirda sozlanmoqda. Iltimos, 'Manual to'lov (P2P)' bo'limidan foydalaning."
+                                        title={tr("ui.billingSettings.avtomatlashtirilgan_tolovlar_vaqtinchalik_mavjud_emas")}
+                                        description={tr("ui.billingSettings.click_va_uzum_orqali_avtomatik")}
                                         type="warning"
                                         showIcon
                                     />
@@ -120,12 +122,12 @@ const BillingSettings = () => {
                                             </Title>
                                             {planInfo && (
                                                 <Text type="secondary">
-                                                    Max: {planInfo.student_limit} o'quvchi
+                                                    Max: {planInfo.student_limit} {tr("ui.common.oquvchi_2")}
                                                 </Text>
                                             )}
                                         </div>
-                                        <p><BankOutlined /> Boshqaruv Tizimi</p>
-                                        <p><ClockCircleOutlined /> 24/7 Qollab Quvvatlash</p>
+                                        <p><BankOutlined /> {tr("ui.billingSettings.boshqaruv_tizimi")}</p>
+                                        <p><ClockCircleOutlined /> {tr("ui.billingSettings.24_7_qollab_quvvatlash")}</p>
                                         <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                             <Button
                                                 type="primary"
@@ -137,7 +139,7 @@ const BillingSettings = () => {
                                                 style={{ background: '#d9d9d9', borderColor: '#d9d9d9', color: 'rgba(0, 0, 0, 0.25)', cursor: 'not-allowed' }}
                                                 disabled
                                             >
-                                                Click (Tez orada)
+                                               {tr("ui.billingSettings.click_tez_orada")}
                                             </Button>
                                             <Button
                                                 type="primary"
@@ -149,10 +151,10 @@ const BillingSettings = () => {
                                                 style={{ background: '#d9d9d9', borderColor: '#d9d9d9', color: 'rgba(0, 0, 0, 0.25)', cursor: 'not-allowed' }}
                                                 disabled
                                             >
-                                                Uzum Bank / Visa (Tez orada)
+                                               {tr("ui.billingSettings.uzum_bank_visa_tez_orada")}
                                             </Button>
                                             <Text type="secondary" style={{ fontSize: '12px', textAlign: 'center' }}>
-                                                * Avtomatik to'lovlar tez kunda faollashadi
+                                               {tr("ui.billingSettings.avtomatik_tolovlar_tez_kunda_faollashadi")}
                                             </Text>
                                         </div>
                                     </Card>
@@ -162,16 +164,16 @@ const BillingSettings = () => {
                     },
                     {
                         key: '2',
-                        label: "Manual to'lov (P2P)",
+                        label: tr("ui.billingSettings.manual_tolov_p2p"),
                         children: (
                             <Card style={{ marginBottom: 24 }}>
                                 <Alert
-                                    title="Qo'lda to'lov qilish bo'yicha yo'riqnoma"
+                                    title={tr("ui.billingSettings.qolda_tolov_qilish_boyicha_yoriqnoma")}
                                     description={
                                         <div>
-                                            <p>Avtomatlashtirilgan to'lov tizimlarida muammo bo'lsa yoki to'g'ridan-to'g'ri karta raqamiga pul o'tkazmoqchi bo'lsangiz, quyidagi karta raqamiga kerakli summani o'tkazing:</p>
+                                            <p>{tr("ui.billingSettings.avtomatlashtirilgan_tolov_tizimlarida_muammo_bolsa")}</p>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: 10, marginBottom: 10 }}>
-                                                <Card size="small" style={{ background: '#f0f2f5', border: '1px dashed #1890ff', display: 'inline-block' }}>
+                                                <Card size="small" style={{ background: '#F5F6FA', border: '1px dashed #4F46E5', display: 'inline-block' }}>
                                                     <b style={{ fontSize: '18px', letterSpacing: '2px' }}>
                                                         {import.meta.env.VITE_ADMIN_CARD_NUMBER || '4916 9903 0734 0296'}
                                                     </b>
@@ -180,20 +182,20 @@ const BillingSettings = () => {
                                                     icon={<CreditCardOutlined />}
                                                     onClick={() => {
                                                         navigator.clipboard.writeText(import.meta.env.VITE_ADMIN_CARD_NUMBER || '4916 9903 0734 0296');
-                                                        message.success("Karta raqami nusxalandi!");
+                                                        message.success(tr("ui.billingSettings.karta_raqami_nusxalandi"));
                                                     }}
                                                 >
-                                                    Nusxa Olish
+                                                   {tr("ui.billingSettings.nusxa_olish")}
                                                 </Button>
                                             </div>
-                                            <p>To'lovni amalga oshirgach, to'lov chekini skrinshot qilib quyidagi Telegram manzilga yuboring:</p>
+                                            <p>{tr("ui.billingSettings.tolovni_amalga_oshirgach_tolov_chekini")}</p>
                                             <p>
                                                 <b>Telegram: </b>
                                                 <a href={`https://t.me/${import.meta.env.VITE_ADMIN_TELEGRAM?.replace('@', '') || 'J_Korsh'}`} target="_blank" rel="noopener noreferrer">
                                                     {import.meta.env.VITE_ADMIN_TELEGRAM || '@J_Korsh'}
                                                 </a>
                                             </p>
-                                            <p>Asosnomani tekshirgandan so'ng, obunangiz tez orada qo'lda faollashtiriladi.</p>
+                                            <p>{tr("ui.billingSettings.asosnomani_tekshirgandan_song_obunangiz_tez")}</p>
                                         </div>
                                     }
                                     type="info"

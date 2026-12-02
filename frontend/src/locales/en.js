@@ -1,4 +1,12 @@
 export const en = {
+    // Greetings and placeholders
+    "good_morning": "Good morning",
+    "good_afternoon": "Good afternoon",
+    "good_evening": "Good evening",
+    "locked": "Locked",
+    "games_hub": "Games",
+    "achievements_title": "Achievements",
+    "marketplace_title": "Marketplace",
     // General
     "full_name": "Full Name",
     "phone": "Phone Number",
@@ -209,6 +217,7 @@ export const en = {
     "roles.admin": "Admin",
     "roles.super_admin": "Super Admin",
     "roles.staff": "Staff",
+    "roles.parent": "Parent",
     "view_as_role": "View as Role",
     "student_dashboard": "Student",
     "teacher_dashboard": "Teacher",

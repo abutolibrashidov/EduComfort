@@ -261,7 +261,7 @@ const HierarchicalTestLibrary = ({ visible, onCancel, onSuccess }) => {
                   key={unit.unit}
                   title={
                     <Space>
-                      <FileTextOutlined style={{ color: '#1890ff' }} />
+                      <FileTextOutlined style={{ color: '#4F46E5' }} />
                       <span>Unit {unit.unit}</span>
                       <Tag color="blue">{unit.sets.length} Set{unit.sets.length > 1 ? 's' : ''}</Tag>
                     </Space>
@@ -302,10 +302,10 @@ const HierarchicalTestLibrary = ({ visible, onCancel, onSuccess }) => {
                           <List.Item
                             style={{
                               cursor: 'pointer',
-                              backgroundColor: selectedTest?.exam_id === test.exam_id ? '#e6f7ff' : 'transparent',
+                              backgroundColor: selectedTest?.exam_id === test.exam_id ? '#EEF0FF' : 'transparent',
                               padding: '12px',
                               borderRadius: '4px',
-                              border: selectedTest?.exam_id === test.exam_id ? '2px solid #1890ff' : '1px solid #f0f0f0',
+                              border: selectedTest?.exam_id === test.exam_id ? '2px solid #4F46E5' : '1px solid #f0f0f0',
                               marginBottom: '8px'
                             }}
                             onClick={() => setSelectedTest(test)}
@@ -316,7 +316,7 @@ const HierarchicalTestLibrary = ({ visible, onCancel, onSuccess }) => {
                                   width: '40px',
                                   height: '40px',
                                   borderRadius: '50%',
-                                  backgroundColor: selectedTest?.exam_id === test.exam_id ? '#1890ff' : '#f0f0f0',
+                                  backgroundColor: selectedTest?.exam_id === test.exam_id ? '#4F46E5' : '#f0f0f0',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',

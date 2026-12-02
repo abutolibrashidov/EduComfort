@@ -4,11 +4,11 @@
 export const colors = {
     // Primary Colors
     primary: {
-        main: '#0061f2',
+        main: '#4F46E5',
         light: '#4d8fff',
-        dark: '#0047b3',
-        gradient: 'linear-gradient(135deg, #0061f2 0%, #00c6f9 100%)',
-        hover: '#0052cc',
+        dark: '#3F37C9',
+        gradient: 'linear-gradient(135deg, #4F46E5 0%, #8F88FF 100%)',
+        hover: '#3F37C9',
     },
 
     // Secondary Colors
@@ -203,7 +203,7 @@ export const gradients = {
     warning: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
     error: 'linear-gradient(135deg, #ef4444 0%, #f87171 100%)',
     purple: 'linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%)',
-    blue: 'linear-gradient(135deg, #0061f2 0%, #00c6f9 100%)',
+    blue: 'linear-gradient(135deg, #4F46E5 0%, #8F88FF 100%)',
     sunset: 'linear-gradient(135deg, #ff6b6b 0%, #feca57 100%)',
     ocean: 'linear-gradient(180deg, #001b45 0%, #002c7d 60%, #0041b3 100%)',
 };

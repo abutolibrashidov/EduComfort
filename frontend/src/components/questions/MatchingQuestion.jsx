@@ -25,7 +25,7 @@ const DraggableRightItem = ({ item, isUsed, disabled }) => {
     const style = {
         padding: '12px',
         marginBottom: '8px',
-        backgroundColor: isDragging ? '#e6f7ff' : '#fff',
+        backgroundColor: isDragging ? '#EEF0FF' : '#fff',
         border: '2px solid #d9d9d9',
         borderRadius: '4px',
         cursor: disabled || isUsed ? 'not-allowed' : 'grab',
@@ -38,7 +38,7 @@ const DraggableRightItem = ({ item, isUsed, disabled }) => {
 
     return (
         <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
-            <DragOutlined style={{ color: disabled || isUsed ? '#d9d9d9' : '#1890ff' }} />
+            <DragOutlined style={{ color: disabled || isUsed ? '#d9d9d9' : '#4F46E5' }} />
             <Text style={{ flex: 1 }}>{item.text}</Text>
         </div>
     );
@@ -55,8 +55,8 @@ const DroppableLeftItem = ({ leftItem, matchedItem, isCorrect, isWrong, showCorr
     const style = {
         padding: '12px',
         marginBottom: '8px',
-        backgroundColor: isOver ? '#e6f7ff' : '#fafafa',
-        border: `2px solid ${isCorrect ? '#52c41a' : isWrong ? '#ff4d4f' : isOver ? '#1890ff' : '#d9d9d9'}`,
+        backgroundColor: isOver ? '#EEF0FF' : '#fafafa',
+        border: `2px solid ${isCorrect ? '#52c41a' : isWrong ? '#ff4d4f' : isOver ? '#4F46E5' : '#d9d9d9'}`,
         borderRadius: '4px',
         minHeight: '60px',
         display: 'flex',
@@ -87,9 +87,9 @@ const DroppableLeftItem = ({ leftItem, matchedItem, isCorrect, isWrong, showCorr
                     <div style={{
                         marginTop: '8px',
                         padding: '6px 10px',
-                        backgroundColor: isOver ? '#e6f7ff' : '#f5f5f5',
+                        backgroundColor: isOver ? '#EEF0FF' : '#f5f5f5',
                         borderRadius: '4px',
-                        border: `1px dashed ${isOver ? '#1890ff' : '#d9d9d9'}`,
+                        border: `1px dashed ${isOver ? '#4F46E5' : '#d9d9d9'}`,
                         display: 'inline-block'
                     }}>
                         <Text type="secondary" style={{ fontSize: '12px' }}>
@@ -201,7 +201,7 @@ const MatchingQuestion = ({
     return (
         <div>
             <Text type="secondary" style={{ display: 'block', marginBottom: '16px', fontSize: '14px' }}>
-                <DragOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+                <DragOutlined style={{ marginRight: '8px', color: '#4F46E5' }} />
                 Drag items from the right column and drop them onto the matching items on the left
             </Text>
 
@@ -261,8 +261,8 @@ const MatchingQuestion = ({
                     {activeItem ? (
                         <div style={{
                             padding: '12px',
-                            backgroundColor: '#e6f7ff',
-                            border: '2px solid #1890ff',
+                            backgroundColor: '#EEF0FF',
+                            border: '2px solid #4F46E5',
                             borderRadius: '4px',
                             cursor: 'grabbing',
                             boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
@@ -270,7 +270,7 @@ const MatchingQuestion = ({
                             alignItems: 'center',
                             gap: '8px',
                         }}>
-                            <DragOutlined style={{ color: '#1890ff' }} />
+                            <DragOutlined style={{ color: '#4F46E5' }} />
                             <Text>{activeItem.text}</Text>
                         </div>
                     ) : null}
@@ -278,7 +278,7 @@ const MatchingQuestion = ({
             </DndContext>
 
             {showCorrectAnswer && (
-                <Card size="small" style={{ marginTop: '16px', backgroundColor: '#f0f2f5' }}>
+                <Card size="small" style={{ marginTop: '16px', backgroundColor: '#F5F6FA' }}>
                     <Text type="secondary">
                         <strong>Correct matches:</strong>
                         {Object.entries(correctMatches).map(([leftId, rightId]) => {

@@ -146,8 +146,8 @@ const AdminProfile = () => {
                         <h2 style={{ margin: '0 0 4px', fontSize: 20 }}>{user?.first_name} {user?.last_name}</h2>
 
                         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 12 }}>
-                            {isSuperAdmin && <Tag color="gold">SUPER ADMIN</Tag>}
-                            {!isSuperAdmin && <Tag color="blue">ADMIN</Tag>}
+                            {isSuperAdmin && <Tag color="gold">{t("ui.common.super_admin_2")}</Tag>}
+                            {!isSuperAdmin && <Tag color="blue">{t("ui.adminProfile.admin")}</Tag>}
                         </div>
 
                         <Divider />

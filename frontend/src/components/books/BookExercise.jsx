@@ -241,7 +241,7 @@ const BookExercise = ({ exercise, onSubmit }) => {
         <Card
             style={{
                 marginBottom: 16,
-                borderLeft: submitted ? '4px solid #52c41a' : '4px solid #1890ff'
+                borderLeft: submitted ? '4px solid #52c41a' : '4px solid #4F46E5'
             }}
         >
             <div style={{ marginBottom: 12 }}>
@@ -254,7 +254,7 @@ const BookExercise = ({ exercise, onSubmit }) => {
             </div>
 
             {exercise.instructions && (
-                <div style={{ marginBottom: 12, padding: '8px', backgroundColor: '#e6f7ff', borderRadius: '4px' }}>
+                <div style={{ marginBottom: 12, padding: '8px', backgroundColor: '#EEF0FF', borderRadius: '4px' }}>
                     <strong>Instructions:</strong> {exercise.instructions}
                 </div>
             )}

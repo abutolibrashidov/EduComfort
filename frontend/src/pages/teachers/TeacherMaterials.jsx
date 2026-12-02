@@ -148,7 +148,7 @@ const TeacherMaterials = () => {
   const getFileIcon = (type) => {
     const t = type.toLowerCase();
     if (t.includes("pdf")) return <FilePdfOutlined style={{ fontSize: 32, color: "#ff4d4f" }} />;
-    if (t.includes("doc")) return <FileWordOutlined style={{ fontSize: 32, color: "#1890ff" }} />;
+    if (t.includes("doc")) return <FileWordOutlined style={{ fontSize: 32, color: "#4F46E5" }} />;
     if (t.includes("xls")) return <FileExcelOutlined style={{ fontSize: 32, color: "#52c41a" }} />;
     if (t.includes("mp4") || t.includes("avi")) return <VideoCameraOutlined style={{ fontSize: 32, color: "#722ed1" }} />;
     return <FileOutlined style={{ fontSize: 32, color: '#8c8c8c' }} />;

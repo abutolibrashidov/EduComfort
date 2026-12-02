@@ -155,6 +155,7 @@ async def upload_book(
     # Create processing job
     from app.academic.models.book_processing_job import BookProcessingJob
     from app.tasks.book_processing import process_text_extraction, process_ocr
+    from app.core.celery_app import dispatch_task
     
     job = BookProcessingJob(
         book_id=new_book.id,
@@ -176,9 +177,9 @@ async def upload_book(
     
     # Dispatch to appropriate Celery task
     if pipeline_type == "text_extraction":
-        task = process_text_extraction.delay(job.id)
+        task_id = dispatch_task(process_text_extraction, background_tasks, job.id)
     elif pipeline_type in ["ocr_tesseract", "ocr_cloud"]:
-        task = process_ocr.delay(job.id)
+        task_id = dispatch_task(process_ocr, background_tasks, job.id)
     else:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -186,7 +187,7 @@ async def upload_book(
         )
     
     # Update job with Celery task ID
-    job.celery_task_id = task.id
+    job.celery_task_id = task_id
     db.commit()
 
     # --- AI INTEGRATION: Create Interactive Book Record ---
@@ -224,7 +225,7 @@ async def upload_book(
         "book_id": new_book.id,
         "job_id": job.id,
         "job_type": pipeline_type,
-        "celery_task_id": task.id,
+        "celery_task_id": task_id,
         "status": "queued",
         "book": {
             "id": new_book.id,
@@ -256,7 +257,7 @@ async def assign_book(
     # Get the MASTER book (where assigned_to_student_id is None)
     book = db.query(StudentBook).filter(
         StudentBook.id == assignment.book_id,
-        StudentBook.assigned_to_student_id is None  # Master copy
+        StudentBook.assigned_to_student_id.is_(None)  # Master copy
     ).first()
     
     if not book:
@@ -382,7 +383,7 @@ async def get_teacher_library(
     
     books = db.query(StudentBook).filter(
         StudentBook.assigned_by_id == current_user.id,
-        StudentBook.assigned_to_student_id is None,  # Only master copies
+        StudentBook.assigned_to_student_id.is_(None),  # Only master copies
         StudentBook.is_active  # Filter out deleted books
     ).all()
     

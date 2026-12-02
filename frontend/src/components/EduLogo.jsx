@@ -15,9 +15,10 @@ import React from 'react';
 import './EduLogo.css';
 
 const EduLogo = ({ size = 40, dark = false, animate = true, textOnly = false }) => {
-    const color = dark ? '#fff' : '#0061f2';
-    const glowColor = dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,97,242,0.18)';
-    const rayOpacityBase = dark ? 0.55 : 0.35;
+    // White on dark backgrounds; the brand indigo on light ones — both at full strength
+    const color = dark ? '#fff' : '#3730A3';
+    const rayColor = dark ? '#fff' : '#4F46E5';
+    const rayOpacityBase = dark ? 0.75 : 0.6;
 
     // Ray angles: fan from bottom-left corner, spread upward-right
     const RAY_COUNT = 16;
@@ -29,7 +30,7 @@ const EduLogo = ({ size = 40, dark = false, animate = true, textOnly = false }) 
         return {
             x2: 2 + Math.cos(angleRad) * length,
             y2: 68 - Math.sin(angleRad) * length,
-            opacity: rayOpacityBase + t * 0.4,
+            opacity: Math.min(1, rayOpacityBase + t * 0.4),
             strokeWidth: 0.7,
         };
     });
@@ -62,14 +63,14 @@ const EduLogo = ({ size = 40, dark = false, animate = true, textOnly = false }) 
                                 key={i}
                                 x1="2" y1="68"
                                 x2={r.x2} y2={r.y2}
-                                stroke={color}
-                                strokeWidth={r.strokeWidth}
+                                stroke={rayColor}
+                                strokeWidth={r.strokeWidth * 1.4}
                                 strokeOpacity={r.opacity}
                                 strokeLinecap="round"
                             />
                         ))}
                         {/* Subtle glow dot at ray origin */}
-                        <circle cx="2" cy="68" r="2.2" fill={color} opacity="0.7" />
+                        <circle cx="2" cy="68" r="2.2" fill={rayColor} opacity="0.7" />
                     </svg>
                 </span>
             )}
@@ -96,8 +97,8 @@ const EduLogo = ({ size = 40, dark = false, animate = true, textOnly = false }) 
                     className="edu-logo-comfort"
                     style={{
                         fontSize: textSize2,
-                        fontWeight: 500,
-                        color: dark ? 'rgba(255,255,255,0.75)' : color,
+                        fontWeight: 600,
+                        color: dark ? '#fff' : '#4F46E5',
                         letterSpacing: '0.08em',
                         fontFamily: "'Inter', system-ui, sans-serif",
                         lineHeight: 1,

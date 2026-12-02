@@ -119,7 +119,7 @@ const TeacherGroups = () => {
       key: "student",
       render: (_, record) => (
         <Space>
-          <Avatar icon={<UserOutlined />} style={{ backgroundColor: '#1890ff' }} />
+          <Avatar icon={<UserOutlined />} style={{ backgroundColor: '#4F46E5' }} />
           <span style={{ fontWeight: 500 }}>{record.name}</span>
         </Space>
       ),
@@ -195,11 +195,11 @@ const TeacherGroups = () => {
         <Card
           bordered={false}
           style={{
-            background: 'linear-gradient(135deg, #0061f2 0%, #00c6f9 100%)',
+            background: 'linear-gradient(135deg, #4F46E5 0%, #8F88FF 100%)',
             borderRadius: 20,
             color: '#fff',
             border: 'none',
-            boxShadow: '0 10px 30px rgba(0, 97, 242, 0.3)'
+            boxShadow: '0 10px 30px rgba(79, 70, 229, 0.3)'
           }}
           styles={{ body: { padding: '32px 40px' } }}
         >
@@ -278,7 +278,7 @@ const TeacherGroups = () => {
                         shape="square"
                         size="large"
                         icon={<TeamOutlined />}
-                        style={{ backgroundColor: '#f0f5ff', color: '#1890ff' }}
+                        style={{ backgroundColor: '#f0f5ff', color: '#4F46E5' }}
                       />
                     </div>
 
@@ -336,7 +336,7 @@ const TeacherGroups = () => {
         title={
           selectedGroup && (
             <span>
-              <TeamOutlined style={{ marginRight: 8, color: '#1890ff' }} />
+              <TeamOutlined style={{ marginRight: 8, color: '#4F46E5' }} />
               {selectedGroup.name} - {t('groups.student_list')}
             </span>
           )

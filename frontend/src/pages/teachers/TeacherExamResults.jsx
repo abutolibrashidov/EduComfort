@@ -207,8 +207,8 @@ const TeacherExamResults = () => {
                             <Statistic
                                 title={<Text type="secondary">{t('results.submissions')}</Text>}
                                 value={submissions.length}
-                                prefix={<CheckCircleOutlined style={{ color: '#1890ff' }} />}
-                                valueStyle={{ fontWeight: 'bold', color: '#1890ff' }}
+                                prefix={<CheckCircleOutlined style={{ color: '#4F46E5' }} />}
+                                valueStyle={{ fontWeight: 'bold', color: '#4F46E5' }}
                             />
                         </Card>
                     </motion.div>

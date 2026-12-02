@@ -46,8 +46,8 @@ def get_student_dashboard_data(db: Session, target_student_id: int) -> StudentDa
         enrolled_groups.append(GroupInfo(
             id=group.id,
             name=group.name,
-            subject_name=group.subject.name,
-            teacher_name=f"{group.teacher.first_name} {group.teacher.last_name}",
+            subject_name=group.subject_name,
+            teacher_name=group.teacher_name,
             level=group.level.value if group.level else "N/A",
             days_of_week=group.days_of_week,
             start_time=str(group.start_time) if group.start_time else None,

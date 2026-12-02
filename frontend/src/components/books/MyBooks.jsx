@@ -60,12 +60,12 @@ const MyBooks = () => {
             case 'pdf':
                 return <FilePdfOutlined style={{ fontSize: 48, color: '#ff4d4f' }} />;
             case 'epub':
-                return <BookOutlined style={{ fontSize: 48, color: '#1890ff' }} />;
+                return <BookOutlined style={{ fontSize: 48, color: '#4F46E5' }} />;
             case 'docx':
             case 'doc':
-                return <FileTextOutlined style={{ fontSize: 48, color: '#1890ff' }} />;
+                return <FileTextOutlined style={{ fontSize: 48, color: '#4F46E5' }} />;
             default:
-                return <BookOutlined style={{ fontSize: 48, color: '#1890ff' }} />;
+                return <BookOutlined style={{ fontSize: 48, color: '#4F46E5' }} />;
         }
     };
 

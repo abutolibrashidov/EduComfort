@@ -35,6 +35,9 @@ limiter = Limiter(key_func=get_remote_address, default_limits=["200/minute"])
 
 # ── New domain model imports (Phase 1 Architecture Redesign) ──────────────
 # These imports ensure Alembic can detect the new tables.
+# Registering every model up front also keeps string relationships such as
+# Grade.term -> "Term" resolvable no matter which request configures the mappers first.
+import app.models  # noqa: F401
 
 from app.data.seed_super_admin import seed_super_admin
 
@@ -45,6 +48,7 @@ from app.data.seed_super_admin import seed_super_admin
 #   celery -A app.core.celery_app beat --loglevel=info
 # DO NOT re-add start_scheduler/start_billing_scheduler() here — they are
 # not safe under multi-worker Gunicorn (each worker would run its own scheduler).
+# Without a broker, app.core.inprocess_scheduler runs the same daily jobs (one worker only).
 
 # ========================= Router Imports =========================
 # ✅ FIX 1: Removed duplicate imports of `public` and `messaging_v2`.
@@ -65,6 +69,7 @@ from app.billing.routers import payments
 from app.center.routers import enrollments
 from app.center.routers import groups
 from app.core.routers import admin
+from app.core.routers import audit
 from app.core.routers import auth
 from app.core.routers import institutions
 from app.core.routers import users
@@ -85,6 +90,7 @@ from app.shared.routers import branches
 from app.shared.routers import distractors
 from app.shared.routers import expenses
 from app.shared.routers import feedbacks
+from app.shared.routers import ai_assistant
 from app.shared.routers import interactive_books
 from app.shared.routers import learners
 from app.shared.routers import platform
@@ -92,7 +98,6 @@ from app.shared.routers import staff
 from app.shared.routers import upload
 from app.shared.routers import workbooks
 
-from app.learning_engine import routers as learning_engine_routers
 
 # Optional routers — loaded with fallback
 try:
@@ -158,10 +163,14 @@ async def lifespan(app: FastAPI):
             "leaderboard queries will hit DB directly, daily XP caps will not be enforced"
         )
 
+    from app.core.inprocess_scheduler import start_inprocess_scheduler, stop_inprocess_scheduler
+    start_inprocess_scheduler()
+
     yield  # ← app runs here
 
     # ── SHUTDOWN ──
     logger.info("Shutting down backend...")
+    stop_inprocess_scheduler()
 
 
 # =========================
@@ -378,7 +387,7 @@ app.include_router(workbooks.router, prefix="/workbooks")
 app.include_router(interactive_workbook.router, prefix="/interactive-workbook")
 
 # IELTS
-app.include_router(ielts.router, prefix="/ielts")
+app.include_router(ielts.router)
 
 # Online Course
 app.include_router(onlinecourse.router, prefix="/online-course")
@@ -406,6 +415,7 @@ app.include_router(feed.router)
 logger.info("Feed routes registered")
 
 # Platform Owner & Admin
+app.include_router(audit.router)
 app.include_router(admin.router)
 app.include_router(platform.router)
 logger.info("Platform Owner routes registered")
@@ -444,6 +454,7 @@ logger.info("Gradebook routes registered")
 
 # Feedback
 app.include_router(feedbacks.router, prefix="/feedbacks", tags=["Feedback"])
+app.include_router(ai_assistant.router, prefix="/ai", tags=["AI"])
 logger.info("Feedback routes registered")
 
 # Attendance
@@ -453,9 +464,6 @@ logger.info("Attendance routes registered")
 
 # Misc
 app.include_router(distractors.router)
-
-# Learning Engine
-app.include_router(learning_engine_routers.router)
 
 # Telegram Webhook
 from app.engagement.routers import telegram

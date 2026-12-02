@@ -31,3 +31,11 @@ uploads/
 # Build output
 dist/
 build/
+
+# SQLite side files and local backups
+*.db-shm
+*.db-wal
+*.db.bak-*
+
+# Local test logins (never commit)
+*.local.md

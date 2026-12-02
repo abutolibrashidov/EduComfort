@@ -70,7 +70,7 @@ def get_teacher_dashboard_data(db: Session, target_teacher_id: int, groups: List
             todays_lessons.append(TodayLesson(
                 group_id=l.group_id,
                 group_name=l.group.name,
-                subject=l.group.subject.name,
+                subject=l.group.subject_name,
                 time=str(l.group.start_time) if l.group.start_time else "TBD",
                 topic=l.title,
                 lesson_date=target_date.strftime("%Y-%m-%d")
@@ -83,7 +83,7 @@ def get_teacher_dashboard_data(db: Session, target_teacher_id: int, groups: List
                 todays_lessons.append(TodayLesson(
                     group_id=group.id,
                     group_name=group.name,
-                    subject=group.subject.name,
+                    subject=group.subject_name,
                     time=str(group.start_time) if group.start_time else "TBD",
                     topic=None,
                     lesson_date=target_date.strftime("%Y-%m-%d")

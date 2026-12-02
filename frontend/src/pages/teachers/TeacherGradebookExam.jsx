@@ -49,7 +49,7 @@ const TeacherGradebookExam = () => {
 
         } catch (error) {
             console.error("Error fetching exam details:", error);
-            message.error("Ma'lumotlarni yuklashda xatolik yuz berdi");
+            message.error(t("ui.common.malumotlarni_yuklashda_xatolik_yuz_berdi"));
         } finally {
             setLoading(false);
         }
@@ -81,17 +81,17 @@ const TeacherGradebookExam = () => {
             };
 
             if (payload.scores.length === 0) {
-                message.warning("Hech qanday baho kiritilmagan");
+                message.warning(t("ui.teacherGradebookExam.hech_qanday_baho_kiritilmagan"));
                 setSaving(false);
                 return;
             }
 
             await axiosClient.post(`/gradebook/exams/${examId}/scores`, payload);
-            message.success("Baholar muvaffaqiyatli saqlandi!");
+            message.success(t("ui.teacherGradebookExam.baholar_muvaffaqiyatli_saqlandi"));
             fetchExamData();
         } catch (error) {
             console.error("Error saving scores:", error);
-            message.error("Baholarni saqlashda xatolik!");
+            message.error(t("ui.teacherGradebookExam.baholarni_saqlashda_xatolik"));
         } finally {
             setSaving(false);
         }
@@ -99,7 +99,7 @@ const TeacherGradebookExam = () => {
 
     const columns = [
         {
-            title: 'O\'quvchi',
+            title: t("ui.common.oquvchi"),
             dataIndex: 'name',
             key: 'name',
             render: (text) => <Text strong>{text}</Text>
@@ -121,24 +121,24 @@ const TeacherGradebookExam = () => {
             )
         },
         {
-            title: 'Hozirgi Holat',
+            title: t("ui.teacherGradebookExam.hozirgi_holat"),
             key: 'status',
             width: 120,
             render: (_, record) => {
-                if (record.score === null || record.score === undefined) return <Tag color="default">Baholanmagan</Tag>;
+                if (record.score === null || record.score === undefined) return <Tag color="default">{t("ui.teacherGradebookExam.baholanmagan")}</Tag>;
                 const passScore = examInfo?.maxScore * (examInfo?.passingScore / 100);
-                return record.score >= passScore ? <Tag color="green">O'tdi</Tag> : <Tag color="red">Yiqildi</Tag>;
+                return record.score >= passScore ? <Tag color="green">{t("ui.teacherGradebookExam.otdi")}</Tag> : <Tag color="red">{t("ui.teacherGradebookExam.yiqildi")}</Tag>;
             }
         },
         {
-            title: 'Izoh (Ixtiyoriy)',
+            title: t("ui.teacherGradebookExam.izoh_ixtiyoriy"),
             dataIndex: 'comment',
             key: 'comment',
             render: (comment, record) => (
                 <Input
                     value={comment}
                     onChange={(e) => handleCommentChange(record.student_id, e.target.value)}
-                    placeholder="Ota-onalar ko'rishi uchun qisqa izoh"
+                    placeholder={t("ui.teacherGradebookExam.ota_onalar_korishi_uchun_qisqa")}
                 />
             )
         }
@@ -151,9 +151,9 @@ const TeacherGradebookExam = () => {
 
             <Breadcrumb style={{ marginBottom: 16 }}>
                 <Breadcrumb.Item>
-                    <a onClick={() => navigate('/teacher/exams')}><ArrowLeftOutlined /> Imtihonlar & Jurnal</a>
+                    <a onClick={() => navigate('/teacher/exams')}><ArrowLeftOutlined /> {t("ui.teacherGradebookExam.imtihonlar_jurnal")}</a>
                 </Breadcrumb.Item>
-                <Breadcrumb.Item>Baholash</Breadcrumb.Item>
+                <Breadcrumb.Item>{t("ui.common.baholash")}</Breadcrumb.Item>
             </Breadcrumb>
 
             <Card
@@ -166,7 +166,7 @@ const TeacherGradebookExam = () => {
                 }
                 extra={
                     <Button type="primary" icon={<SaveOutlined />} onClick={handleSave} loading={saving} size="large">
-                        Baholarni Saqlash
+                       {t("ui.teacherGradebookExam.baholarni_saqlash")}
                     </Button>
                 }
             >

@@ -3,8 +3,10 @@ import { Table, Input, Tag, Button, message, Popconfirm, Space, Typography } fro
 import { SearchOutlined, DeleteOutlined, StopOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { useIsMobile } from '../../hooks/useMediaQuery';
 import { getAllUsers, deleteUser, blockUser, unblockUser } from '../../services/platformService';
+import { useTranslation } from 'react-i18next';
 
 const AllLearners = () => {
+    const { t } = useTranslation();
     const { Title, Text } = Typography;
     const isMobile = useIsMobile();
     const [users, setUsers] = React.useState([]);
@@ -111,8 +113,8 @@ const AllLearners = () => {
             filters: [
                 { text: 'Student', value: 'student' },
                 { text: 'Teacher', value: 'teacher' },
-                { text: 'Admin', value: 'admin' },
-                { text: 'Super Admin', value: 'super_admin' },
+                { text: t("ui.common.admin"), value: 'admin' },
+                { text: t("ui.common.super_admin"), value: 'super_admin' },
             ],
             onFilter: (value, record) => {
                 const role = (record.role ?? '').toString().toLowerCase();

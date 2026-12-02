@@ -6,6 +6,10 @@ import os
 from celery import Celery
 from kombu import Queue
 
+# Without a configured broker (e.g. a single Railway service) tasks run inside
+# the API process instead of on a Celery worker.
+CELERY_ENABLED = bool(os.getenv("CELERY_BROKER_URL") or os.getenv("REDIS_URL"))
+
 # Get Redis URL from environment
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", REDIS_URL)
@@ -64,6 +68,15 @@ celery_app.conf.update(
 # Task retry configuration
 celery_app.conf.task_default_retry_delay = 60  # Retry after 60 seconds
 celery_app.conf.task_max_retries = 3  # Max 3 retries
+
+
+def dispatch_task(task, background_tasks, *args):
+    """Queue `task` on Celery, or run it in-process after the response. Returns the Celery id or None."""
+    if CELERY_ENABLED:
+        return task.delay(*args).id
+    background_tasks.add_task(task.apply, args=args)
+    return None
+
 
 if __name__ == "__main__":
     celery_app.start()

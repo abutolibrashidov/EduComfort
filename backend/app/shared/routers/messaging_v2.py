@@ -153,6 +153,74 @@ def get_unread_count(db: Session, conversation_id: int, user_id: int) -> int:
     return query.count()
 
 
+def _role_of(user: User) -> str:
+    return getattr(user.role, "value", user.role)
+
+
+def get_contacts(db: Session, current_user: User) -> dict:
+    """
+    People the current user can start a private chat with, mapped to the
+    groups/classes that connect them: {user_id: set of labels}.
+
+    - student: the teachers of their groups and of their school class
+    - teacher: the students of their groups and of the classes they teach
+    - admin roles: everyone active in their institution
+    """
+    from app.center.models.group import Group
+    from app.center.models.enrollment import Enrollment
+    from app.school.models.school_class import SchoolClass
+    from app.school.models.timetable import Timetable
+    from app.security.permissions import is_teacher, is_admin_or_higher
+
+    links: dict = {}
+
+    def add(user_id, label):
+        if user_id and user_id != current_user.id:
+            links.setdefault(user_id, set()).add(label)
+
+    if _role_of(current_user) == "student":
+        groups = db.query(Group).join(GroupStudent, GroupStudent.group_id == Group.id).filter(
+            GroupStudent.student_id == current_user.id, GroupStudent.is_active
+        ).all()
+        for g in groups:
+            add(g.teacher_id, g.name)
+
+        classes = db.query(SchoolClass).join(Enrollment, Enrollment.school_class_id == SchoolClass.id).filter(
+            Enrollment.student_id == current_user.id, Enrollment.status == "active"
+        ).all()
+        for c in classes:
+            add(c.homeroom_teacher_id, c.name)
+            for (teacher_id,) in db.query(Timetable.teacher_id).filter(Timetable.school_class_id == c.id).distinct():
+                add(teacher_id, c.name)
+
+    elif is_teacher(current_user):
+        groups = db.query(Group).filter(Group.teacher_id == current_user.id).all()
+        for g in groups:
+            for (student_id,) in db.query(GroupStudent.student_id).filter(
+                GroupStudent.group_id == g.id, GroupStudent.is_active
+            ):
+                add(student_id, g.name)
+
+        class_ids = {c.id: c.name for c in db.query(SchoolClass).filter(SchoolClass.homeroom_teacher_id == current_user.id)}
+        for c in db.query(SchoolClass).join(Timetable, Timetable.school_class_id == SchoolClass.id).filter(
+            Timetable.teacher_id == current_user.id
+        ):
+            class_ids[c.id] = c.name
+        if class_ids:
+            for student_id, class_id in db.query(Enrollment.student_id, Enrollment.school_class_id).filter(
+                Enrollment.school_class_id.in_(class_ids.keys()), Enrollment.status == "active"
+            ):
+                add(student_id, class_ids[class_id])
+
+    elif is_admin_or_higher(current_user) and current_user.institution_id:
+        for (user_id,) in db.query(User.id).filter(
+            User.institution_id == current_user.institution_id, User.is_active
+        ):
+            add(user_id, "")
+
+    return links
+
+
 # ============================================
 # CONVERSATION ENDPOINTS
 # ============================================
@@ -173,7 +241,7 @@ def get_global_unread_count(
             Message.sender_id != current_user.id,
             ~Message.is_deleted,
             or_(
-                ConversationParticipant.last_read_at is None,
+                ConversationParticipant.last_read_at.is_(None),
                 Message.created_at > ConversationParticipant.last_read_at
             )
         ).scalar() or 0
@@ -271,7 +339,7 @@ def get_conversations(
         if conv.type == ConversationType.GROUP:
             # Group conversation
             group = conv.group
-            display_name = f"{group.name} ({group.subject.name})"
+            display_name = f"{group.name} ({group.subject_name})" if group.subject_name else group.name
             participant_count = len(conv.participants)
             
             item = ConversationListItem(
@@ -304,6 +372,9 @@ def get_conversations(
                     id=conv.id,
                     type=conv.type,
                     display_name=display_name,
+                    display_avatar=other_user.avatar if other_user else None,
+                    other_user_id=other_participant.user_id,
+                    other_user_role=_role_of(other_user) if other_user else None,
                     participant_count=2,
                     last_message=last_message.content if last_message else None,
                     last_message_time=last_message.created_at if last_message else conv.created_at,
@@ -316,6 +387,33 @@ def get_conversations(
         result.append(item)
     
     return result
+
+
+@router.get("/contacts")
+def list_contacts(
+    q: str = "",
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """People the current user can message: a student's teachers, a teacher's students."""
+    links = get_contacts(db, current_user)
+    if not links:
+        return []
+    query = db.query(User).filter(User.id.in_(links.keys()), User.is_active)
+    if q.strip():
+        like = f"%{q.strip()}%"
+        query = query.filter(or_(User.first_name.ilike(like), User.last_name.ilike(like)))
+    users = query.order_by(User.first_name, User.last_name).limit(200).all()
+    return [
+        {
+            "id": u.id,
+            "name": f"{u.first_name or ''} {u.last_name or ''}".strip() or f"#{u.id}",
+            "role": _role_of(u),
+            "avatar": u.avatar,
+            "groups": sorted(label for label in links[u.id] if label),
+        }
+        for u in users
+    ]
 
 
 @router.post("/conversations/private", response_model=ConversationResponse)
@@ -350,6 +448,10 @@ def create_private_conversation(
                     detail="Cannot start a conversation with users from a different institution"
                 )
     
+    # Students may only open private chats with their own teachers
+    if _role_of(current_user) == "student" and data.participant_id not in get_contacts(db, current_user):
+        raise HTTPException(status_code=403, detail="Students can only message their teachers")
+
     # Can't create conversation with self
     if data.participant_id == current_user.id:
         raise HTTPException(status_code=400, detail="Cannot create conversation with yourself")
@@ -412,8 +514,8 @@ def get_conversation(
         group_info = GroupConversationInfo(
             group_id=group.id,
             group_name=group.name,
-            subject_name=group.subject.name,
-            teacher_name=f"{group.teacher.first_name} {group.teacher.last_name}",
+            subject_name=group.subject_name,
+            teacher_name=group.teacher_name,
             student_count=student_count
         )
     

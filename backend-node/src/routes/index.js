@@ -1,0 +1,98 @@
+import { Router } from "express";
+import auth from "./auth.js";
+import institutions from "./institutions.js";
+import learners from "./learners.js";
+import users from "./users.js";
+import admin from "./admin.js";
+import platform from "./platform.js";
+import branches from "./branches.js";
+import groups from "./groups.js";
+import enrollments from "./enrollments.js";
+import subjects from "./subjects.js";
+import { academicYears, gradeLevels, schoolClasses, timetables } from "./school.js";
+import payments from "./payments.js";
+import monthlyFees from "./monthlyFees.js";
+import billing from "./billing.js";
+import expenses from "./expenses.js";
+import feedbacks from "./feedbacks.js";
+import announcements from "./announcements.js";
+import staff from "./staff.js";
+import publicRoutes from "./public.js";
+import upload from "./upload.js";
+import attendance from "./attendance.js";
+import gradebook from "./gradebook.js";
+import student from "./student.js";
+import teacher from "./teacher.js";
+import exams from "./exams.js";
+import feed from "./feed.js";
+import messaging from "./messaging.js";
+import gamification from "./gamification.js";
+import leaderboards from "./leaderboards.js";
+import aiBilling from "./aiBilling.js";
+import courses from "./courses.js";
+import interactiveWorkbook from "./interactiveWorkbook.js";
+import books from "./books.js";
+import { bookReader, bookReview, bookJobs } from "./bookReader.js";
+import interactiveBooks from "./interactiveBooks.js";
+import workbooks from "./workbooks.js";
+import ielts from "./ielts.js";
+import onlineCourses from "./onlineCourses.js";
+import { learningEngine, distractors } from "./learningEngine.js";
+import telegram from "./telegram.js";
+
+const routes = Router();
+
+routes.use("/public", publicRoutes);
+routes.use("/auth", auth);
+routes.use("/institutions", institutions);
+routes.use("/api/learners", learners);
+routes.use("/api/upload", upload);
+
+// More specific /admin/* prefixes first: the /admin router requires auth for everything
+routes.use("/admin/users", users);
+routes.use("/admin/groups", groups);
+routes.use("/admin/monthly-fees", monthlyFees);
+routes.use("/admin", admin);
+
+routes.use("/platform", platform);
+routes.use("/billing", billing);
+routes.use("/branches", branches);
+routes.use("/enrollments", enrollments);
+routes.use("/subjects", subjects);
+routes.use("/academic-years", academicYears);
+routes.use("/grade-levels", gradeLevels);
+routes.use("/school_classes", schoolClasses);
+routes.use("/timetables", timetables);
+routes.use("/payments", payments);
+routes.use("/expenses", expenses);
+routes.use("/feedbacks", feedbacks);
+routes.use("/announcements", announcements);
+routes.use("/staff", staff);
+routes.use("/attendance", attendance);
+routes.use("/gradebook", gradebook);
+routes.use("/student", student);
+routes.use("/teacher", teacher);
+routes.use("/exams", exams);
+routes.use("/feed", feed);
+routes.use("/messaging", messaging);
+// The chat list page reads the same conversations
+routes.use("/chat", messaging);
+routes.use("/gamification", gamification);
+routes.use("/leaderboards", leaderboards);
+routes.use("/ai-billing", aiBilling);
+routes.use("/courses", courses);
+routes.use("/interactive-workbook/interactive-workbooks", interactiveWorkbook);
+routes.use("/books", books);
+routes.use("/book-reader", bookReader);
+routes.use("/book-review", bookReview);
+routes.use("/book-jobs", bookJobs);
+routes.use("/interactive-books", interactiveBooks);
+// The FastAPI app mounted these with a doubled prefix; kept for compatibility
+routes.use("/workbooks/workbooks", workbooks);
+routes.use("/ielts/ielts", ielts);
+routes.use("/online-course/online-courses", onlineCourses);
+routes.use("/learning-engine", learningEngine);
+routes.use("/telegram", telegram);
+routes.use("/", distractors);
+
+export default routes;

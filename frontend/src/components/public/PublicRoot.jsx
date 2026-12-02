@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
-import EduLogo from '../EduLogo';
+import Logo from '../Logo';
 import { useTheme } from './theme';
 import { cx, scrollToId } from './hooks';
 import '../../styles/public.css';
@@ -18,11 +18,8 @@ const PublicRoot = ({ className, children, ...rest }) => {
     );
 };
 
-/* The EduComfort logo, unchanged — only its white variant is picked on dark backgrounds. */
-export const SiteLogo = ({ size = 48, onDark = false, animate = false }) => {
-    const { isDark } = useTheme();
-    return <EduLogo size={size} dark={onDark || isDark} animate={animate} />;
-};
+/* Kept for existing imports: the shared <Logo /> */
+export const SiteLogo = ({ size = 48, ...rest }) => <Logo size={size} {...rest} />;
 
 /* Link to a landing-page section: scrolls in place on "/", navigates to "/#id" elsewhere. */
 export const SectionLink = ({ id, className, children, onNavigate, ...rest }) => {

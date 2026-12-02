@@ -25,3 +25,16 @@ class ForgotPasswordRequest(BaseModel):
 class ResetPasswordRequest(BaseModel):
     token: str
     new_password: str
+
+
+class RefreshRequest(BaseModel):
+    refresh: str
+
+
+class PhoneSendCodeRequest(BaseModel):
+    phone_number: str
+
+
+class PhoneVerifyRequest(BaseModel):
+    phone_number: str
+    code: str

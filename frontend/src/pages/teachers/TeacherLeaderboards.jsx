@@ -11,11 +11,13 @@ import {
 import axiosClient from '../../api/axiosClient';
 import PageHeader from '../../components/PageHeader';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
 const TeacherLeaderboards = () => {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState('active');
     const [groups, setGroups] = useState([]);
     const [selectedGroup, setSelectedGroup] = useState(null);
@@ -51,7 +53,7 @@ const TeacherLeaderboards = () => {
             }
         } catch (error) {
             console.error('Error fetching groups:', error);
-            message.error("Guruhlarni yuklashda xatolik yuz berdi");
+            message.error(t("ui.teacherLeaderboards.guruhlarni_yuklashda_xatolik_yuz_berdi"));
         }
     };
 
@@ -74,7 +76,7 @@ const TeacherLeaderboards = () => {
                 group_id: values.group_id,
                 end_date: values.end_date.toISOString()
             });
-            message.success("Reyting taxtasi muvaffaqiyatli yaratildi");
+            message.success(t("ui.teacherLeaderboards.reyting_taxtasi_muvaffaqiyatli_yaratildi"));
             setCreateModalVisible(false);
             createForm.resetFields();
             if (values.group_id === selectedGroup) {
@@ -82,7 +84,7 @@ const TeacherLeaderboards = () => {
             }
         } catch (error) {
             console.error('Error creating event:', error);
-            message.error("Xatolik yuz berdi");
+            message.error(t("ui.common.xatolik_yuz_berdi"));
         }
     };
 
@@ -94,31 +96,31 @@ const TeacherLeaderboards = () => {
                 points: values.points,
                 reason: values.reason
             });
-            message.success("Ball muvaffaqiyatli qo'shildi");
+            message.success(t("ui.teacherLeaderboards.ball_muvaffaqiyatli_qoshildi"));
             setRateModalVisible(false);
             rateForm.resetFields();
             fetchActiveEvent(selectedGroup);
         } catch (error) {
             console.error('Error rating student:', error);
-            message.error("Xatolik yuz berdi");
+            message.error(t("ui.common.xatolik_yuz_berdi"));
         }
     };
 
     const handleEndEvent = async () => {
         if (!activeEvent) return;
         Modal.confirm({
-            title: "Reytingni yakunlaysizmi?",
-            content: "Reytingni yakunlasangiz g'oliblar aniqlanadi va sertifikatlar generatsiya qilinadi.",
-            okText: "Yakunlash",
-            cancelText: "Bekor qilish",
+            title: t("ui.teacherLeaderboards.reytingni_yakunlaysizmi"),
+            content: t("ui.teacherLeaderboards.reytingni_yakunlasangiz_goliblar_aniqlanadi_va"),
+            okText: t("ui.teacherLeaderboards.yakunlash"),
+            cancelText: t("ui.common.bekor_qilish"),
             onOk: async () => {
                 try {
                     await axiosClient.post(`/leaderboards/events/${activeEvent.id}/end`);
-                    message.success("Reyting yakunlandi va g'oliblar aniqlandi");
+                    message.success(t("ui.teacherLeaderboards.reyting_yakunlandi_va_goliblar_aniqlandi"));
                     fetchActiveEvent(selectedGroup);
                 } catch (error) {
                     console.error("Xatolik", error);
-                    message.error("Reytingni yakunlashda xatolik");
+                    message.error(t("ui.teacherLeaderboards.reytingni_yakunlashda_xatolik"));
                 }
             }
         });
@@ -131,13 +133,13 @@ const TeacherLeaderboards = () => {
 
     const columns = [
         {
-            title: 'O\'rin',
+            title: t("ui.teacherLeaderboards.orin"),
             dataIndex: 'rank',
             key: 'rank',
             render: (rank) => (
                 <div style={{
                     width: 30, height: 30, borderRadius: '50%',
-                    background: rank === 1 ? '#FFD700' : rank === 2 ? '#C0C0C0' : rank === 3 ? '#CD7F32' : '#f0f2f5',
+                    background: rank === 1 ? '#FFD700' : rank === 2 ? '#C0C0C0' : rank === 3 ? '#CD7F32' : '#F5F6FA',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontWeight: 'bold', color: rank <= 3 ? 'white' : 'inherit'
                 }}>
@@ -146,7 +148,7 @@ const TeacherLeaderboards = () => {
             ),
         },
         {
-            title: 'O\'quvchi',
+            title: t("ui.common.oquvchi"),
             key: 'student',
             render: (_, record) => (
                 <Space>
@@ -156,13 +158,13 @@ const TeacherLeaderboards = () => {
             ),
         },
         {
-            title: 'Umumiy Ball',
+            title: t("ui.teacherLeaderboards.umumiy_ball"),
             dataIndex: 'total_points',
             key: 'total_points',
-            render: (points) => <Tag color="blue">{points || 0} ball</Tag>,
+            render: (points) => <Tag color="blue">{points || 0} {t("ui.common.ball")}</Tag>,
         },
         {
-            title: 'Harakat',
+            title: t("ui.teacherLeaderboards.harakat"),
             key: 'action',
             render: (_, record) => (
                 <Button
@@ -171,7 +173,7 @@ const TeacherLeaderboards = () => {
                     onClick={() => openRateModal(record)}
                     size="small"
                 >
-                    Baholash
+                   {t("ui.common.baholash")}
                 </Button>
             ),
         },
@@ -180,8 +182,8 @@ const TeacherLeaderboards = () => {
     return (
         <div style={{ padding: '24px' }}>
             <PageHeader
-                title="Reyting va Liderlar taxtasi"
-                subTitle="Guruhlar bo'yicha musobaqalar tashkil qiling va o'quvchilarni baholang"
+                title={t("ui.common.reyting_va_liderlar_taxtasi")}
+                subTitle={t("ui.teacherLeaderboards.guruhlar_boyicha_musobaqalar_tashkil_qiling")}
                 extra={[
                     <Button
                         key="create"
@@ -189,19 +191,19 @@ const TeacherLeaderboards = () => {
                         icon={<PlusOutlined />}
                         onClick={() => setCreateModalVisible(true)}
                     >
-                        Yangi Musobaqa
+                       {t("ui.teacherLeaderboards.yangi_musobaqa")}
                     </Button>
                 ]}
             />
 
             <Row gutter={[24, 24]}>
                 <Col xs={24} md={6}>
-                    <Card title="Guruhni tanlang" bordered={false} className="shadow-sm">
+                    <Card title={t("ui.teacherLeaderboards.guruhni_tanlang")} bordered={false} className="shadow-sm">
                         <Select
                             style={{ width: '100%' }}
                             value={selectedGroup}
                             onChange={setSelectedGroup}
-                            placeholder="Guruhni tanlang"
+                            placeholder={t("ui.teacherLeaderboards.guruhni_tanlang")}
                         >
                             {groups.map(group => (
                                 <Option key={group.id} value={group.id}>{group.name}</Option>
@@ -215,7 +217,7 @@ const TeacherLeaderboards = () => {
                         title={
                             <Space>
                                 <TrophyOutlined style={{ color: '#faad14' }} />
-                                Aktiv Musobaqa
+                               {t("ui.teacherLeaderboards.aktiv_musobaqa")}
                             </Space>
                         }
                         bordered={false}
@@ -223,29 +225,29 @@ const TeacherLeaderboards = () => {
                         extra={
                             activeEvent && (
                                 <Button danger onClick={handleEndEvent}>
-                                    Musobaqani yakunlash
+                                   {t("ui.teacherLeaderboards.musobaqani_yakunlash")}
                                 </Button>
                             )
                         }
                     >
                         {loading ? (
-                            <p>Yuklanmoqda...</p>
+                            <p>{t("ui.teacherLeaderboards.yuklanmoqda")}</p>
                         ) : !activeEvent ? (
                             <div style={{ textAlign: 'center', padding: '40px 0' }}>
                                 <TrophyOutlined style={{ fontSize: 48, color: '#d9d9d9', marginBottom: 16 }} />
-                                <Title level={4}>Bu guruhda aktiv musobaqa yo'q</Title>
-                                <Text type="secondary">Yangi musobaqa yaratish tugmasini bosing</Text>
+                                <Title level={4}>{t("ui.teacherLeaderboards.bu_guruhda_aktiv_musobaqa_yoq")}</Title>
+                                <Text type="secondary">{t("ui.teacherLeaderboards.yangi_musobaqa_yaratish_tugmasini_bosing")}</Text>
                             </div>
                         ) : (
                             <>
                                 <div style={{ marginBottom: 24, padding: 16, background: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 8 }}>
                                     <Row justify="space-between" align="middle">
                                         <Col>
-                                            <Text strong style={{ fontSize: 16 }}>Tugash vaqti:</Text><br />
+                                            <Text strong style={{ fontSize: 16 }}>{t("ui.common.tugash_vaqti")}</Text><br />
                                             <Text>{dayjs(activeEvent.end_date).format('DD MMM YYYY, HH:mm')}</Text>
                                         </Col>
                                         <Col>
-                                            <Tag color="success">Aktiv</Tag>
+                                            <Tag color="success">{t("ui.teacherLeaderboards.aktiv")}</Tag>
                                         </Col>
                                     </Row>
                                 </div>
@@ -264,7 +266,7 @@ const TeacherLeaderboards = () => {
 
             {/* Create Event Modal */}
             <Modal
-                title="Yangi Musobaqa Yaratish"
+                title={t("ui.teacherLeaderboards.yangi_musobaqa_yaratish")}
                 open={createModalVisible}
                 onCancel={() => setCreateModalVisible(false)}
                 footer={null}
@@ -272,10 +274,10 @@ const TeacherLeaderboards = () => {
                 <Form form={createForm} layout="vertical" onFinish={handleCreateEvent}>
                     <Form.Item
                         name="group_id"
-                        label="Guruh"
-                        rules={[{ required: true, message: "Iltimos guruhni tanlang" }]}
+                        label={t("ui.common.guruh")}
+                        rules={[{ required: true, message: t("ui.teacherLeaderboards.iltimos_guruhni_tanlang") }]}
                     >
-                        <Select placeholder="Guruhni tanlang">
+                        <Select placeholder={t("ui.teacherLeaderboards.guruhni_tanlang")}>
                             {groups.map(group => (
                                 <Option key={group.id} value={group.id}>{group.name}</Option>
                             ))}
@@ -284,13 +286,13 @@ const TeacherLeaderboards = () => {
                     <Form.Item
                         name="end_date"
                         label="Tugash muddati (Deadlayn)"
-                        rules={[{ required: true, message: "Mushobaqa qachon tugashini belgilang" }]}
+                        rules={[{ required: true, message: t("ui.teacherLeaderboards.mushobaqa_qachon_tugashini_belgilang") }]}
                     >
                         <DatePicker showTime format="YYYY-MM-DD HH:mm" style={{ width: '100%' }} />
                     </Form.Item>
                     <Form.Item>
                         <Button type="primary" htmlType="submit" block>
-                            Yaratish
+                           {t("ui.common.yaratish")}
                         </Button>
                     </Form.Item>
                 </Form>
@@ -298,7 +300,7 @@ const TeacherLeaderboards = () => {
 
             {/* Rate Student Modal */}
             <Modal
-                title={selectedStudent ? `Baholash: ${selectedStudent.first_name} ${selectedStudent.last_name}` : "Baholash"}
+                title={selectedStudent ? t("ui.teacherLeaderboards.baholash_2", { first_name: selectedStudent.first_name, last_name: selectedStudent.last_name }) : t("ui.common.baholash")}
                 open={rateModalVisible}
                 onCancel={() => setRateModalVisible(false)}
                 footer={null}
@@ -306,26 +308,26 @@ const TeacherLeaderboards = () => {
                 <Form form={rateForm} layout="vertical" onFinish={handleRateStudent} initialValues={{ points: 10 }}>
                     <Form.Item
                         name="reason"
-                        label="Sabab (Nimaga ball berilmoqda?)"
-                        rules={[{ required: true, message: "Sababni tanlang" }]}
+                        label={t("ui.teacherLeaderboards.sabab_nimaga_ball_berilmoqda")}
+                        rules={[{ required: true, message: t("ui.teacherLeaderboards.sababni_tanlang") }]}
                     >
-                        <Select placeholder="Tanlang">
-                            <Option value="Darsdagi ishtiroki">Darsdagi ishtiroki</Option>
-                            <Option value="Uy vazifasi">Uy vazifasi (A'lo darajada)</Option>
+                        <Select placeholder={t("ui.common.tanlang")}>
+                            <Option value="Darsdagi ishtiroki">{t("ui.teacherLeaderboards.darsdagi_ishtiroki")}</Option>
+                            <Option value="Uy vazifasi">{t("ui.teacherLeaderboards.uy_vazifasi_alo_darajada")}</Option>
                             <Option value="Test natijasi">Test natijasi</Option>
-                            <Option value="Boshqa yutuq">Boshqa yutuqlar uchun</Option>
+                            <Option value="Boshqa yutuq">{t("ui.teacherLeaderboards.boshqa_yutuqlar_uchun")}</Option>
                         </Select>
                     </Form.Item>
                     <Form.Item
                         name="points"
-                        label="Beriladigan ball miqdori"
-                        rules={[{ required: true, message: "Ball kiriting" }]}
+                        label={t("ui.teacherLeaderboards.beriladigan_ball_miqdori")}
+                        rules={[{ required: true, message: t("ui.teacherLeaderboards.ball_kiriting") }]}
                     >
                         <InputNumber min={1} max={100} style={{ width: '100%' }} />
                     </Form.Item>
                     <Form.Item>
                         <Button type="primary" htmlType="submit" block>
-                            Ballni saqlash
+                           {t("ui.teacherLeaderboards.ballni_saqlash")}
                         </Button>
                     </Form.Item>
                 </Form>

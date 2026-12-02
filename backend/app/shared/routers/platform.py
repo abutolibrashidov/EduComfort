@@ -106,16 +106,16 @@ def _hard_delete_user_bg(user_id: int, user_name: str) -> None:
 # ==================== Plan Pricing Helpers ====================
 
 _DEFAULT_PRICES = {
-    "plan_price_small":      39,
-    "plan_price_medium":     69,
-    "plan_price_large":      89,
-    "plan_price_enterprise": 109,
+    "plan_price_small":      300000,
+    "plan_price_medium":     500000,
+    "plan_price_large":      800000,
+    "plan_price_enterprise": 1000000,
 }
 
 _DEFAULT_LIMITS = {
-    "plan_limit_small":      50,
-    "plan_limit_medium":     150,
-    "plan_limit_large":      500,
+    "plan_limit_small":      100,
+    "plan_limit_medium":     300,
+    "plan_limit_large":      600,
     "plan_limit_enterprise": 1000,
 }
 

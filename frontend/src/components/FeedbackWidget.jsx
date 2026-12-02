@@ -1,28 +1,19 @@
 import React, { useState } from 'react';
-import { Button, Modal, Form, Input, Select, message, Grid } from 'antd';
-import { MessageOutlined } from '@ant-design/icons';
+import { Button, Modal, Form, Input, Select, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import axiosClient from '../api/axiosClient';
-
-const { useBreakpoint } = Grid;
 
 const { TextArea } = Input;
 const { Option } = Select;
 
-const FeedbackWidget = () => {
+/* The "Leave feedback" form. Opened from the profile menu in the panel header (PanelShell). */
+const FeedbackWidget = ({ open, onClose }) => {
     const { t } = useTranslation();
-    const screens = useBreakpoint();
-    const isMobile = !screens.md;
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [form] = Form.useForm();
 
-    const showModal = () => {
-        setIsModalOpen(true);
-    };
-
     const handleCancel = () => {
-        setIsModalOpen(false);
+        onClose();
         form.resetFields();
     };
 
@@ -31,7 +22,7 @@ const FeedbackWidget = () => {
         try {
             await axiosClient.post('/feedbacks/', values);
             message.success(t('feedback.success', 'Thank you! Your feedback has been submitted.'));
-            setIsModalOpen(false);
+            onClose();
             form.resetFields();
         } catch (error) {
             console.error('Failed to submit feedback:', error);
@@ -43,31 +34,9 @@ const FeedbackWidget = () => {
 
     return (
         <>
-            <Button
-                type="primary"
-                shape={isMobile ? "circle" : "round"}
-                icon={<MessageOutlined />}
-                size="large"
-                style={{
-                    position: 'fixed',
-                    bottom: isMobile ? '100px' : '24px',
-                    right: isMobile ? '16px' : '24px',
-                    zIndex: 1000,
-                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                    width: isMobile ? '56px' : 'auto',
-                    height: isMobile ? '56px' : 'auto',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                }}
-                onClick={showModal}
-            >
-                {!isMobile && t('feedback.leave_feedback', 'Leave Feedback')}
-            </Button>
-
             <Modal
                 title={t('feedback.title', 'Leave Feedback')}
-                open={isModalOpen}
+                open={open}
                 onCancel={handleCancel}
                 footer={null}
             >

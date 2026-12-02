@@ -1,8 +1,14 @@
+# EduComfort — public pages are open to search engines; signed-in panels are private.
 User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /platform/
 Disallow: /staff/
+Disallow: /student/
+Disallow: /teacher/
+Disallow: /parent/
 Disallow: /api/
+Disallow: /reset-password
+Disallow: /profile-setup
 
-Sitemap: https://yourdomain.com/sitemap.xml
+Sitemap: https://educomfort.uz/sitemap.xml

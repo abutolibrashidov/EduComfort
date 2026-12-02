@@ -1,4 +1,12 @@
 export const uzCyrl = {
+    // Greetings and placeholders
+    "good_morning": "Хайрли тонг",
+    "good_afternoon": "Хайрли кун",
+    "good_evening": "Хайрли кеч",
+    "locked": "Ёпиқ",
+    "games_hub": "Ўйинлар",
+    "achievements_title": "Ютуқлар",
+    "marketplace_title": "Маркетплейс",
     // General
     "full_name": "Ф.И.Ш. (Тўлиқ исм)",
     "phone": "Телефон рақами",
@@ -272,6 +280,7 @@ export const uzCyrl = {
     "roles.admin": "Админ",
     "roles.super_admin": "Супер Админ",
     "roles.staff": "Ходим",
+    "roles.parent": "Ота-она",
 
     // Teacher Menu
     "menu.planner": "Режалаштиргич",

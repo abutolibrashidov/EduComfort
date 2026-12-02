@@ -260,11 +260,11 @@ const ExamRunner = () => {
                                                     width: '150px',
                                                     margin: '0 8px',
                                                     border: 'none',
-                                                    borderBottom: '2px solid #1890ff',
+                                                    borderBottom: '2px solid #4F46E5',
                                                     borderRadius: 0,
                                                     textAlign: 'center',
                                                     fontWeight: 'bold',
-                                                    color: '#1890ff'
+                                                    color: '#4F46E5'
                                                 }}
                                                 placeholder="Answer"
                                                 value={answers[q.id]}
@@ -510,7 +510,7 @@ const ExamRunner = () => {
                                 <Progress
                                     percent={Math.round((timeLeft / (exam.duration_minutes * 60)) * 100)}
                                     showInfo={false}
-                                    strokeColor={timeLeft < 300 ? '#cf1322' : '#1890ff'}
+                                    strokeColor={timeLeft < 300 ? '#cf1322' : '#4F46E5'}
                                     size="small"
                                 />
                             </div>

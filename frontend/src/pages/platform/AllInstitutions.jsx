@@ -12,11 +12,13 @@ import {
     deleteInstitution, createInstitution, updateInstitutionCredits
 } from '../../services/platformService';
 import axiosClient from '../../api/axiosClient';
+import { useTranslation } from 'react-i18next';
 
 const { Text } = Typography;
 const { Option } = Select;
 
 const AllInstitutions = () => {
+    const { t } = useTranslation();
     const [institutions, setInstitutions] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -355,7 +357,7 @@ const AllInstitutions = () => {
 
                     <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 16, marginBottom: 0 }}>
                         <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
-                            First Admin (Super Admin)
+                           {t("ui.allInstitutions.first_admin_super_admin")}
                         </Text>
                     </div>
 

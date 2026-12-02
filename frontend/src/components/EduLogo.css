@@ -32,15 +32,14 @@
     }
 }
 
-/* EDU emerges first */
+/* EDU emerges first. The words only slide — never start invisible — so the logo
+   always reads "EDU Comfort" even if the animation is skipped or interrupted. */
 @keyframes edu-word-emerge {
     0% {
-        opacity: 0;
         transform: translateX(-16px) scaleX(0.85);
     }
 
     100% {
-        opacity: 1;
         transform: translateX(0) scaleX(1);
     }
 }
@@ -48,12 +47,10 @@
 /* Comfort follows a bit later */
 @keyframes comfort-emerge {
     0% {
-        opacity: 0;
         transform: translateX(-10px);
     }
 
     100% {
-        opacity: 1;
         transform: translateX(0);
     }
 }

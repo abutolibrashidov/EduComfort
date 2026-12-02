@@ -1,0 +1,90 @@
+/* Edu, the EduComfort mascot (components/public/AiBuddy.jsx + components/mascots/EduMascot.jsx) */
+
+.edu-mascot { display: flex; flex-direction: column; align-items: center; width: 100%; }
+@keyframes edu-pop { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+.edu-mascot__bubble {
+  position: relative; z-index: 2; max-width: 340px; margin-bottom: -4px; padding: 13px 17px;
+  border-radius: 18px; background: #FFFFFF; color: #12152E; text-align: left;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55);
+  animation: edu-pop .35s cubic-bezier(.2, .8, .2, 1.2) both;
+}
+.edu-mascot__bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 18px; height: 18px; background: #FFFFFF; transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
+.edu-mascot__name { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #4F46E5; }
+.edu-mascot__bubble p { margin: 4px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.45; }
+.edu-mascot .ab { width: min(280px, 100%, 26vh); }
+
+/* compact: a small Edu beside its bubble, in the flow above the form card (never over it) */
+.edu-mascot--compact { flex-direction: row-reverse; align-items: flex-end; justify-content: flex-start; gap: 2px; }
+.edu-mascot--compact .ab { width: 104px; flex: none; }
+.edu-mascot--compact .edu-mascot__bubble { flex: 1; margin: 0 0 22px; padding: 10px 13px; border: 1px solid var(--border, #E6E7F0); box-shadow: 0 10px 24px -14px rgba(12, 26, 74, .35); }
+.edu-mascot--compact .edu-mascot__bubble::after { left: -7px; bottom: 18px; transform: rotate(45deg); border-left: 1px solid var(--border, #E6E7F0); border-bottom: 1px solid var(--border, #E6E7F0); }
+.edu-mascot--compact .edu-mascot__bubble p { font-size: 13.5px; }
+
+/* ---------- Edu (components/public/AiBuddy.jsx) ---------- */
+.ab { --ex: 0; --ey: 0; width: min(320px, 100%, 40vh); }
+.ab-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ab-svg * { transform-box: view-box; }
+
+@keyframes ab-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes ab-shadow { 0%, 100% { transform: scaleX(1); opacity: .35; } 50% { transform: scaleX(.8); opacity: .22; } }
+@keyframes ab-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes ab-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes ab-spin { to { transform: rotate(360deg); } }
+@keyframes ab-twinkle { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes ab-wave { 0%, 100% { transform: rotate(-150deg); } 50% { transform: rotate(-118deg); } }
+@keyframes ab-sway-l { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(-4deg); } }
+@keyframes ab-sway-r { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(4deg); } }
+@keyframes ab-shake { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(-7deg); } 40%, 80% { transform: rotate(7deg); } }
+@keyframes ab-jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-26px); } }
+@keyframes ab-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+.ab-body { animation: ab-float 3.4s ease-in-out infinite; }
+.ab-shadow { transform-origin: 120px 286px; animation: ab-shadow 3.4s ease-in-out infinite; }
+.ab-halo { animation: ab-pulse 4s ease-in-out infinite; }
+.ab-orbit { transform-origin: 120px 150px; animation: ab-spin 14s linear infinite; }
+.ab-spark { transform-box: fill-box; transform-origin: center; animation: ab-twinkle 2.6s ease-in-out infinite; }
+.ab-spark:nth-child(2) { animation-delay: .9s; }
+.ab-spark:nth-child(3) { animation-delay: 1.7s; }
+.ab-bulb { animation: ab-pulse 2s ease-in-out infinite; }
+.ab-core { animation: ab-pulse 2.8s ease-in-out infinite; }
+.ab-head { transform-origin: 120px 170px; transition: transform .4s ease; }
+.ab-eyes { translate: calc(var(--ex) * 9px) calc(var(--ey) * 6px); transition: translate .18s ease-out; }
+.ab-eye { transform-box: fill-box; transform-origin: center; animation: ab-blink 4.2s infinite; transition: scale .2s; }
+.ab-mouth { transition: d .25s ease; }
+.ab-arm { transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
+.ab-arm--l { transform-origin: 80px 184px; animation: ab-sway-l 3.4s ease-in-out infinite; }
+.ab-arm--r { transform-origin: 160px 184px; animation: ab-sway-r 3.4s ease-in-out infinite; }
+
+/* hello: waves with the right hand */
+.ab--hello .ab-arm--r { animation: ab-wave .7s ease-in-out infinite; }
+/* watch: tilts the head toward the form */
+.ab--watch .ab-head { transform: rotate(-5deg); }
+/* shy: both hands over the eyes */
+.ab--shy .ab-arm { animation: none; }
+.ab--shy .ab-arm--l { transform: translateY(-22px) rotate(193deg); }
+.ab--shy .ab-arm--r { transform: translateY(-22px) rotate(-193deg); }
+.ab--shy .ab-eye { scale: 1 .12; animation: none; }
+/* peek: hands drop to the mouth, eyes wide open */
+.ab--peek .ab-arm { animation: none; }
+.ab--peek .ab-arm--l { transform: translateY(-8px) rotate(190deg); }
+.ab--peek .ab-arm--r { transform: translateY(-8px) rotate(-190deg); }
+.ab--peek .ab-eye { scale: 1.15 1.15; animation: none; }
+/* think: looks up, antenna and orbit speed up */
+.ab--think .ab-head { animation: ab-tilt 1.2s ease-in-out infinite; }
+.ab--think .ab-bulb { animation-duration: .5s; }
+.ab--think .ab-orbit { animation-duration: 2.5s; }
+.ab--think .ab-arm--r { animation: none; transform: rotate(-160deg); }
+/* oops: shakes its head */
+.ab--oops .ab-head { animation: ab-shake .6s ease-in-out 2; }
+.ab--oops .ab-eye { scale: 1 .6; }
+.ab--oops .ab-bulb { fill: #FF6B6B; }
+/* happy: jumps with both arms up */
+.ab--happy .ab-body { animation: ab-jump .6s ease-in-out infinite; }
+.ab--happy .ab-arm { animation: none; }
+.ab--happy .ab-arm--l { transform: rotate(150deg); }
+.ab--happy .ab-arm--r { transform: rotate(-150deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .edu-mascot *, .ab * { animation: none !important; }
+  .ab-arm, .ab-head, .ab-eyes { transition-duration: .01s !important; }
+}

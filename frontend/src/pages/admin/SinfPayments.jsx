@@ -19,6 +19,7 @@ import {
 import axiosClient from '../../api/axiosClient';
 import { AdminPage, B, Pill } from '../../components/AdminPage';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -29,16 +30,18 @@ const MONTH_NAMES = [
 ];
 
 function FeeStatusBadge({ status, dueDate }) {
+    const { t } = useTranslation();
     const today = dayjs();
     const due = dueDate ? dayjs(dueDate) : null;
     const isOverdue = status === 'pending' && due && today.isAfter(due);
 
-    if (status === 'paid') return <Tag color="success" icon={<CheckCircleOutlined />}>To'langan</Tag>;
-    if (isOverdue || status === 'overdue') return <Tag color="error" icon={<WarningOutlined />}>Muddati o'tgan</Tag>;
-    return <Tag color="warning" icon={<ClockCircleOutlined />}>Kutilmoqda</Tag>;
+    if (status === 'paid') return <Tag color="success" icon={<CheckCircleOutlined />}>{t("ui.sinfPayments.tolangan")}</Tag>;
+    if (isOverdue || status === 'overdue') return <Tag color="error" icon={<WarningOutlined />}>{t("ui.common.muddati_otgan")}</Tag>;
+    return <Tag color="warning" icon={<ClockCircleOutlined />}>{t("ui.common.kutilmoqda")}</Tag>;
 }
 
 export default function SinfPayments() {
+    const { t } = useTranslation();
     const { groupId } = useParams();
     const navigate = useNavigate();
 
@@ -71,7 +74,7 @@ export default function SinfPayments() {
             const { data } = await axiosClient.get(`/admin/groups/${groupId}/fees`);
             setFees(data);
         } catch (e) {
-            message.error("To'lovlar yuklanmadi");
+            message.error(t("ui.sinfPayments.tolovlar_yuklanmadi"));
         } finally {
             setLoading(false);
         }
@@ -84,19 +87,19 @@ export default function SinfPayments() {
                 payment_method: values.payment_method,
                 notes: values.notes,
             });
-            message.success("To'lov muvaffaqiyatli qayd etildi! ✅");
+            message.success(t("ui.sinfPayments.tolov_muvaffaqiyatli_qayd_etildi"));
             setPayModal(false);
             payForm.resetFields();
             fetchFees();
         } catch (e) {
-            message.error(e.response?.data?.detail || "Xato yuz berdi");
+            message.error(e.response?.data?.detail || t("ui.common.xato_yuz_berdi"));
         }
     };
 
     const handleMarkOverdue = async (feeId) => {
         try {
             await axiosClient.patch(`/admin/monthly-fees/${feeId}`, { status: 'overdue' });
-            message.warning("Muddati o'tgan deb belgilandi");
+            message.warning(t("ui.sinfPayments.muddati_otgan_deb_belgilandi"));
             fetchFees();
         } catch { }
     };
@@ -146,13 +149,13 @@ export default function SinfPayments() {
 
     const columns = [
         {
-            title: "O'quvchi",
+            title: t("ui.common.oquvchi"),
             key: 'student',
             width: 180,
             fixed: 'left',
             render: (_, r) => (
                 <Space>
-                    <Avatar style={{ background: '#1677ff', fontSize: 13 }}>
+                    <Avatar style={{ background: '#4F46E5', fontSize: 13 }}>
                         {r.student?.first_name?.[0]}
                     </Avatar>
                     <div>
@@ -163,21 +166,21 @@ export default function SinfPayments() {
             ),
         },
         {
-            title: 'To\'lov kuni',
+            title: t("ui.sinfPayments.tolov_kuni"),
             key: 'payment_day',
             width: 110,
             render: (_, r) => {
                 const firstFee = r.fees[0];
                 const dueDay = firstFee?.due_date ? dayjs(firstFee.due_date).date() : '—';
                 return (
-                    <Tooltip title="Har oyning shu kunida to'lashi kerak">
-                        <Tag color="blue">Har oyning {dueDay}-kuni</Tag>
+                    <Tooltip title={t("ui.sinfPayments.har_oyning_shu_kunida_tolashi")}>
+                        <Tag color="blue">Har oyning {dueDay}{t("ui.sinfPayments.kuni")}</Tag>
                     </Tooltip>
                 );
             },
         },
         {
-            title: 'Oylik holat',
+            title: t("ui.sinfPayments.oylik_holat"),
             key: 'months',
             render: (_, r) => (
                 <Space size={4} wrap>
@@ -190,10 +193,10 @@ export default function SinfPayments() {
                                 key={fee.id}
                                 title={
                                     fee.status === 'paid'
-                                        ? `${MONTH_NAMES[fee.month]} — To'langan ✅`
+                                        ? t("ui.sinfPayments.tolangan_2", { v0: MONTH_NAMES[fee.month] })
                                         : isOverdue
-                                            ? `${MONTH_NAMES[fee.month]} — Muddati o'tgan ❌`
-                                            : `${MONTH_NAMES[fee.month]} — Kutilmoqda ⏳`
+                                            ? t("ui.sinfPayments.muddati_otgan_2", { v0: MONTH_NAMES[fee.month] })
+                                            : t("ui.sinfPayments.kutilmoqda_2", { v0: MONTH_NAMES[fee.month] })
                                 }
                             >
                                 <Pill
@@ -217,27 +220,27 @@ export default function SinfPayments() {
             ),
         },
         {
-            title: "To'lovlar",
+            title: t("ui.common.tolovlar"),
             key: 'progress',
             width: 120,
             render: (_, r) => (
                 <div>
                     <Text style={{ fontSize: 13 }}>
-                        {r.paidCount}/{r.totalFees} oy
+                        {r.paidCount}/{r.totalFees} {t("ui.sinfPayments.oy")}
                     </Text>
                     <div style={{ fontSize: 11, color: r.totalDebt > 0 ? '#dc2626' : '#065f46' }}>
-                        {r.totalDebt > 0 ? `Qarz: ${r.totalDebt.toLocaleString()} so'm` : '✓ Hamma to\'langan'}
+                        {r.totalDebt > 0 ? t("ui.sinfPayments.qarz_som", { v0: r.totalDebt.toLocaleString() }) : t("ui.sinfPayments.hamma_tolangan")}
                     </div>
                 </div>
             ),
         },
         {
-            title: 'Amal',
+            title: t("ui.sinfPayments.amal"),
             key: 'action',
             width: 110,
             render: (_, r) => {
                 const nextUnpaid = r.fees.find(f => f.status !== 'paid');
-                if (!nextUnpaid) return <Tag color="success">Toza ✓</Tag>;
+                if (!nextUnpaid) return <Tag color="success">{t("ui.sinfPayments.toza")}</Tag>;
                 return (
                     <Button
                         size="small"
@@ -249,7 +252,7 @@ export default function SinfPayments() {
                             setPayModal(true);
                         }}
                     >
-                        To'lash
+                       {t("ui.sinfPayments.tolash")}
                     </Button>
                 );
             },
@@ -258,11 +261,11 @@ export default function SinfPayments() {
 
     return (
         <AdminPage
-            title={`${group?.name || 'Sinf'} — To'lovlar`}
-            subtitle="O'quvchilarning oylik to'lov holati va qarzdorlik monitoringi"
+            title={t("ui.sinfPayments.tolovlar_2", { v0: group?.name || t("ui.common.sinf") })}
+            subtitle={t("ui.sinfPayments.oquvchilarning_oylik_tolov_holati_va")}
             extra={
                 <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/admin/sinflar')}>
-                    Sinflarga qaytish
+                   {t("ui.sinfPayments.sinflarga_qaytish")}
                 </Button>
             }
         >
@@ -272,11 +275,11 @@ export default function SinfPayments() {
                     type="error"
                     icon={<ExclamationCircleOutlined />}
                     showIcon
-                    message={`${overdueCount} ta o'quvchining to'lov muddati o'tib ketgan!`}
+                    message={t("ui.sinfPayments.ta_oquvchining_tolov_muddati_otib", { overdueCount })}
                     style={{ marginBottom: 16, borderRadius: 10 }}
                     action={
                         <Button size="small" danger onClick={() => setFilterStatus('overdue')}>
-                            Ko'rish
+                           {t("ui.common.korish")}
                         </Button>
                     }
                 />
@@ -287,9 +290,9 @@ export default function SinfPayments() {
                 <Col xs={24} sm={8}>
                     <Card style={{ borderRadius: 12 }}>
                         <Statistic
-                            title="Jami to'langan"
+                            title={t("ui.sinfPayments.jami_tolangan")}
                             value={totalPaid.toLocaleString()}
-                            suffix="so'm"
+                            suffix={t("ui.common.som")}
                             styles={{ content: { color: '#16a34a', fontSize: 22 } }}
                         />
                     </Card>
@@ -297,9 +300,9 @@ export default function SinfPayments() {
                 <Col xs={24} sm={8}>
                     <Card style={{ borderRadius: 12 }}>
                         <Statistic
-                            title="Jami qarz"
+                            title={t("ui.sinfPayments.jami_qarz")}
                             value={totalOwed.toLocaleString()}
-                            suffix="so'm"
+                            suffix={t("ui.common.som")}
                             styles={{ content: { color: '#dc2626', fontSize: 22 } }}
                         />
                     </Card>
@@ -307,9 +310,9 @@ export default function SinfPayments() {
                 <Col xs={24} sm={8}>
                     <Card style={{ borderRadius: 12 }}>
                         <Statistic
-                            title="Muddati o'tgan"
+                            title={t("ui.common.muddati_otgan")}
                             value={overdueCount}
-                            suffix="ta o'quvchi"
+                            suffix={t("ui.common.ta_oquvchi")}
                             styles={{ content: { color: overdueCount > 0 ? '#dc2626' : '#16a34a', fontSize: 22 } }}
                         />
                     </Card>
@@ -320,13 +323,13 @@ export default function SinfPayments() {
             <Card style={{ marginBottom: 14, borderRadius: 12, border: `1px solid ${B.border}` }}>
                 <Space>
                     <Select value={filterStatus} onChange={setFilterStatus} style={{ width: 160 }}>
-                        <Option value="all">Barchasi</Option>
-                        <Option value="pending">Kutilmoqda</Option>
-                        <Option value="paid">To'langan</Option>
-                        <Option value="overdue">Muddati o'tgan</Option>
+                        <Option value="all">{t("ui.sinfPayments.barchasi")}</Option>
+                        <Option value="pending">{t("ui.common.kutilmoqda")}</Option>
+                        <Option value="paid">{t("ui.sinfPayments.tolangan")}</Option>
+                        <Option value="overdue">{t("ui.common.muddati_otgan")}</Option>
                     </Select>
                     <Select
-                        placeholder="Oy bo'yicha"
+                        placeholder={t("ui.sinfPayments.oy_boyicha")}
                         allowClear
                         style={{ width: 130 }}
                         onChange={setFilterMonth}
@@ -336,7 +339,7 @@ export default function SinfPayments() {
                         ))}
                     </Select>
                     <Button onClick={() => { setFilterStatus('all'); setFilterMonth(null); }}>
-                        Tozalash
+                       {t("ui.sinfPayments.tozalash")}
                     </Button>
                 </Space>
             </Card>
@@ -349,7 +352,7 @@ export default function SinfPayments() {
                     rowKey="key"
                     loading={loading}
                     scroll={{ x: 800 }}
-                    locale={{ emptyText: "Bu sinfda to'lov ma'lumotlari yo'q" }}
+                    locale={{ emptyText: t("ui.sinfPayments.bu_sinfda_tolov_malumotlari_yoq") }}
                     pagination={{ pageSize: 20 }}
                     rowClassName={(r) => r.totalDebt > 0 ? 'debt-row' : ''}
                 />
@@ -359,30 +362,30 @@ export default function SinfPayments() {
             <Modal
                 title={
                     selectedFee
-                        ? `To'lovni qayd etish — ${MONTH_NAMES[selectedFee?.month]} ${selectedFee?.year}`
-                        : "To'lovni qayd etish"
+                        ? t("ui.sinfPayments.tolovni_qayd_etish", { v0: MONTH_NAMES[selectedFee?.month], v1: selectedFee?.year })
+                        : t("ui.sinfPayments.tolovni_qayd_etish_2")
                 }
                 open={payModal}
                 onCancel={() => { setPayModal(false); payForm.resetFields(); }}
                 onOk={() => payForm.submit()}
-                okText="To'lovni tasdiqlash"
-                cancelText="Bekor qilish"
+                okText={t("ui.sinfPayments.tolovni_tasdiqlash")}
+                cancelText={t("ui.common.bekor_qilish")}
                 width={460}
             >
                 {selectedFee && (
                     <Alert
                         type="info"
                         showIcon
-                        message={`O'quvchi: ${selectedFee.student?.first_name} ${selectedFee.student?.last_name}`}
-                        description={`${MONTH_NAMES[selectedFee.month]} ${selectedFee.year} oy uchun to'lov`}
+                        message={t("ui.sinfPayments.oquvchi_2", { v0: selectedFee.student?.first_name, v1: selectedFee.student?.last_name })}
+                        description={t("ui.sinfPayments.oy_uchun_tolov", { v0: MONTH_NAMES[selectedFee.month], year: selectedFee.year })}
                         style={{ marginBottom: 16 }}
                     />
                 )}
                 <Form form={payForm} layout="vertical" onFinish={handlePay}>
                     <Form.Item
                         name="amount"
-                        label="To'lov summasi (so'm)"
-                        rules={[{ required: true, message: "Summa kiriting" }]}
+                        label={t("ui.sinfPayments.tolov_summasi_som")}
+                        rules={[{ required: true, message: t("ui.sinfPayments.summa_kiriting") }]}
                     >
                         <InputNumber
                             min={0}
@@ -394,23 +397,23 @@ export default function SinfPayments() {
                     </Form.Item>
                     <Form.Item
                         name="payment_method"
-                        label="To'lov usuli"
+                        label={t("ui.common.tolov_usuli")}
                         initialValue="cash"
                     >
                         <Select>
-                            <Option value="cash">Naqd pul</Option>
-                            <Option value="card">Karta</Option>
-                            <Option value="transfer">Bank o'tkazma</Option>
+                            <Option value="cash">{t("ui.sinfPayments.naqd_pul")}</Option>
+                            <Option value="card">{t("ui.common.karta")}</Option>
+                            <Option value="transfer">{t("ui.common.bank_otkazma")}</Option>
                             <Option value="online">Online</Option>
                         </Select>
                     </Form.Item>
-                    <Form.Item name="notes" label="Izoh (ixtiyoriy)">
+                    <Form.Item name="notes" label={t("ui.common.izoh_ixtiyoriy")}>
                         <input
                             style={{
                                 width: '100%', padding: '6px 12px',
                                 border: '1px solid #d9d9d9', borderRadius: 6,
                             }}
-                            placeholder="Masalan: mart oyining to'lovi..."
+                            placeholder={t("ui.sinfPayments.masalan_mart_oyining_tolovi")}
                         />
                     </Form.Item>
                 </Form>

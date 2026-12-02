@@ -96,7 +96,7 @@ const DiagramLabelingQuestion = ({
                                     width: '24px',
                                     height: '24px',
                                     borderRadius: '50%',
-                                    backgroundColor: isCorrect ? '#52c41a' : isWrong ? '#ff4d4f' : '#1890ff',
+                                    backgroundColor: isCorrect ? '#52c41a' : isWrong ? '#ff4d4f' : '#4F46E5',
                                     border: '3px solid #fff',
                                     boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
                                     display: 'flex',
@@ -121,7 +121,7 @@ const DiagramLabelingQuestion = ({
                                         backgroundColor: '#fff',
                                         padding: '4px 8px',
                                         borderRadius: '4px',
-                                        border: `2px solid ${isCorrect ? '#52c41a' : isWrong ? '#ff4d4f' : '#1890ff'}`,
+                                        border: `2px solid ${isCorrect ? '#52c41a' : isWrong ? '#ff4d4f' : '#4F46E5'}`,
                                         whiteSpace: 'nowrap',
                                         boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
                                         fontSize: '12px'
@@ -147,7 +147,7 @@ const DiagramLabelingQuestion = ({
                     size="small"
                     style={{
                         marginTop: '16px',
-                        backgroundColor: '#f0f2f5'
+                        backgroundColor: '#F5F6FA'
                     }}
                 >
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -172,7 +172,7 @@ const DiagramLabelingQuestion = ({
 
             {/* Correct Answers Display */}
             {showCorrectAnswer && (
-                <Card size="small" style={{ marginTop: '16px', backgroundColor: '#f0f2f5' }}>
+                <Card size="small" style={{ marginTop: '16px', backgroundColor: '#F5F6FA' }}>
                     <Text type="secondary">
                         <strong>{t('diagram.correctLabels')}:</strong>
                         {points.map((point, index) => (
@@ -188,7 +188,7 @@ const DiagramLabelingQuestion = ({
                 <div style={{
                     padding: '40px',
                     textAlign: 'center',
-                    backgroundColor: '#f0f2f5',
+                    backgroundColor: '#F5F6FA',
                     borderRadius: '4px'
                 }}>
                     <Text type="secondary">{t('diagram.clickToLabel')}</Text>

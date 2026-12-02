@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { intlLocale } from '../../i18n';
+import { useDateFormat } from '../../components/panel/Dash';
 import { ArrowUp, CalendarDays, Clock, Mail } from 'lucide-react';
 import Reveal from '../../components/public/Reveal';
 import { cx, scrollToId, useReducedMotion } from '../../components/public/hooks';
+import { usePageMeta } from '../../seo';
 import '../../styles/legal.css';
 
 const LAST_UPDATED = new Date(2026, 10, 19);
@@ -25,9 +26,11 @@ const useActiveHeading = (ids) => {
 
 /* Shared layout for /privacy-policy and /terms-of-service. Content lives in pub.<ns>.sections. */
 const LegalPage = ({ ns }) => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const location = useLocation();
     const reduced = useReducedMotion();
+    const seoKey = ns === 'privacy' ? 'privacy' : 'terms';
+    usePageMeta({ title: t(`pub.seo.${seoKey}.title`), description: t(`pub.seo.${seoKey}.description`), path: location.pathname });
     const sections = t(`pub.${ns}.sections`, { returnObjects: true });
     const ids = useMemo(() => Array.from({ length: sections.length }, (_, i) => `section-${i + 1}`), [sections.length]);
     const active = useActiveHeading(ids);
@@ -37,7 +40,9 @@ const LegalPage = ({ ns }) => {
 
     const words = useMemo(() => JSON.stringify(sections).split(/\s+/).length, [sections]);
     const minutes = Math.max(1, Math.round(words / 200));
-    const updated = new Intl.DateTimeFormat(intlLocale(i18n.language), { dateStyle: 'long' }).format(LAST_UPDATED);
+    // Browsers ship no Uzbek month names, so the shared formatter spells them out
+    const fmt = useDateFormat();
+    const updated = `${fmt(LAST_UPDATED, { day: 'numeric', month: 'long' })} ${LAST_UPDATED.getFullYear()}`;
     const email = t('pub.legal.contactEmail');
 
     useEffect(() => {

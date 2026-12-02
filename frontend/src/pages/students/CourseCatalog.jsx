@@ -78,14 +78,14 @@ const CourseCatalog = () => {
                                     style={{ borderRadius: '12px', overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}
                                     styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column' } }}
                                     cover={
-                                        <div style={{ height: '120px', background: 'linear-gradient(135deg, #1890ff 0%, #0050b3 100%)', position: 'relative', padding: '16px' }}>
+                                        <div style={{ height: '120px', background: 'linear-gradient(135deg, #4F46E5 0%, #0050b3 100%)', position: 'relative', padding: '16px' }}>
                                             <Badge count={course.level} style={{ backgroundColor: '#52c41a' }} />
                                             <div style={{ position: 'absolute', bottom: -20, right: 20 }}>
                                                 <Avatar
                                                     size={64}
                                                     src={course.institution_logo ? `${axiosClient.defaults.baseURL}/${course.institution_logo}` : null}
                                                     icon={<ShopOutlined />}
-                                                    style={{ border: '4px solid white', backgroundColor: '#fff', color: '#1890ff' }}
+                                                    style={{ border: '4px solid white', backgroundColor: '#fff', color: '#4F46E5' }}
                                                 />
                                             </div>
                                         </div>

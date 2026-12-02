@@ -41,7 +41,7 @@ const NewsFeed = () => {
                 <Col xs={0} md={6}>
                     <Card style={{ borderRadius: 8, textAlign: 'center', position: 'sticky', top: 24 }}>
                         <div style={{ background: '#a0d911', height: 60, margin: '-24px -24px 0', borderRadius: '8px 8px 0 0' }}></div>
-                        <Avatar size={64} style={{ marginTop: -32, border: '4px solid white', backgroundColor: '#1890ff' }}>
+                        <Avatar size={64} style={{ marginTop: -32, border: '4px solid white', backgroundColor: '#4F46E5' }}>
                             {currentUser?.first_name?.[0]}
                         </Avatar>
                         <Title level={4} style={{ marginTop: 12, marginBottom: 4 }}>

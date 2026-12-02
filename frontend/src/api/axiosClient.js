@@ -1,11 +1,14 @@
 import axios from "axios";
 import { API_BASE_URL } from "./config";
+import { clearSession, getRefreshToken, isImpersonating, refreshAccessToken } from "./session";
 
 // ✅ FIX 1: Removed the fragile `getBaseUrl()` function that checked window.location at runtime.
 //    The correct URL is now always set at BUILD TIME via the VITE_API_URL env variable.
 //    .env.development  → VITE_API_URL=http://localhost:8000
 //    .env.production   → VITE_API_URL=https://api.educomfort.uz
 //    Vite guarantees the right value is baked in at build time — no runtime guessing needed.
+
+export const INSTITUTION_BLOCKED_EVENT = "educomfort:institution-blocked";
 
 const axiosClient = axios.create({
   baseURL: API_BASE_URL,
@@ -50,8 +53,23 @@ axiosClient.interceptors.request.use(
 // ========================= Response Interceptor =========================
 axiosClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error.response?.status;
+    const original = error.config;
+
+    // Expired access token: get a new one with the refresh token and replay the request once.
+    // Skipped for /auth/* calls and while impersonating (the stored refresh token is the admin's).
+    if (status === 401 && original && !original._retried && !original.url?.startsWith("/auth/")
+        && getRefreshToken() && !isImpersonating()) {
+      original._retried = true;
+      try {
+        const token = await refreshAccessToken();
+        original.headers = { ...original.headers, Authorization: `Bearer ${token}` };
+        return axiosClient(original);
+      } catch {
+        // Refresh failed too: fall through to the sign-out below
+      }
+    }
 
     // ✅ FIX 3: Removed the 307/308 redirect handler.
     //    Since main.py sets `redirect_slashes=False`, these redirects should
@@ -63,13 +81,17 @@ axiosClient.interceptors.response.use(
     if (status === 401) {
       const currentPath = window.location.pathname;
       if (!currentPath.includes("/login")) {
-        localStorage.removeItem("sp_token");
-        localStorage.removeItem("sp_user");
+        clearSession();
         // Small delay to let any in-flight requests settle
         setTimeout(() => {
           window.location.href = "/login";
         }, 100);
       }
+    }
+
+    // Institution blocked for non-payment: <InstitutionBlocked /> covers the app until it's paid
+    if (status === 402 && error.response?.data?.detail?.code === "institution_blocked") {
+      window.dispatchEvent(new CustomEvent(INSTITUTION_BLOCKED_EVENT, { detail: error.response.data.detail }));
     }
 
     // ✅ FIX 5: Log errors only in development — don't expose internal errors in production console

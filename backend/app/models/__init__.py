@@ -47,6 +47,7 @@ from app.academic.models.grade import Grade
 from app.engagement.models.feedback import Feedback
 from app.core.models.platform_setting import PlatformSetting
 from app.core.models.waitlist import WaitlistEntry
+from app.core.models.auth_records import RefreshToken, AuditLog, PhoneVerification
 from app.core.models.parent_student import ParentStudent
 from app.billing.models.monthly_fee import MonthlyFee
 
@@ -87,7 +88,7 @@ __all__ = [
     "CourseDifficultyLevel", "EnrollmentStatus", "AssignmentStatus",
     "Book", "Unit", "Exercise", "StudentAnswer", "UnitProgress", "BookProgress",
     "AIProcessingLog", "TeacherReview", "BookProcessingJob",
-    "GradebookLevel", "GradebookExam", "GradebookScore", "Grade", "Feedback", "PlatformSetting", "WaitlistEntry", "ParentStudent", "MonthlyFee",
+    "GradebookLevel", "GradebookExam", "GradebookScore", "Grade", "Feedback", "PlatformSetting", "WaitlistEntry", "RefreshToken", "AuditLog", "PhoneVerification", "ParentStudent", "MonthlyFee",
     "Announcement", "Attendance", "AttendanceStatus", "Conversation", "ConversationType", "ConversationParticipant", "Message",
     "Expense", "LeaderboardEvent", "StudentRatingLog", "LeaderboardWinner",
     "Payment", "PlatformNotification", "TeacherPayment",

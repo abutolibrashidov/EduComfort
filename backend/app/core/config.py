@@ -10,11 +10,17 @@ class Settings(BaseSettings):
     # Auth
     SECRET_KEY: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 30
+    # When true, /auth/register needs a phone_verification_token from /auth/phone/verify
+    REQUIRE_PHONE_VERIFICATION: bool = False
     ALGORITHM: str = "HS256"
 
     # AI
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_MODEL: str = "gpt-3.5-turbo"
+    # Google Gemini powers the teacher question generator and the student tutor (/ai)
+    GEMINI_API_KEY: Optional[str] = None
+    GEMINI_MODEL: str = "gemini-flash-latest"
 
     # CORS
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"

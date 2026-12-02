@@ -268,6 +268,9 @@ def get_dashboard_stats(
             },
             "recent_users": recent_users_data
         }
+    except HTTPException:
+        # Keep 401/403/404 as they are instead of reporting them as server errors
+        raise
     except Exception as e:
         import traceback
         traceback.print_exc()

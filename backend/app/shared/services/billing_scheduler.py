@@ -36,7 +36,7 @@ def check_upcoming_payments():
         # Faol obunalar, to'lov sanasi ertaga
         subscriptions = db.query(InstitutionSubscription).filter(
             InstitutionSubscription.status == SubscriptionStatus.ACTIVE,
-            InstitutionSubscription.next_billing_date is not None,
+            InstitutionSubscription.next_billing_date.isnot(None),
         ).all()
 
         notified = 0
@@ -112,7 +112,7 @@ def check_overdue_payments():
         # Faol obunalar, to'lov sanasi o'tib ketgan
         overdue_subs = db.query(InstitutionSubscription).filter(
             InstitutionSubscription.status == SubscriptionStatus.ACTIVE,
-            InstitutionSubscription.next_billing_date is not None,
+            InstitutionSubscription.next_billing_date.isnot(None),
             InstitutionSubscription.next_billing_date < now_utc,
         ).all()
 

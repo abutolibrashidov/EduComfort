@@ -156,9 +156,14 @@ export const PasswordStrength = ({ password }) => {
     );
 };
 
-export const PasswordField = ({ showStrength = false, ...rest }) => {
+export const PasswordField = ({ showStrength = false, onVisibleChange, ...rest }) => {
     const { t } = useTranslation();
-    const [visible, setVisible] = useState(false);
+    const [visible, setVisibleState] = useState(false);
+    const setVisible = (update) => setVisibleState((v) => {
+        const next = typeof update === 'function' ? update(v) : update;
+        onVisibleChange?.(next);
+        return next;
+    });
     return (
         <div className="ui-password">
             <TextField

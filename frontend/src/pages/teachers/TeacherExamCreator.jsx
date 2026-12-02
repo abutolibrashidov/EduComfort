@@ -4,11 +4,13 @@ import { UploadOutlined, FileTextOutlined, EditOutlined } from '@ant-design/icon
 import { useNavigate } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
 import PageHeader from '../../components/PageHeader';
+import { useTranslation } from 'react-i18next';
 
 const { Option } = Select;
 const { TextArea } = Input;
 
 const TeacherExamCreator = () => {
+    const { t } = useTranslation();
     const [form] = Form.useForm();
     const [loading, setLoading] = useState(false);
     const [subjects, setSubjects] = useState([]);
@@ -42,7 +44,7 @@ const TeacherExamCreator = () => {
             setSubjects(fetchedSubjects);
         } catch (err) {
             console.error('Error fetching metadata:', err);
-            message.warning('Guruhlar yuklanmadi, sahifani yangilang');
+            message.warning(t("ui.teacherExamCreator.guruhlar_yuklanmadi_sahifani_yangilang"));
         }
     };
 

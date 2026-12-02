@@ -8,11 +8,17 @@ import { uzPub } from "./locales/public/uz";
 import { uzCyrlPub } from "./locales/public/uzCyrl";
 import { ruPub } from "./locales/public/ru";
 import { enPub } from "./locales/public/en";
+import { uzUi } from "./locales/ui/uz";
+import { uzCyrlUi } from "./locales/ui/uzCyrl";
+import { ruUi } from "./locales/ui/ru";
+import { classicize } from "./locales/uzLatn";
 
 // Every language switcher in the app reads this list.
-// "uz" is the 2026 Latin alphabet (Ö, Ğ, Ş, Ç); "uz-Cyrl" is Uzbek Cyrillic.
+// "uz-Latn" is the familiar Latin alphabet (o', g', sh, ch), "uz" the 2026 Latin alphabet
+// (Ö, Ğ, Ş, Ç) and "uz-Cyrl" Uzbek Cyrillic.
 export const LANGUAGES = [
-    { code: "uz", label: "Özbekça", short: "UZ", flag: "uz", intl: "uz-UZ" },
+    { code: "uz-Latn", label: "O'zbekcha", short: "UZ", flag: "uz", intl: "uz-Latn-UZ" },
+    { code: "uz", label: "Özbekça (2026)", short: "ÖZ", flag: "uz", intl: "uz-UZ" },
     { code: "uz-Cyrl", label: "Ўзбекча", short: "ЎЗ", flag: "uz", intl: "uz-Cyrl-UZ" },
     { code: "ru", label: "Русский", short: "RU", flag: "ru", intl: "ru-RU" },
     { code: "en", label: "English", short: "EN", flag: "en", intl: "en-US" },
@@ -31,13 +37,16 @@ const resources = {
         translation: { ...en, pub: enPub }
     },
     uz: {
-        translation: { ...uz, pub: uzPub }
+        translation: { ...uz, ...uzUi, pub: uzPub }
+    },
+    "uz-Latn": {
+        translation: classicize({ ...uz, ...uzUi, pub: uzPub })
     },
     "uz-Cyrl": {
-        translation: { ...uzCyrl, pub: uzCyrlPub }
+        translation: { ...uzCyrl, ...uzCyrlUi, pub: uzCyrlPub }
     },
     ru: {
-        translation: { ...ru, pub: ruPub }
+        translation: { ...ru, ...ruUi, pub: ruPub }
     }
 };
 
@@ -49,9 +58,10 @@ i18n
     .use(initReactI18next)
     .init({
         resources,
-        lng: readStored() || "uz", // Load from localStorage or default to uz
-        // A key missing in Cyrillic falls back to Latin Uzbek, then English
-        fallbackLng: { "uz-Cyrl": ["uz", "en"], default: ["en"] },
+        lng: readStored() || "uz-Latn", // Load from localStorage or default to classic Latin Uzbek
+        // A key missing in Cyrillic falls back to Latin Uzbek, then English.
+        // Page strings (ui.*) have no English yet, so English shows them in Uzbek.
+        fallbackLng: { "uz-Cyrl": ["uz", "en"], en: ["uz-Latn"], default: ["en", "uz-Latn"] },
         supportedLngs: LANGUAGES.map((l) => l.code),
         interpolation: {
             escapeValue: false

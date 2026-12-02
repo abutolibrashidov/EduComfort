@@ -31,10 +31,12 @@ import {
 } from "@ant-design/icons";
 import axiosClient from "../../api/axiosClient";
 import PageHeader from "../../components/PageHeader";
+import { useTranslation } from 'react-i18next';
 
 const { Option } = Select;
 
 const StaffUsers = () => {
+  const { t } = useTranslation();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -202,7 +204,7 @@ const StaffUsers = () => {
         { text: "Student", value: "student" },
         { text: "Teacher", value: "teacher" },
         { text: "Staff", value: "staff" },
-        { text: "Admin", value: "admin" },
+        { text: t("ui.common.admin"), value: "admin" },
       ],
       onFilter: (value, record) => record.role === value,
     },
@@ -287,7 +289,7 @@ const StaffUsers = () => {
   };
 
   return (
-    <div style={{ padding: 24, background: "#f0f2f5" }}>
+    <div style={{ padding: 24, background: "#F5F6FA" }}>
       <PageHeader
         title="User Management"
         subTitle="Manage all system users"
@@ -303,7 +305,7 @@ const StaffUsers = () => {
         <Col xs={12} sm={6}>
           <Card>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 24, fontWeight: 600, color: "#1890ff" }}>
+              <div style={{ fontSize: 24, fontWeight: 600, color: "#4F46E5" }}>
                 {stats.total}
               </div>
               <div style={{ fontSize: 12, color: "#999" }}>Total Users</div>
@@ -362,7 +364,7 @@ const StaffUsers = () => {
             <Option value="student">Student</Option>
             <Option value="teacher">Teacher</Option>
             <Option value="staff">Staff</Option>
-            <Option value="admin">Admin</Option>
+            <Option value="admin">{t("ui.common.admin")}</Option>
           </Select>
         </Space>
 

@@ -10,14 +10,16 @@ import {
     CreditCardOutlined, PhoneOutlined
 } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
 const planColors = {
-    small: { color: '#52c41a', label: '🌱 Kichik Markaz' },
-    medium: { color: '#1890ff', label: '🌿 O\'rta Markaz' },
-    large: { color: '#722ed1', label: '🌳 Yirik Markaz' },
+    small: { color: '#52c41a', get label() { return i18n.t("ui.platformSubscriptions.kichik_markaz"); } },
+    medium: { color: '#4F46E5', get label() { return i18n.t("ui.platformSubscriptions.orta_markaz"); } },
+    large: { color: '#722ed1', get label() { return i18n.t("ui.platformSubscriptions.yirik_markaz"); } },
     enterprise: { color: '#fa8c16', label: '🏢 Korporativ' },
 };
 
@@ -28,13 +30,14 @@ const statusColors = {
     trial: 'blue',
 };
 const statusLabels = {
-    active: 'Faol',
-    expired: 'Muddati o\'tgan',
-    cancelled: 'Bekor qilingan',
-    trial: 'Sinov',
+    get active() { return i18n.t("ui.common.faol"); },
+    get expired() { return i18n.t("ui.common.muddati_otgan"); },
+    get cancelled() { return i18n.t("ui.platformSubscriptions.bekor_qilingan"); },
+    get trial() { return i18n.t("ui.platformSubscriptions.sinov"); },
 };
 
 const PlatformSubscriptions = () => {
+    const { t } = useTranslation();
     const [subscriptions, setSubscriptions] = useState([]);
     const [institutions, setInstitutions] = useState([]);
     const [plans, setPlans] = useState([]);
@@ -55,7 +58,7 @@ const PlatformSubscriptions = () => {
             if (instRes.status === 'fulfilled') setInstitutions(instRes.value.data || []);
             if (plansRes.status === 'fulfilled') setPlans(plansRes.value.data || []);
         } catch (err) {
-            message.error('Ma\'lumotlar yuklanishda xato');
+            message.error(t("ui.platformSubscriptions.malumotlar_yuklanishda_xato"));
         } finally {
             setLoading(false);
         }
@@ -86,12 +89,12 @@ const PlatformSubscriptions = () => {
                 monthly_price: values.monthly_price,
                 contact_phone: values.contact_phone,
             });
-            message.success('Obuna muvaffaqiyatli tayinlandi!');
+            message.success(t("ui.platformSubscriptions.obuna_muvaffaqiyatli_tayinlandi"));
             setSubscribeModal({ open: false, institution: null });
             form.resetFields();
             fetchData();
         } catch (err) {
-            message.error(err.response?.data?.detail || 'Xato yuz berdi');
+            message.error(err.response?.data?.detail || t("ui.common.xato_yuz_berdi"));
         }
     };
 
@@ -101,10 +104,10 @@ const PlatformSubscriptions = () => {
         setAction(`pay_${institutionId}`, true);
         try {
             await axiosClient.post(`/billing/institutions/${institutionId}/record-payment`);
-            message.success(`✅ "${instName}" to'lovi qabul qilindi! SMS yuborildi.`);
+            message.success(t("ui.platformSubscriptions.tolovi_qabul_qilindi_sms_yuborildi", { instName }));
             fetchData();
         } catch (err) {
-            message.error(err.response?.data?.detail || 'Xato yuz berdi');
+            message.error(err.response?.data?.detail || t("ui.common.xato_yuz_berdi"));
         } finally {
             setAction(`pay_${institutionId}`, false);
         }
@@ -114,10 +117,10 @@ const PlatformSubscriptions = () => {
         setAction(`unblock_${institutionId}`, true);
         try {
             await axiosClient.post(`/billing/institutions/${institutionId}/unblock`);
-            message.success(`🔓 "${instName}" blokdan chiqarildi!`);
+            message.success(t("ui.platformSubscriptions.blokdan_chiqarildi", { instName }));
             fetchData();
         } catch (err) {
-            message.error(err.response?.data?.detail || 'Blokni olib tashlashda xato');
+            message.error(err.response?.data?.detail || t("ui.platformSubscriptions.blokni_olib_tashlashda_xato"));
         } finally {
             setAction(`unblock_${institutionId}`, false);
         }
@@ -130,7 +133,7 @@ const PlatformSubscriptions = () => {
             message.warning(`🔒 "${instName}" bloklandi`);
             fetchData();
         } catch (err) {
-            message.error(err.response?.data?.detail || 'Bloklashda xato');
+            message.error(err.response?.data?.detail || t("ui.platformSubscriptions.bloklashda_xato"));
         } finally {
             setAction(`block_${institutionId}`, false);
         }
@@ -141,12 +144,12 @@ const PlatformSubscriptions = () => {
         try {
             const res = await axiosClient.post(`/billing/institutions/${institutionId}/send-test-sms`);
             if (res.data.muvaffaqiyat) {
-                message.success(`📱 "${instName}"ga test SMS yuborildi!`);
+                message.success(t("ui.platformSubscriptions.ga_test_sms_yuborildi", { instName }));
             } else {
-                message.warning('SMS yuborilmadi — server loglarini tekshiring');
+                message.warning(t("ui.platformSubscriptions.sms_yuborilmadi_server_loglarini_tekshiring"));
             }
         } catch (err) {
-            message.error(err.response?.data?.detail || 'SMS yuborishda xato');
+            message.error(err.response?.data?.detail || t("ui.platformSubscriptions.sms_yuborishda_xato"));
         } finally {
             setAction(`sms_${institutionId}`, false);
         }
@@ -156,7 +159,7 @@ const PlatformSubscriptions = () => {
 
     const columns = [
         {
-            title: 'Muassasa',
+            title: t("ui.common.muassasa"),
             dataIndex: 'institution_name',
             key: 'institution_name',
             render: (name, row) => (
@@ -164,14 +167,14 @@ const PlatformSubscriptions = () => {
                     <Text strong>{name}</Text>
                     {!row.is_active && (
                         <Tag color="red" icon={<LockOutlined />} style={{ fontSize: 11 }}>
-                            TIZIM BLOKLANGAN
+                           {t("ui.platformSubscriptions.tizim_bloklangan")}
                         </Tag>
                     )}
                 </Flex>
             ),
         },
         {
-            title: 'Reja',
+            title: t("ui.platformSubscriptions.reja"),
             dataIndex: 'plan',
             key: 'plan',
             render: (plan) => {
@@ -180,7 +183,7 @@ const PlatformSubscriptions = () => {
             },
         },
         {
-            title: 'Holat',
+            title: t("ui.common.holat"),
             dataIndex: 'status',
             key: 'status',
             render: (st) => (
@@ -190,13 +193,13 @@ const PlatformSubscriptions = () => {
             ),
         },
         {
-            title: 'Oylik to\'lov',
+            title: t("ui.common.oylik_tolov"),
             dataIndex: 'monthly_price',
             key: 'monthly_price',
-            render: (v) => v ? `${parseInt(v).toLocaleString('uz')} so'm` : '—',
+            render: (v) => v ? t("ui.platformSubscriptions.som", { v0: parseInt(v).toLocaleString('uz') }) : '—',
         },
         {
-            title: 'Keyingi to\'lov',
+            title: t("ui.platformSubscriptions.keyingi_tolov"),
             dataIndex: 'next_billing_date',
             key: 'next_billing_date',
             render: (d) => {
@@ -212,44 +215,44 @@ const PlatformSubscriptions = () => {
                             {date.toLocaleDateString('uz-UZ')}
                         </Text>
                         {isOverdue ? (
-                            <Tag color="red" style={{ fontSize: 10 }}>Muddati o'tgan</Tag>
+                            <Tag color="red" style={{ fontSize: 10 }}>{t("ui.common.muddati_otgan")}</Tag>
                         ) : isSoon ? (
-                            <Tag color="orange" style={{ fontSize: 10 }}>{daysLeft} kun qoldi</Tag>
+                            <Tag color="orange" style={{ fontSize: 10 }}>{daysLeft} {t("ui.platformSubscriptions.kun_qoldi")}</Tag>
                         ) : (
-                            <Text type="secondary" style={{ fontSize: 11 }}>{daysLeft} kun</Text>
+                            <Text type="secondary" style={{ fontSize: 11 }}>{daysLeft} {t("ui.common.kun")}</Text>
                         )}
                     </Flex>
                 );
             },
         },
         {
-            title: 'SMS raqam',
+            title: t("ui.platformSubscriptions.sms_raqam"),
             dataIndex: 'contact_phone',
             key: 'contact_phone',
             render: (v) => v ? <Text code>{v}</Text> : <Text type="secondary">—</Text>,
         },
         {
-            title: 'Oxirgi to\'lov',
+            title: t("ui.platformSubscriptions.oxirgi_tolov"),
             dataIndex: 'payment_received_at',
             key: 'payment_received_at',
             render: (d) => d
                 ? new Date(d).toLocaleDateString('uz-UZ')
-                : <Text type="secondary">Hali to'lanmagan</Text>,
+                : <Text type="secondary">{t("ui.platformSubscriptions.hali_tolanmagan")}</Text>,
         },
         {
-            title: 'Amallar',
+            title: t("ui.common.amallar"),
             key: 'actions',
             fixed: 'right',
             width: 220,
             render: (_, row) => (
                 <Space wrap size={4}>
                     {/* To'lov qabul qilish */}
-                    <Tooltip title="To'lov qabul qilindi">
+                    <Tooltip title={t("ui.platformSubscriptions.tolov_qabul_qilindi")}>
                         <Popconfirm
-                            title={`"${row.institution_name}" dan to'lov qabul qilindimi?`}
+                            title={t("ui.platformSubscriptions.dan_tolov_qabul_qilindimi", { institution_name: row.institution_name })}
                             onConfirm={() => recordPayment(row.institution_id, row.institution_name)}
-                            okText="Ha, tasdiqlash"
-                            cancelText="Yo'q"
+                            okText={t("ui.platformSubscriptions.ha_tasdiqlash")}
+                            cancelText={t("ui.common.yoq")}
                         >
                             <Button
                                 type="primary"
@@ -258,31 +261,31 @@ const PlatformSubscriptions = () => {
                                 loading={actionLoading[`pay_${row.institution_id}`]}
                                 style={{ background: '#52c41a', borderColor: '#52c41a' }}
                             >
-                                To'lov
+                               {t("ui.platformSubscriptions.tolov")}
                             </Button>
                         </Popconfirm>
                     </Tooltip>
 
                     {/* Blokdan chiqarish yoki bloklash */}
                     {!row.is_active ? (
-                        <Tooltip title="Tizimni faollashtirish">
+                        <Tooltip title={t("ui.platformSubscriptions.tizimni_faollashtirish")}>
                             <Button
                                 size="small"
                                 icon={<UnlockOutlined />}
                                 onClick={() => unblock(row.institution_id, row.institution_name)}
                                 loading={actionLoading[`unblock_${row.institution_id}`]}
-                                style={{ color: '#1890ff', borderColor: '#1890ff' }}
+                                style={{ color: '#4F46E5', borderColor: '#4F46E5' }}
                             >
-                                Ochish
+                               {t("ui.platformSubscriptions.ochish")}
                             </Button>
                         </Tooltip>
                     ) : (
-                        <Tooltip title="Tizimni bloklash">
+                        <Tooltip title={t("ui.platformSubscriptions.tizimni_bloklash")}>
                             <Popconfirm
-                                title={`"${row.institution_name}" tizimini bloklamoqchimisiz?`}
+                                title={t("ui.platformSubscriptions.tizimini_bloklamoqchimisiz", { institution_name: row.institution_name })}
                                 onConfirm={() => blockManual(row.institution_id, row.institution_name)}
-                                okText="Ha, bloklash"
-                                cancelText="Yo'q"
+                                okText={t("ui.platformSubscriptions.ha_bloklash")}
+                                cancelText={t("ui.common.yoq")}
                                 okButtonProps={{ danger: true }}
                             >
                                 <Button
@@ -291,7 +294,7 @@ const PlatformSubscriptions = () => {
                                     loading={actionLoading[`block_${row.institution_id}`]}
                                     danger
                                 >
-                                    Bloklash
+                                   {t("ui.platformSubscriptions.bloklash")}
                                 </Button>
                             </Popconfirm>
                         </Tooltip>
@@ -319,7 +322,7 @@ const PlatformSubscriptions = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
                 <Title level={2} style={{ margin: 0 }}>
                     <CreditCardOutlined style={{ marginRight: 8 }} />
-                    Obuna & Hisob-kitob
+                   {t("ui.platformSubscriptions.obuna_hisob_kitob")}
                 </Title>
                 <Space>
                     <Button
@@ -327,7 +330,7 @@ const PlatformSubscriptions = () => {
                         onClick={fetchData}
                         loading={loading}
                     >
-                        Yangilash
+                       {t("ui.platformSubscriptions.yangilash")}
                     </Button>
                     {unsubscribedInstitutions.length > 0 && (
                         <Button
@@ -335,7 +338,7 @@ const PlatformSubscriptions = () => {
                             icon={<DollarOutlined />}
                             onClick={() => setSubscribeModal({ open: true, institution: null })}
                         >
-                            Obuna tayinlash
+                           {t("ui.platformSubscriptions.obuna_tayinlash")}
                         </Button>
                     )}
                 </Space>
@@ -346,7 +349,7 @@ const PlatformSubscriptions = () => {
                 <Col xs={24} sm={8}>
                     <Card style={{ borderRadius: 12, textAlign: 'center' }}>
                         <Statistic
-                            title="Faol obunalar"
+                            title={t("ui.platformSubscriptions.faol_obunalar")}
                             value={activeCount}
                             styles={{ content: { color: '#52c41a', fontWeight: 700 } }}
                             prefix={<CheckCircleOutlined />}
@@ -356,7 +359,7 @@ const PlatformSubscriptions = () => {
                 <Col xs={24} sm={8}>
                     <Card style={{ borderRadius: 12, textAlign: 'center' }}>
                         <Statistic
-                            title="Bloklangan"
+                            title={t("ui.platformSubscriptions.bloklangan")}
                             value={blockedCount}
                             styles={{ content: { color: blockedCount > 0 ? '#ff4d4f' : '#52c41a', fontWeight: 700 } }}
                             prefix={<StopOutlined />}
@@ -366,10 +369,10 @@ const PlatformSubscriptions = () => {
                 <Col xs={24} sm={8}>
                     <Card style={{ borderRadius: 12, textAlign: 'center' }}>
                         <Statistic
-                            title="Oylik daromad"
+                            title={t("ui.platformSubscriptions.oylik_daromad")}
                             value={parseInt(monthlyIncome).toLocaleString('uz')}
-                            suffix="so'm"
-                            styles={{ content: { color: '#1890ff', fontWeight: 700 } }}
+                            suffix={t("ui.common.som")}
+                            styles={{ content: { color: '#4F46E5', fontWeight: 700 } }}
                             prefix={<DollarOutlined />}
                         />
                     </Card>
@@ -378,12 +381,12 @@ const PlatformSubscriptions = () => {
 
             {/* Info box */}
             <Alert
-                title="Avtomatik ishlash tartibi"
+                title={t("ui.platformSubscriptions.avtomatik_ishlash_tartibi")}
                 description={
                     <ul style={{ margin: 0, paddingLeft: 20 }}>
-                        <li>Har kuni <strong>09:00</strong> da scheduler ishlaydi</li>
-                        <li>To'lov sanasidan <strong>1 kun oldin</strong> muassasaga SMS eslatma yuboriladi</li>
-                        <li>Muddati o'tib, to'lov qabul qilinmasa — tizim <strong>avtomatik bloklanadi</strong></li>
+                        <li>{t("ui.platformSubscriptions.har_kuni")} <strong>09:00</strong> {t("ui.platformSubscriptions.da_scheduler_ishlaydi")}</li>
+                        <li>{t("ui.platformSubscriptions.tolov_sanasidan")} <strong>{t("ui.platformSubscriptions.1_kun_oldin")}</strong> {t("ui.platformSubscriptions.muassasaga_sms_eslatma_yuboriladi")}</li>
+                        <li>{t("ui.platformSubscriptions.muddati_otib_tolov_qabul_qilinmasa")} <strong>{t("ui.platformSubscriptions.avtomatik_bloklanadi")}</strong></li>
                     </ul>
                 }
                 type="info"
@@ -402,7 +405,7 @@ const PlatformSubscriptions = () => {
                     loading={loading}
                     scroll={{ x: 1100 }}
                     rowClassName={(row) => !row.is_active ? 'blocked-row' : ''}
-                    locale={{ emptyText: 'Hali obuna tayinlanmagan muassasalar mavjud emas' }}
+                    locale={{ emptyText: t("ui.platformSubscriptions.hali_obuna_tayinlanmagan_muassasalar_mavjud") }}
                     pagination={{ pageSize: 10, showSizeChanger: true }}
                 />
             </Card>
@@ -410,7 +413,7 @@ const PlatformSubscriptions = () => {
             {/* Unsubscribed institutions quick-action */}
             {unsubscribedInstitutions.length > 0 && (
                 <Card
-                    title="Obunasiz muassasalar"
+                    title={t("ui.platformSubscriptions.obunasiz_muassasalar")}
                     style={{ borderRadius: 12, marginTop: 24 }}
                     styles={{ header: { color: '#faad14' } }}
                 >
@@ -437,15 +440,15 @@ const PlatformSubscriptions = () => {
                     <Space>
                         <DollarOutlined />
                         {subscribeModal.institution
-                            ? `"${subscribeModal.institution.name}"ga obuna tayinlash`
+                            ? t("ui.platformSubscriptions.ga_obuna_tayinlash", { name: subscribeModal.institution.name })
                             : 'Obuna tayinlash'}
                     </Space>
                 }
                 open={subscribeModal.open}
                 onCancel={() => { setSubscribeModal({ open: false, institution: null }); form.resetFields(); }}
                 onOk={() => form.submit()}
-                okText="Tayinlash"
-                cancelText="Bekor qilish"
+                okText={t("ui.platformSubscriptions.tayinlash")}
+                cancelText={t("ui.common.bekor_qilish")}
                 width={500}
             >
                 <Divider />
@@ -453,10 +456,10 @@ const PlatformSubscriptions = () => {
                     {!subscribeModal.institution && (
                         <Form.Item
                             name="institution_id"
-                            label="Muassasa"
-                            rules={[{ required: true, message: 'Muassasani tanlang' }]}
+                            label={t("ui.common.muassasa")}
+                            rules={[{ required: true, message: t("ui.platformSubscriptions.muassasani_tanlang") }]}
                         >
-                            <Select placeholder="Muassasani tanlang" showSearch>
+                            <Select placeholder={t("ui.platformSubscriptions.muassasani_tanlang")} showSearch>
                                 {unsubscribedInstitutions.map(i => (
                                     <Option key={i.id} value={i.id}>{i.name}</Option>
                                 ))}
@@ -465,11 +468,11 @@ const PlatformSubscriptions = () => {
                     )}
                     <Form.Item
                         name="plan"
-                        label="Obuna rejasi"
-                        rules={[{ required: true, message: 'Rejani tanlang' }]}
+                        label={t("ui.platformSubscriptions.obuna_rejasi")}
+                        rules={[{ required: true, message: t("ui.platformSubscriptions.rejani_tanlang") }]}
                     >
                         <Select
-                            placeholder="Rejani tanlang"
+                            placeholder={t("ui.platformSubscriptions.rejani_tanlang")}
                             onChange={(planId) => {
                                 const p = plans.find(x => x.id === planId);
                                 if (p) {
@@ -486,8 +489,8 @@ const PlatformSubscriptions = () => {
                     </Form.Item>
                     <Form.Item
                         name="monthly_price"
-                        label="Oylik to'lov miqdori (so'm)"
-                        rules={[{ required: true, message: 'Narxni kiriting' }]}
+                        label={t("ui.platformSubscriptions.oylik_tolov_miqdori_som")}
+                        rules={[{ required: true, message: t("ui.platformSubscriptions.narxni_kiriting") }]}
                     >
                         <Space.Compact style={{ width: '100%' }}>
                             <InputNumber
@@ -496,14 +499,14 @@ const PlatformSubscriptions = () => {
                                 step={10000}
                                 formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                             />
-                            <div style={{ background: '#fafafa', border: '1px solid #d9d9d9', borderLeft: 0, padding: '0 11px', lineHeight: '30px', color: 'rgba(0, 0, 0, 0.45)' }}>so'm</div>
+                            <div style={{ background: '#fafafa', border: '1px solid #d9d9d9', borderLeft: 0, padding: '0 11px', lineHeight: '30px', color: 'rgba(0, 0, 0, 0.45)' }}>{t("ui.common.som")}</div>
                         </Space.Compact>
                     </Form.Item>
                     <Form.Item
                         name="contact_phone"
-                        label={<><PhoneOutlined /> SMS uchun telefon raqam</>}
-                        rules={[{ required: true, message: 'Telefon raqamni kiriting' }]}
-                        extra="SMS eslatmalar ushbu raqamga yuboriladi (masalan: +998901234567)"
+                        label={<><PhoneOutlined /> {t("ui.platformSubscriptions.sms_uchun_telefon_raqam")}</>}
+                        rules={[{ required: true, message: t("ui.platformSubscriptions.telefon_raqamni_kiriting") }]}
+                        extra={t("ui.platformSubscriptions.sms_eslatmalar_ushbu_raqamga_yuboriladi")}
                     >
                         <Space.Compact style={{ width: '100%' }}>
                             <Input

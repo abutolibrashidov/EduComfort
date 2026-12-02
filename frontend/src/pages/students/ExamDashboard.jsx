@@ -68,7 +68,7 @@ const ExamDashboard = () => {
     const getSetStatusColor = (status) => {
         switch (status) {
             case 'completed': return '#52c41a';
-            case 'in_progress': return '#1890ff';
+            case 'in_progress': return '#4F46E5';
             default: return '#faad14';
         }
     };
