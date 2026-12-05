@@ -240,7 +240,7 @@
 .pn-hero .pn-eyebrow { color: var(--pn-amber); }
 
 .pn-card { background: var(--pn-surface); border: 1px solid var(--pn-line); border-radius: var(--pn-radius); box-shadow: var(--pn-shadow); }
-.pn-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--pn-line); }
+.pn-card__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 16px 20px; border-bottom: 1px solid var(--pn-line); }
 .pn-card__head h3 { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--pn-ink); }
 .pn-card__body { padding: 20px; }
 
@@ -281,6 +281,23 @@
 .pn .ant-tag { border-radius: 999px; font-weight: 700; padding-inline: 10px; }
 .pn .ant-tabs-tab { font-weight: 700; }
 .pn .ant-modal-content, .ant-modal .ant-modal-content { border-radius: 18px; }
+
+/* Phones: forms laid out in fixed half/third columns (<Col span={12}>) stack instead of squeezing two
+   inputs into ~160px, and long names/emails in table cells wrap instead of running into the next column */
+@media (max-width: 575px) {
+  .ant-modal .ant-form .ant-col-8, .ant-modal .ant-form .ant-col-12,
+  .ant-drawer .ant-form .ant-col-8, .ant-drawer .ant-form .ant-col-12,
+  .pn .ant-form .ant-col-8, .pn .ant-form .ant-col-12 { flex: 0 0 100%; max-width: 100%; }
+  .ant-modal { max-width: calc(100vw - 16px); margin-inline: auto; }
+  .ant-modal .ant-modal-content { padding: 18px 16px; }
+  .ant-modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .ant-modal-footer > .ant-btn { margin-inline-start: 0 !important; }
+  .pn .admin-page__actions { width: 100%; }
+  .pn .admin-page__actions > .ant-btn { flex: 1 1 auto; }
+  .pn .ant-pagination { flex-wrap: wrap; row-gap: 8px; }
+  .pn .ant-pagination-options { display: none; }
+}
+.pn .ant-table-tbody > tr > td { overflow-wrap: break-word; }
 
 /* legacy page header used across admin pages */
 .pn .admin-page__head { margin-bottom: 20px; }

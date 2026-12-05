@@ -73,14 +73,14 @@ export default function Dashboard() {
           { label: t('net_profit', 'Sof foyda'), value: `${money(stats.net_profit)}` },
         ]}
         actions={<>
-          <Button type="primary" icon={<UserPlus size={16} />} onClick={() => navigate('/admin/users')}>{t('add_student', "O'quvchi qo'shish")}</Button>
+          <Button type="primary" icon={<UserPlus size={16} />} onClick={() => navigate('/admin/students')}>{t('add_student', "O'quvchi qo'shish")}</Button>
           <Button icon={<CreditCard size={16} />} onClick={() => navigate('/admin/payments')}>{t('view_payments', "To'lovlar")}</Button>
         </>}
       />
 
       <StatGrid columns={4} items={[
-        { label: t('total_students', "Jami o'quvchilar"), value: stats.total_students ?? 0, note: t('active_learners', "Faol o'quvchilar"), icon: GraduationCap, to: '/admin/users' },
-        { label: t('total_teachers', "Jami o'qituvchilar"), value: stats.total_teachers ?? 0, note: t('verified_educators', "Tasdiqlangan o'qituvchilar"), icon: UsersRound, to: '/admin/users' },
+        { label: t('total_students', "Jami o'quvchilar"), value: stats.total_students ?? 0, note: t('active_learners', "Faol o'quvchilar"), icon: GraduationCap, to: '/admin/students' },
+        { label: t('total_teachers', "Jami o'qituvchilar"), value: stats.total_teachers ?? 0, note: t('verified_educators', "Tasdiqlangan o'qituvchilar"), icon: UsersRound, to: '/admin/teachers' },
         { label: isSchool ? t('ui.common.sinflar') : t('groups', 'Guruhlar'), value: stats.total_groups ?? 0, icon: Building2, to: isSchool ? '/admin/sinflar' : '/admin/groups' },
         { label: t('staff_and_admins', 'Xodim va adminlar'), value: stats.total_staff ?? 0, note: t('management_team', 'Boshqaruv jamoasi'), icon: Briefcase },
       ]} />
@@ -141,7 +141,7 @@ export default function Dashboard() {
 
           <DashCard title={t('quick_actions', 'Tezkor amallar')}>
             <QuickActions items={[
-              { icon: UserPlus, label: t('add_student', "O'quvchi qo'shish"), to: '/admin/users' },
+              { icon: UserPlus, label: t('add_student', "O'quvchi qo'shish"), to: '/admin/students' },
               { icon: Building2, label: t('create_group', 'Guruh yaratish'), to: isSchool ? '/admin/sinflar' : '/admin/groups' },
               { icon: CreditCard, label: t('view_payments', "To'lovlar"), to: '/admin/payments' },
               { icon: Wallet, label: t('finance.title', 'Moliya'), to: '/admin/finance' },

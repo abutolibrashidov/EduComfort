@@ -21,8 +21,26 @@ const CODE_ROLES = ['student', 'teacher', 'school_teacher'];
 const TEACHER_ROLES = ['teacher', 'school_teacher'];
 const fullName = (u) => `${u?.first_name || ''} ${u?.last_name || ''}`.trim();
 
-export default function Users() {
+// Separate admin pages for each kind of account; no scope = every account
+const SCOPES = {
+  students: { roles: ['student'], title: 'ui.common.oquvchilar', add: 'ui.users.oquvchi_qoshish' },
+  teachers: { roles: ['teacher', 'school_teacher'], title: 'ui.common.oqituvchilar', add: 'ui.users.oqituvchi_qoshish' },
+  admins: { roles: ['admin', 'staff'], title: 'ui.users.adminlar', add: 'ui.users.admin_qoshish' },
+  superAdmins: { roles: ['super_admin'], title: 'ui.users.super_adminlar', add: 'ui.users.super_admin_qoshish' },
+};
+const ROLE_OPTIONS = [
+  ['student', 'ui.common.oquvchi'],
+  ['teacher', 'ui.common.oqituvchi'],
+  ['school_teacher', 'ui.common.maktab_oqituvchisi'],
+  ['staff', 'ui.common.xodim'],
+  ['admin', 'ui.common.admin'],
+  ['super_admin', 'ui.common.super_admin'],
+];
+
+export default function Users({ scope }) {
   const { t } = useTranslation();
+  const scopeDef = SCOPES[scope];
+  const roleOptions = scopeDef ? ROLE_OPTIONS.filter(([r]) => scopeDef.roles.includes(r)) : ROLE_OPTIONS;
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -76,9 +94,10 @@ export default function Users() {
     setLoading(true);
     try {
       const params = { skip: 0, limit: 1000 };
-      if (roleFilter) params.role = roleFilter;
       if (statusFilter !== null) params.is_active = statusFilter;
       if (searchText) params.search = searchText;
+      const roles = roleFilter ? [roleFilter] : scopeDef ? scopeDef.roles : [];
+      if (roles.length) params.role = roles.join(',');
       const { data } = await axiosClient.get('/admin/users', { params });
       setUsers(data);
     } catch {
@@ -197,12 +216,13 @@ export default function Users() {
     {
       title: t("ui.common.ism_familiya"),
       key: 'name',
+      width: 240,
       render: (_, r) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <Avatar style={{ background: B.primary, fontWeight: 700, fontSize: 13 }} size={34}>
             {r.first_name?.[0]?.toUpperCase()}
           </Avatar>
-          <div>
+          <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--pn-ink)' }}>
               {r.first_name} {r.last_name}
             </div>
@@ -216,7 +236,8 @@ export default function Users() {
       title: t("ui.common.telefon"),
       dataIndex: 'phone_number',
       key: 'phone',
-      render: (p) => <span style={{ fontSize: 13 }}>{p || '—'}</span>,
+      width: 150,
+      render: (p) => <span style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{p || '—'}</span>,
     },
     {
       title: t("ui.users.rol"),
@@ -318,15 +339,15 @@ export default function Users() {
 
   return (
     <AdminPage
-      title={t("ui.common.foydalanuvchilar")}
-      subtitle={t("ui.users.oquvchi_oqituvchi_xodim_va_adminlarni")}
+      title={scopeDef ? t(scopeDef.title) : t("ui.common.foydalanuvchilar")}
+      subtitle={scopeDef ? undefined : t("ui.users.oquvchi_oqituvchi_xodim_va_adminlarni")}
       extra={
         <>
           <Button type="primary" icon={<PlusOutlined />} size="large"
             style={{ background: B.primary, borderColor: B.primary, borderRadius: 8, fontWeight: 600 }}
             onClick={() => { setModalMode('create'); setSelectedUser(null); form.resetFields(); setIsModalVisible(true); }}
           >
-           {t("ui.users.foydalanuvchi_qoshish")}
+           {t(scopeDef ? scopeDef.add : "ui.users.foydalanuvchi_qoshish")}
           </Button>
         </>
       }
@@ -343,17 +364,14 @@ export default function Users() {
               onChange={(e) => !e.target.value && setSearchText('')}
             />
           </Col>
-          <Col xs={12} sm={6} md={4}>
-            <Select placeholder={t("ui.users.rol_boyicha")} allowClear style={{ width: '100%' }} onChange={setRoleFilter}>
-              <Option value="super_admin">{t("ui.common.super_admin")}</Option>
-              <Option value="admin">{t("ui.common.admin")}</Option>
-              <Option value="teacher">{t("ui.common.oqituvchi")}</Option>
-              <Option value="school_teacher">{t("ui.common.maktab_oqituvchisi")}</Option>
-              <Option value="student">{t("ui.common.oquvchi")}</Option>
-              <Option value="staff">{t("ui.common.xodim")}</Option>
-              <Option value="guest">{t("ui.common.mehmon")}</Option>
-            </Select>
-          </Col>
+          {roleOptions.length > 1 && (
+            <Col xs={12} sm={6} md={4}>
+              <Select placeholder={t("ui.users.rol_boyicha")} allowClear style={{ width: '100%' }} value={roleFilter} onChange={setRoleFilter}>
+                {roleOptions.map(([r, label]) => <Option key={r} value={r}>{t(label)}</Option>)}
+                {!scopeDef && <Option value="guest">{t("ui.common.mehmon")}</Option>}
+              </Select>
+            </Col>
+          )}
           <Col xs={12} sm={6} md={4}>
             <Select placeholder={t("ui.users.holat_boyicha")} allowClear style={{ width: '100%' }} onChange={setStatusFilter}>
               <Option value={true}>{t("ui.common.faol")}</Option>
@@ -375,7 +393,7 @@ export default function Users() {
             showSizeChanger: true,
             showTotal: (total) => t("ui.users.jami_ta_foydalanuvchi", { total }),
           }}
-          scroll={{ x: 700 }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
 
@@ -389,7 +407,7 @@ export default function Users() {
         styles={{ header: { borderBottom: `2px solid ${B.border}` } }}
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit}
-          initialValues={{ role: 'student', is_active: true }}
+          initialValues={{ role: roleOptions[0][0], is_active: true }}
           style={{ paddingTop: 12 }}
         >
           <Row gutter={14}>
@@ -430,12 +448,7 @@ export default function Users() {
             <Col span={12}>
               <Form.Item name="role" label={t("ui.users.rol")} rules={[{ required: true }]}>
                 <Select>
-                  <Option value="student">{t("ui.common.oquvchi")}</Option>
-                  <Option value="teacher">{t("ui.common.oqituvchi")}</Option>
-                  <Option value="school_teacher">{t("ui.common.maktab_oqituvchisi")}</Option>
-                  <Option value="staff">{t("ui.common.xodim")}</Option>
-                  <Option value="admin">{t("ui.common.admin")}</Option>
-                  <Option value="super_admin">{t("ui.common.super_admin")}</Option>
+                  {roleOptions.map(([r, label]) => <Option key={r} value={r}>{t(label)}</Option>)}
                 </Select>
               </Form.Item>
             </Col>

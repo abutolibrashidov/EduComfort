@@ -70,3 +70,8 @@ export const isProduction = settings.ENVIRONMENT === "production";
 if (!settings.SECRET_KEY) {
   throw new Error("SECRET_KEY is not set. Copy .env.example to .env and fill it in.");
 }
+
+// A container's SQLite file is wiped on every redeploy, taking all student data with it
+if (isProduction && settings.DATABASE_URL.startsWith("sqlite") && env.ALLOW_SQLITE_IN_PRODUCTION !== "1") {
+  throw new Error("DATABASE_URL must point to Postgres in production (set ALLOW_SQLITE_IN_PRODUCTION=1 only if the file sits on a persistent volume).");
+}

@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeftRight, BookOpen, Building2, CalendarRange, CreditCard, Eye, GitBranch, LayoutDashboard,
-  Megaphone, MessagesSquare, ScrollText, Settings, Store, UserRound, UsersRound, Wallet, Briefcase, PiggyBank,
+  Megaphone, MessagesSquare, ScrollText, Settings, UserRound, UsersRound, Wallet, Briefcase, PiggyBank,
+  GraduationCap, ShieldCheck, UserCog,
 } from "lucide-react";
 import { logout, getCurrentUser } from "../api/auth";
 import { useBranding } from "../contexts/BrandingContext";
@@ -67,7 +68,10 @@ export default function AdminLayout() {
     {
       title: t("pub.panel.sections.people"),
       items: [
-        { key: "/admin/users", icon: UsersRound, label: branding?.customTerms?.students || (isSchool ? t("ui.common.oquvchilar") : t("users", "Foydalanuvchilar")) },
+        { key: "/admin/students", icon: GraduationCap, label: branding?.customTerms?.students || t("ui.common.oquvchilar") },
+        { key: "/admin/teachers", icon: UsersRound, label: t("ui.common.oqituvchilar") },
+        { key: "/admin/admins", icon: UserCog, label: t("ui.users.adminlar") },
+        ...(isSuperAdmin ? [{ key: "/admin/super-admins", icon: ShieldCheck, label: t("ui.users.super_adminlar") }] : []),
         { key: isSchool ? "/admin/sinflar" : "/admin/groups", icon: Building2, label: branding?.customTerms?.groups || (isSchool ? t("ui.common.sinflar") : t("groups", "Guruhlar")) },
         ...(isSchool ? [
           { key: "/admin/academic-years", icon: CalendarRange, label: t("ui.adminLayout.oquv_yillari") },
@@ -96,7 +100,6 @@ export default function AdminLayout() {
       title: t("pub.panel.sections.settings"),
       items: [
         { key: "/admin/branches", icon: GitBranch, label: t("branches", "Filiallar") },
-        { key: "/admin/marketplace", icon: Store, label: t("marketplace", "Marketplace") },
         { key: "/admin/settings/institution", icon: Settings, label: t("system_settings", "Tizim sozlamalari") },
         { key: "/admin/settings/billing", icon: Wallet, label: t("nav.billing_settings", "To'lov sozlamalari") },
         { key: "/admin/audit-log", icon: ScrollText, label: t("pub.audit.title") },

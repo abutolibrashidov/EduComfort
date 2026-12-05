@@ -1,5 +1,11 @@
 // English strings for admin, staff, teacher and student pages (missing ones fall back to Uzbek).
 export const enUi = {
+    "ui.users.adminlar": "Admins",
+    "ui.users.oquvchi_qoshish": "Add student",
+    "ui.users.oqituvchi_qoshish": "Add teacher",
+    "ui.users.admin_qoshish": "Add admin",
+    "ui.users.super_adminlar": "Super admins",
+    "ui.users.super_admin_qoshish": "Add super admin",
     "ui.branches.tavsif": "Manage academy branches and locations",
     "ui.branches.tavsif_placeholder": "Branch description, facilities, etc.",
     "ui.branches.foydalanuvchi_tanlang": "Please select users to assign",

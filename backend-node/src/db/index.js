@@ -82,6 +82,9 @@ function buildKnex(url) {
         afterCreate(conn, done) {
           conn.pragma("foreign_keys = ON");
           conn.pragma("journal_mode = WAL");
+          // Wait for a concurrent writer instead of failing the save with SQLITE_BUSY
+          conn.pragma("busy_timeout = 5000");
+          conn.pragma("synchronous = NORMAL");
           done();
         },
       },
@@ -91,8 +94,16 @@ function buildKnex(url) {
   const needsSsl = /sslmode=require|neon\.tech|supabase/.test(connectionString);
   return knexFactory({
     client: "pg",
-    connection: needsSsl ? { connectionString, ssl: { rejectUnauthorized: false } } : connectionString,
-    pool: { min: 0, max: 10, idleTimeoutMillis: 30000 },
+    connection: {
+      connectionString,
+      ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+      // A runaway query or a transaction left open must not hold locks on student rows forever
+      statement_timeout: 60_000,
+      idle_in_transaction_session_timeout: 60_000,
+      application_name: "educomfort-api",
+    },
+    pool: { min: 0, max: Number(process.env.DB_POOL_MAX) || 10, idleTimeoutMillis: 30000 },
+    acquireConnectionTimeout: 15_000,
   });
 }
 

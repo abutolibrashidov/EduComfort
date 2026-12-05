@@ -291,6 +291,9 @@ function App() {
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="users" element={<Users />} />
+              <Route path="students" element={<Users key="students" scope="students" />} />
+              <Route path="teachers" element={<Users key="teachers" scope="teachers" />} />
+              <Route path="admins" element={<Users key="admins" scope="admins" />} />
               <Route path="groups" element={<Groups />} />
               <Route path="sinflar" element={<Sinflar />} />
               <Route path="sinf-payments/:groupId" element={<SinfPayments />} />
@@ -312,6 +315,7 @@ function App() {
 
               {/* SUPER ADMIN ONLY ROUTES */}
               <Route element={<RequireAuth allowedRoles={["super_admin", "school_owner"]} />}>
+                <Route path="super-admins" element={<Users key="superAdmins" scope="superAdmins" />} />
                 <Route path="branches" element={<Branches />} />
                 <Route path="marketplace" element={<Marketplace />} />
                 <Route path="settings/institution" element={<InstitutionSettings />} />

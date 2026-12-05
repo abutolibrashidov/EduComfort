@@ -56,6 +56,17 @@ must(sg?.id === group.id && sg?.teacher?.id === teacher.id && sg?.subject?.name 
 const fees = await call("GET", `/admin/monthly-fees?student_id=${student.id}`, { token: A, expect: [200, 404] });
 must(fees !== undefined, "monthly fees endpoint answers");
 
+// A failed group link rolls the new student back, so the same phone can be retried
+const retryPhone = phone();
+await call("POST", "/admin/users", { token: A, body: { first_name: "Qayta", phone_number: retryPhone, role: "student", group_ids: [999999] }, expect: 404 });
+const retried = await call("POST", "/admin/users", { token: A, body: { first_name: "Qayta", phone_number: retryPhone, role: "student" } });
+must(retried?.id, "phone is free again after a rolled-back create");
+
+// One request lists several roles
+const staffList = await call("GET", "/admin/users?role=teacher,school_teacher", { token: A });
+must(staffList?.length && staffList.every((u) => ["teacher", "school_teacher"].includes(u.role)), "comma-separated role filter");
+await call("GET", "/admin/users?role=teacher,wizard", { token: A, expect: 400 });
+
 const tRead = await call("GET", `/admin/users/${teacher.id}`, { token: A });
 must(tRead?.teaching_groups?.some((g) => g.id === group.id && g.current_students === 1), "teacher sees the group with 1 student");
 

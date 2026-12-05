@@ -168,7 +168,7 @@ export async function userRead(user) {
 const STUDENT_DATA = [
   "DELETE FROM student_performance WHERE student_id = :uid",
   "DELETE FROM exam_performance_detail WHERE student_id = :uid",
-  "DELETE FROM workbook_performance_detail WHERE student_id = :uid",
+  "DELETE FROM workbook_performance_detail WHERE student_id = :uid OR submission_id IN (SELECT id FROM workbook_submissions WHERE student_id = :uid)",
   "DELETE FROM student_exercise_submissions WHERE student_id = :uid",
   "DELETE FROM workbook_progress WHERE student_id = :uid",
   "DELETE FROM workbook_submissions WHERE student_id = :uid",
@@ -189,6 +189,7 @@ const STUDENT_DATA = [
 ];
 const TEACHER_DATA = [
   "DELETE FROM exam_answers WHERE submission_id IN (SELECT id FROM exam_submissions WHERE exam_id IN (SELECT id FROM exams WHERE created_by_id = :uid))",
+  "DELETE FROM exam_performance_detail WHERE exam_id IN (SELECT id FROM exams WHERE created_by_id = :uid)",
   "DELETE FROM exam_submissions WHERE exam_id IN (SELECT id FROM exams WHERE created_by_id = :uid)",
   "DELETE FROM exam_questions WHERE exam_id IN (SELECT id FROM exams WHERE created_by_id = :uid)",
   "DELETE FROM workbook_exercises WHERE workbook_id IN (SELECT id FROM interactive_workbooks WHERE created_by_id = :uid)",
@@ -215,7 +216,12 @@ const TEACHER_DATA = [
   "DELETE FROM books WHERE uploaded_by_user_id = :uid OR reviewed_by_user_id = :uid",
 ];
 const SHARED_DATA = [
+  "DELETE FROM exam_answers WHERE submission_id IN (SELECT id FROM exam_submissions WHERE student_id = :uid)",
+  "DELETE FROM exam_performance_detail WHERE submission_id IN (SELECT id FROM exam_submissions WHERE student_id = :uid)",
   "DELETE FROM exam_submissions WHERE student_id = :uid",
+  "DELETE FROM ielts_reading_answers WHERE submission_id IN (SELECT id FROM ielts_submissions WHERE student_id = :uid)",
+  "DELETE FROM ielts_listening_answers WHERE submission_id IN (SELECT id FROM ielts_submissions WHERE student_id = :uid)",
+  "DELETE FROM ielts_submissions WHERE student_id = :uid",
   "DELETE FROM assignment_submissions WHERE student_id = :uid OR graded_by_id = :uid",
   "DELETE FROM student_answers WHERE student_id = :uid OR graded_by_user_id = :uid",
   "DELETE FROM user_achievements WHERE user_id = :uid",
@@ -241,6 +247,7 @@ export async function cascadeDeleteUser(userId) {
   const role = String(user.role || "").toLowerCase();
   const teacherLike = ["teacher", "school_teacher", "admin", "super_admin"].includes(role);
   const statements = [...SHARED_DATA, ...(teacherLike ? TEACHER_DATA : []), ...STUDENT_DATA];
+  const groupIds = (await db("group_students").where("student_id", userId).select("group_id")).map((r) => r.group_id);
 
   for (const sql of statements) {
     const n = (sql.match(/:uid/g) || []).length;
@@ -251,6 +258,11 @@ export async function cascadeDeleteUser(userId) {
     }
   }
   await db("users").where("id", userId).del();
+  // Keep the cached roster size of the groups the student left in step with group_students
+  for (const gid of groupIds) {
+    const c = Number((await db("group_students").where("group_id", gid).count({ c: "*" }).first())?.c || 0);
+    await db("groups").where("id", gid).update({ current_students: c });
+  }
   logger.info(`User ${userId} and associated data deleted`);
   return true;
 }

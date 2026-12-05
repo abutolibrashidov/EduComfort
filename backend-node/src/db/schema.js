@@ -13,6 +13,7 @@ import { logger } from "../lib/logger.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schemaFile = path.resolve(here, "../../db", `schema.${isSqlite ? "sqlite" : "postgres"}.sql`);
+const indexFile = path.resolve(here, "../../db/indexes.sql");
 
 function splitStatements(sql) {
   // Statements end with ";" at the end of a line; DO $$ ... $$; blocks stay on one line.
@@ -89,4 +90,13 @@ export async function ensureSchema() {
   }
 
   if (addedColumns) logger.info(`Schema: ${addedColumns} missing column(s) added`);
+
+  // Extra indexes for student lookups; a failure (e.g. duplicate rows under a unique index) must not stop startup
+  for (const statement of splitStatements(fs.readFileSync(indexFile, "utf8").replace(/^--.*$/gm, ""))) {
+    try {
+      await db.raw(statement);
+    } catch (err) {
+      logger.warn(`Schema: index skipped (${err.message.split("\n")[0]})`);
+    }
+  }
 }

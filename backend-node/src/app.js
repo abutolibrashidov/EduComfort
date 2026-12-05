@@ -4,6 +4,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import rateLimit from "express-rate-limit";
 import { settings, isProduction } from "./config.js";
+import { db } from "./db/index.js";
 import { HttpError } from "./lib/errors.js";
 import { logger } from "./lib/logger.js";
 import { mediaRoot, mountName, s3Configured } from "./lib/storage.js";
@@ -48,9 +49,16 @@ export function createApp() {
   app.get("/", (_req, res) =>
     res.json({ message: "EduComfort API", version: "2.0.0", runtime: "node", health: "/health" })
   );
-  app.get("/health", (_req, res) =>
-    res.json({ status: "healthy", service: "EduComfort API", environment: settings.ENVIRONMENT })
-  );
+  // Railway's healthcheck: a server that cannot reach its database is not healthy
+  app.get("/health", async (_req, res) => {
+    try {
+      await db.raw("select 1");
+      res.json({ status: "healthy", service: "EduComfort API", environment: settings.ENVIRONMENT, database: "ok" });
+    } catch (err) {
+      logger.error(`Health check: database unreachable (${err.message})`);
+      res.status(503).json({ status: "unhealthy", service: "EduComfort API", environment: settings.ENVIRONMENT, database: "unreachable" });
+    }
+  });
 
   app.use(routes);
 

@@ -38,7 +38,6 @@ export const en = {
     "register_now": "Register now",
     "home": "Home",
     "email_or_phone": "Email or Phone",
-    "password": "Password",
     "enter_email_or_phone": "Enter email or phone number",
     "enter_password": "Enter password",
     "please_enter_email_or_phone": "Please enter email or phone",
@@ -109,7 +108,6 @@ export const en = {
     // Centers
     "lp_for_centers_tag": "For education centers",
     "lp_for_centers_title": "LMS + CRM System",
-    "lp_register_center": "Register as a center",
 
     // Schools
     "lp_for_schools_tag": "For private schools",
@@ -219,9 +217,6 @@ export const en = {
     "roles.staff": "Staff",
     "roles.parent": "Parent",
     "view_as_role": "View as Role",
-    "student_dashboard": "Student",
-    "teacher_dashboard": "Teacher",
-    "staff_dashboard": "Staff",
 
     // Billing
     "billing.current_plan": "Current Plan",
@@ -246,24 +241,11 @@ export const en = {
     "admin": "Admin",
     "profile": "Profile",
     "logout": "Logout",
-    "view_as_role": "View as Role",
     "student_dashboard": "Student Dashboard",
     "teacher_dashboard": "Teacher Dashboard",
     "staff_dashboard": "Staff Dashboard",
 
     // Admin Menu
-    "dashboard": "Dashboard",
-    "users": "Users",
-    "groups": "Groups",
-    "subjects": "Subjects",
-    "payments": "Payments",
-    "messages": "Messages",
-    "branches": "Branches",
-    "marketplace": "Marketplace",
-    "messages": "Messages",
-    "branches": "Branches",
-    "marketplace": "Marketplace",
-    "system_settings": "System Settings",
 
     // Teacher Menu
     "menu.planner": "Planner",

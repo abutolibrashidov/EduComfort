@@ -97,7 +97,6 @@ export const ru = {
     // Centers
     "lp_for_centers_tag": "Для образовательных центров",
     "lp_for_centers_title": "Система LMS + CRM",
-    "lp_register_center": "Зарегистрироваться как центр",
 
     // Schools
     "lp_for_schools_tag": "Для частных школ",
@@ -205,7 +204,6 @@ export const ru = {
     "manage_users": "Управление пользователями",
     "manage_branches": "Управление филиалами",
     "send_messages": "Отправить сообщения",
-    "staff_dashboard": "Кабинет сотрудника",
     "staff_dashboard_subtitle": "Управление филиалами, пользователями и операциями",
     "add_user": "Добавить пользователя",
     "active_students": "Активные студенты",
@@ -237,7 +235,6 @@ export const ru = {
     "staff_dashboard": "Кабинет Сотрудника",
     "super_admin": "Супер Админ",
     "admin": "Админ",
-    "profile": "Профиль",
     "marketplace": "Маркетплейс",
     "whats_happening": "Что нового?",
     "post": "Опубликовать",

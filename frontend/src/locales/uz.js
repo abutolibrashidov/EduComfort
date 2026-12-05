@@ -47,7 +47,6 @@ export const uz = {
     "register_now": "Röyxatdan ötiş",
     "home": "Boş sahifa",
     "email_or_phone": "Email yoki telefon",
-    "password": "Parol",
     "enter_email_or_phone": "Email yoki telefon raqamini kiriting",
     "enter_password": "Parolni kiriting",
     "please_enter_email_or_phone": "Iltimos, email yoki telefon kiriting",
@@ -119,7 +118,6 @@ export const uz = {
     // Centers
     "lp_for_centers_tag": "Öquv markazlari uçun",
     "lp_for_centers_title": "LMS + CRM tizimi",
-    "lp_register_center": "Markaz sifatida röyxatdan öting",
 
     // Schools
     "lp_for_schools_tag": "Xususiy maktablar uçun",
@@ -224,8 +222,6 @@ export const uz = {
     "plan.enterprise": "Enterprise",
 
     // Layout
-    "super_admin": "Super Admin",
-    "admin": "Admin",
     "profile": "Profil",
     "logout": "Çiqiş",
     "view_as_role": "Rol sifatida köriş",
@@ -346,7 +342,6 @@ export const uz = {
     "exams.points": "Ball",
     "exams.created": "Yaratilgan",
     "exams.completed": "Tugatilgan",
-    "exams.completed": "Tugatilgan",
     "exams.file_based": "Fayl asosida",
 
     // Groups
@@ -444,25 +439,16 @@ export const uz = {
     "planner.save_btn": "Saqlaş",
     "planner.success_create": "Reja muvaffaqiyatli yaratildi",
     "planner.error_create": "Reja yaratişda xatolik",
-    "planner.success_create": "Reja muvaffaqiyatli yaratildi",
-    "planner.error_create": "Reja yaratişda xatolik",
     "planner.error_delete": "Rejani öçirişda xatolik",
 
     // Menu
     "menu.dashboard": "Boşqaruv paneli",
     "menu.marketplace": "Marketpleys",
     "menu.groups": "Guruhlar",
-    "menu.planner": "Rejalaştirgiç",
-    "menu.exams": "Imtihonlar",
-    "menu.books": "Kitoblar",
-    "menu.materials": "Materiallar",
-    "menu.attendance": "Davomat",
     "menu.payments": "Tölovlar",
     "menu.announcements": "E'lonlar",
     "menu.messages": "Xabarlar",
-    "menu.rating": "Reyting",
     "menu.profile": "Profil",
-    "menu.logout": "Çiqiş",
     "menu.logout": "Çiqiş",
     "menu.teacher_panel": "Öqituvçi Paneli",
 
@@ -475,8 +461,6 @@ export const uz = {
     "rating.distribution": "Reyting taqsimoti",
     "rating.recent_reviews": "Sönggi şarhlar",
     "rating.no_reviews": "Hozirça şarhlar yöq",
-    "rating.student": "Öquvçi",
-    "rating.date": "Sana",
     "rating.student": "Öquvçi",
     "rating.date": "Sana",
     "rating.comment": "Izoh",
@@ -498,7 +482,6 @@ export const uz = {
     "attendance.legend": "Belgilar",
     "attendance.no_students": "Öquvçilar topilmadi",
     "attendance.select_to_mark": "Davomat qiliş uçun guruhni tanlang",
-    "attendance.saved_success": "Davomat muvaffaqiyatli saqlandi",
     "attendance.saved_success": "Davomat muvaffaqiyatli saqlandi",
     "attendance.saved_error": "Xatolik yuz berdi",
 
@@ -526,7 +509,6 @@ export const uz = {
     "profile.employee_id": "Xodim ID",
     "profile.join_date": "Qöşilgan sana",
     "profile.status": "Holati",
-    "profile.status": "Holati",
     "profile.department": "Bölim",
 
     // Payments
@@ -545,8 +527,6 @@ export const uz = {
     "payments.no_payments": "Öquvçi tölovlari topilmadi",
     "payments.completed": "Tölangan",
     "payments.pending": "Kutilmoqda",
-    "payments.completed": "Tölangan",
-    "payments.pending": "Kutilmoqda",
     "payments.failed": "Bekor qilingan",
 
     // Announcements
@@ -561,8 +541,6 @@ export const uz = {
     "announcements.post_btn": "E'lon qiliş",
     "announcements.success_create": "E'lon muvaffaqiyatli yaratildi",
     "announcements.no_announcements": "Hozirça e'lonlar yöq",
-    "announcements.target_audience": "Auditoriya",
-    "announcements.all_users": "Barçaga",
     "announcements.target_audience": "Auditoriya",
     "announcements.all_users": "Barçaga",
     "announcements.author": "Muallif",

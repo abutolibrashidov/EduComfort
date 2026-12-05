@@ -47,7 +47,6 @@ export const uzCyrl = {
     "register_now": "Рўйхатдан ўтиш",
     "home": "Бош саҳифа",
     "email_or_phone": "Email ёки телефон",
-    "password": "Пароль",
     "enter_email_or_phone": "Email ёки телефон рақамини киритинг",
     "enter_password": "Парольни киритинг",
     "please_enter_email_or_phone": "Илтимос, email ёки телефон киритинг",
@@ -119,7 +118,6 @@ export const uzCyrl = {
     // Centers
     "lp_for_centers_tag": "Ўқув марказлари учун",
     "lp_for_centers_title": "LMS + CRM тизими",
-    "lp_register_center": "Марказ сифатида рўйхатдан ўтинг",
 
     // Schools
     "lp_for_schools_tag": "Хусусий мактаблар учун",
@@ -224,8 +222,6 @@ export const uzCyrl = {
     "plan.enterprise": "Enterprise",
 
     // Layout
-    "super_admin": "Супер Админ",
-    "admin": "Админ",
     "profile": "Профиль",
     "logout": "Чиқиш",
     "view_as_role": "Роль сифатида кўриш",
@@ -346,7 +342,6 @@ export const uzCyrl = {
     "exams.points": "Балл",
     "exams.created": "Яратилган",
     "exams.completed": "Тугатилган",
-    "exams.completed": "Тугатилган",
     "exams.file_based": "Файл асосида",
 
     // Groups
@@ -444,25 +439,16 @@ export const uzCyrl = {
     "planner.save_btn": "Сақлаш",
     "planner.success_create": "Режа муваффақиятли яратилди",
     "planner.error_create": "Режа яратишда хатолик",
-    "planner.success_create": "Режа муваффақиятли яратилди",
-    "planner.error_create": "Режа яратишда хатолик",
     "planner.error_delete": "Режани ўчиришда хатолик",
 
     // Menu
     "menu.dashboard": "Бошқарув панели",
     "menu.marketplace": "Маркетплейс",
     "menu.groups": "Гуруҳлар",
-    "menu.planner": "Режалаштиргич",
-    "menu.exams": "Имтиҳонлар",
-    "menu.books": "Китоблар",
-    "menu.materials": "Материаллар",
-    "menu.attendance": "Давомат",
     "menu.payments": "Тўловлар",
     "menu.announcements": "Эълонлар",
     "menu.messages": "Хабарлар",
-    "menu.rating": "Рейтинг",
     "menu.profile": "Профиль",
-    "menu.logout": "Чиқиш",
     "menu.logout": "Чиқиш",
     "menu.teacher_panel": "Ўқитувчи Панели",
 
@@ -475,8 +461,6 @@ export const uzCyrl = {
     "rating.distribution": "Рейтинг тақсимоти",
     "rating.recent_reviews": "Сўнгги шарҳлар",
     "rating.no_reviews": "Ҳозирча шарҳлар ёъқ",
-    "rating.student": "Ўқувчи",
-    "rating.date": "Сана",
     "rating.student": "Ўқувчи",
     "rating.date": "Сана",
     "rating.comment": "Изоҳ",
@@ -498,7 +482,6 @@ export const uzCyrl = {
     "attendance.legend": "Белгилар",
     "attendance.no_students": "Ўқувчилар топилмади",
     "attendance.select_to_mark": "Давомат қилиш учун гуруҳни танланг",
-    "attendance.saved_success": "Давомат муваффақиятли сақланди",
     "attendance.saved_success": "Давомат муваффақиятли сақланди",
     "attendance.saved_error": "Хатолик юз берди",
 
@@ -526,7 +509,6 @@ export const uzCyrl = {
     "profile.employee_id": "Ходим ID",
     "profile.join_date": "Қўшилган сана",
     "profile.status": "Ҳолати",
-    "profile.status": "Ҳолати",
     "profile.department": "Бўлим",
 
     // Payments
@@ -545,8 +527,6 @@ export const uzCyrl = {
     "payments.no_payments": "Ўқувчи тўловлари топилмади",
     "payments.completed": "Тўланган",
     "payments.pending": "Кутилмоқда",
-    "payments.completed": "Тўланган",
-    "payments.pending": "Кутилмоқда",
     "payments.failed": "Бекор қилинган",
 
     // Announcements
@@ -561,8 +541,6 @@ export const uzCyrl = {
     "announcements.post_btn": "Эълон қилиш",
     "announcements.success_create": "Эълон муваффақиятли яратилди",
     "announcements.no_announcements": "Ҳозирча эълонлар ёъқ",
-    "announcements.target_audience": "Аудитория",
-    "announcements.all_users": "Барчага",
     "announcements.target_audience": "Аудитория",
     "announcements.all_users": "Барчага",
     "announcements.author": "Муаллиф",

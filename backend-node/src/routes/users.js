@@ -161,8 +161,11 @@ async function listUsers(req) {
   }
   const { role, search } = req.query;
   if (role) {
-    if (!ALL_ROLES.includes(role)) throw badRequest(`Invalid role: ${role}`);
-    q = q.where("role", role);
+    // "teacher,school_teacher": one request for a page that lists several roles
+    const roles = String(role).split(",").map((r) => r.trim()).filter(Boolean);
+    const bad = roles.find((r) => !ALL_ROLES.includes(r));
+    if (bad) throw badRequest(`Invalid role: ${bad}`);
+    q = q.whereIn("role", roles);
   }
   if (search) {
     const like = `%${search}%`;
@@ -255,8 +258,14 @@ async function createUser(req) {
     is_super_admin: OWNER_ROLES.includes(data.role),
     user_type: "institution",
   });
+  try {
+    await applyLinks(current, user, links);
+  } catch (err) {
+    // A full or foreign group must not leave a half-saved account that blocks retrying with the same phone
+    await cascadeDeleteUser(user.id).catch((e) => logger.error(`Rollback of user ${user.id} failed: ${e.message}`));
+    throw err;
+  }
   logger.info(`User ${user.id} (${user.role}) created by user_id=${current.id}`);
-  await applyLinks(current, user, links);
   return userRead(user);
 }
 router.post("/", requireUser, createUser);
