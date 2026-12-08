@@ -4,9 +4,11 @@ import { StarOutlined, UserOutlined } from "@ant-design/icons";
 import axiosClient from "../../api/axiosClient";
 import PageHeader from "../../components/PageHeader";
 
+import { useTranslation } from 'react-i18next';
 const { Text } = Typography;
 
 const StudentRating = () => {
+  const { t } = useTranslation();
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -27,7 +29,7 @@ const StudentRating = () => {
       setTeachers(response.data);
     } catch (error) {
       console.error("Error fetching teachers:", error);
-      message.error("Failed to load teachers.");
+      message.error(t("ui.studentRating.load_failed"));
     } finally {
       setLoading(false);
     }
@@ -43,7 +45,7 @@ const StudentRating = () => {
 
   const submitRating = async () => {
     if (ratingValue === 0) {
-      message.error("Please provide a rating from 1 to 5 stars");
+      message.error(t("ui.studentRating.rating_required"));
       return;
     }
     try {
@@ -52,11 +54,11 @@ const StudentRating = () => {
         rating: ratingValue,
         comment: ratingComment
       });
-      message.success(`Successfully rated ${ratingTarget.first_name} ${ratingTarget.last_name}`);
+      message.success(t("ui.studentRating.rated", { p1: ratingTarget.first_name, p2: ratingTarget.last_name }));
       setRatingModalVisible(false);
     } catch (error) {
       console.error("Rating error:", error);
-      message.error("Failed to submit rating.");
+      message.error(t("ui.studentRating.rating_failed"));
     }
   };
 
@@ -71,8 +73,8 @@ const StudentRating = () => {
   return (
     <div>
       <PageHeader
-        title="Rate Your Teachers"
-        subTitle="Help us improve the quality of education by leaving feedback for your active teachers."
+        title={t("ui.studentRating.title")}
+        subTitle={t("ui.studentRating.subtitle")}
       />
 
       {teachers.length === 0 ? (
@@ -137,7 +139,7 @@ const StudentRating = () => {
             rows={4}
             value={ratingComment}
             onChange={(e) => setRatingComment(e.target.value)}
-            placeholder="Write your feedback for this teacher..."
+            placeholder={t("ui.studentRating.feedback_ph")}
           />
         </div>
       </Modal>

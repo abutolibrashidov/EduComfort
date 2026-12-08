@@ -47,12 +47,12 @@ const PublicProfile = () => {
     };
 
     if (loading) return <div style={{ textAlign: 'center', padding: 50 }}><Spin size="large" /></div>;
-    if (!profile) return <div style={{ textAlign: 'center', padding: 50 }}><Title level={4}>Profile Not Found</Title></div>;
+    if (!profile) return <div style={{ textAlign: 'center', padding: 50 }}><Title level={4}>{t("ui.publicProfile.not_found")}</Title></div>;
 
     const isInstitution = profile.role === 'admin' || profile.role === 'super_admin';
     const displayName = isInstitution ? (profile.institution_name || profile.first_name) : `${profile.first_name} ${profile.last_name}`;
     const displayAvatar = profile.avatar_url;
-    const displayBio = profile.bio || profile.institution_description || "No bio available.";
+    const displayBio = profile.bio || profile.institution_description || t("ui.publicProfile.no_bio");
 
     return (
         <div style={{ padding: 24, maxWidth: 800, margin: '0 auto' }}>
@@ -93,22 +93,22 @@ const PublicProfile = () => {
                             <Row gutter={16}>
                                 <Col span={8}>
                                     <Statistic
-                                        title="Rating"
+                                        title={t("ui.publicProfile.rating")}
                                         value={profile.stats.average_rating}
                                         prefix={<StarOutlined style={{ color: '#faad14' }} />}
                                         precision={1}
                                     />
                                 </Col>
                                 <Col span={8}>
-                                    <Statistic title="Groups" value={profile.stats.group_count} />
+                                    <Statistic title={t("ui.publicProfile.groups")} value={profile.stats.group_count} />
                                 </Col>
                                 <Col span={8}>
-                                    <Statistic title="Students" value={profile.stats.student_count} />
+                                    <Statistic title={t("ui.publicProfile.students")} value={profile.stats.student_count} />
                                 </Col>
                             </Row>
                             {profile.stats.subjects?.length > 0 && (
                                 <div style={{ marginTop: 16, textAlign: 'left' }}>
-                                    <Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>Expertise Areas:</Text>
+                                    <Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>{t("ui.publicProfile.expertise")}</Text>
                                     <Space wrap>
                                         {profile.stats.subjects.map(s => <Tag key={s} color="cyan" style={{ borderRadius: 6 }}>{s}</Tag>)}
                                     </Space>
@@ -128,7 +128,7 @@ const PublicProfile = () => {
                                 else if (role === 'admin' || role === 'super_admin') navigate('/admin/profile');
                                 else if (role === 'staff') navigate('/staff/profile');
                             }} style={{ borderRadius: 10, height: 45 }}>
-                                {t('edit_profile') || "Edit Profile"}
+                                {t("ui.publicProfile.edit")}
                             </Button>
                         ) : (
                             <>
@@ -144,7 +144,7 @@ const PublicProfile = () => {
                                     }}
                                     style={{ borderRadius: 10, height: 45, minWidth: 150 }}
                                 >
-                                    {t('message') || "Message"}
+                                    {t('message')}
                                 </Button>
                                 {currentUser && (
                                     <Button

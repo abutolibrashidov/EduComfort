@@ -22,9 +22,11 @@ import {
 import axiosClient from '../../api/axiosClient';
 import './ProfileSetup.css';
 
+import { useTranslation } from 'react-i18next';
 const { Option } = Select;
 
 const ProfileSetup = () => {
+  const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({});
@@ -33,15 +35,15 @@ const ProfileSetup = () => {
 
   const steps = [
     {
-      title: 'Personal Info',
+      title: t("ui.profileSetup.step_personal"),
       icon: <UserOutlined />,
     },
     {
-      title: 'Contact Details',
+      title: t("ui.profileSetup.step_contact"),
       icon: <PhoneOutlined />,
     },
     {
-      title: 'Additional Info',
+      title: t("ui.profileSetup.step_additional"),
       icon: <HomeOutlined />,
     },
   ];
@@ -69,12 +71,12 @@ const ProfileSetup = () => {
     setLoading(true);
     try {
       await axiosClient.post('/public/profile-setup', data);
-      message.success('Profile setup completed successfully!');
+      message.success(t("ui.profileSetup.done"));
       setTimeout(() => {
         navigate('/login');
       }, 1500);
     } catch (error) {
-      message.error(error.response?.data?.detail || 'Failed to complete profile setup');
+      message.error(error.response?.data?.detail || t("ui.profileSetup.failed"));
       console.error('Error:', error);
     } finally {
       setLoading(false);
@@ -88,49 +90,49 @@ const ProfileSetup = () => {
           <>
             <Form.Item
               name="first_name"
-              label="First Name"
+              label={t("ui.profileSetup.first_name")}
               rules={[{ required: true, message: 'Please enter your first name' }]}
             >
               <Input
                 prefix={<UserOutlined />}
-                placeholder="John"
+                placeholder={t("ui.profileSetup.first_name_ph")}
                 size="large"
               />
             </Form.Item>
 
             <Form.Item
               name="last_name"
-              label="Last Name"
+              label={t("ui.profileSetup.last_name")}
               rules={[{ required: true, message: 'Please enter your last name' }]}
             >
               <Input
                 prefix={<UserOutlined />}
-                placeholder="Doe"
+                placeholder={t("ui.profileSetup.last_name_ph")}
                 size="large"
               />
             </Form.Item>
 
             <Form.Item
               name="date_of_birth"
-              label="Date of Birth"
+              label={t("ui.profileSetup.dob")}
               rules={[{ required: true, message: 'Please select your date of birth' }]}
             >
               <DatePicker
                 style={{ width: '100%' }}
                 size="large"
-                placeholder="Select date"
+                placeholder={t("ui.profileSetup.select_date")}
               />
             </Form.Item>
 
             <Form.Item
               name="gender"
-              label="Gender"
+              label={t("ui.profileSetup.gender")}
               rules={[{ required: true, message: 'Please select your gender' }]}
             >
-              <Select size="large" placeholder="Select gender">
-                <Option value="male">Male</Option>
-                <Option value="female">Female</Option>
-                <Option value="other">Other</Option>
+              <Select size="large" placeholder={t("ui.profileSetup.select_gender")}>
+                <Option value="male">{t("ui.profileSetup.male")}</Option>
+                <Option value="female">{t("ui.profileSetup.female")}</Option>
+                <Option value="other">{t("ui.profileSetup.other")}</Option>
               </Select>
             </Form.Item>
           </>
@@ -141,7 +143,7 @@ const ProfileSetup = () => {
           <>
             <Form.Item
               name="email"
-              label="Email Address"
+              label={t("ui.profileSetup.email_address")}
               rules={[
                 { type: 'email', message: 'Please enter a valid email' },
               ]}
@@ -155,7 +157,7 @@ const ProfileSetup = () => {
 
             <Form.Item
               name="phone_number"
-              label="Phone Number"
+              label={t("ui.profileSetup.phone_number")}
               rules={[{ required: true, message: 'Please enter your phone number' }]}
             >
               <Input
@@ -167,11 +169,11 @@ const ProfileSetup = () => {
 
             <Form.Item
               name="emergency_contact"
-              label="Emergency Contact"
+              label={t("ui.profileSetup.emergency")}
             >
               <Input
                 prefix={<PhoneOutlined />}
-                placeholder="Emergency contact number"
+                placeholder={t("ui.profileSetup.emergency_ph")}
                 size="large"
               />
             </Form.Item>
@@ -183,12 +185,12 @@ const ProfileSetup = () => {
           <>
             <Form.Item
               name="address"
-              label="Address"
+              label={t("ui.profileSetup.address")}
               rules={[{ required: true, message: 'Please enter your address' }]}
             >
               <Input.TextArea
                 prefix={<HomeOutlined />}
-                placeholder="Street address, city, region"
+                placeholder={t("ui.profileSetup.address_ph")}
                 rows={3}
                 size="large"
               />
@@ -196,29 +198,29 @@ const ProfileSetup = () => {
 
             <Form.Item
               name="parent_name"
-              label="Parent/Guardian Name"
+              label={t("ui.profileSetup.parent_name")}
             >
               <Input
                 prefix={<UserOutlined />}
-                placeholder="Parent or guardian name"
+                placeholder={t("ui.profileSetup.parent_name_ph")}
                 size="large"
               />
             </Form.Item>
 
             <Form.Item
               name="parent_phone"
-              label="Parent/Guardian Phone"
+              label={t("ui.profileSetup.parent_phone")}
             >
               <Input
                 prefix={<PhoneOutlined />}
-                placeholder="Parent or guardian phone"
+                placeholder={t("ui.profileSetup.parent_phone_ph")}
                 size="large"
               />
             </Form.Item>
 
             <Form.Item
               name="avatar"
-              label="Profile Picture (Optional)"
+              label={t("ui.profileSetup.picture")}
             >
               <Upload
                 name="avatar"
@@ -228,7 +230,7 @@ const ProfileSetup = () => {
               >
                 <div>
                   <UploadOutlined />
-                  <div style={{ marginTop: 8 }}>Upload</div>
+                  <div style={{ marginTop: 8 }}>{t("ui.profileSetup.upload")}</div>
                 </div>
               </Upload>
             </Form.Item>
@@ -244,8 +246,8 @@ const ProfileSetup = () => {
     <div className="profile-setup-container">
       <div className="profile-setup-content">
         <div className="profile-setup-header">
-          <h1>Complete Your Profile</h1>
-          <p>Please provide your information to get started</p>
+          <h1>{t("ui.profileSetup.title")}</h1>
+          <p>{t("ui.profileSetup.subtitle")}</p>
         </div>
 
         <Card className="profile-setup-card">
@@ -291,7 +293,7 @@ const ProfileSetup = () => {
         </Card>
 
         <div className="setup-footer">
-          <p>Already have an account? <a href="/login">Login here</a></p>
+          <p>{t("ui.profileSetup.have_account")} <a href="/login">{t("ui.profileSetup.login")}</a></p>
         </div>
       </div>
     </div>

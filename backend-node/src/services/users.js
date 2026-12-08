@@ -32,6 +32,7 @@ export async function institutionOf(user) {
 /** The user block /auth/login returns (and that the frontend stores as sp_user). */
 export async function userProfile(user, institution) {
   const inst = institution !== undefined ? institution : await institutionOf(user);
+  const branch = user.branch_id ? await findById("branches", user.branch_id) : null;
   return {
     id: user.id,
     email: user.email,
@@ -40,6 +41,7 @@ export async function userProfile(user, institution) {
     last_name: user.last_name,
     role: user.role,
     branch_id: user.branch_id,
+    branch_name: branch ? branch.name : null,
     institution_id: user.institution_id,
     institution_name: inst ? inst.name : null,
     institution_logo: inst ? inst.logo_url : null,

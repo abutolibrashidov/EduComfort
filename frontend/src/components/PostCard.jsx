@@ -74,7 +74,7 @@ const PostCard = ({ post, onLike, onFollow, onMessage, onDelete, currentUser }) 
                 >
                     {t('message')} ({post.comments_count || 0})
                 </Button>,
-                <Button type="text" icon={<ShareAltOutlined />} key="share">Share</Button>,
+                <Button type="text" icon={<ShareAltOutlined />} key="share">{t("ui.postCard.share")}</Button>,
             ]}
         >
             <div style={{ display: 'flex', marginBottom: 16, alignItems: 'flex-start' }}>
@@ -162,7 +162,7 @@ const PostCard = ({ post, onLike, onFollow, onMessage, onDelete, currentUser }) 
                         <Image
                             src={post.image_url}
                             style={{ width: '100%', objectFit: 'cover', maxHeight: 450 }}
-                            alt="Post content"
+                            alt={t("ui.postCard.post_content")}
                         />
                     )}
                 </div>
@@ -172,7 +172,7 @@ const PostCard = ({ post, onLike, onFollow, onMessage, onDelete, currentUser }) 
                 <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 8, marginBottom: -8 }}>
                     <Text type="secondary" style={{ fontSize: 12 }}>
                         <LikeFilled style={{ color: '#4F46E5', marginRight: 4 }} />
-                        {post.likes_count} {t('like')}s
+                        {t('likes_count', { count: post.likes_count })}
                     </Text>
                 </div>
             )}
@@ -184,7 +184,7 @@ const PostCard = ({ post, onLike, onFollow, onMessage, onDelete, currentUser }) 
                         <Avatar src={currentUser?.avatar}>{currentUser?.first_name?.[0]}</Avatar>
                         <Input.TextArea
                             rows={1}
-                            placeholder="Write a comment..."
+                            placeholder={t("ui.postCard.comment_ph")}
                             value={commentContent}
                             onChange={(e) => setCommentContent(e.target.value)}
                             style={{ borderRadius: 16, resize: 'none' }}

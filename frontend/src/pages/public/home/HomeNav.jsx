@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import LanguageMenu from '../../../components/public/LanguageMenu';
 import { SectionLink, SiteLogo } from '../../../components/public/PublicRoot';
-import { SUPPORT_EMAIL } from '../../../components/public/Footer';
+import { SUPPORT_EMAIL, SUPPORT_TELEGRAM, SUPPORT_TELEGRAM_URL } from '../../../components/public/Footer';
+import { TelegramIcon } from '../../../components/public/BrandIcons';
 import { cx, useFocusTrap, useScrolled } from '../../../components/public/hooks';
 import { EASE } from '../../../components/public/Reveal';
 
@@ -66,7 +67,8 @@ const MegaLink = ({ section, to, href, icon: Icon, title, body, row, onNavigate 
     const className = cx('hm-mega__link', row && 'hm-mega__link--row');
     if (section) return <SectionLink id={section} className={className} onNavigate={onNavigate}>{inner}</SectionLink>;
     if (to) return <Link to={to} className={className} onClick={onNavigate}>{inner}</Link>;
-    return <a href={href} className={className} onClick={onNavigate}>{inner}</a>;
+    const external = href?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+    return <a href={href} className={className} onClick={onNavigate} {...external}>{inner}</a>;
 };
 
 const HomeNav = () => {
@@ -103,6 +105,7 @@ const HomeNav = () => {
         { to: '/privacy-policy', icon: FileText, title: t('pub.home.footer.privacy') },
         { to: '/terms-of-service', icon: Scale, title: t('pub.home.footer.terms') },
         { href: `mailto:${SUPPORT_EMAIL}`, icon: Mail, title: t('pub.home.nav.contact'), body: SUPPORT_EMAIL },
+        { href: SUPPORT_TELEGRAM_URL, icon: TelegramIcon, title: 'Telegram', body: SUPPORT_TELEGRAM },
     ];
 
     return (
@@ -200,6 +203,7 @@ const HomeNav = () => {
                             <SectionLink id="how" onNavigate={closeSheet}><Workflow size={18} aria-hidden="true" />{t('pub.home.nav.how')}</SectionLink>
                             <SectionLink id="faq" onNavigate={closeSheet}><CircleHelp size={18} aria-hidden="true" />{t('pub.home.nav.faq')}</SectionLink>
                             <a href={`mailto:${SUPPORT_EMAIL}`}><Mail size={18} aria-hidden="true" />{t('pub.home.nav.contact')}</a>
+                            <a href={SUPPORT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer"><TelegramIcon size={18} />Telegram {SUPPORT_TELEGRAM}</a>
                         </div>
                         <div className="hm-sheet__actions">
                             <Link to="/register-center?type=CENTER" className="hm-btn hm-btn--primary hm-btn--lg" onClick={closeSheet}>{t('pub.home.nav.cta')}</Link>

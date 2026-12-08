@@ -1,4 +1,5 @@
 import React from 'react';
+import i18n from '../i18n';
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -16,7 +17,7 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      return <div style={{ padding: 40 }}>Something went wrong.</div>;
+      return <div style={{ padding: 40 }}>{i18n.t("ui.errorBoundary.title")}</div>;
     }
     return this.props.children;
   }

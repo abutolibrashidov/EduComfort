@@ -25,6 +25,7 @@ const payStatusStyle = (s) => ({
 const methodLabel = { cash: "Naqd", get card() { return i18n.t("ui.common.karta"); }, get transfer() { return i18n.t("ui.common.bank_otkazma"); }, online: "Online" };
 
 export default function Payments() {
+  const { t } = useTranslation();
   const { t: tr } = useTranslation();
   const [payments, setPayments] = useState([]);
   const [students, setStudents] = useState([]);
@@ -228,7 +229,7 @@ export default function Payments() {
                   <Option value="cash">{tr("ui.payments.naqd")}</Option>
                   <Option value="card">{tr("ui.common.karta")}</Option>
                   <Option value="transfer">{tr("ui.common.bank_otkazma")}</Option>
-                  <Option value="online">Online</Option>
+                  <Option value="online">{t("ui.payments.online")}</Option>
                 </Select>
               </Form.Item>
             </Col>

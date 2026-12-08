@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Mail } from 'lucide-react';
 import { SectionLink, SiteLogo } from '../../../components/public/PublicRoot';
-import { SUPPORT_EMAIL } from '../../../components/public/Footer';
+import { SUPPORT_EMAIL, SUPPORT_TELEGRAM, SUPPORT_TELEGRAM_URL } from '../../../components/public/Footer';
+import { TelegramIcon } from '../../../components/public/BrandIcons';
 import Reveal, { EASE } from '../../../components/public/Reveal';
 
 /* ---------------- FAQ ---------------- */
@@ -24,6 +25,7 @@ export const Faq = () => {
                         <strong>{t('pub.home.faq.contactTitle')}</strong>
                         <p>{t('pub.home.faq.contactBody')}</p>
                         <a href={`mailto:${SUPPORT_EMAIL}`} className="hm-btn hm-btn--ghost hm-btn--sm"><Mail size={15} aria-hidden="true" />{SUPPORT_EMAIL}</a>
+                        <a href={SUPPORT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn--ghost hm-btn--sm"><TelegramIcon size={15} />{SUPPORT_TELEGRAM}</a>
                     </div>
                 </Reveal>
                 <Reveal delay={0.08} className="hm-acc">
@@ -71,9 +73,11 @@ export const FinalCta = () => {
                         </Link>
                         <Link to="/register-center?type=SCHOOL" className="hm-btn hm-btn--ghost hm-btn--lg">{t('pub.home.cta.school')}</Link>
                     </div>
-                    <p className="hm-cta__micro">
-                        {t('pub.home.cta.micro')} <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-                    </p>
+                    <div className="hm-cta__micro">
+                        <span>{t('pub.home.cta.micro')}</span>
+                        <a href={`mailto:${SUPPORT_EMAIL}`} className="hm-cta__contact"><Mail size={15} aria-hidden="true" />{SUPPORT_EMAIL}</a>
+                        <a href={SUPPORT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="hm-cta__contact hm-cta__contact--tg"><TelegramIcon size={15} />{SUPPORT_TELEGRAM}</a>
+                    </div>
                 </div>
                 {/* What staff receive from the admin: a login card. Decorative. */}
                 <div className="hm-cta__stack" aria-hidden="true">
@@ -125,6 +129,7 @@ export const HomeFooter = () => {
                 { to: '/login', label: t('pub.home.nav.login') },
                 { to: '/forgot-password', label: t('pub.home.footer.forgot') },
                 { href: `mailto:${SUPPORT_EMAIL}`, label: t('pub.home.nav.contact') },
+                { href: SUPPORT_TELEGRAM_URL, label: 'Telegram', external: true },
             ],
         },
         {
@@ -144,6 +149,7 @@ export const HomeFooter = () => {
                         <Link to="/" aria-label={t('pub.home.nav.home')}><SiteLogo size={40} onDark /></Link>
                         <p>{t('pub.home.footer.tagline')}</p>
                         <a href={`mailto:${SUPPORT_EMAIL}`} className="hm-footer__mail"><Mail size={16} aria-hidden="true" />{SUPPORT_EMAIL}</a>
+                        <a href={SUPPORT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="hm-footer__mail"><TelegramIcon size={16} />{SUPPORT_TELEGRAM}</a>
                     </div>
                     {columns.map((col) => (
                         <nav key={col.title} className="hm-footer__col" aria-label={col.title}>
@@ -153,7 +159,7 @@ export const HomeFooter = () => {
                                     <li key={l.label}>
                                         {l.section && <SectionLink id={l.section}>{l.label}</SectionLink>}
                                         {l.to && <Link to={l.to}>{l.label}</Link>}
-                                        {l.href && <a href={l.href}>{l.label}</a>}
+                                        {l.href && <a href={l.href} {...(l.external && { target: '_blank', rel: 'noopener noreferrer' })}>{l.label}</a>}
                                     </li>
                                 ))}
                             </ul>

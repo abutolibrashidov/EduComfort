@@ -41,7 +41,7 @@ const AdminProfile = () => {
             };
             localStorage.setItem('sp_user', JSON.stringify(updated));
 
-            message.success('Profile updated successfully');
+            message.success(t("ui.adminProfile.updated"));
         } catch (error) {
             console.error("Update error:", error);
             let msg = 'Failed to update profile';
@@ -74,11 +74,11 @@ const AdminProfile = () => {
             };
             localStorage.setItem('sp_user', JSON.stringify(updated));
 
-            message.success('Avatar updated successfully');
+            message.success(t("ui.adminProfile.avatar_updated"));
             setLoading(false);
             window.location.reload(); // Refresh to show new avatar everywhere
         } else if (info.file.status === 'error') {
-            message.error('Avatar upload failed');
+            message.error(t("ui.adminProfile.avatar_failed"));
             setLoading(false);
         }
     };
@@ -89,7 +89,7 @@ const AdminProfile = () => {
         <div style={{ maxWidth: 800, margin: '24px auto' }}>
             <div style={{ marginBottom: 24 }}>
                 <h1 style={{ fontSize: 28, margin: 0 }}>{t('profile', 'My Profile')}</h1>
-                <p style={{ color: theme.colors.text.secondary }}>Manage your account settings and preferences</p>
+                <p style={{ color: theme.colors.text.secondary }}>{t("ui.adminProfile.subtitle")}</p>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
@@ -166,7 +166,7 @@ const AdminProfile = () => {
                 {/* Right Column: Edit Form */}
                 <Card
                     variant="borderless"
-                    title="Edit Information"
+                    title={t("ui.adminProfile.edit_info")}
                     style={{ boxShadow: theme.shadows.card }}
                 >
                     <Form
@@ -181,44 +181,44 @@ const AdminProfile = () => {
                         onFinish={onFinish}
                     >
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-                            <Form.Item label="First Name" name="first_name" rules={[{ required: true, message: 'Required' }]}>
-                                <Input prefix={<UserOutlined />} placeholder="First Name" />
+                            <Form.Item label={t("ui.adminProfile.first_name")} name="first_name" rules={[{ required: true, message: 'Required' }]}>
+                                <Input prefix={<UserOutlined />} placeholder={t("ui.adminProfile.first_name")} />
                             </Form.Item>
 
-                            <Form.Item label="Last Name" name="last_name" rules={[{ required: true, message: 'Required' }]}>
-                                <Input prefix={<UserOutlined />} placeholder="Last Name" />
+                            <Form.Item label={t("ui.adminProfile.last_name")} name="last_name" rules={[{ required: true, message: 'Required' }]}>
+                                <Input prefix={<UserOutlined />} placeholder={t("ui.adminProfile.last_name")} />
                             </Form.Item>
                         </div>
 
                         <Form.Item
-                            label="Email"
+                            label={t("ui.adminProfile.email")}
                             name="email"
                             rules={[{ type: 'email', message: 'Please enter a valid email' }]}
                         >
-                            <Input prefix={<MailOutlined />} disabled placeholder="Email Address" />
+                            <Input prefix={<MailOutlined />} disabled placeholder={t("ui.adminProfile.email_address")} />
                         </Form.Item>
 
                         <Form.Item
-                            label="Phone Number"
+                            label={t("ui.adminProfile.phone_number")}
                             name="phone_number"
                         >
                             <Input prefix={<UserOutlined />} placeholder="+998..." />
                         </Form.Item>
 
                         <Divider dashed />
-                        <h3>Change Password</h3>
-                        <p style={{ fontSize: 12, color: theme.colors.text.secondary }}>Leave blank to keep current password</p>
+                        <h3>{t("ui.adminProfile.change_pw")}</h3>
+                        <p style={{ fontSize: 12, color: theme.colors.text.secondary }}>{t("ui.adminProfile.keep_pw")}</p>
 
                         <Form.Item
-                            label="New Password"
+                            label={t("ui.adminProfile.new_pw")}
                             name="password"
                             rules={[{ min: 6, message: 'Password must be at least 6 characters' }]}
                         >
-                            <Input.Password prefix={<LockOutlined />} placeholder="New Password" />
+                            <Input.Password prefix={<LockOutlined />} placeholder={t("ui.adminProfile.new_pw")} />
                         </Form.Item>
 
                         <Form.Item
-                            label="Confirm Password"
+                            label={t("ui.adminProfile.confirm_pw")}
                             name="confirm_password"
                             dependencies={['password']}
                             rules={[
@@ -232,7 +232,7 @@ const AdminProfile = () => {
                                 }),
                             ]}
                         >
-                            <Input.Password prefix={<LockOutlined />} placeholder="Confirm New Password" />
+                            <Input.Password prefix={<LockOutlined />} placeholder={t("ui.adminProfile.confirm_new_pw")} />
                         </Form.Item>
 
                         <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>

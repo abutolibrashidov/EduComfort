@@ -3,10 +3,12 @@ import { Typography, Table, Button, Space, message, Select, Modal } from "antd";
 import axiosClient from "../../api/axiosClient";
 import PageHeader from "../../components/PageHeader";
 
+import { useTranslation } from 'react-i18next';
 const { Title } = Typography;
 const { Option } = Select;
 
 export default function RegistrarDashboard() {
+    const { t } = useTranslation();
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(false);
 
@@ -17,7 +19,7 @@ export default function RegistrarDashboard() {
             setData(res.data);
         } catch (err) {
             console.error(err);
-            message.error("Failed to load unenrolled students.");
+            message.error(t("ui.registrarDashboard.load_failed"));
         } finally {
             setLoading(false);
         }
@@ -29,26 +31,26 @@ export default function RegistrarDashboard() {
 
     const columns = [
         {
-            title: "First Name",
+            title: t("ui.registrarDashboard.first_name"),
             dataIndex: "first_name",
             key: "first_name",
         },
         {
-            title: "Last Name",
+            title: t("ui.registrarDashboard.last_name"),
             dataIndex: "last_name",
             key: "last_name",
         },
         {
-            title: "Phone Number",
+            title: t("ui.registrarDashboard.phone"),
             dataIndex: "phone_number",
             key: "phone_number",
         },
         {
-            title: "Action",
+            title: t("ui.registrarDashboard.action"),
             key: "action",
             render: (_, record) => (
                 <Space>
-                    <Button type="primary" size="small" onClick={() => message.info(`Enrollment wizard for ${record.first_name} coming soon!`)}>
+                    <Button type="primary" size="small" onClick={() => message.info(t("ui.registrarDashboard.coming_soon", { p1: record.first_name }))}>
                         Assign Grade
                     </Button>
                 </Space>
@@ -59,8 +61,8 @@ export default function RegistrarDashboard() {
     return (
         <div>
             <PageHeader
-                title="Registrar Dashboard"
-                subtitle="Review students waiting for grade level assignment (Unenrolled)"
+                title={t("ui.registrarDashboard.title")}
+                subtitle={t("ui.registrarDashboard.subtitle")}
             />
 
             <Table

@@ -11,6 +11,7 @@ import axiosClient from "../../api/axiosClient";
 import { getCurrentUser } from "../../api/auth";
 import { DashCard, DashColumns, DashEmpty, DashHero, DashSkeleton, QuickActions, StatGrid, useDateFormat } from "../../components/panel/Dash";
 import { formatTime } from "../../utils/format";
+import { EXAMS_ENABLED } from "../../constants/features";
 
 const greetingKey = () => {
   const hour = new Date().getHours();
@@ -62,7 +63,9 @@ const TeacherDashboard = () => {
       <DashHero
         eyebrow={fmt(null, { weekday: "long", day: "numeric", month: "long" })}
         title={`${t(greetingKey())}, ${user?.first_name || ""}!`}
-        sub={t("teacher.welcome_message", { lessons: todays_lessons.length, exams: kpis.upcoming_exams || 0 })}
+        sub={EXAMS_ENABLED
+          ? t("teacher.welcome_message", { lessons: todays_lessons.length, exams: kpis.upcoming_exams || 0 })
+          : t("teacher.welcome_message_lessons", { lessons: todays_lessons.length })}
         facts={[
           { label: t("teacher.current_time"), value: dayjs().format("HH:mm") },
           { label: t("teacher.next_class"), value: (todays_lessons[0]?.time && todays_lessons[0].time !== "TBD" ? formatTime(todays_lessons[0].time) : todays_lessons[0]?.time) || t("teacher.done") },
@@ -129,7 +132,7 @@ const TeacherDashboard = () => {
               { icon: Sparkles, label: t("pub.panel.ai.generator"), to: "/teacher/ai" },
               { icon: CalendarPlus, label: t("teacher.plan_lesson"), to: "/teacher/planner" },
               { icon: ClipboardCheck, label: t("teacher.attendance"), to: "/teacher/attendance" },
-              { icon: FileText, label: t("teacher.exams"), to: "/teacher/exams" },
+              ...(EXAMS_ENABLED ? [{ icon: FileText, label: t("teacher.exams"), to: "/teacher/exams" }] : []),
               { icon: BookOpen, label: t("teacher.materials"), to: "/teacher/materials" },
               { icon: Megaphone, label: t("teacher.announce"), to: "/teacher/announcements" },
               { icon: MessagesSquare, label: t("teacher.messages"), to: "/teacher/chat" },

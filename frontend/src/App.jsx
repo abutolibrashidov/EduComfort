@@ -142,6 +142,7 @@ const ComingSoon = React.lazy(() => import("./pages/ComingSoon"));
 
 
 import CookieConsent from "./components/common/CookieConsent";
+import { EXAMS_ENABLED } from "./constants/features";
 
 // Fires a GA4 page_view event on every route change
 function RouteTracker() {
@@ -354,8 +355,10 @@ function App() {
               <Route path="profile" element={<StudentProfile />} />
               <Route path="workbooks" element={<StudentWorkbooks />} />
               <Route path="workbooks/:id" element={<WorkbookRunner />} />
-              <Route path="exams" element={<ExamDashboard />} />
-              <Route path="exams/:examId/runner" element={<ExamRunner />} />
+              {EXAMS_ENABLED ? <>
+                <Route path="exams" element={<ExamDashboard />} />
+                <Route path="exams/:examId/runner" element={<ExamRunner />} />
+              </> : <Route path="exams/*" element={<Navigate to="/student/dashboard" replace />} />}
               <Route path="books/:bookId/read" element={<BookReader />} />
               <Route path="games" element={<GamesHub />} />
               <Route path="games/word-match/:levelId" element={<WordMatchGame />} />
@@ -373,13 +376,18 @@ function App() {
 
 
               <Route path="planner" element={<TeacherPlanner />} />
-              {/* EXAM SYSTEM - NOW UNLOCKED */}
-              <Route path="exams" element={<TeacherExams />} />
-              <Route path="exams/create" element={<TeacherExamCreator />} />
-              <Route path="exams/:id" element={<TeacherExamDetails />} />
-              <Route path="exams/:id/preview" element={<ExamRunner />} />
-              <Route path="exams/:id/results" element={<TeacherExamResults />} />
-              <Route path="gradebook/exams/:examId" element={<TeacherGradebookExam />} />
+              {/* Exams are switched off for now (constants/features.js) */}
+              {EXAMS_ENABLED ? <>
+                <Route path="exams" element={<TeacherExams />} />
+                <Route path="exams/create" element={<TeacherExamCreator />} />
+                <Route path="exams/:id" element={<TeacherExamDetails />} />
+                <Route path="exams/:id/preview" element={<ExamRunner />} />
+                <Route path="exams/:id/results" element={<TeacherExamResults />} />
+                <Route path="gradebook/exams/:examId" element={<TeacherGradebookExam />} />
+              </> : <>
+                <Route path="exams/*" element={<Navigate to="/teacher" replace />} />
+                <Route path="gradebook/exams/*" element={<Navigate to="/teacher" replace />} />
+              </>}
               <Route path="workbooks" element={<TeacherWorkbooks />} />
               <Route path="books" element={<TeacherBooks />} />
               <Route path="books/:bookId/review" element={<TeacherReviewPage />} />

@@ -35,7 +35,7 @@ export default function StaffLayout() {
   return (
     <PanelShell
       sections={sections}
-      brand={{ name: branding?.brand_name || "EduComfort", logoUrl: branding?.logo_url ? assetUrl(branding.logo_url) : null, institution: branding?.name }}
+      brand={{ name: branding?.brand_name || "EduComfort", logoUrl: branding?.logo_url ? assetUrl(branding.logo_url) : null, institution: [branding?.name, user?.branch_name].filter(Boolean).join(" · ") }}
       roleLabel={t("ui.common.xodim")}
       user={{ ...user, avatarUrl: user?.avatar ? assetUrl(user.avatar) : null }}
       unread={unread}

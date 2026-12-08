@@ -189,15 +189,15 @@ export default function InstitutionSettings() {
                                 name="name"
                                 rules={[{ required: true, message: t("ui.institutionSettings.nom_kiriting") }]}
                             >
-                                <Input placeholder="e.g., Seven Plus Academy" size="large" />
+                                <Input placeholder={t("ui.institutionSettings.name_ph")} size="large" />
                             </Form.Item>
 
                             <Form.Item
-                                label="Brand Name (Display Name)"
+                                label={t("ui.institutionSettings.brand_name")}
                                 name="brand_name"
                                 tooltip={t("ui.institutionSettings.nom_izoh")}
                             >
-                                <Input placeholder="e.g., 7PLUS Academy" size="large" />
+                                <Input placeholder={t("ui.institutionSettings.brand_ph")} size="large" />
                             </Form.Item>
 
                             <Row gutter={16}>

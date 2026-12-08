@@ -1,7 +1,9 @@
 import React from 'react';
 import { Card, Progress, List, Alert, Badge, Tag } from 'antd';
 
+import { useTranslation } from 'react-i18next';
 const SystemHealth = () => {
+    const { t } = useTranslation();
     const services = [
         { name: 'API Gateway', status: 'operational', load: 24 },
         { name: 'Database (PostgreSQL)', status: 'operational', load: 45 },
@@ -11,25 +13,25 @@ const SystemHealth = () => {
 
     return (
         <div>
-            <h2>System Health Checks</h2>
+            <h2>{t("ui.systemHealth.title")}</h2>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, marginTop: 24 }}>
-                <Card title="Server Resources">
+                <Card title={t("ui.systemHealth.resources")}>
                     <div style={{ marginBottom: 16 }}>
-                        <span>CPU Usage</span>
+                        <span>{t("ui.systemHealth.cpu")}</span>
                         <Progress percent={34} status="active" />
                     </div>
                     <div style={{ marginBottom: 16 }}>
-                        <span>Memory Usage</span>
+                        <span>{t("ui.systemHealth.memory")}</span>
                         <Progress percent={62} status="active" strokeColor="orange" />
                     </div>
                     <div>
-                        <span>Disk Space</span>
+                        <span>{t("ui.systemHealth.disk")}</span>
                         <Progress percent={21} status="active" />
                     </div>
                 </Card>
 
-                <Card title="Service Status">
+                <Card title={t("ui.systemHealth.services")}>
                     <List
                         itemLayout="horizontal"
                         dataSource={services}
@@ -50,7 +52,7 @@ const SystemHealth = () => {
             <div style={{ marginTop: 24 }}>
                 <Alert
                     message="System Warning"
-                    description="Messaging service latency is higher than usual (150ms). Investigating."
+                    description={t("ui.systemHealth.latency")}
                     type="warning"
                     showIcon
                 />

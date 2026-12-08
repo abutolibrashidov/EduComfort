@@ -404,7 +404,7 @@ export default function SinfPayments() {
                             <Option value="cash">{t("ui.sinfPayments.naqd_pul")}</Option>
                             <Option value="card">{t("ui.common.karta")}</Option>
                             <Option value="transfer">{t("ui.common.bank_otkazma")}</Option>
-                            <Option value="online">Online</Option>
+                            <Option value="online">{t("ui.sinfPayments.online")}</Option>
                         </Select>
                     </Form.Item>
                     <Form.Item name="notes" label={t("ui.common.izoh_ixtiyoriy")}>

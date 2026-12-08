@@ -5,10 +5,12 @@ import { InstagramIcon, TelegramIcon, YoutubeIcon } from './BrandIcons';
 import { SectionLink, SiteLogo } from './PublicRoot';
 
 export const SUPPORT_EMAIL = 'support@educomfort.uz';
+export const SUPPORT_TELEGRAM = '@abutolib_rashidov';
+export const SUPPORT_TELEGRAM_URL = `https://t.me/${SUPPORT_TELEGRAM.slice(1)}`;
 
 // TODO: replace with the official accounts once they are public.
 const SOCIALS = [
-    { label: 'Telegram', href: 'https://t.me/', Icon: TelegramIcon },
+    { label: 'Telegram', href: SUPPORT_TELEGRAM_URL, Icon: TelegramIcon },
     { label: 'Instagram', href: 'https://instagram.com/', Icon: InstagramIcon },
     { label: 'YouTube', href: 'https://youtube.com/', Icon: YoutubeIcon },
 ];

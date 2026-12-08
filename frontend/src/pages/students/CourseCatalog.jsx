@@ -4,10 +4,12 @@ import { SearchOutlined, FilterOutlined, UserOutlined, ClockCircleOutlined, Shop
 import axiosClient from '../../api/axiosClient';
 import { useNavigate } from 'react-router-dom';
 
+import { useTranslation } from 'react-i18next';
 const { Title, Text } = Typography;
 const { Option } = Select;
 
 const CourseCatalog = () => {
+    const { t } = useTranslation();
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchText, setSearchText] = useState('');
@@ -38,8 +40,8 @@ const CourseCatalog = () => {
 
                 {/* Header */}
                 <div style={{ marginBottom: '32px', textAlign: 'center' }}>
-                    <Title level={2}>Course Marketplace</Title>
-                    <Text type="secondary">Explore courses from top institutions and start learning today.</Text>
+                    <Title level={2}>{t("ui.courseCatalog.title")}</Title>
+                    <Text type="secondary">{t("ui.courseCatalog.subtitle")}</Text>
                 </div>
 
                 {/* Filters */}
@@ -48,20 +50,20 @@ const CourseCatalog = () => {
                         <Col xs={24} md={12}>
                             <Input
                                 size="large"
-                                placeholder="Search courses or institutions..."
+                                placeholder={t("ui.courseCatalog.search_ph")}
                                 prefix={<SearchOutlined />}
                                 onChange={e => setSearchText(e.target.value)}
                             />
                         </Col>
                         <Col xs={12} md={6}>
-                            <Select size="large" placeholder="Any Level" style={{ width: '100%' }}>
-                                <Option value="beginner">Beginner</Option>
-                                <Option value="intermediate">Intermediate</Option>
-                                <Option value="advanced">Advanced</Option>
+                            <Select size="large" placeholder={t("ui.courseCatalog.any_level")} style={{ width: '100%' }}>
+                                <Option value="beginner">{t("ui.courseCatalog.beginner")}</Option>
+                                <Option value="intermediate">{t("ui.courseCatalog.intermediate")}</Option>
+                                <Option value="advanced">{t("ui.courseCatalog.advanced")}</Option>
                             </Select>
                         </Col>
                         <Col xs={12} md={6}>
-                            <Button size="large" icon={<FilterOutlined />}>More Filters</Button>
+                            <Button size="large" icon={<FilterOutlined />}>{t("ui.courseCatalog.more_filters")}</Button>
                         </Col>
                     </Row>
                 </Card>
@@ -124,7 +126,7 @@ const CourseCatalog = () => {
                         ))}
                     </Row>
                 ) : (
-                    <Empty description="No courses found. Check back later!" />
+                    <Empty description={t("ui.courseCatalog.none")} />
                 )}
             </div>
         </div>

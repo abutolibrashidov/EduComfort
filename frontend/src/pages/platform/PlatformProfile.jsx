@@ -5,7 +5,9 @@ import { getCurrentUser } from '../../api/auth';
 import { updatePlatformProfile } from '../../services/platformService';
 import { API_BASE_URL } from '../../api/config';
 
+import { useTranslation } from 'react-i18next';
 const PlatformProfile = () => {
+    const { t } = useTranslation();
     const user = getCurrentUser();
     const [loading, setLoading] = useState(false);
     const [form] = Form.useForm();
@@ -29,10 +31,10 @@ const PlatformProfile = () => {
             };
             localStorage.setItem('sp_user', JSON.stringify(updated));
 
-            message.success('✅ Profile updated successfully! Name changes are now reflected across the platform.');
+            message.success(t("ui.platformProfile.updated"));
         } catch (error) {
             console.error('Update error:', error);
-            const msg = error.response?.data?.detail || 'Failed to update profile';
+            const msg = error.response?.data?.detail || t("ui.platformProfile.update_failed");
             message.error(msg);
         } finally {
             setLoading(false);
@@ -55,11 +57,11 @@ const PlatformProfile = () => {
             };
             localStorage.setItem('sp_user', JSON.stringify(updated));
 
-            message.success('Avatar updated successfully');
+            message.success(t("ui.platformProfile.avatar_updated"));
             setLoading(false);
             window.location.reload();
         } else if (info.file.status === 'error') {
-            message.error('Avatar upload failed');
+            message.error(t("ui.platformProfile.avatar_failed"));
             setLoading(false);
         }
     };
@@ -68,7 +70,7 @@ const PlatformProfile = () => {
 
     return (
         <div style={{ maxWidth: 600, margin: '0 auto' }}>
-            <h2>Platform Owner Profile</h2>
+            <h2>{t("ui.platformProfile.title")}</h2>
 
             <Card
                 style={{ borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)' }}
@@ -111,7 +113,7 @@ const PlatformProfile = () => {
                     </div>
                     <h3 style={{ margin: 0 }}>{user?.first_name} {user?.last_name}</h3>
                     <p style={{ color: '#888', margin: '4px 0 0' }}>
-                        <CrownOutlined /> Platform Owner
+                        <CrownOutlined /> {t("ui.platformProfile.owner")}
                     </p>
                     <p style={{ color: '#aaa', fontSize: 12, marginTop: 4 }}>
                         Update your name below to change how it appears as announcement author
@@ -132,15 +134,15 @@ const PlatformProfile = () => {
                     onFinish={onFinish}
                 >
                     <Form.Item
-                        label="First Name"
+                        label={t("ui.platformProfile.first_name")}
                         name="first_name"
                         rules={[{ required: true, message: 'First name is required' }]}
                     >
-                        <Input prefix={<UserOutlined />} size="large" placeholder="e.g. Abutolib" />
+                        <Input prefix={<UserOutlined />} size="large" placeholder={t("ui.platformProfile.first_name_ph")} />
                     </Form.Item>
 
                     <Form.Item
-                        label="Last Name"
+                        label={t("ui.platformProfile.last_name")}
                         name="last_name"
                         rules={[{ required: true, message: 'Last name is required' }]}
                     >
@@ -148,14 +150,14 @@ const PlatformProfile = () => {
                     </Form.Item>
 
                     <Form.Item
-                        label="Phone Number"
+                        label={t("ui.platformProfile.phone")}
                         name="phone_number"
                     >
                         <Input prefix={<UserOutlined />} size="large" placeholder="+998..." />
                     </Form.Item>
 
                     <Form.Item
-                        label="Email"
+                        label={t("ui.platformProfile.email")}
                         name="email"
                         rules={[{ type: 'email', message: 'Please enter a valid email' }]}
                     >
@@ -163,19 +165,19 @@ const PlatformProfile = () => {
                     </Form.Item>
 
                     <Divider dashed />
-                    <h3>Change Password</h3>
-                    <p style={{ fontSize: 12, color: '#888' }}>Leave blank to keep current password</p>
+                    <h3>{t("ui.platformProfile.change_password")}</h3>
+                    <p style={{ fontSize: 12, color: '#888' }}>{t("ui.platformProfile.keep_password")}</p>
 
                     <Form.Item
-                        label="New Password"
+                        label={t("ui.platformProfile.new_password")}
                         name="password"
                         rules={[{ min: 6, message: 'Password must be at least 6 characters' }]}
                     >
-                        <Input.Password prefix={<LockOutlined />} size="large" placeholder="New Password" />
+                        <Input.Password prefix={<LockOutlined />} size="large" placeholder={t("ui.platformProfile.new_password")} />
                     </Form.Item>
 
                     <Form.Item
-                        label="Confirm Password"
+                        label={t("ui.platformProfile.confirm_password")}
                         name="confirm_password"
                         dependencies={['password']}
                         rules={[
@@ -189,7 +191,7 @@ const PlatformProfile = () => {
                             }),
                         ]}
                     >
-                        <Input.Password prefix={<LockOutlined />} size="large" placeholder="Confirm New Password" />
+                        <Input.Password prefix={<LockOutlined />} size="large" placeholder={t("ui.platformProfile.confirm_new_password")} />
                     </Form.Item>
 
                     <Form.Item>

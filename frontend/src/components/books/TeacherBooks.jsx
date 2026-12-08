@@ -126,15 +126,15 @@ const TeacherBooks = () => {
     const getStatusTag = (status) => {
         switch (status) {
             case 'completed':
-                return <Tag icon={<CheckCircleOutlined />} color="success">Ready</Tag>;
+                return <Tag icon={<CheckCircleOutlined />} color="success">{t("ui.teacherBooks.ready")}</Tag>;
             case 'processing':
-                return <Tag icon={<SyncOutlined spin />} color="processing">Processing</Tag>;
+                return <Tag icon={<SyncOutlined spin />} color="processing">{t("ui.teacherBooks.processing")}</Tag>;
             case 'pending':
-                return <Tag icon={<ClockCircleOutlined />} color="default">Pending</Tag>;
+                return <Tag icon={<ClockCircleOutlined />} color="default">{t("ui.teacherBooks.pending")}</Tag>;
             case 'failed':
-                return <Tag icon={<ExclamationCircleOutlined />} color="error">Failed</Tag>;
+                return <Tag icon={<ExclamationCircleOutlined />} color="error">{t("ui.teacherBooks.failed")}</Tag>;
             case 'needs_review':
-                return <Tag icon={<EyeOutlined />} color="warning">Needs Review</Tag>;
+                return <Tag icon={<EyeOutlined />} color="warning">{t("ui.teacherBooks.needs_review")}</Tag>;
             default:
                 return <Tag>{status}</Tag>;
         }
@@ -149,7 +149,7 @@ const TeacherBooks = () => {
                 <Space orientation="vertical" size={0}>
                     <Text strong style={{ fontSize: 16 }}>{text}</Text>
                     <Space separator="|">
-                        <Text type="secondary">{record.author || 'Unknown Author'}</Text>
+                        <Text type="secondary">{record.author || t("ui.teacherBooks.unknown_author")}</Text>
                         <Text type="secondary">{record.grade_level}</Text>
                         <Text type="secondary">{record.subject}</Text>
                     </Space>
@@ -196,7 +196,7 @@ const TeacherBooks = () => {
             width: 120,
             render: (_, record) => (
                 record.is_published
-                    ? <Tag color="green"><GlobalOutlined /> Published</Tag>
+                    ? <Tag color="green"><GlobalOutlined /> {t("ui.teacherBooks.published")}</Tag>
                     : <Tag color="orange">Private (Draft)</Tag>
             )
         },

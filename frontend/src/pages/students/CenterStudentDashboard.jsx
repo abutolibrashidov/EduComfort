@@ -13,6 +13,7 @@ import { getCurrentUser } from '../../api/auth';
 import MyBooks from '../../components/books/MyBooks';
 import CertificateModal from '../../components/CertificateModal';
 import { ASSET_BASE_URL } from '../../api/config';
+import { EXAMS_ENABLED } from '../../constants/features';
 import { DashCard, DashColumns, DashEmpty, DashHero, DashSkeleton, QuickActions, StatGrid, useDateFormat } from '../../components/panel/Dash';
 
 const ATTENDANCE_MARK = {
@@ -208,7 +209,7 @@ const CenterStudentDashboard = ({ school = false }) => {
 
           {!isNewLearner && <div className="dash-card"><MyBooks /></div>}
 
-          {gradebooks.map((gb) => (
+          {EXAMS_ENABLED && gradebooks.map((gb) => (
             <DashCard key={gb.level_id} title={<><NotebookPen size={17} style={{ verticalAlign: -3, marginRight: 8 }} aria-hidden="true" />{gb.level_title}</>}
               extra={<span className={`dash-pill ${gb.is_passing ? 'dash-pill--good' : 'dash-pill--bad'}`}>{gb.student_score_percentage}% · {t('ui.common.otish_bali')} {gb.passing_percentage}%</span>} flush>
               <Table
@@ -261,7 +262,7 @@ const CenterStudentDashboard = ({ school = false }) => {
           <DashCard title={t('teacher.quick_actions')}>
             <QuickActions items={[
               { icon: Sparkles, label: t('pub.panel.ai.tutor'), to: '/student/ai' },
-              { icon: FileText, label: t('menu.exams'), to: '/student/exams' },
+              ...(EXAMS_ENABLED ? [{ icon: FileText, label: t('menu.exams'), to: '/student/exams' }] : []),
               { icon: Gamepad2, label: t('menu.games'), to: '/student/games' },
               { icon: MessagesSquare, label: t('messages'), to: '/student/chat' },
             ]} />

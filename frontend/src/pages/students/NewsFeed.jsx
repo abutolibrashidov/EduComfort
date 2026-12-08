@@ -7,9 +7,11 @@ import { recordProfileView } from '../../services/users.service';
 import PostCard from '../../components/PostCard';
 import { message } from 'antd';
 
+import { useTranslation } from 'react-i18next';
 const { Title, Text } = Typography;
 
 const NewsFeed = () => {
+    const { t } = useTranslation();
     const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(true);
     const currentUser = getCurrentUser();
@@ -51,11 +53,11 @@ const NewsFeed = () => {
 
                         <div style={{ marginTop: 24, textAlign: 'left', borderTop: '1px solid #f0f0f0', paddingTop: 12 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                                <Text type="secondary" style={{ fontSize: 12 }}>Profile Views</Text>
+                                <Text type="secondary" style={{ fontSize: 12 }}>{t("ui.newsFeed.views")}</Text>
                                 <Text strong style={{ fontSize: 12 }}>{currentUser?.profile_views || 0}</Text>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Text type="secondary" style={{ fontSize: 12 }}>Connections</Text>
+                                <Text type="secondary" style={{ fontSize: 12 }}>{t("ui.newsFeed.connections")}</Text>
                                 <Text strong style={{ fontSize: 12 }}>{currentUser?.streak_days || 0}</Text>
                             </div>
                         </div>
@@ -69,16 +71,16 @@ const NewsFeed = () => {
                         <div style={{ display: 'flex', gap: 12 }}>
                             <Avatar src={currentUser?.avatar}>{currentUser?.first_name?.[0]}</Avatar>
                             <Input
-                                placeholder="Start a post..."
+                                placeholder={t("ui.newsFeed.post_ph")}
                                 style={{ borderRadius: 24 }}
                                 readOnly // Read only for students for now
                                 onClick={() => { }} // Could open modal
                             />
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, paddingLeft: 48 }}>
-                            <Button type="text" icon={<EditOutlined />}>Media</Button>
-                            <Button type="text" onClick={() => message.info("Events feature coming soon!")}>Event</Button>
-                            <Button type="text">Article</Button>
+                            <Button type="text" icon={<EditOutlined />}>{t("ui.newsFeed.media")}</Button>
+                            <Button type="text" onClick={() => message.info(t("ui.newsFeed.events_soon"))}>{t("ui.newsFeed.event")}</Button>
+                            <Button type="text">{t("ui.newsFeed.article")}</Button>
                         </div>
                     </Card>
 
@@ -93,7 +95,7 @@ const NewsFeed = () => {
                         ))
                     ) : (
                         <Empty
-                            description="No posts yet. Be the first to connect!"
+                            description={t("ui.newsFeed.none")}
                             image={Empty.PRESENTED_IMAGE_SIMPLE}
                         >
                             <Button type="primary" onClick={fetchPosts} icon={<ReloadOutlined />}>

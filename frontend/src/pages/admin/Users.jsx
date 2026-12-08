@@ -36,6 +36,8 @@ const ROLE_OPTIONS = [
   ['admin', 'ui.common.admin'],
   ['super_admin', 'ui.common.super_admin'],
 ];
+// Roles that work in one branch (owners and admins run the whole center)
+const BRANCH_ROLES = ['student', 'teacher', 'school_teacher', 'staff'];
 
 export default function Users({ scope }) {
   const { t } = useTranslation();
@@ -51,6 +53,7 @@ export default function Users({ scope }) {
   const [searchText, setSearchText] = useState('');
   const [roleFilter, setRoleFilter] = useState(null);
   const [statusFilter, setStatusFilter] = useState(null);
+  const [branchFilter, setBranchFilter] = useState(null);
 
   const [ratingModalVisible, setRatingModalVisible] = useState(false);
   const [ratingTarget, setRatingTarget] = useState(null);
@@ -64,6 +67,10 @@ export default function Users({ scope }) {
   // Subjects (for teachers) and groups (to link students to a teacher)
   const [subjects, setSubjects] = useState([]);
   const [groups, setGroups] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const selectedBranch = Form.useWatch('branch_id', form);
+  // Branch controls only matter once the center has more than one branch
+  const multiBranch = branches.length > 1;
 
   const randomPassword = () => {
     const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -98,6 +105,7 @@ export default function Users({ scope }) {
       if (searchText) params.search = searchText;
       const roles = roleFilter ? [roleFilter] : scopeDef ? scopeDef.roles : [];
       if (roles.length) params.role = roles.join(',');
+      if (branchFilter) params.branch_id = branchFilter;
       const { data } = await axiosClient.get('/admin/users', { params });
       setUsers(data);
     } catch {
@@ -107,11 +115,19 @@ export default function Users({ scope }) {
     }
   };
 
-  useEffect(() => { fetchUsers(); }, [searchText, roleFilter, statusFilter]);
+  useEffect(() => { fetchUsers(); }, [searchText, roleFilter, statusFilter, branchFilter]);
 
   const fetchLookups = async () => {
     try { const { data } = await axiosClient.get('/subjects/'); setSubjects(data); } catch { /* optional */ }
     try { const { data } = await axiosClient.get('/admin/groups/'); setGroups(data); } catch { /* optional */ }
+    try { const { data } = await axiosClient.get('/branches'); setBranches(data); } catch { /* optional */ }
+  };
+
+  // The user's own branch, else the branches of the groups they study in or teach
+  const branchNames = (u) => {
+    if (u.branch) return [u.branch.name];
+    const ids = new Set([...(u.student_groups || []), ...(u.teaching_groups || [])].map((g) => g.id));
+    return [...new Set(groups.filter((g) => ids.has(g.id) && g.branch).map((g) => g.branch.name))];
   };
   useEffect(() => { fetchLookups(); }, []);
 
@@ -145,6 +161,7 @@ export default function Users({ scope }) {
 
       if (!TEACHER_ROLES.includes(payload.role)) delete payload.subject_ids;
       if (payload.role !== 'student') delete payload.group_ids;
+      if (!BRANCH_ROLES.includes(payload.role)) payload.branch_id = null;
 
       if (modalMode === 'create') {
         const { data } = await axiosClient.post('/admin/users', payload);
@@ -248,6 +265,19 @@ export default function Users({ scope }) {
         return <Pill bg={s.bg} color={s.color}>{s.label}</Pill>;
       },
     },
+    ...(multiBranch ? [{
+      title: t("ui.groups.filial"),
+      key: 'branch',
+      render: (_, r) => {
+        const names = branchNames(r);
+        if (!names.length) return <span style={{ color: '#cbd5e1' }}>—</span>;
+        return (
+          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+            {names.map((n) => <Pill key={n} bg="#fef3c7" color="#92400e">{n}</Pill>)}
+          </div>
+        );
+      },
+    }] : []),
     {
       title: t("ui.common.guruhlar"),
       key: 'groups',
@@ -323,6 +353,7 @@ export default function Users({ scope }) {
                 is_active: r.is_active,
                 parent_name: r.parent_name,
                 parent_phone_number: r.parent_phone_number,
+                branch_id: r.branch?.id ?? null,
                 subject_ids: (r.subjects || []).map((s) => s.id),
                 group_ids: (r.student_groups || []).map((g) => g.id),
               });
@@ -370,6 +401,12 @@ export default function Users({ scope }) {
                 {roleOptions.map(([r, label]) => <Option key={r} value={r}>{t(label)}</Option>)}
                 {!scopeDef && <Option value="guest">{t("ui.common.mehmon")}</Option>}
               </Select>
+            </Col>
+          )}
+          {multiBranch && (
+            <Col xs={12} sm={6} md={4}>
+              <Select placeholder={t("ui.users.filial_boyicha")} allowClear style={{ width: '100%' }} value={branchFilter} onChange={setBranchFilter}
+                options={branches.map((b) => ({ value: b.id, label: b.name }))} />
             </Col>
           )}
           <Col xs={12} sm={6} md={4}>
@@ -462,6 +499,13 @@ export default function Users({ scope }) {
             </Col>
           </Row>
 
+          {multiBranch && BRANCH_ROLES.includes(selectedRole) && (
+            <Form.Item name="branch_id" label={t("ui.groups.filial")}>
+              <Select allowClear placeholder={t("ui.groups.filialni_tanlang")}
+                options={branches.map((b) => ({ value: b.id, label: b.name }))} />
+            </Form.Item>
+          )}
+
           {TEACHER_ROLES.includes(selectedRole) && (
             <Form.Item name="subject_ids" label={t("ui.users.dars_beradigan_fanlari")}
               extra={subjects.length ? t("ui.users.fan_tanlang_eslatma") : t("ui.users.fan_yoq")}>
@@ -475,7 +519,9 @@ export default function Users({ scope }) {
             <Form.Item name="group_ids" label={t("ui.users.guruhlari_oqituvchisi")} extra={t("ui.users.guruh_tanlang_eslatma")}>
               <Select mode="multiple" allowClear showSearch optionFilterProp="label"
                 placeholder={t("ui.common.guruh")}
-                options={groups.map((g) => ({ value: g.id, label: groupLabel(g) }))} />
+                options={groups
+                  .filter((g) => !selectedBranch || !g.branch_id || g.branch_id === selectedBranch)
+                  .map((g) => ({ value: g.id, label: groupLabel(g) }))} />
             </Form.Item>
           )}
 
@@ -575,6 +621,9 @@ export default function Users({ scope }) {
                 {viewUser.is_active ? t("ui.common.faol") : t("ui.common.faol_emas")}
               </Pill>
             </Descriptions.Item>
+            {multiBranch && branchNames(viewUser).length > 0 && (
+              <Descriptions.Item label={t("ui.groups.filial")}>{branchNames(viewUser).join(', ')}</Descriptions.Item>
+            )}
             {viewUser.student_groups?.length > 0 && (
               <Descriptions.Item label={t("ui.common.guruhlar")}>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>

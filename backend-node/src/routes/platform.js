@@ -208,7 +208,7 @@ router.get("/users", async () => {
     .leftJoin("institutions as i", "i.id", "u.institution_id")
     .where("u.is_active", where("users", { is_active: true }).is_active)
     .orderBy("u.id")
-    .select("u.*", "i.name as institution_name");
+    .select("u.*", "i.name as institution_name", "i.institution_type");
   return hydrateAll("users", rows).map((u) => ({
     id: u.id,
     name: `${u.first_name} ${u.last_name}`,
@@ -217,6 +217,8 @@ router.get("/users", async () => {
     role: u.role,
     institution_id: u.institution_id,
     institution_name: u.institution_name || "Individual / N/A",
+    // SCHOOL / CENTER, or null for independent learners
+    institution_type: u.institution_id ? u.institution_type || "CENTER" : null,
     created_at: u.created_at,
     is_active: u.is_active,
   }));

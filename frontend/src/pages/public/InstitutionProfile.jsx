@@ -5,10 +5,12 @@ import { GlobalOutlined, MailOutlined, PhoneOutlined, EnvironmentOutlined, ShopO
 import axiosClient from '../../api/axiosClient';
 import PostCard from '../../components/PostCard';
 
+import { useTranslation } from 'react-i18next';
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
 
 const InstitutionProfile = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const [institution, setInstitution] = useState(null);
@@ -42,7 +44,7 @@ const InstitutionProfile = () => {
     }, [id]);
 
     if (loading) return <div style={{ textAlign: 'center', padding: 50 }}><Spin size="large" /></div>;
-    if (!institution) return <Empty description="Institution not found" />;
+    if (!institution) return <Empty description={t("ui.institutionProfile.not_found")} />;
 
     return (
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: 24 }}>
@@ -80,10 +82,10 @@ const InstitutionProfile = () => {
                                     <Title level={4}>{course.name}</Title>
                                     <Tag color="blue">{course.level}</Tag>
                                     <Paragraph ellipsis={{ rows: 2 }} style={{ marginTop: 8 }}>{course.description}</Paragraph>
-                                    <Button block type="primary" ghost>View Details</Button>
+                                    <Button block type="primary" ghost>{t("ui.institutionProfile.view")}</Button>
                                 </Card>
                             </Col>
-                        )) : <Empty description="No active courses" />}
+                        )) : <Empty description={t("ui.institutionProfile.no_courses")} />}
                     </Row>
                 </TabPane>
                 <TabPane tab="News & Updates" key="2">
@@ -91,15 +93,15 @@ const InstitutionProfile = () => {
                         <Col xs={24} md={16}>
                             {posts.length > 0 ? posts.map(post => (
                                 <PostCard key={post.id} post={post} />
-                            )) : <Empty description="No updates yet" />}
+                            )) : <Empty description={t("ui.institutionProfile.no_updates")} />}
                         </Col>
                     </Row>
                 </TabPane>
                 <TabPane tab="About" key="3">
-                    <Card title="About Us">
-                        <Paragraph>{institution.description || "No description available."}</Paragraph>
-                        <Title level={5}>Location</Title>
-                        <Text><EnvironmentOutlined /> {institution.address || "Online / Not specified"}</Text>
+                    <Card title={t("ui.institutionProfile.about")}>
+                        <Paragraph>{institution.description || t("ui.institutionProfile.no_description")}</Paragraph>
+                        <Title level={5}>{t("ui.institutionProfile.location")}</Title>
+                        <Text><EnvironmentOutlined /> {institution.address || t("ui.institutionProfile.online")}</Text>
                     </Card>
                 </TabPane>
             </Tabs>

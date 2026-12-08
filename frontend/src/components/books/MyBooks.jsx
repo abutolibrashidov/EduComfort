@@ -27,7 +27,7 @@ const MyBooks = () => {
             setBooks(response.data);
         } catch (error) {
             console.error('Error fetching books:', error);
-            message.error(t('common.loading') + ' failed');
+            message.error(t("ui.myBooks.load_failed"));
         } finally {
             setLoading(false);
         }
@@ -48,10 +48,10 @@ const MyBooks = () => {
             link.click();
             link.remove();
 
-            message.success('Download started');
+            message.success(t("ui.myBooks.download_started"));
         } catch (error) {
             console.error('Error downloading book:', error);
-            message.error('Download failed');
+            message.error(t("ui.myBooks.download_failed"));
         }
     };
 
@@ -91,7 +91,7 @@ const MyBooks = () => {
                 <Title level={4} style={{ margin: 0 }}>
                     <BookOutlined /> {t('menu.books', 'Mening Kitoblarim')}
                 </Title>
-                <Text type="secondary">{books.length} {books.length === 1 ? 'book' : 'books'}</Text>
+                <Text type="secondary">{t("ui.myBooks.count", { count: books.length })}</Text>
             </div>
 
             {books.length === 0 ? (
@@ -100,9 +100,9 @@ const MyBooks = () => {
                         image={Empty.PRESENTED_IMAGE_SIMPLE}
                         description={
                             <span>
-                                {t('books.noBooks') || 'No books assigned yet'}
+                                {t("ui.myBooks.no_books")}
                                 <br />
-                                <Text type="secondary">{t('books.teacherWillAssign') || 'Your teacher will assign books soon'}</Text>
+                                <Text type="secondary">{t("ui.myBooks.teacher_will_assign")}</Text>
                             </span>
                         }
                     />
@@ -145,7 +145,7 @@ const MyBooks = () => {
                                                     right: '8px'
                                                 }}
                                             >
-                                                {t('books.required') || 'Required'}
+                                                {t('books.required')}
                                             </Tag>
                                         )}
                                     </div>

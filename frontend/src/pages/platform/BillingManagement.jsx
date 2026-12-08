@@ -7,9 +7,11 @@ import { getAllInstitutions } from '../../services/platformService';
 import { getGlobalUsageReport, addCredits } from '../../services/aiBillingService';
 import { InputNumber, Form } from 'antd';
 
+import { useTranslation } from 'react-i18next';
 const { Option } = Select;
 
 const BillingManagement = () => {
+    const { t } = useTranslation();
     const [plans, setPlans] = useState([]);
     const [subscriptions, setSubscriptions] = useState([]);
     const [institutions, setInstitutions] = useState([]);
@@ -44,7 +46,7 @@ const BillingManagement = () => {
             setInstitutions(instData);
             setAiUsageStats(aiData);
         } catch (error) {
-            message.error("Failed to load billing data");
+            message.error(t("ui.billingManagement.load_failed"));
         } finally {
             setLoading(false);
         }
@@ -59,11 +61,11 @@ const BillingManagement = () => {
         if (!selectedPlan) return;
         try {
             await assignSubscription(selectedInstitution, selectedPlan);
-            message.success("Plan assigned successfully");
+            message.success(t("ui.billingManagement.plan_assigned"));
             setIsModalVisible(false);
             fetchData(); // Refresh
         } catch (error) {
-            message.error("Failed to assign plan");
+            message.error(t("ui.billingManagement.plan_failed"));
         }
     };
 
@@ -78,11 +80,11 @@ const BillingManagement = () => {
         try {
             const values = await creditForm.validateFields();
             await addCredits(selectedInstitution, values.amount, values.note);
-            message.success("Credits added successfully");
+            message.success(t("ui.billingManagement.credits_added"));
             setIsCreditModalVisible(false);
             fetchData();
         } catch (error) {
-            message.error("Failed to add credits");
+            message.error(t("ui.billingManagement.credits_failed"));
         }
     };
 
@@ -98,12 +100,12 @@ const BillingManagement = () => {
     const columns = [
         // ... (existing columns same as before)
         {
-            title: 'Institution',
+            title: t("ui.billingManagement.institution"),
             dataIndex: 'institution_name',
             key: 'institution_name',
         },
         {
-            title: 'Current Plan',
+            title: t("ui.billingManagement.current_plan"),
             dataIndex: 'plan',
             key: 'plan',
             render: plan => {
@@ -119,37 +121,37 @@ const BillingManagement = () => {
             }
         },
         {
-            title: 'Status',
+            title: t("ui.billingManagement.status"),
             dataIndex: 'status',
             key: 'status',
             render: status => <Tag color={status === 'active' ? 'success' : 'error'}>{status.toUpperCase()}</Tag>
         },
         {
-            title: 'Next Billing',
+            title: t("ui.billingManagement.next_billing"),
             dataIndex: 'next_billing_date',
             key: 'next_billing_date',
             render: date => date ? new Date(date).toLocaleDateString() : 'N/A'
         },
         {
-            title: 'Price',
+            title: t("ui.billingManagement.price"),
             dataIndex: 'price',
             key: 'price',
             render: price => `$${price}/mo`
         },
         {
-            title: 'Action',
+            title: t("ui.billingManagement.action"),
             key: 'action',
             render: (_, record) => (
-                <Button type="link" onClick={() => handleAssignPlan(record.institution_id)}>Change Plan</Button>
+                <Button type="link" onClick={() => handleAssignPlan(record.institution_id)}>{t("ui.billingManagement.change_plan")}</Button>
             )
         }
     ];
 
     const plansColumns = [
-        { title: 'Plan Name', dataIndex: 'name', key: 'name', render: text => <b>{text}</b> },
-        { title: 'Price', dataIndex: 'price', key: 'price', render: price => `$${price}/mo` },
+        { title: t("ui.billingManagement.plan_name"), dataIndex: 'name', key: 'name', render: text => <b>{text}</b> },
+        { title: t("ui.billingManagement.price"), dataIndex: 'price', key: 'price', render: price => `$${price}/mo` },
         {
-            title: 'Features',
+            title: t("ui.billingManagement.features"),
             dataIndex: 'features',
             key: 'features',
             render: features => features.map(f => <Tag key={f}>{f}</Tag>)
@@ -157,22 +159,22 @@ const BillingManagement = () => {
     ];
 
     const aiCreditColumns = [
-        { title: 'Institution', dataIndex: 'institution_name', key: 'name' },
+        { title: t("ui.billingManagement.institution"), dataIndex: 'institution_name', key: 'name' },
         {
-            title: 'Current Balance',
+            title: t("ui.billingManagement.current_balance"),
             dataIndex: 'current_balance',
             key: 'balance',
             render: (val) => <b style={{ color: val > 5 ? 'green' : 'red' }}>${val?.toFixed(2)}</b>
         },
         {
-            title: 'Total Spent',
+            title: t("ui.billingManagement.total_spent"),
             dataIndex: 'total_spent',
             key: 'spent',
             render: (val) => `$${val?.toFixed(2)}`
         },
-        { title: 'Total Jobs', dataIndex: 'total_jobs', key: 'jobs' },
+        { title: t("ui.billingManagement.total_jobs"), dataIndex: 'total_jobs', key: 'jobs' },
         {
-            title: 'Action',
+            title: t("ui.billingManagement.action"),
             key: 'action',
             render: (_, record) => (
                 <Button type="primary" size="small" onClick={() => handleAddCredits(record.institution_id)}>
@@ -184,7 +186,7 @@ const BillingManagement = () => {
 
     return (
         <div>
-            <h2>Billing & Subscriptions</h2>
+            <h2>{t("ui.billingManagement.title")}</h2>
 
             <div style={{ marginBottom: 24 }}>
                 <Card>
@@ -193,7 +195,7 @@ const BillingManagement = () => {
                         items={[
                             {
                                 key: '1',
-                                label: 'Active Subscriptions',
+                                label: t("ui.billingManagement.active_subs"),
                                 children: (
                                     <Table scroll={{ x: 'max-content' }}
                                         columns={columns}
@@ -205,7 +207,7 @@ const BillingManagement = () => {
                             },
                             {
                                 key: '2',
-                                label: 'AI Credits & Usage',
+                                label: t("ui.billingManagement.ai_usage"),
                                 children: (
                                     <Table scroll={{ x: 'max-content' }}
                                         columns={aiCreditColumns}
@@ -217,7 +219,7 @@ const BillingManagement = () => {
                             },
                             {
                                 key: '3',
-                                label: 'Pricing Plans',
+                                label: t("ui.billingManagement.pricing_plans"),
                                 children: (
                                     <Table scroll={{ x: 'max-content' }}
                                         columns={plansColumns}
@@ -232,8 +234,8 @@ const BillingManagement = () => {
                 </Card>
             </div>
 
-            <Modal title="Change Subscription Plan" open={isModalVisible} onOk={handleOk} onCancel={() => setIsModalVisible(false)}>
-                <p>Select a new plan for the institution:</p>
+            <Modal title={t("ui.billingManagement.change_sub_plan")} open={isModalVisible} onOk={handleOk} onCancel={() => setIsModalVisible(false)}>
+                <p>{t("ui.billingManagement.select_plan")}</p>
                 <Select style={{ width: '100%' }} onChange={setSelectedPlan}>
                     {plans.map(p => (
                         <Option key={p.id} value={p.id}>{p.name} - ${p.price}/mo</Option>
@@ -242,7 +244,7 @@ const BillingManagement = () => {
             </Modal>
 
             <Modal
-                title="Add AI Credits"
+                title={t("ui.billingManagement.add_credits")}
                 open={isCreditModalVisible}
                 onOk={handleSubmitCredits}
                 onCancel={() => setIsCreditModalVisible(false)}
@@ -260,8 +262,8 @@ const BillingManagement = () => {
                             prefix="$"
                         />
                     </Form.Item>
-                    <Form.Item name="note" label="Note (Optional)">
-                        <InputNumber style={{ width: '100%' }} placeholder="Reason for credit" />
+                    <Form.Item name="note" label={t("ui.billingManagement.note")}>
+                        <InputNumber style={{ width: '100%' }} placeholder={t("ui.billingManagement.reason_ph")} />
                     </Form.Item>
                 </Form>
             </Modal>

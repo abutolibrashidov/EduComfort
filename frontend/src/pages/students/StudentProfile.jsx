@@ -34,7 +34,9 @@ import axiosClient from "../../api/axiosClient";
 import PageHeader from "../../components/PageHeader";
 import { API_BASE_URL } from "../../api/config";
 
+import { useTranslation } from 'react-i18next';
 const StudentProfile = () => {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [passwordForm] = Form.useForm();
   const [loading, setLoading] = useState(true);
@@ -63,7 +65,7 @@ const StudentProfile = () => {
         setAvatarUrl(response.data.avatar);
       }
     } catch (error) {
-      message.error("Failed to load profile");
+      message.error(t("ui.studentProfile.load_failed"));
       console.error("Error fetching profile:", error);
     } finally {
       setLoading(false);
@@ -74,10 +76,10 @@ const StudentProfile = () => {
     setSaving(true);
     try {
       await axiosClient.put("/student/profile", values);
-      message.success("Profile updated successfully!");
+      message.success(t("ui.studentProfile.updated"));
       fetchProfile();
     } catch (error) {
-      message.error("Failed to update profile");
+      message.error(t("ui.studentProfile.update_failed"));
       console.error("Error updating profile:", error);
     } finally {
       setSaving(false);
@@ -86,7 +88,7 @@ const StudentProfile = () => {
 
   const handlePasswordChange = async (values) => {
     if (values.new_password !== values.confirm_password) {
-      message.error("New passwords do not match!");
+      message.error(t("ui.studentProfile.mismatch"));
       return;
     }
 
@@ -95,10 +97,10 @@ const StudentProfile = () => {
         current_password: values.current_password,
         new_password: values.new_password,
       });
-      message.success("Password changed successfully!");
+      message.success(t("ui.studentProfile.pw_changed"));
       passwordForm.resetFields();
     } catch (error) {
-      message.error(error.response?.data?.message || "Failed to change password");
+      message.error(error.response?.data?.message || t("ui.studentProfile.pw_failed"));
       console.error("Error changing password:", error);
     }
   };
@@ -106,7 +108,7 @@ const StudentProfile = () => {
   const handleAvatarUpload = (info) => {
     if (info.file.status === "done") {
       const avatarUrl = info.file.response.url;
-      message.success("Avatar uploaded successfully!");
+      message.success(t("ui.studentProfile.avatar_ok"));
       setAvatarUrl(avatarUrl);
 
       // Update local storage
@@ -120,7 +122,7 @@ const StudentProfile = () => {
       // Optionally reload to update entire layout
       window.location.reload();
     } else if (info.file.status === "error") {
-      message.error("Avatar upload failed");
+      message.error(t("ui.studentProfile.avatar_failed"));
     }
   };
 
@@ -139,8 +141,8 @@ const StudentProfile = () => {
   return (
     <div>
       <PageHeader
-        title="My Profile"
-        subTitle="Manage your personal information and settings"
+        title={t("ui.studentProfile.my_profile")}
+        subTitle={t("ui.studentProfile.manage")}
       />
 
       <Row gutter={[16, 16]}>
@@ -163,7 +165,7 @@ const StudentProfile = () => {
                 showUploadList={false}
                 onChange={handleAvatarUpload}
               >
-                <Button icon={<UploadOutlined />}>Change Avatar</Button>
+                <Button icon={<UploadOutlined />}>{t("ui.studentProfile.change_avatar")}</Button>
               </Upload>
 
               <Divider />
@@ -181,7 +183,7 @@ const StudentProfile = () => {
               <Row gutter={16}>
                 <Col span={12}>
                   <Statistic
-                    title="Courses"
+                    title={t("ui.studentProfile.courses")}
                     value={profileData?.stats?.enrolled_courses || 0}
                     prefix={<BookOutlined />}
                     styles={{ content: { fontSize: 20 } }}
@@ -189,7 +191,7 @@ const StudentProfile = () => {
                 </Col>
                 <Col span={12}>
                   <Statistic
-                    title="Groups"
+                    title={t("ui.studentProfile.groups")}
                     value={profileData?.stats?.enrolled_groups || 0}
                     prefix={<TeamOutlined />}
                     styles={{ content: { fontSize: 20 } }}
@@ -204,7 +206,7 @@ const StudentProfile = () => {
                 <div style={{ marginBottom: 16 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                     <span style={{ fontSize: 14, color: "#666" }}>
-                      <ClockCircleOutlined /> Attendance
+                      <ClockCircleOutlined /> {t("ui.studentProfile.attendance")}
                     </span>
                     <span style={{ fontSize: 14, fontWeight: 500 }}>
                       {profileData?.stats?.attendance_rate || 0}%
@@ -220,7 +222,7 @@ const StudentProfile = () => {
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                     <span style={{ fontSize: 14, color: "#666" }}>
-                      <TrophyOutlined /> Completion
+                      <TrophyOutlined /> {t("ui.studentProfile.completion")}
                     </span>
                     <span style={{ fontSize: 14, fontWeight: 500 }}>
                       {profileData?.stats?.completion_rate || 0}%
@@ -237,17 +239,17 @@ const StudentProfile = () => {
           </Card>
 
           {/* Account Information */}
-          <Card title="Account Information" style={{ marginTop: 16 }}>
+          <Card title={t("ui.studentProfile.account_info")} style={{ marginTop: 16 }}>
             <Descriptions column={1} size="small">
-              <Descriptions.Item label="Student ID">
+              <Descriptions.Item label={t("ui.studentProfile.student_id")}>
                 {profileData?.student_id || "N/A"}
               </Descriptions.Item>
-              <Descriptions.Item label="Join Date">
+              <Descriptions.Item label={t("ui.studentProfile.join_date")}>
                 {profileData?.join_date
                   ? new Date(profileData.join_date).toLocaleDateString()
                   : "N/A"}
               </Descriptions.Item>
-              <Descriptions.Item label="Status">
+              <Descriptions.Item label={t("ui.studentProfile.status")}>
                 <Tag color={profileData?.status === "active" ? "green" : "red"}>
                   {profileData?.status || "N/A"}
                 </Tag>
@@ -262,7 +264,7 @@ const StudentProfile = () => {
         {/* Profile Form and Password Change */}
         <Col xs={24} lg={16}>
           {/* Personal Information Form */}
-          <Card title="Personal Information" style={{ marginBottom: 16 }}>
+          <Card title={t("ui.studentProfile.personal")} style={{ marginBottom: 16 }}>
             <Form
               form={form}
               layout="vertical"
@@ -272,7 +274,7 @@ const StudentProfile = () => {
               <Row gutter={16}>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="First Name"
+                    label={t("ui.studentProfile.first_name")}
                     name="first_name"
                     rules={[
                       { required: true, message: "Please enter your first name" },
@@ -280,14 +282,14 @@ const StudentProfile = () => {
                   >
                     <Input
                       prefix={<UserOutlined />}
-                      placeholder="First Name"
+                      placeholder={t("ui.studentProfile.first_name")}
                       size="large"
                     />
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="Last Name"
+                    label={t("ui.studentProfile.last_name")}
                     name="last_name"
                     rules={[
                       { required: true, message: "Please enter your last name" },
@@ -295,7 +297,7 @@ const StudentProfile = () => {
                   >
                     <Input
                       prefix={<UserOutlined />}
-                      placeholder="Last Name"
+                      placeholder={t("ui.studentProfile.last_name")}
                       size="large"
                     />
                   </Form.Item>
@@ -305,7 +307,7 @@ const StudentProfile = () => {
               <Row gutter={16}>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="Email"
+                    label={t("ui.studentProfile.email")}
                     name="email"
                     rules={[
                       { type: "email", message: "Please enter a valid email" },
@@ -313,14 +315,14 @@ const StudentProfile = () => {
                   >
                     <Input
                       prefix={<MailOutlined />}
-                      placeholder="Email (optional)"
+                      placeholder={t("ui.studentProfile.email_opt")}
                       size="large"
                     />
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="Phone"
+                    label={t("ui.studentProfile.phone")}
                     name="phone"
                     rules={[
                       { required: true, message: "Please enter your phone number" },
@@ -328,38 +330,38 @@ const StudentProfile = () => {
                   >
                     <Input
                       prefix={<PhoneOutlined />}
-                      placeholder="Phone Number"
+                      placeholder={t("ui.studentProfile.phone_number")}
                       size="large"
                     />
                   </Form.Item>
                 </Col>
               </Row>
 
-              <Form.Item label="Address" name="address">
+              <Form.Item label={t("ui.studentProfile.address")} name="address">
                 <Input
                   prefix={<HomeOutlined />}
-                  placeholder="Address"
+                  placeholder={t("ui.studentProfile.address")}
                   size="large"
                 />
               </Form.Item>
 
-              <Divider>Parent/Guardian Information</Divider>
+              <Divider>{t("ui.studentProfile.parent_info")}</Divider>
 
               <Row gutter={16}>
                 <Col xs={24} md={12}>
-                  <Form.Item label="Parent/Guardian Name" name="parent_name">
+                  <Form.Item label={t("ui.studentProfile.parent_name")} name="parent_name">
                     <Input
                       prefix={<UserOutlined />}
-                      placeholder="Parent/Guardian Name"
+                      placeholder={t("ui.studentProfile.parent_name")}
                       size="large"
                     />
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
-                  <Form.Item label="Parent/Guardian Phone" name="parent_phone">
+                  <Form.Item label={t("ui.studentProfile.parent_phone")} name="parent_phone">
                     <Input
                       prefix={<PhoneOutlined />}
-                      placeholder="Parent/Guardian Phone"
+                      placeholder={t("ui.studentProfile.parent_phone")}
                       size="large"
                     />
                   </Form.Item>
@@ -382,7 +384,7 @@ const StudentProfile = () => {
           </Card>
 
           {/* Change Password Card */}
-          <Card title="Change Password">
+          <Card title={t("ui.studentProfile.change_pw")}>
             <Form
               form={passwordForm}
               layout="vertical"
@@ -390,7 +392,7 @@ const StudentProfile = () => {
               autoComplete="off"
             >
               <Form.Item
-                label="Current Password"
+                label={t("ui.studentProfile.current_pw")}
                 name="current_password"
                 rules={[
                   { required: true, message: "Please enter your current password" },
@@ -398,7 +400,7 @@ const StudentProfile = () => {
               >
                 <Input.Password
                   prefix={<LockOutlined />}
-                  placeholder="Current Password"
+                  placeholder={t("ui.studentProfile.current_pw")}
                   size="large"
                 />
               </Form.Item>
@@ -406,7 +408,7 @@ const StudentProfile = () => {
               <Row gutter={16}>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="New Password"
+                    label={t("ui.studentProfile.new_pw")}
                     name="new_password"
                     rules={[
                       { required: true, message: "Please enter new password" },
@@ -415,14 +417,14 @@ const StudentProfile = () => {
                   >
                     <Input.Password
                       prefix={<LockOutlined />}
-                      placeholder="New Password"
+                      placeholder={t("ui.studentProfile.new_pw")}
                       size="large"
                     />
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="Confirm New Password"
+                    label={t("ui.studentProfile.confirm_new_pw")}
                     name="confirm_password"
                     rules={[
                       { required: true, message: "Please confirm new password" },
@@ -430,7 +432,7 @@ const StudentProfile = () => {
                   >
                     <Input.Password
                       prefix={<LockOutlined />}
-                      placeholder="Confirm New Password"
+                      placeholder={t("ui.studentProfile.confirm_new_pw")}
                       size="large"
                     />
                   </Form.Item>

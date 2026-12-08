@@ -135,7 +135,7 @@ const ResetPassword = () => {
 
             <Form.Item
               name="new_password"
-              label="Yangi parol / New Password"
+              label={t("ui.resetPassword2.new_password_label")}
               rules={[
                 { required: true, message: t("ui.resetPassword2.parol_kiriting") },
                 { min: 8, message: 'Kamida 8 ta belgi / At least 8 characters' },
@@ -150,7 +150,7 @@ const ResetPassword = () => {
 
             <Form.Item
               name="confirm_password"
-              label="Parolni tasdiqlang / Confirm Password"
+              label={t("ui.resetPassword2.confirm_password_label")}
               rules={[{ required: true, message: t("ui.resetPassword2.parolni_tasdiqlang") }]}
             >
               <Input.Password

@@ -125,10 +125,10 @@ const StudentCourses = () => {
                   </div>
                 ) : (
                   <Descriptions column={1} size="small">
-                    <Descriptions.Item label={<span><BookOutlined /> Subject</span>}>
+                    <Descriptions.Item label={<span><BookOutlined /> {t("ui.studentCourses.subject")}</span>}>
                       {course.subject_name}
                     </Descriptions.Item>
-                    <Descriptions.Item label={<span><UserOutlined /> Teacher</span>}>
+                    <Descriptions.Item label={<span><UserOutlined /> {t("ui.studentCourses.teacher")}</span>}>
                       {course.teacher_name}
                     </Descriptions.Item>
                     {course.days_of_week && (
@@ -137,11 +137,11 @@ const StudentCourses = () => {
                       </Descriptions.Item>
                     )}
                     {course.start_time && (
-                      <Descriptions.Item label={<span><ClockCircleOutlined /> Time</span>}>
+                      <Descriptions.Item label={<span><ClockCircleOutlined /> {t("ui.studentCourses.time")}</span>}>
                         {formatTimeRange(course.start_time, course.end_time)}
                       </Descriptions.Item>
                     )}
-                    <Descriptions.Item label={<span><TeamOutlined /> Students</span>}>
+                    <Descriptions.Item label={<span><TeamOutlined /> {t("ui.studentCourses.students")}</span>}>
                       {course.current_students} / {course.max_students}
                     </Descriptions.Item>
                     {course.start_date && (

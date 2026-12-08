@@ -88,7 +88,7 @@ const BookReader = () => {
             setPdfBlobUrl(url);
         } catch (err) {
             console.error("Failed to load PDF fallback", err);
-            message.error("Could not load PDF viewer");
+            message.error(t("ui.bookReader.pdf_failed"));
         }
     };
 
@@ -111,7 +111,7 @@ const BookReader = () => {
 
         } catch (error) {
             console.error('Error fetching initial data:', error);
-            message.error('Failed to load book data');
+            message.error(t("ui.bookReader.load_failed"));
         } finally {
             setLoading(false);
         }
@@ -131,7 +131,7 @@ const BookReader = () => {
                 // Set empty page data to show helpful message
                 setPageData(null);
             } else {
-                message.error('Failed to load page');
+                message.error(t("ui.bookReader.page_failed"));
             }
         }
     };
@@ -178,10 +178,10 @@ const BookReader = () => {
                 student_answer: answer
             });
 
-            message.success('Answer submitted successfully!');
+            message.success(t("ui.bookReader.submitted"));
         } catch (error) {
             console.error('Error submitting exercise:', error);
-            message.error('Failed to submit answer');
+            message.error(t("ui.bookReader.submit_failed"));
         }
     };
 
@@ -190,7 +190,7 @@ const BookReader = () => {
             <Card>
                 <div style={{ textAlign: 'center', padding: '40px' }}>
                     <Spin size="large" />
-                    <div style={{ marginTop: 16 }}>Loading book...</div>
+                    <div style={{ marginTop: 16 }}>{t("ui.bookReader.loading")}</div>
                 </div>
             </Card>
         );
@@ -269,7 +269,7 @@ const BookReader = () => {
                                 }}>
                                     <div>
                                         <WarningOutlined style={{ color: '#fa8c16', marginRight: 8 }} />
-                                        <Text strong>Low OCR Confidence</Text>
+                                        <Text strong>{t("ui.bookReader.low_ocr")}</Text>
                                         <div style={{ fontSize: 12, color: '#8c8c8c', marginTop: 4 }}>
                                             This page may contain OCR errors. Review recommended.
                                         </div>
@@ -297,7 +297,7 @@ const BookReader = () => {
                                                     width="100%"
                                                     height="100%"
                                                     style={{ border: 'none' }}
-                                                    title="PDF Viewer"
+                                                    title={t("ui.bookReader.pdf_viewer")}
                                                 />
                                             </div>
                                         ) : (
@@ -316,7 +316,7 @@ const BookReader = () => {
                                             color: '#8c8c8c'
                                         }}>
                                             <BookOutlined style={{ fontSize: '32px', marginBottom: '16px' }} />
-                                            <div>This page appears to contain only images or scanned text.</div>
+                                            <div>{t("ui.bookReader.images_only")}</div>
                                             <div style={{ fontSize: '12px', marginTop: '8px' }}>
                                                 The text extraction process couldn't retrieve readable text from this page.
                                             </div>
@@ -330,7 +330,7 @@ const BookReader = () => {
                                 <>
                                     <Divider />
                                     <Title level={5}>
-                                        <CheckCircleOutlined /> Exercises
+                                        <CheckCircleOutlined /> {t("ui.bookReader.exercises")}
                                     </Title>
                                     {pageData.exercises.map((exercise, index) => (
                                         <BookExercise
@@ -371,7 +371,7 @@ const BookReader = () => {
                 ) : (
                     <div style={{ textAlign: 'center', padding: '60px 40px' }}>
                         <BookOutlined style={{ fontSize: 48, color: '#bfbfbf', marginBottom: 16 }} />
-                        <Title level={4} type="secondary">Content Not Available Yet</Title>
+                        <Title level={4} type="secondary">{t("ui.bookReader.no_content")}</Title>
                         <Paragraph type="secondary">
                             This book's content is being prepared by your teacher.
                             <br />
@@ -390,7 +390,7 @@ const BookReader = () => {
 
             {/* Chapter Navigation */}
             {chapters.length > 0 && (
-                <Card title="Chapters" style={{ marginTop: 16 }}>
+                <Card title={t("ui.bookReader.chapters")} style={{ marginTop: 16 }}>
                     <Row gutter={[8, 8]}>
                         {chapters.map((chapter) => (
                             <Col key={chapter.chapter_number}>

@@ -5,7 +5,9 @@ import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/PageHeader";
 import workbookService from "../../services/workbookService";
 
+import { useTranslation } from 'react-i18next';
 const StudentWorkbooks = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [workbooks, setWorkbooks] = useState([]);
@@ -23,7 +25,7 @@ const StudentWorkbooks = () => {
             setWorkbooks(data);
         } catch (error) {
             console.error("Error fetching workbooks:", error);
-            message.error("Failed to load workbooks");
+            message.error(t("ui.studentWorkbooks.load_failed"));
         } finally {
             setLoading(false);
         }
@@ -32,8 +34,8 @@ const StudentWorkbooks = () => {
     return (
         <div style={{ padding: 24, background: "#F5F6FA", minHeight: "100vh" }}>
             <PageHeader
-                title="My Workbooks"
-                subTitle="Practice exercises and track your progress"
+                title={t("ui.studentWorkbooks.title")}
+                subTitle={t("ui.studentWorkbooks.subtitle")}
             />
 
             <Card>
@@ -43,7 +45,7 @@ const StudentWorkbooks = () => {
                     </div>
                 ) : workbooks.length === 0 ? (
                     <Empty
-                        description="No workbooks available yet"
+                        description={t("ui.studentWorkbooks.none")}
                         image={Empty.PRESENTED_IMAGE_SIMPLE}
                     />
                 ) : (
@@ -76,7 +78,7 @@ const StudentWorkbooks = () => {
                                         description={
                                             <div>
                                                 <div style={{ height: 40, overflow: "hidden", marginBottom: 10 }}>
-                                                    {item.description || "Practice your skills with this workbook."}
+                                                    {item.description || t("ui.studentWorkbooks.default_desc")}
                                                 </div>
                                                 {/* 
                           Ideally we would show progress specific to this student here.

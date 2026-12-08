@@ -4,7 +4,9 @@ import { DollarOutlined, CheckCircleOutlined, ClockCircleOutlined } from "@ant-d
 import { getStudentPayments } from "../../services/users.service";
 import PageHeader from "../../components/PageHeader";
 
+import { useTranslation } from 'react-i18next';
 const StudentPayments = () => {
+  const { t } = useTranslation();
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -48,21 +50,21 @@ const StudentPayments = () => {
 
   const columns = [
     {
-      title: "Date",
+      title: t("ui.studentPayments.date"),
       dataIndex: "payment_date",
       key: "date",
       render: (date) => new Date(date).toLocaleDateString(),
       sorter: (a, b) => new Date(a.payment_date) - new Date(b.payment_date),
     },
     {
-      title: "Amount",
+      title: t("ui.studentPayments.amount"),
       dataIndex: "amount",
       key: "amount",
       render: (amount) => `$${amount.toFixed(2)}`,
       sorter: (a, b) => a.amount - b.amount,
     },
     {
-      title: "Method",
+      title: t("ui.studentPayments.method"),
       dataIndex: "payment_method",
       key: "method",
       render: (method) => {
@@ -76,7 +78,7 @@ const StudentPayments = () => {
       },
     },
     {
-      title: "Status",
+      title: t("ui.studentPayments.status"),
       dataIndex: "status",
       key: "status",
       render: (status) => {
@@ -93,14 +95,14 @@ const StudentPayments = () => {
         );
       },
       filters: [
-        { text: "Completed", value: "completed" },
-        { text: "Pending", value: "pending" },
-        { text: "Failed", value: "failed" },
+        { text: t("ui.studentPayments.completed"), value: "completed" },
+        { text: t("ui.studentPayments.pending"), value: "pending" },
+        { text: t("ui.studentPayments.failed"), value: "failed" },
       ],
       onFilter: (value, record) => record.status === value,
     },
     {
-      title: "Description",
+      title: t("ui.studentPayments.description"),
       dataIndex: "description",
       key: "description",
       render: (desc) => desc || <span style={{ color: "#999" }}>-</span>,
@@ -110,8 +112,8 @@ const StudentPayments = () => {
   return (
     <div>
       <PageHeader
-        title="Payment History"
-        subTitle="Track your payments and transactions"
+        title={t("ui.studentPayments.title")}
+        subTitle={t("ui.studentPayments.subtitle")}
       />
 
       {/* Statistics */}
@@ -119,7 +121,7 @@ const StudentPayments = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="Total Payments"
+              title={t("ui.studentPayments.total")}
               value={stats.total}
               precision={2}
               prefix={<DollarOutlined />}
@@ -130,7 +132,7 @@ const StudentPayments = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="Completed"
+              title={t("ui.studentPayments.completed")}
               value={stats.completed}
               precision={2}
               prefix={<CheckCircleOutlined />}
@@ -141,7 +143,7 @@ const StudentPayments = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="Pending"
+              title={t("ui.studentPayments.pending")}
               value={stats.pending}
               precision={2}
               prefix={<ClockCircleOutlined />}
@@ -155,7 +157,7 @@ const StudentPayments = () => {
       <Card>
         {payments.length === 0 ? (
           <Empty
-            description="No payment history yet"
+            description={t("ui.studentPayments.none")}
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           />
         ) : (

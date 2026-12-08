@@ -29,9 +29,11 @@ import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/PageHeader";
 import workbookService from "../../services/workbookService";
 
+import { useTranslation } from 'react-i18next';
 const { Option } = Select;
 
 const TeacherWorkbooks = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [workbooks, setWorkbooks] = useState([]);
@@ -50,7 +52,7 @@ const TeacherWorkbooks = () => {
             setWorkbooks(data);
         } catch (error) {
             console.error("Error fetching workbooks:", error);
-            message.error("Failed to load workbooks");
+            message.error(t("ui.teacherWorkbooks.load_failed"));
         } finally {
             setLoading(false);
         }
@@ -75,9 +77,9 @@ const TeacherWorkbooks = () => {
             if (values.file && values.file.length > 0) {
                 const file = values.file[0].originFileObj;
                 await workbookService.uploadWorkbookFile(newWorkbook.id, file);
-                message.success("Workbook created and file processed!");
+                message.success(t("ui.teacherWorkbooks.created_file"));
             } else {
-                message.success("Workbook created successfully!");
+                message.success(t("ui.teacherWorkbooks.created"));
             }
 
             setIsModalVisible(false);
@@ -85,7 +87,7 @@ const TeacherWorkbooks = () => {
             fetchWorkbooks();
         } catch (error) {
             console.error("Error creating workbook:", error);
-            message.error("Failed to create workbook");
+            message.error(t("ui.teacherWorkbooks.create_failed"));
         } finally {
             setSubmitting(false);
         }
@@ -103,8 +105,8 @@ const TeacherWorkbooks = () => {
     return (
         <div style={{ padding: 24, background: "#F5F6FA" }}>
             <PageHeader
-                title="Interactive Workbooks"
-                subTitle="Create and manage auto-graded workbooks"
+                title={t("ui.teacherWorkbooks.title")}
+                subTitle={t("ui.teacherWorkbooks.subtitle")}
                 extra={
                     <Button
                         type="primary"
@@ -123,7 +125,7 @@ const TeacherWorkbooks = () => {
                     </div>
                 ) : workbooks.length === 0 ? (
                     <Empty
-                        description="No workbooks created yet"
+                        description={t("ui.teacherWorkbooks.none")}
                         image={Empty.PRESENTED_IMAGE_SIMPLE}
                     >
                         <Button type="primary" onClick={() => setIsModalVisible(true)}>
@@ -155,7 +157,7 @@ const TeacherWorkbooks = () => {
                                         description={
                                             <div>
                                                 <div style={{ height: 40, overflow: "hidden", marginBottom: 10 }}>
-                                                    {item.description || "No description"}
+                                                    {item.description || t("ui.teacherWorkbooks.no_description")}
                                                 </div>
                                                 <Space orientation="vertical" size={0} style={{ fontSize: 12 }}>
                                                     <span>Exercises: {item.total_exercises}</span>
@@ -173,7 +175,7 @@ const TeacherWorkbooks = () => {
 
             {/* Create Modal */}
             <Modal
-                title="Create New Interactive Workbook"
+                title={t("ui.teacherWorkbooks.create_title")}
                 open={isModalVisible}
                 onCancel={() => setIsModalVisible(false)}
                 footer={null}
@@ -185,25 +187,25 @@ const TeacherWorkbooks = () => {
                 >
                     <Form.Item
                         name="title"
-                        label="Workbook Title"
+                        label={t("ui.teacherWorkbooks.name")}
                         rules={[{ required: true, message: "Please enter a title" }]}
                     >
-                        <Input placeholder="e.g., Unit 1: Present Simple" />
+                        <Input placeholder={t("ui.teacherWorkbooks.name_ph")} />
                     </Form.Item>
 
                     <Form.Item
                         name="description"
-                        label="Description"
+                        label={t("ui.teacherWorkbooks.description")}
                     >
-                        <Input.TextArea rows={3} placeholder="What is covered in this workbook?" />
+                        <Input.TextArea rows={3} placeholder={t("ui.teacherWorkbooks.description_ph")} />
                     </Form.Item>
 
                     <Form.Item
                         name="level"
-                        label="Level"
+                        label={t("ui.teacherWorkbooks.level")}
                         rules={[{ required: true, message: "Please select a level" }]}
                     >
-                        <Select placeholder="Select level">
+                        <Select placeholder={t("ui.teacherWorkbooks.level_ph")}>
                             <Option value="Beginner">Beginner (A1)</Option>
                             <Option value="Elementary">Elementary (A2)</Option>
                             <Option value="Intermediate">Intermediate (B1)</Option>
@@ -214,8 +216,8 @@ const TeacherWorkbooks = () => {
 
                     <Form.Item
                         name="file"
-                        label="Upload Content (PDF/DOCX)"
-                        extra="We will automatically extract exercises from gaps (e.g. _____)"
+                        label={t("ui.teacherWorkbooks.upload")}
+                        extra={t("ui.teacherWorkbooks.upload_help")}
                         valuePropName="fileList"
                         getValueFromEvent={(e) => {
                             if (Array.isArray(e)) return e;
@@ -227,7 +229,7 @@ const TeacherWorkbooks = () => {
                             maxCount={1}
                             accept=".pdf,.docx,.txt"
                         >
-                            <Button icon={<UploadOutlined />}>Select File</Button>
+                            <Button icon={<UploadOutlined />}>{t("ui.teacherWorkbooks.select_file")}</Button>
                         </Upload>
                     </Form.Item>
 

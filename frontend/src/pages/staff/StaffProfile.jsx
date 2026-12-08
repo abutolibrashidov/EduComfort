@@ -31,7 +31,9 @@ import axiosClient from "../../api/axiosClient";
 import PageHeader from "../../components/PageHeader";
 import { API_BASE_URL } from "../../api/config";
 
+import { useTranslation } from 'react-i18next';
 const StaffProfile = () => {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [passwordForm] = Form.useForm();
   const [loading, setLoading] = useState(true);
@@ -58,7 +60,7 @@ const StaffProfile = () => {
         setAvatarUrl(response.data.avatar);
       }
     } catch (error) {
-      message.error("Failed to load profile");
+      message.error(t("ui.staffProfile.load_failed"));
       console.error("Error fetching profile:", error);
     } finally {
       setLoading(false);
@@ -69,10 +71,10 @@ const StaffProfile = () => {
     setSaving(true);
     try {
       await axiosClient.put("/staff/profile", values);
-      message.success("Profile updated successfully!");
+      message.success(t("ui.staffProfile.updated"));
       fetchProfile();
     } catch (error) {
-      message.error("Failed to update profile");
+      message.error(t("ui.staffProfile.update_failed"));
       console.error("Error updating profile:", error);
     } finally {
       setSaving(false);
@@ -81,7 +83,7 @@ const StaffProfile = () => {
 
   const handlePasswordChange = async (values) => {
     if (values.new_password !== values.confirm_password) {
-      message.error("New passwords do not match!");
+      message.error(t("ui.staffProfile.mismatch"));
       return;
     }
 
@@ -90,20 +92,20 @@ const StaffProfile = () => {
         current_password: values.current_password,
         new_password: values.new_password,
       });
-      message.success("Password changed successfully!");
+      message.success(t("ui.staffProfile.pw_changed"));
       passwordForm.resetFields();
     } catch (error) {
-      message.error(error.response?.data?.message || "Failed to change password");
+      message.error(error.response?.data?.message || t("ui.staffProfile.pw_failed"));
       console.error("Error changing password:", error);
     }
   };
 
   const handleAvatarUpload = async (info) => {
     if (info.file.status === "done") {
-      message.success("Avatar uploaded successfully!");
+      message.success(t("ui.staffProfile.avatar_ok"));
       setAvatarUrl(info.file.response.url);
     } else if (info.file.status === "error") {
-      message.error("Avatar upload failed");
+      message.error(t("ui.staffProfile.avatar_failed"));
     }
   };
 
@@ -118,8 +120,8 @@ const StaffProfile = () => {
   return (
     <div style={{ padding: 24, background: "#F5F6FA" }}>
       <PageHeader
-        title="My Profile"
-        subTitle="Manage your personal information and settings"
+        title={t("ui.staffProfile.my_profile")}
+        subTitle={t("ui.staffProfile.manage")}
       />
 
       <Row gutter={[16, 16]}>
@@ -139,7 +141,7 @@ const StaffProfile = () => {
                 showUploadList={false}
                 onChange={handleAvatarUpload}
               >
-                <Button icon={<UploadOutlined />}>Change Avatar</Button>
+                <Button icon={<UploadOutlined />}>{t("ui.staffProfile.change_avatar")}</Button>
               </Upload>
 
               <Divider />
@@ -157,7 +159,7 @@ const StaffProfile = () => {
               <Row gutter={16}>
                 <Col span={12}>
                   <Statistic
-                    title="Users Managed"
+                    title={t("ui.staffProfile.users_managed")}
                     value={profileData?.stats?.total_users_managed || 0}
                     prefix={<TeamOutlined />}
                     valueStyle={{ fontSize: 20 }}
@@ -176,17 +178,17 @@ const StaffProfile = () => {
           </Card>
 
           {/* Account Information */}
-          <Card title="Account Information" style={{ marginTop: 16 }}>
+          <Card title={t("ui.staffProfile.account_info")} style={{ marginTop: 16 }}>
             <Descriptions column={1} size="small">
-              <Descriptions.Item label="Employee ID">
+              <Descriptions.Item label={t("ui.staffProfile.employee_id")}>
                 {profileData?.employee_id || "N/A"}
               </Descriptions.Item>
-              <Descriptions.Item label="Join Date">
+              <Descriptions.Item label={t("ui.staffProfile.join_date")}>
                 {profileData?.join_date
                   ? new Date(profileData.join_date).toLocaleDateString()
                   : "N/A"}
               </Descriptions.Item>
-              <Descriptions.Item label="Status">
+              <Descriptions.Item label={t("ui.staffProfile.status")}>
                 <Tag color={profileData?.status === "active" ? "green" : "red"}>
                   {profileData?.status || "N/A"}
                 </Tag>
@@ -201,7 +203,7 @@ const StaffProfile = () => {
         {/* Profile Form and Password Change */}
         <Col xs={24} lg={16}>
           {/* Personal Information Form */}
-          <Card title="Personal Information" style={{ marginBottom: 16 }}>
+          <Card title={t("ui.staffProfile.personal")} style={{ marginBottom: 16 }}>
             <Form
               form={form}
               layout="vertical"
@@ -211,7 +213,7 @@ const StaffProfile = () => {
               <Row gutter={16}>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="First Name"
+                    label={t("ui.staffProfile.first_name")}
                     name="first_name"
                     rules={[
                       { required: true, message: "Please enter your first name" },
@@ -219,14 +221,14 @@ const StaffProfile = () => {
                   >
                     <Input
                       prefix={<UserOutlined />}
-                      placeholder="First Name"
+                      placeholder={t("ui.staffProfile.first_name")}
                       size="large"
                     />
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="Last Name"
+                    label={t("ui.staffProfile.last_name")}
                     name="last_name"
                     rules={[
                       { required: true, message: "Please enter your last name" },
@@ -234,7 +236,7 @@ const StaffProfile = () => {
                   >
                     <Input
                       prefix={<UserOutlined />}
-                      placeholder="Last Name"
+                      placeholder={t("ui.staffProfile.last_name")}
                       size="large"
                     />
                   </Form.Item>
@@ -244,7 +246,7 @@ const StaffProfile = () => {
               <Row gutter={16}>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="Email"
+                    label={t("ui.staffProfile.email")}
                     name="email"
                     rules={[
                       { type: "email", message: "Please enter a valid email" },
@@ -252,14 +254,14 @@ const StaffProfile = () => {
                   >
                     <Input
                       prefix={<MailOutlined />}
-                      placeholder="Email (optional)"
+                      placeholder={t("ui.staffProfile.email_opt")}
                       size="large"
                     />
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="Phone"
+                    label={t("ui.staffProfile.phone")}
                     name="phone"
                     rules={[
                       { required: true, message: "Please enter your phone number" },
@@ -267,17 +269,17 @@ const StaffProfile = () => {
                   >
                     <Input
                       prefix={<PhoneOutlined />}
-                      placeholder="Phone Number"
+                      placeholder={t("ui.staffProfile.phone_number")}
                       size="large"
                     />
                   </Form.Item>
                 </Col>
               </Row>
 
-              <Form.Item label="Address" name="address">
+              <Form.Item label={t("ui.staffProfile.address")} name="address">
                 <Input
                   prefix={<HomeOutlined />}
-                  placeholder="Address"
+                  placeholder={t("ui.staffProfile.address")}
                   size="large"
                 />
               </Form.Item>
@@ -298,7 +300,7 @@ const StaffProfile = () => {
           </Card>
 
           {/* Change Password Card */}
-          <Card title="Change Password">
+          <Card title={t("ui.staffProfile.change_pw")}>
             <Form
               form={passwordForm}
               layout="vertical"
@@ -306,7 +308,7 @@ const StaffProfile = () => {
               autoComplete="off"
             >
               <Form.Item
-                label="Current Password"
+                label={t("ui.staffProfile.current_pw")}
                 name="current_password"
                 rules={[
                   { required: true, message: "Please enter your current password" },
@@ -314,7 +316,7 @@ const StaffProfile = () => {
               >
                 <Input.Password
                   prefix={<LockOutlined />}
-                  placeholder="Current Password"
+                  placeholder={t("ui.staffProfile.current_pw")}
                   size="large"
                 />
               </Form.Item>
@@ -322,7 +324,7 @@ const StaffProfile = () => {
               <Row gutter={16}>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="New Password"
+                    label={t("ui.staffProfile.new_pw")}
                     name="new_password"
                     rules={[
                       { required: true, message: "Please enter new password" },
@@ -331,14 +333,14 @@ const StaffProfile = () => {
                   >
                     <Input.Password
                       prefix={<LockOutlined />}
-                      placeholder="New Password"
+                      placeholder={t("ui.staffProfile.new_pw")}
                       size="large"
                     />
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
                   <Form.Item
-                    label="Confirm New Password"
+                    label={t("ui.staffProfile.confirm_new_pw")}
                     name="confirm_password"
                     rules={[
                       { required: true, message: "Please confirm new password" },
@@ -346,7 +348,7 @@ const StaffProfile = () => {
                   >
                     <Input.Password
                       prefix={<LockOutlined />}
-                      placeholder="Confirm New Password"
+                      placeholder={t("ui.staffProfile.confirm_new_pw")}
                       size="large"
                     />
                   </Form.Item>

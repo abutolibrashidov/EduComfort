@@ -45,7 +45,7 @@ const BillingSettings = () => {
             setLoading(true);
             const user = getCurrentUser();
             if (!user || !user.institution_id) {
-                message.error("Institution ID topilmadi");
+                message.error(t("ui.billingSettings.no_institution"));
                 return;
             }
 
@@ -68,7 +68,7 @@ const BillingSettings = () => {
             setUzumLoading(true);
             const user = getCurrentUser();
             if (!user || !user.institution_id) {
-                message.error("Institution ID topilmadi");
+                message.error(t("ui.billingSettings.no_institution"));
                 return;
             }
 
@@ -88,14 +88,14 @@ const BillingSettings = () => {
 
     return (
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-            <h2>{t('nav.billing_settings') || "Billing Settings"}</h2>
+            <h2>{t('nav.billing_settings') || t("ui.billingSettings.title")}</h2>
 
             <Tabs
                 defaultActiveKey="1"
                 items={[
                     {
                         key: '1',
-                        label: t('billing.current_plan') || "Current Plan",
+                        label: t('billing.current_plan') || t("ui.billingSettings.current_plan"),
                         children: (
                             <Card>
                                 <Alert
@@ -114,7 +114,7 @@ const BillingSettings = () => {
                                     />
                                 </div>
                                 <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-                                    <Card title="Plan Details" size="small" style={{ width: 350 }} loading={plansLoading}>
+                                    <Card title={t("ui.billingSettings.plan_details")} size="small" style={{ width: 350 }} loading={plansLoading}>
                                         <h3>{t(`plan.${currentPlanCode.toLowerCase()}`) || currentPlanCode.toUpperCase()}</h3>
                                         <div style={{ marginBottom: 16 }}>
                                             <Title level={4} style={{ margin: 0 }}>

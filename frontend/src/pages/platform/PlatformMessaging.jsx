@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons';
 import api from '../../api/axiosClient';
 
+import { useTranslation } from 'react-i18next';
 const { Option } = Select;
 const { TextArea } = Input;
 const { Text, Title } = Typography;
@@ -31,6 +32,7 @@ const audienceLabels = {
 };
 
 const PlatformMessaging = () => {
+    const { t } = useTranslation();
     const [sendLoading, setSendLoading] = useState(false);
     const [listLoading, setListLoading] = useState(true);
     const [form] = Form.useForm();
@@ -43,7 +45,7 @@ const PlatformMessaging = () => {
             setAnnouncements(res.data || []);
         } catch (error) {
             console.error('Failed to load announcements:', error);
-            message.error('Could not load announcements');
+            message.error(t("ui.platformMessaging.load_failed"));
         } finally {
             setListLoading(false);
         }
@@ -61,12 +63,12 @@ const PlatformMessaging = () => {
                 content: values.message,
                 target_audience: values.recipient,
             });
-            message.success('📣 Announcement sent successfully!');
+            message.success(t("ui.platformMessaging.sent"));
             form.resetFields();
             await fetchAnnouncements(); // Refresh the real list
         } catch (error) {
             console.error(error);
-            const detail = error.response?.data?.detail || 'Failed to send announcement';
+            const detail = error.response?.data?.detail || t("ui.platformMessaging.send_failed");
             message.error(detail);
         } finally {
             setSendLoading(false);
@@ -75,25 +77,25 @@ const PlatformMessaging = () => {
 
     const handleDelete = (id, title) => {
         Modal.confirm({
-            title: 'Delete Announcement',
+            title: t("ui.platformMessaging.delete_title"),
             icon: <ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />,
             content: (
                 <span>
                     Are you sure you want to permanently delete <strong>"{title}"</strong>?
                     <br />
-                    <Text type="secondary" style={{ fontSize: 12 }}>This will remove it from all dashboards immediately.</Text>
+                    <Text type="secondary" style={{ fontSize: 12 }}>{t("ui.platformMessaging.delete_desc")}</Text>
                 </span>
             ),
-            okText: 'Yes, Delete',
+            okText: t("ui.platformMessaging.yes_delete"),
             okType: 'danger',
-            cancelText: 'Cancel',
+            cancelText: t("ui.platformMessaging.cancel"),
             onOk: async () => {
                 try {
                     await api.delete(`/announcements/${id}`);
-                    message.success('Announcement deleted');
+                    message.success(t("ui.platformMessaging.deleted"));
                     setAnnouncements(prev => prev.filter(a => a.id !== id));
                 } catch (err) {
-                    message.error(err.response?.data?.detail || 'Failed to delete');
+                    message.error(err.response?.data?.detail || t("ui.platformMessaging.delete_failed"));
                 }
             },
         });
@@ -104,8 +106,8 @@ const PlatformMessaging = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
                 <SoundOutlined style={{ fontSize: 28, color: '#1A1A2E' }} />
                 <div>
-                    <Title level={3} style={{ margin: 0 }}>Broadcast Messaging</Title>
-                    <Text type="secondary">Send system-wide announcements to all users or specific groups</Text>
+                    <Title level={3} style={{ margin: 0 }}>{t("ui.platformMessaging.title")}</Title>
+                    <Text type="secondary">{t("ui.platformMessaging.subtitle")}</Text>
                 </div>
             </div>
 
@@ -113,7 +115,7 @@ const PlatformMessaging = () => {
                 {/* --- Compose Form --- */}
                 <div style={{ flex: '2 1 340px' }}>
                     <Card
-                        title={<><SendOutlined /> Compose Announcement</>}
+                        title={<><SendOutlined /> {t("ui.platformMessaging.compose")}</>}
                         style={{
                             borderRadius: 12,
                             boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
@@ -123,7 +125,7 @@ const PlatformMessaging = () => {
                         <Form form={form} layout="vertical" onFinish={handleSend}>
                             <Form.Item
                                 name="recipient"
-                                label="Recipient Group"
+                                label={t("ui.platformMessaging.recipients")}
                                 rules={[{ required: true, message: 'Please select a recipient' }]}
                                 initialValue="all"
                             >
@@ -132,34 +134,34 @@ const PlatformMessaging = () => {
                                         <GlobalOutlined /> All Users (Global)
                                     </Option>
                                     <Option value="institutions">
-                                        <BankOutlined /> All Institutions
+                                        <BankOutlined /> {t("ui.platformMessaging.all_institutions")}
                                     </Option>
                                     <Option value="learners">
-                                        <TeamOutlined /> All Individual Learners
+                                        <TeamOutlined /> {t("ui.platformMessaging.all_individual")}
                                     </Option>
                                     <Option value="teachers">
-                                        <UserOutlined /> All Teachers
+                                        <UserOutlined /> {t("ui.platformMessaging.all_teachers")}
                                     </Option>
                                     <Option value="students">
-                                        <TeamOutlined /> All Students
+                                        <TeamOutlined /> {t("ui.platformMessaging.all_students")}
                                     </Option>
                                 </Select>
                             </Form.Item>
 
                             <Form.Item
                                 name="subject"
-                                label="Subject / Title"
+                                label={t("ui.platformMessaging.subject")}
                                 rules={[{ required: true, message: 'Title is required' }]}
                             >
-                                <Input size="large" placeholder="e.g. Important System Update..." />
+                                <Input size="large" placeholder={t("ui.platformMessaging.subject_ph")} />
                             </Form.Item>
 
                             <Form.Item
                                 name="message"
-                                label="Message Content"
+                                label={t("ui.platformMessaging.content")}
                                 rules={[{ required: true, message: 'Content is required' }]}
                             >
-                                <TextArea rows={5} placeholder="Write your announcement here..." />
+                                <TextArea rows={5} placeholder={t("ui.platformMessaging.content_ph")} />
                             </Form.Item>
 
                             <Button
@@ -183,12 +185,12 @@ const PlatformMessaging = () => {
                         title={
                             <Space>
                                 <SoundOutlined />
-                                <span>Sent Announcements</span>
+                                <span>{t("ui.platformMessaging.sent_list")}</span>
                                 <Badge count={announcements.length} showZero color="#1A1A2E" />
                             </Space>
                         }
                         extra={
-                            <Tooltip title="Refresh">
+                            <Tooltip title={t("ui.platformMessaging.refresh")}>
                                 <Button
                                     type="text"
                                     icon={<ReloadOutlined />}
@@ -206,7 +208,7 @@ const PlatformMessaging = () => {
                         {listLoading ? (
                             <Skeleton active paragraph={{ rows: 4 }} />
                         ) : announcements.length === 0 ? (
-                            <Empty description="No announcements sent yet" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                            <Empty description={t("ui.platformMessaging.none")} image={Empty.PRESENTED_IMAGE_SIMPLE} />
                         ) : (
                             <List
                                 dataSource={announcements}
@@ -219,7 +221,7 @@ const PlatformMessaging = () => {
                                             alignItems: 'flex-start',
                                         }}
                                         extra={
-                                            <Tooltip title="Delete Announcement">
+                                            <Tooltip title={t("ui.platformMessaging.delete_title")}>
                                                 <Button
                                                     type="text"
                                                     danger

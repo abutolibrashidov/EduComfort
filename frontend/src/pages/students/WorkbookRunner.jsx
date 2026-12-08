@@ -22,9 +22,11 @@ import {
 } from "@ant-design/icons";
 import workbookService from "../../services/workbookService";
 
+import { useTranslation } from 'react-i18next';
 const { Title, Paragraph, Text } = Typography;
 
 const WorkbookRunner = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
@@ -61,7 +63,7 @@ const WorkbookRunner = () => {
 
         } catch (error) {
             console.error("Error loading workbook:", error);
-            message.error("Failed to load workbook");
+            message.error(t("ui.workbookRunner.load_failed"));
         } finally {
             setLoading(false);
         }
@@ -79,9 +81,9 @@ const WorkbookRunner = () => {
             }));
 
             if (result.is_correct) {
-                message.success("Correct!");
+                message.success(t("ui.workbookRunner.correct"));
             } else {
-                message.error("Incorrect, try again!");
+                message.error(t("ui.workbookRunner.incorrect"));
             }
 
             // Refresh progress in background
@@ -89,7 +91,7 @@ const WorkbookRunner = () => {
 
         } catch (error) {
             console.error("Error submitting answer:", error);
-            message.error("Failed to submit answer");
+            message.error(t("ui.workbookRunner.submit_failed"));
         } finally {
             setChecking(false);
         }
@@ -100,7 +102,7 @@ const WorkbookRunner = () => {
     }
 
     if (!workbook) {
-        return <div style={{ padding: 20 }}>Workbook not found</div>;
+        return <div style={{ padding: 20 }}>{t("ui.workbookRunner.not_found")}</div>;
     }
 
     const currentExercise = workbook.exercises[currentExerciseIndex];
@@ -168,14 +170,14 @@ const WorkbookRunner = () => {
                     onFinish={(values) => handleSubmitAnswer(exercise.id, values.answer)}
                     initialValues={{ answer: currentSubmission?.student_answer }}
                 >
-                    <Form.Item name="answer" label="Your Answer">
+                    <Form.Item name="answer" label={t("ui.workbookRunner.answer")}>
                         <Input
                             disabled={!!currentSubmission?.is_correct}
                             status={currentSubmission ? (currentSubmission.is_correct ? 'success' : 'error') : ''}
                         />
                     </Form.Item>
                     {!currentSubmission?.is_correct && (
-                        <Button type="primary" htmlType="submit" loading={checking}>Check Answer</Button>
+                        <Button type="primary" htmlType="submit" loading={checking}>{t("ui.workbookRunner.check")}</Button>
                     )}
                 </Form>
                 {currentSubmission && (

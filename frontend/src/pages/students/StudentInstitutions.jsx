@@ -4,9 +4,11 @@ import { SearchOutlined, ShopOutlined, ArrowRightOutlined } from '@ant-design/ic
 import axiosClient from '../../api/axiosClient';
 import { useNavigate } from 'react-router-dom';
 
+import { useTranslation } from 'react-i18next';
 const { Title, Text, Paragraph } = Typography;
 
 const StudentInstitutions = () => {
+    const { t } = useTranslation();
     const [institutions, setInstitutions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchText, setSearchText] = useState('');
@@ -34,13 +36,13 @@ const StudentInstitutions = () => {
     return (
         <div>
             <div style={{ marginBottom: 32 }}>
-                <Title level={2}>Institutions</Title>
-                <Text type="secondary">Discover top learning centers and academies.</Text>
+                <Title level={2}>{t("ui.studentInstitutions.title")}</Title>
+                <Text type="secondary">{t("ui.studentInstitutions.subtitle")}</Text>
             </div>
 
             <Input
                 size="large"
-                placeholder="Search institutions..."
+                placeholder={t("ui.studentInstitutions.search_ph")}
                 prefix={<SearchOutlined />}
                 style={{ maxWidth: 400, marginBottom: 24, borderRadius: 8 }}
                 onChange={e => setSearchText(e.target.value)}
@@ -67,15 +69,15 @@ const StudentInstitutions = () => {
                                     <Rate disabled defaultValue={inst.rating || 4.5} style={{ fontSize: 12 }} />
                                 </div>
                                 <Paragraph ellipsis={{ rows: 2 }} type="secondary" style={{ textAlign: 'center', flex: 1 }}>
-                                    {inst.description || "No description available."}
+                                    {inst.description || t("ui.studentInstitutions.no_description")}
                                 </Paragraph>
                                 <div style={{ textAlign: 'center', marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
                                     <Text type="secondary" style={{ marginRight: 16 }}>{inst.course_count} Courses</Text>
-                                    <Button type="link" size="small" icon={<ArrowRightOutlined />}>Visit Profile</Button>
+                                    <Button type="link" size="small" icon={<ArrowRightOutlined />}>{t("ui.studentInstitutions.visit")}</Button>
                                 </div>
                             </Card>
                         </Col>
-                    )) : <Empty description="No institutions found" />}
+                    )) : <Empty description={t("ui.studentInstitutions.none")} />}
                 </Row>
             )}
         </div>

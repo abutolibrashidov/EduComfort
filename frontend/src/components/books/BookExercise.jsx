@@ -5,6 +5,7 @@ import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
+import { useTranslation } from 'react-i18next';
 const { TextArea } = Input;
 
 // Sortable Item for ordering questions
@@ -39,6 +40,7 @@ const SortableItem = ({ id, children }) => {
  * Renders different types of exercises with full support for all question types
  */
 const BookExercise = ({ exercise, onSubmit }) => {
+    const { t } = useTranslation();
     const [answer, setAnswer] = useState('');
     const [selectedOptions, setSelectedOptions] = useState([]);
     const [orderItems, setOrderItems] = useState([]);
@@ -77,7 +79,7 @@ const BookExercise = ({ exercise, onSubmit }) => {
         }
 
         if (!finalAnswer || finalAnswer.trim() === '' || finalAnswer === '[]') {
-            message.warning('Please provide an answer');
+            message.warning(t("ui.bookExercise.answer_required"));
             return;
         }
 
@@ -153,8 +155,8 @@ const BookExercise = ({ exercise, onSubmit }) => {
                         disabled={submitted}
                     >
                         <Space>
-                            <Radio value="true">True</Radio>
-                            <Radio value="false">False</Radio>
+                            <Radio value="true">{t("ui.bookExercise.true")}</Radio>
+                            <Radio value="false">{t("ui.bookExercise.false")}</Radio>
                         </Space>
                     </Radio.Group>
                 );
@@ -162,7 +164,7 @@ const BookExercise = ({ exercise, onSubmit }) => {
             case 'matching':
                 return (
                     <div>
-                        <p style={{ marginBottom: 12 }}>Match the items:</p>
+                        <p style={{ marginBottom: 12 }}>{t("ui.bookExercise.match")}</p>
                         {exercise.options && Object.entries(exercise.options).map(([key, value]) => (
                             <Row key={key} gutter={16} style={{ marginBottom: 8 }}>
                                 <Col span={12}>
@@ -172,7 +174,7 @@ const BookExercise = ({ exercise, onSubmit }) => {
                                 </Col>
                                 <Col span={12}>
                                     <Input
-                                        placeholder="Enter match"
+                                        placeholder={t("ui.bookExercise.match_ph")}
                                         disabled={submitted}
                                         onChange={(e) => {
                                             const newMatches = [...selectedOptions];
@@ -212,9 +214,9 @@ const BookExercise = ({ exercise, onSubmit }) => {
             case 'diagram_labeling':
                 return (
                     <div>
-                        <p>Diagram labeling exercise - View the diagram and label the points</p>
+                        <p>{t("ui.bookExercise.diagram")}</p>
                         <TextArea
-                            placeholder="Enter your labels..."
+                            placeholder={t("ui.bookExercise.labels_ph")}
                             value={answer}
                             onChange={(e) => setAnswer(e.target.value)}
                             disabled={submitted}
@@ -227,7 +229,7 @@ const BookExercise = ({ exercise, onSubmit }) => {
             default:
                 return (
                     <TextArea
-                        placeholder="Type your answer here..."
+                        placeholder={t("ui.bookExercise.answer_ph")}
                         value={answer}
                         onChange={(e) => setAnswer(e.target.value)}
                         disabled={submitted}
@@ -255,7 +257,7 @@ const BookExercise = ({ exercise, onSubmit }) => {
 
             {exercise.instructions && (
                 <div style={{ marginBottom: 12, padding: '8px', backgroundColor: '#EEF0FF', borderRadius: '4px' }}>
-                    <strong>Instructions:</strong> {exercise.instructions}
+                    <strong>{t("ui.bookExercise.instructions")}</strong> {exercise.instructions}
                 </div>
             )}
 

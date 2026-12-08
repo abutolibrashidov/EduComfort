@@ -23,7 +23,9 @@ import {
 import axiosClient from "../../api/axiosClient";
 import PageHeader from "../../components/PageHeader";
 
+import { useTranslation } from 'react-i18next';
 const StaffBranches = () => {
+  const { t } = useTranslation();
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -117,7 +119,7 @@ const StaffBranches = () => {
 
   const columns = [
     {
-      title: "Name",
+      title: t("ui.staffBranches.name"),
       dataIndex: "name",
       key: "name",
       filteredValue: searchText ? [searchText] : null,
@@ -132,26 +134,26 @@ const StaffBranches = () => {
       ),
     },
     {
-      title: "Address",
+      title: t("ui.staffBranches.address"),
       dataIndex: "address",
       key: "address",
       render: (text) => text || "-",
     },
     {
-      title: "Phone",
+      title: t("ui.staffBranches.phone"),
       dataIndex: "phone",
       key: "phone",
       render: (phone) => phone || "-",
     },
     {
-      title: "Students",
+      title: t("ui.staffBranches.students"),
       dataIndex: "student_count",
       key: "students",
       render: (count) => count || 0,
       sorter: (a, b) => (a.student_count || 0) - (b.student_count || 0),
     },
     {
-      title: "Status",
+      title: t("ui.staffBranches.status"),
       dataIndex: "is_active",
       key: "status",
       render: (is_active) => (
@@ -160,13 +162,13 @@ const StaffBranches = () => {
         </Tag>
       ),
       filters: [
-        { text: "Active", value: true },
-        { text: "Inactive", value: false },
+        { text: t("ui.staffBranches.active"), value: true },
+        { text: t("ui.staffBranches.inactive"), value: false },
       ],
       onFilter: (value, record) => record.is_active === value,
     },
     {
-      title: "Actions",
+      title: t("ui.staffBranches.actions"),
       key: "actions",
       render: (_, record) => (
         <Space>
@@ -187,8 +189,8 @@ const StaffBranches = () => {
             title="Delete Branch"
             description="Are you sure you want to delete this branch?"
             onConfirm={() => handleDelete(record.id)}
-            okText="Yes"
-            cancelText="No"
+            okText={t("ui.staffBranches.yes")}
+            cancelText={t("ui.staffBranches.no")}
           >
             <Button type="link" danger icon={<DeleteOutlined />}>
               Delete
@@ -265,19 +267,19 @@ const StaffBranches = () => {
 
           <Form.Item
             name="address"
-            label="Address"
+            label={t("ui.staffBranches.address")}
             rules={[{ required: true, message: "Please enter address" }]}
           >
             <Input
               prefix={<EnvironmentOutlined />}
-              placeholder="123 Street, City"
+              placeholder={t("ui.staffBranches.address_ph")}
               size="large"
             />
           </Form.Item>
 
           <Form.Item
             name="phone"
-            label="Phone Number"
+            label={t("ui.staffBranches.phone_number")}
           >
             <Input
               prefix={<PhoneOutlined />}
@@ -288,7 +290,7 @@ const StaffBranches = () => {
 
           <Form.Item
             name="description"
-            label="Description"
+            label={t("ui.staffBranches.description")}
           >
             <Input.TextArea
               rows={4}

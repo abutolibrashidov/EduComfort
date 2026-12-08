@@ -120,7 +120,7 @@ const TeacherMaterials = () => {
       fetchMaterials();
     } catch (error) {
       console.error("Upload error:", error);
-      message.error(error.response?.data?.detail || "Failed to upload material");
+      message.error(error.response?.data?.detail || t("ui.teacherMaterials.upload_failed"));
     } finally {
       setUploading(false);
     }
@@ -139,7 +139,7 @@ const TeacherMaterials = () => {
           message.success(t('materials.success_delete'));
           fetchMaterials();
         } catch (error) {
-          message.error("Failed to delete material");
+          message.error(t("ui.teacherMaterials.delete_failed"));
         }
       },
     });
@@ -319,7 +319,7 @@ const TeacherMaterials = () => {
                       style={{ padding: 16, transition: 'background 0.3s' }}
                       className="hover:bg-gray-50"
                       actions={[
-                        <Tooltip title="Delete">
+                        <Tooltip title={t("ui.teacherMaterials.delete")}>
                           <Button
                             type="text"
                             icon={<DeleteOutlined />}

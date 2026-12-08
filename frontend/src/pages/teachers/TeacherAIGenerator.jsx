@@ -7,6 +7,7 @@ import axiosClient from '../../api/axiosClient';
 import { aiErrorMessage } from '../../api/aiErrors';
 import { apiError, localizedName } from '../../utils/format';
 import { saveAsExam } from './aiToExam';
+import { EXAMS_ENABLED } from '../../constants/features';
 import '../../styles/ai.css';
 
 const LANGS = [
@@ -163,8 +164,10 @@ export default function TeacherAIGenerator() {
                                     </Button>
                                     <Button icon={<Copy size={15} />} onClick={copy}>{t('ui.ai.copy')}</Button>
                                     <Button icon={<Printer size={15} />} onClick={() => window.print()}>{t('ui.ai.print')}</Button>
-                                    <Button icon={<FileCheck2 size={15} />} onClick={() => openExamDialog(false)}>{t('ui.ai.saveAsExam')}</Button>
-                                    <Button type="primary" icon={<Send size={15} />} onClick={() => openExamDialog(true)}>{t('ui.ai.sendToGroup')}</Button>
+                                    {EXAMS_ENABLED && <>
+                                        <Button icon={<FileCheck2 size={15} />} onClick={() => openExamDialog(false)}>{t('ui.ai.saveAsExam')}</Button>
+                                        <Button type="primary" icon={<Send size={15} />} onClick={() => openExamDialog(true)}>{t('ui.ai.sendToGroup')}</Button>
+                                    </>}
                                 </div>
                             </div>
                             <ol className="ai-items">

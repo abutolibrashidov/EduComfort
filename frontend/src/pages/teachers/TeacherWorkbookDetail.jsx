@@ -27,12 +27,14 @@ import {
 } from "@ant-design/icons";
 import PageHeader from "../../components/PageHeader";
 import workbookService from "../../services/workbookService";
+import { useTranslation } from 'react-i18next';
 
 const { Title, Text, Paragraph } = Typography;
 const { Option } = Select;
 const { TabPane } = Tabs;
 
 const TeacherWorkbookDetail = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
@@ -50,7 +52,7 @@ const TeacherWorkbookDetail = () => {
             setWorkbook(data);
         } catch (error) {
             console.error("Error fetching workbook details:", error);
-            message.error("Failed to load workbook details");
+            message.error(t("ui.teacherWorkbookDetail.load_failed"));
         } finally {
             setLoading(false);
         }
@@ -60,10 +62,10 @@ const TeacherWorkbookDetail = () => {
         try {
             setStatusLoading(true);
             await workbookService.updateWorkbook(id, { status: newStatus });
-            message.success(`Workbook ${newStatus === 'published' ? 'published' : 'updated'} successfully`);
+            message.success(t(newStatus === 'published' ? "ui.teacherWorkbookDetail.published" : "ui.teacherWorkbookDetail.updated"));
             fetchWorkbookDetails();
         } catch (error) {
-            message.error("Failed to update status");
+            message.error(t("ui.teacherWorkbookDetail.status_failed"));
         } finally {
             setStatusLoading(false);
         }
@@ -72,9 +74,9 @@ const TeacherWorkbookDetail = () => {
     const handleUpdateExercise = async (exerciseId, values) => {
         try {
             await workbookService.updateExercise(exerciseId, values);
-            message.success("Exercise updated");
+            message.success(t("ui.teacherWorkbookDetail.exercise_updated"));
         } catch (error) {
-            message.error("Failed to update exercise");
+            message.error(t("ui.teacherWorkbookDetail.exercise_failed"));
         }
     };
 
@@ -83,7 +85,7 @@ const TeacherWorkbookDetail = () => {
     }
 
     if (!workbook) {
-        return <div style={{ padding: 20 }}>Workbook not found</div>;
+        return <div style={{ padding: 20 }}>{t("ui.teacherWorkbookDetail.not_found")}</div>;
     }
 
     return (
@@ -132,15 +134,15 @@ const TeacherWorkbookDetail = () => {
                             {workbook.description}
                         </Typography.Paragraph>
                         <Space>
-                            <Statistic title="Total Exercises" value={workbook.exercises?.length || 0} prefix={<FileTextOutlined />} />
+                            <Statistic title={t("ui.teacherWorkbookDetail.total_exercises")} value={workbook.exercises?.length || 0} prefix={<FileTextOutlined />} />
                             <Divider type="vertical" />
-                            <Statistic title="Enrolled Students" value={0} prefix={<UserOutlined />} />
+                            <Statistic title={t("ui.teacherWorkbookDetail.students")} value={0} prefix={<UserOutlined />} />
                         </Space>
                     </Card>
                 </Col>
 
                 <Col span={24}>
-                    <Card title="Exercises Management" extra={<Button disabled>Add Exercise manually</Button>}>
+                    <Card title={t("ui.teacherWorkbookDetail.exercises")} extra={<Button disabled>{t("ui.teacherWorkbookDetail.add_exercise")}</Button>}>
                         <List
                             itemLayout="vertical"
                             dataSource={workbook.exercises}
@@ -160,7 +162,7 @@ const TeacherWorkbookDetail = () => {
                                             onFinish={(values) => handleUpdateExercise(item.id, values)}
                                         >
                                             <Paragraph>
-                                                <strong>Context:</strong>
+                                                <strong>{t("ui.teacherWorkbookDetail.context")}</strong>
                                                 <div style={{ background: '#f5f5f5', padding: 8, borderRadius: 4, marginTop: 4 }}>
                                                     {item.exercise_text}
                                                 </div>
@@ -168,12 +170,12 @@ const TeacherWorkbookDetail = () => {
 
                                             <Row gutter={16}>
                                                 <Col span={12}>
-                                                    <Form.Item name="correct_answer" label="Correct Answer">
+                                                    <Form.Item name="correct_answer" label={t("ui.teacherWorkbookDetail.correct_answer")}>
                                                         <Input prefix={<CheckCircleOutlined style={{ color: 'green' }} />} />
                                                     </Form.Item>
                                                 </Col>
                                                 <Col span={6}>
-                                                    <Form.Item name="points" label="Points">
+                                                    <Form.Item name="points" label={t("ui.teacherWorkbookDetail.points")}>
                                                         <Input type="number" />
                                                     </Form.Item>
                                                 </Col>

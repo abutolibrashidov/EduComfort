@@ -9,9 +9,11 @@ import {
 } from '@ant-design/icons';
 import api from '../../api/axiosClient';
 
+import { useTranslation } from 'react-i18next';
 const { Title, Text } = Typography;
 
 const PlatformAnalytics = () => {
+    const { t } = useTranslation();
     const [institutions, setInstitutions] = useState([]);
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -41,19 +43,19 @@ const PlatformAnalytics = () => {
 
     const columns = [
         {
-            title: 'Institution',
+            title: t("ui.platformAnalytics.institution"),
             dataIndex: 'name',
             key: 'name',
             render: (name) => <Text strong>{name}</Text>,
         },
         {
-            title: 'Status',
+            title: t("ui.platformAnalytics.status"),
             dataIndex: 'is_active',
             key: 'is_active',
             render: (active) =>
                 active
-                    ? <Tag icon={<CheckCircleOutlined />} color="success">Active</Tag>
-                    : <Tag icon={<PauseCircleOutlined />} color="warning">Inactive</Tag>,
+                    ? <Tag icon={<CheckCircleOutlined />} color="success">{t("ui.platformAnalytics.active")}</Tag>
+                    : <Tag icon={<PauseCircleOutlined />} color="warning">{t("ui.platformAnalytics.inactive")}</Tag>,
         },
         {
             title: 'Branches',
@@ -62,13 +64,13 @@ const PlatformAnalytics = () => {
             render: (v) => v ?? '—',
         },
         {
-            title: 'Users',
+            title: t("ui.platformAnalytics.users"),
             dataIndex: 'user_count',
             key: 'user_count',
             render: (v) => v ?? '—',
         },
         {
-            title: 'Plan',
+            title: t("ui.platformAnalytics.plan"),
             dataIndex: 'plan',
             key: 'plan',
             render: (plan) => (
@@ -83,10 +85,10 @@ const PlatformAnalytics = () => {
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
                 <div>
-                    <Title level={3} style={{ margin: 0 }}>Platform Analytics</Title>
-                    <Text type="secondary">System-wide statistics and institution performance</Text>
+                    <Title level={3} style={{ margin: 0 }}>{t("ui.platformAnalytics.title")}</Title>
+                    <Text type="secondary">{t("ui.platformAnalytics.subtitle")}</Text>
                 </div>
-                <Tooltip title="Refresh">
+                <Tooltip title={t("ui.platformAnalytics.refresh")}>
                     <Button icon={<ReloadOutlined />} onClick={fetchData} loading={loading} />
                 </Tooltip>
             </div>
@@ -95,26 +97,26 @@ const PlatformAnalytics = () => {
             <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
                 {[
                     {
-                        title: 'Total Institutions',
+                        title: t("ui.platformAnalytics.total_institutions"),
                         value: stats?.total_institutions ?? institutions.length,
                         suffix: `/ ${stats?.active_institutions ?? institutions.filter(i => i.is_active).length} Active`,
                         icon: <BankOutlined />,
                         color: '#1A1A2E',
                     },
                     {
-                        title: 'Total Users',
+                        title: t("ui.platformAnalytics.total_users"),
                         value: stats?.total_users ?? '—',
                         icon: <TeamOutlined />,
                         color: '#52c41a',
                     },
                     {
-                        title: 'Individual Learners',
+                        title: t("ui.platformAnalytics.individual"),
                         value: stats?.individual_learners ?? '—',
                         icon: <RiseOutlined />,
                         color: '#faad14',
                     },
                     {
-                        title: 'System Health',
+                        title: t("ui.platformAnalytics.health"),
                         value: stats?.system_health ?? 100,
                         suffix: '%',
                         icon: <BarChartOutlined />,
@@ -137,7 +139,7 @@ const PlatformAnalytics = () => {
 
             {/* System Health Bar */}
             <Card style={{ borderRadius: 10, marginBottom: 24 }}>
-                <Text strong>System Health</Text>
+                <Text strong>{t("ui.platformAnalytics.health")}</Text>
                 <Progress
                     percent={stats?.system_health ?? 100}
                     strokeColor={{ '0%': '#4F46E5', '100%': '#52c41a' }}
@@ -147,7 +149,7 @@ const PlatformAnalytics = () => {
 
             {/* Institutions Table */}
             <Card
-                title={<><BankOutlined /> All Institutions</>}
+                title={<><BankOutlined /> {t("ui.platformAnalytics.all_institutions")}</>}
                 style={{ borderRadius: 10, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
             >
                 {loading ? (
@@ -158,7 +160,7 @@ const PlatformAnalytics = () => {
                         columns={columns}
                         rowKey="id"
                         pagination={{ pageSize: 10 }}
-                        locale={{ emptyText: 'No institutions found' }}
+                        locale={{ emptyText: t("ui.platformAnalytics.none") }}
                     />
                 )}
             </Card>

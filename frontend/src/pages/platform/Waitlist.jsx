@@ -4,6 +4,7 @@ import { SearchOutlined, DownloadOutlined, MailOutlined, ReloadOutlined, RiseOut
 import { useIsMobile } from '../../hooks/useMediaQuery';
 import { getWaitlist } from '../../services/platformService';
 
+import { useTranslation } from 'react-i18next';
 const { Title, Text } = Typography;
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -36,6 +37,7 @@ const StatCard = ({ icon, label, value, color }) => (
 );
 
 const Waitlist = () => {
+    const { t } = useTranslation();
     const isMobile = useIsMobile();
     const [entries, setEntries] = React.useState([]);
     const [loading, setLoading] = React.useState(true);
@@ -68,15 +70,15 @@ const Waitlist = () => {
     const copyEmails = async () => {
         try {
             await navigator.clipboard.writeText(filtered.map(e => e.email).join(', '));
-            message.success(`${filtered.length} emails copied`);
+            message.success(t("ui.waitlist.copied", { p1: filtered.length }));
         } catch {
-            message.error('Could not copy to clipboard');
+            message.error(t("ui.waitlist.copy_failed"));
         }
     };
 
     const columns = [
         {
-            title: 'Email', dataIndex: 'email', key: 'email',
+            title: t("ui.waitlist.email"), dataIndex: 'email', key: 'email',
             render: (email) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <Avatar style={{ background: AVATAR_COLORS[email.charCodeAt(0) % AVATAR_COLORS.length], fontWeight: 700, flex: 'none' }}>
@@ -87,11 +89,11 @@ const Waitlist = () => {
             ),
         },
         {
-            title: 'Source', dataIndex: 'source', key: 'source',
+            title: t("ui.waitlist.source"), dataIndex: 'source', key: 'source',
             render: (source) => <Tag color="geekblue" style={{ borderRadius: 999, paddingInline: 10, textTransform: 'capitalize' }}>{source}</Tag>,
         },
         {
-            title: 'Joined', dataIndex: 'created_at', key: 'created_at',
+            title: t("ui.waitlist.joined"), dataIndex: 'created_at', key: 'created_at',
             render: (d) => (
                 <Tooltip title={d ? new Date(d).toLocaleString() : ''}>
                     <Text type="secondary">{relativeTime(d)}</Text>
@@ -113,18 +115,18 @@ const Waitlist = () => {
                     <MailOutlined />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                    <Title level={3} style={{ margin: 0 }}>Learner Waitlist</Title>
-                    <Text type="secondary">People waiting for individual learner sign-up to open</Text>
+                    <Title level={3} style={{ margin: 0 }}>{t("ui.waitlist.title")}</Title>
+                    <Text type="secondary">{t("ui.waitlist.subtitle")}</Text>
                 </div>
-                <Tooltip title="Refresh">
+                <Tooltip title={t("ui.waitlist.refresh")}>
                     <Button shape="circle" icon={<ReloadOutlined />} onClick={load} loading={loading} />
                 </Tooltip>
             </div>
 
             <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
-                <Col xs={24} sm={8}><StatCard icon={<MailOutlined />} label="Total signups" value={entries.length} color="#4F46E5" /></Col>
-                <Col xs={12} sm={8}><StatCard icon={<RiseOutlined />} label="Last 7 days" value={since(7 * DAY)} color="#10b981" /></Col>
-                <Col xs={12} sm={8}><StatCard icon={<CalendarOutlined />} label="Today" value={since(DAY)} color="#6d3df0" /></Col>
+                <Col xs={24} sm={8}><StatCard icon={<MailOutlined />} label={t("ui.waitlist.total")} value={entries.length} color="#4F46E5" /></Col>
+                <Col xs={12} sm={8}><StatCard icon={<RiseOutlined />} label={t("ui.waitlist.last7")} value={since(7 * DAY)} color="#10b981" /></Col>
+                <Col xs={12} sm={8}><StatCard icon={<CalendarOutlined />} label={t("ui.waitlist.today")} value={since(DAY)} color="#6d3df0" /></Col>
             </Row>
 
             <Card variant="borderless" style={{ borderRadius: 16, boxShadow: '0 1px 2px rgba(15,23,42,0.06), 0 4px 16px rgba(15,23,42,0.04)' }}
@@ -132,7 +134,7 @@ const Waitlist = () => {
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
                     <Input
                         size="large"
-                        placeholder="Search by email"
+                        placeholder={t("ui.waitlist.search_ph")}
                         prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value.toLowerCase())}

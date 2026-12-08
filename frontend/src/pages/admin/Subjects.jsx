@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 const { TextArea } = Input;
 
 export default function Subjects() {
+    const { t } = useTranslation();
     const { t: tr } = useTranslation();
     const [subjects, setSubjects] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -117,7 +118,7 @@ export default function Subjects() {
                         <Input placeholder={tr("ui.subjects.matematika")} />
                     </Form.Item>
                     <Form.Item label={tr("ui.subjects.nomi_ingliz_ixtiyoriy")} name="name">
-                        <Input placeholder="Mathematics" />
+                        <Input placeholder={t("ui.subjects.name_ph")} />
                     </Form.Item>
                     <Form.Item label={tr("ui.subjects.rus_nomi")} name="name_ru">
                         <Input placeholder="Математика" />

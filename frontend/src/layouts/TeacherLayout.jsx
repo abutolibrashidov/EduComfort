@@ -9,6 +9,7 @@ import { assetUrl } from "../api/config";
 import { useBranding } from "../contexts/BrandingContext";
 import PanelShell from "../components/panel/PanelShell";
 import useUnreadCount from "../hooks/useUnreadCount";
+import { EXAMS_ENABLED } from "../constants/features";
 
 function TeacherLayout() {
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ function TeacherLayout() {
         { key: "/teacher/groups", icon: UsersRound, label: t('menu.groups') },
         { key: "/teacher/planner", icon: CalendarDays, label: t('menu.planner') },
         { key: "/teacher/attendance", icon: ClipboardCheck, label: t('menu.attendance') },
-        { key: "/teacher/exams", icon: FileText, label: t('menu.exams') },
+        ...(EXAMS_ENABLED ? [{ key: "/teacher/exams", icon: FileText, label: t('menu.exams') }] : []),
         { key: "/teacher/books", icon: BookOpen, label: t('menu.books') },
         { key: "/teacher/materials", icon: FolderOpen, label: t('menu.materials') },
       ],
@@ -65,7 +66,7 @@ function TeacherLayout() {
   return (
     <PanelShell
       sections={sections}
-      brand={{ name: branding?.brand_name || 'EduComfort', logoUrl: branding?.logo_url ? assetUrl(branding.logo_url) : null, institution: branding?.name }}
+      brand={{ name: branding?.brand_name || 'EduComfort', logoUrl: branding?.logo_url ? assetUrl(branding.logo_url) : null, institution: [branding?.name, currentUser?.branch_name].filter(Boolean).join(" · ") }}
       roleLabel={t('roles.teacher')}
       user={{ ...currentUser, avatarUrl: currentUser?.avatar ? assetUrl(currentUser.avatar) : null }}
       unread={unread}

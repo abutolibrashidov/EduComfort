@@ -8,10 +8,12 @@ import {
 import { useParams, useNavigate } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
 
+import { useTranslation } from 'react-i18next';
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
 const TeacherReviewPage = () => {
+    const { t } = useTranslation();
     const { bookId } = useParams();
     const navigate = useNavigate();
 
@@ -41,7 +43,7 @@ const TeacherReviewPage = () => {
 
         } catch (error) {
             console.error('Error fetching review pages:', error);
-            message.error('Failed to load pages for review');
+            message.error(t("ui.teacherReviewPage.load_failed"));
         } finally {
             setLoading(false);
         }
@@ -62,7 +64,7 @@ const TeacherReviewPage = () => {
                 { reviewed_text: reviewText }
             );
 
-            message.success('Review submitted successfully!');
+            message.success(t("ui.teacherReviewPage.submitted"));
             setReviewModalVisible(false);
             setSelectedPage(null);
             setReviewText('');
@@ -72,7 +74,7 @@ const TeacherReviewPage = () => {
 
         } catch (error) {
             console.error('Error submitting review:', error);
-            message.error('Failed to submit review');
+            message.error(t("ui.teacherReviewPage.submit_failed"));
         } finally {
             setSubmitting(false);
         }
@@ -90,20 +92,20 @@ const TeacherReviewPage = () => {
 
     const columns = [
         {
-            title: 'Page',
+            title: t("ui.teacherReviewPage.page"),
             dataIndex: 'page_number',
             key: 'page_number',
             width: 80,
             render: (num) => <Text strong>Page {num}</Text>
         },
         {
-            title: 'Chapter',
+            title: t("ui.teacherReviewPage.chapter"),
             dataIndex: 'chapter_title',
             key: 'chapter_title',
             ellipsis: true
         },
         {
-            title: 'OCR Confidence',
+            title: t("ui.teacherReviewPage.ocr"),
             dataIndex: 'ocr_confidence',
             key: 'ocr_confidence',
             width: 150,
@@ -111,23 +113,23 @@ const TeacherReviewPage = () => {
             sorter: (a, b) => a.ocr_confidence - b.ocr_confidence
         },
         {
-            title: 'Status',
+            title: t("ui.teacherReviewPage.status"),
             dataIndex: 'is_reviewed',
             key: 'is_reviewed',
             width: 120,
             render: (isReviewed) => isReviewed ? (
-                <Tag color="success">Reviewed</Tag>
+                <Tag color="success">{t("ui.teacherReviewPage.reviewed")}</Tag>
             ) : (
-                <Tag color="warning">Pending</Tag>
+                <Tag color="warning">{t("ui.teacherReviewPage.pending")}</Tag>
             ),
             filters: [
-                { text: 'Pending', value: false },
-                { text: 'Reviewed', value: true }
+                { text: t("ui.teacherReviewPage.pending"), value: false },
+                { text: t("ui.teacherReviewPage.reviewed"), value: true }
             ],
             onFilter: (value, record) => record.is_reviewed === value
         },
         {
-            title: 'Action',
+            title: t("ui.teacherReviewPage.action"),
             key: 'action',
             width: 120,
             render: (_, record) => (
@@ -147,7 +149,7 @@ const TeacherReviewPage = () => {
         return (
             <div style={{ textAlign: 'center', padding: '100px' }}>
                 <Spin size="large" />
-                <div style={{ marginTop: 16 }}>Loading pages for review...</div>
+                <div style={{ marginTop: 16 }}>{t("ui.teacherReviewPage.loading")}</div>
             </div>
         );
     }
@@ -178,7 +180,7 @@ const TeacherReviewPage = () => {
                 {pages.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '60px' }}>
                         <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
-                        <Title level={4}>All pages reviewed!</Title>
+                        <Title level={4}>{t("ui.teacherReviewPage.all_done")}</Title>
                         <Text type="secondary">
                             No pages require review for this book.
                         </Text>
@@ -218,7 +220,7 @@ const TeacherReviewPage = () => {
                         {/* Left: Original OCR Text (Read-only) */}
                         <Col span={12}>
                             <div style={{ marginBottom: 8 }}>
-                                <Text strong>Original OCR Text</Text>
+                                <Text strong>{t("ui.teacherReviewPage.original")}</Text>
                                 <div style={{ marginTop: 4 }}>
                                     {getConfidenceTag(selectedPage.ocr_confidence)}
                                 </div>
@@ -240,7 +242,7 @@ const TeacherReviewPage = () => {
                         {/* Right: Editable Review Text */}
                         <Col span={12}>
                             <div style={{ marginBottom: 8 }}>
-                                <Text strong>Reviewed Text</Text>
+                                <Text strong>{t("ui.teacherReviewPage.reviewed_text")}</Text>
                                 <div style={{ fontSize: 12, color: '#8c8c8c', marginTop: 4 }}>
                                     Edit the text to correct any OCR errors
                                 </div>

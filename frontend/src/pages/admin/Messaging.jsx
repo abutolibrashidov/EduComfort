@@ -338,12 +338,12 @@ export default function Messaging() {
                   style={{ width: "100%" }}
                   suffixIcon={<FilterOutlined />}
                 >
-                  <Option value="all">All Conversations</Option>
+                  <Option value="all">{t("ui.messaging.all")}</Option>
                   <Option value="group">
-                    <TeamOutlined /> Group Chats
+                    <TeamOutlined /> {t("ui.messaging.groups")}
                   </Option>
                   <Option value="private">
-                    <UserOutlined /> Private Chats
+                    <UserOutlined /> {t("ui.messaging.private")}
                   </Option>
                 </Select>
               </div>

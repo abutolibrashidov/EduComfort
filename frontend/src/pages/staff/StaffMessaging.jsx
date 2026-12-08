@@ -34,6 +34,7 @@ import { getCurrentUser } from "../../api/auth";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
+import { useTranslation } from 'react-i18next';
 dayjs.extend(relativeTime);
 
 const { TextArea } = Input;
@@ -41,6 +42,7 @@ const { Text } = Typography;
 const { Option } = Select;
 
 export default function StaffMessaging() {
+  const { t } = useTranslation();
   const [conversations, setConversations] = useState([]);
   const [messages, setMessages] = useState([]);
   const [selectedChat, setSelectedChat] = useState(null);
@@ -242,8 +244,8 @@ export default function StaffMessaging() {
   return (
     <div>
       <PageHeader
-        title="Messages"
-        subTitle="Group chats and private conversations"
+        title={t("ui.staffMessaging.title")}
+        subTitle={t("ui.staffMessaging.subtitle")}
         extra={
           <Space>
             <Tag icon={<TeamOutlined />} color="purple">
@@ -273,7 +275,7 @@ export default function StaffMessaging() {
             title={
               <Space style={{ width: "100%", justifyContent: "space-between" }}>
                 <span>
-                  <MessageOutlined /> Conversations
+                  <MessageOutlined /> {t("ui.staffMessaging.conversations")}
                 </span>
                 <Badge
                   count={conversations.filter((c) => c.unread_count > 0).length}
@@ -295,7 +297,7 @@ export default function StaffMessaging() {
               }}
             >
               <Input
-                placeholder="Search conversations..."
+                placeholder={t("ui.staffMessaging.search_ph")}
                 prefix={<SearchOutlined />}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -307,12 +309,12 @@ export default function StaffMessaging() {
                 style={{ width: "100%" }}
                 suffixIcon={<FilterOutlined />}
               >
-                <Option value="all">All Conversations</Option>
+                <Option value="all">{t("ui.staffMessaging.all")}</Option>
                 <Option value="group">
-                  <TeamOutlined /> Group Chats
+                  <TeamOutlined /> {t("ui.staffMessaging.groups")}
                 </Option>
                 <Option value="private">
-                  <UserOutlined /> Private Chats
+                  <UserOutlined /> {t("ui.staffMessaging.private")}
                 </Option>
               </Select>
             </div>
@@ -324,7 +326,7 @@ export default function StaffMessaging() {
                   <Spin />
                 </div>
               ) : filteredConversations.length === 0 ? (
-                <Empty description="No conversations" style={{ marginTop: 60 }} />
+                <Empty description={t("ui.staffMessaging.none")} style={{ marginTop: 60 }} />
               ) : (
                 <List
                   dataSource={filteredConversations}
@@ -394,7 +396,7 @@ export default function StaffMessaging() {
                                   {conv.last_message_sender}:{" "}
                                 </span>
                               )}
-                              {conv.last_message || "No messages yet"}
+                              {conv.last_message || t("ui.staffMessaging.no_messages")}
                             </Text>
                             <div
                               style={{
@@ -450,7 +452,7 @@ export default function StaffMessaging() {
                   </div>
                 </Space>
               ) : (
-                <span>Select a conversation</span>
+                <span>{t("ui.staffMessaging.select")}</span>
               )
             }
             styles={{ body: {
@@ -474,7 +476,7 @@ export default function StaffMessaging() {
                 >
                   {messages.length === 0 ? (
                     <Empty
-                      description="No messages yet"
+                      description={t("ui.staffMessaging.no_messages")}
                       style={{ marginTop: 100 }}
                     />
                   ) : (
@@ -556,7 +558,7 @@ export default function StaffMessaging() {
                           handleSendMessage();
                         }
                       }}
-                      placeholder="Type a message... (Shift+Enter for new line)"
+                      placeholder={t("ui.staffMessaging.input_ph")}
                       autoSize={{ minRows: 1, maxRows: 4 }}
                       style={{ resize: "none" }}
                     />
@@ -574,7 +576,7 @@ export default function StaffMessaging() {
               </>
             ) : (
               <Empty
-                description="Select a conversation to start messaging"
+                description={t("ui.staffMessaging.select_hint")}
                 style={{ marginTop: 100 }}
                 image={
                   <MessageOutlined style={{ fontSize: 64, color: "#ccc" }} />
@@ -587,21 +589,21 @@ export default function StaffMessaging() {
 
       {/* New Private Chat Modal */}
       <Modal
-        title="Start New Private Chat"
+        title={t("ui.staffMessaging.new_chat")}
         open={newChatModal}
         onOk={handleStartPrivateChat}
         onCancel={() => {
           setNewChatModal(false);
           setSelectedUserId(null);
         }}
-        okText="Start Chat"
+        okText={t("ui.staffMessaging.start")}
       >
         <div style={{ marginTop: 16 }}>
-          <Text>Select a user to start chatting:</Text>
+          <Text>{t("ui.staffMessaging.select_user")}</Text>
           <Select
             showSearch
             style={{ width: "100%", marginTop: 8 }}
-            placeholder="Search users..."
+            placeholder={t("ui.staffMessaging.search_users")}
             optionFilterProp="children"
             value={selectedUserId}
             onChange={setSelectedUserId}

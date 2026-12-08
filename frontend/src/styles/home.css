@@ -560,7 +560,7 @@
 .hm-faq__contact { margin-top: 28px; padding: 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
 .hm-faq__contact strong { display: block; font-size: 15px; }
 .hm-faq__contact p { margin-top: 4px; font-size: 14px; color: var(--muted); }
-.hm-faq__contact a { margin-top: 12px; }
+.hm-faq__contact a { margin-top: 12px; margin-right: 8px; }
 .hm-acc { border-top: 1px solid var(--line-2); }
 .hm-acc__item { border-bottom: 1px solid var(--line-2); }
 .hm-acc__q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; text-align: left; font-size: 17.5px; font-weight: 700; line-height: 1.4; transition: color .2s; }
@@ -591,8 +591,11 @@
 .hm-cta .hm-actions { justify-content: flex-start; }
 .hm-cta .hm-btn--ghost { background: rgba(255, 255, 255, .1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset; }
 .hm-cta .hm-btn--ghost:hover { background: rgba(255, 255, 255, .18); }
-.hm-cta__micro { margin-top: 18px; font-size: 14px; color: #C9CBFF; }
-.hm-cta__micro a { color: #FFFFFF; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .4); }
+.hm-cta__micro { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: #C9CBFF; }
+.hm-cta__contact { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); color: #FFFFFF; font-weight: 700; transition: background .2s, border-color .2s; }
+.hm-cta__contact:hover { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .4); }
+.hm-cta__contact--tg { background: #229ED9; border-color: #229ED9; }
+.hm-cta__contact--tg:hover { background: #1B8DC4; border-color: #1B8DC4; }
 .hm-cta__stack { position: relative; height: 340px; }
 .hm-card {
   position: absolute; width: min(320px, 100%); padding: 20px; border-radius: 20px;
@@ -610,7 +613,7 @@
 .hm-footer { position: relative; margin-top: var(--section); padding-top: 72px; border-top: 1px solid var(--line); overflow: hidden; }
 .hm-footer__grid { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 32px; }
 .hm-footer__brand p { margin-top: 16px; max-width: 300px; color: var(--muted); font-size: 14.5px; }
-.hm-footer__mail { margin-top: 20px; display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 700; transition: border-color .2s; }
+.hm-footer__mail { margin-top: 20px; margin-right: 8px; display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 700; transition: border-color .2s; }
 .hm-footer__mail:hover { border-color: var(--line-2); }
 .hm-footer__mail svg { color: var(--indigo-soft); }
 .hm-footer__col h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }

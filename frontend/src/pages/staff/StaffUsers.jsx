@@ -91,20 +91,20 @@ const StaffUsers = () => {
       if (editingUser) {
         // Update existing user
         await axiosClient.put(`/admin/users/${editingUser.id}`, values);
-        message.success("User updated successfully!");
+        message.success(t("ui.staffUsers.updated"));
       } else {
         // Create new user
         await axiosClient.post("/admin/users/", {
           ...values,
           is_active: true,
         });
-        message.success("User created successfully!");
+        message.success(t("ui.staffUsers.created"));
       }
       setIsModalVisible(false);
       form.resetFields();
       fetchUsers();
     } catch (error) {
-      message.error(error.response?.data?.detail || "Failed to save user");
+      message.error(error.response?.data?.detail || t("ui.staffUsers.save_failed"));
       console.error("Error saving user:", error);
     }
   };
@@ -112,10 +112,10 @@ const StaffUsers = () => {
   const handleDelete = async (id) => {
     try {
       await axiosClient.delete(`/admin/users/${id}`);
-      message.success("User deleted successfully!");
+      message.success(t("ui.staffUsers.deleted"));
       fetchUsers();
     } catch (error) {
-      message.error("Failed to delete user");
+      message.error(t("ui.staffUsers.delete_failed"));
       console.error("Error deleting user:", error);
     }
   };
@@ -131,7 +131,7 @@ const StaffUsers = () => {
       );
       fetchUsers();
     } catch (error) {
-      message.error("Failed to update user status");
+      message.error(t("ui.staffUsers.status_failed"));
       console.error("Error updating status:", error);
     }
   };
@@ -146,7 +146,7 @@ const StaffUsers = () => {
 
   const submitRating = async () => {
     if (ratingValue === 0) {
-      message.error("Please provide a rating from 1 to 5 stars");
+      message.error(t("ui.staffUsers.rating_required"));
       return;
     }
     try {
@@ -155,17 +155,17 @@ const StaffUsers = () => {
         rating: ratingValue,
         comment: ratingComment
       });
-      message.success(`Successfully rated ${ratingTarget.first_name} ${ratingTarget.last_name}`);
+      message.success(t("ui.staffUsers.rated", { p1: ratingTarget.first_name, p2: ratingTarget.last_name }));
       setRatingModalVisible(false);
     } catch (error) {
       console.error("Rating error:", error);
-      message.error("Failed to submit rating.");
+      message.error(t("ui.staffUsers.rating_failed"));
     }
   };
 
   const columns = [
     {
-      title: "Name",
+      title: t("ui.staffUsers.name"),
       key: "name",
       render: (_, record) => (
         <Space>
@@ -177,18 +177,18 @@ const StaffUsers = () => {
       ),
     },
     {
-      title: "Phone",
+      title: t("ui.staffUsers.phone"),
       dataIndex: "phone_number",
       key: "phone",
     },
     {
-      title: "Email",
+      title: t("ui.staffUsers.email"),
       dataIndex: "email",
       key: "email",
-      render: (email) => email || <Tag>No email</Tag>,
+      render: (email) => email || <Tag>{t("ui.staffUsers.no_email")}</Tag>,
     },
     {
-      title: "Role",
+      title: t("ui.staffUsers.role"),
       dataIndex: "role",
       key: "role",
       render: (role) => {
@@ -201,15 +201,15 @@ const StaffUsers = () => {
         return <Tag color={colors[role]}>{role.toUpperCase()}</Tag>;
       },
       filters: [
-        { text: "Student", value: "student" },
-        { text: "Teacher", value: "teacher" },
-        { text: "Staff", value: "staff" },
+        { text: t("ui.staffUsers.student"), value: "student" },
+        { text: t("ui.staffUsers.teacher"), value: "teacher" },
+        { text: t("ui.staffUsers.staff"), value: "staff" },
         { text: t("ui.common.admin"), value: "admin" },
       ],
       onFilter: (value, record) => record.role === value,
     },
     {
-      title: "Status",
+      title: t("ui.staffUsers.status"),
       dataIndex: "is_active",
       key: "status",
       render: (is_active) => (
@@ -218,18 +218,18 @@ const StaffUsers = () => {
         </Tag>
       ),
       filters: [
-        { text: "Active", value: true },
-        { text: "Inactive", value: false },
+        { text: t("ui.staffUsers.active"), value: true },
+        { text: t("ui.staffUsers.inactive"), value: false },
       ],
       onFilter: (value, record) => record.is_active === value,
     },
     {
-      title: "Actions",
+      title: t("ui.staffUsers.actions"),
       key: "actions",
       render: (_, record) => (
         <Space>
           {record.role === "teacher" && (
-            <Tooltip title="Rate Teacher">
+            <Tooltip title={t("ui.staffUsers.rate_teacher")}>
               <Button
                 type="link"
                 icon={<StarOutlined />}
@@ -253,11 +253,11 @@ const StaffUsers = () => {
             {record.is_active ? "Deactivate" : "Activate"}
           </Button>
           <Popconfirm
-            title="Delete User"
+            title={t("ui.staffUsers.delete_user")}
             description={`Are you sure you want to delete ${record.first_name}?`}
             onConfirm={() => handleDelete(record.id)}
-            okText="Yes"
-            cancelText="No"
+            okText={t("ui.staffUsers.yes")}
+            cancelText={t("ui.staffUsers.no")}
           >
             <Button type="link" danger icon={<DeleteOutlined />}>
               Delete
@@ -291,8 +291,8 @@ const StaffUsers = () => {
   return (
     <div style={{ padding: 24, background: "#F5F6FA" }}>
       <PageHeader
-        title="User Management"
-        subTitle="Manage all system users"
+        title={t("ui.staffUsers.title")}
+        subTitle={t("ui.staffUsers.subtitle")}
         extra={
           <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
             Add User
@@ -308,7 +308,7 @@ const StaffUsers = () => {
               <div style={{ fontSize: 24, fontWeight: 600, color: "#4F46E5" }}>
                 {stats.total}
               </div>
-              <div style={{ fontSize: 12, color: "#999" }}>Total Users</div>
+              <div style={{ fontSize: 12, color: "#999" }}>{t("ui.staffUsers.total")}</div>
             </div>
           </Card>
         </Col>
@@ -318,7 +318,7 @@ const StaffUsers = () => {
               <div style={{ fontSize: 24, fontWeight: 600, color: "#52c41a" }}>
                 {stats.students}
               </div>
-              <div style={{ fontSize: 12, color: "#999" }}>Students</div>
+              <div style={{ fontSize: 12, color: "#999" }}>{t("ui.staffUsers.students")}</div>
             </div>
           </Card>
         </Col>
@@ -328,7 +328,7 @@ const StaffUsers = () => {
               <div style={{ fontSize: 24, fontWeight: 600, color: "#722ed1" }}>
                 {stats.teachers}
               </div>
-              <div style={{ fontSize: 12, color: "#999" }}>Teachers</div>
+              <div style={{ fontSize: 12, color: "#999" }}>{t("ui.staffUsers.teachers")}</div>
             </div>
           </Card>
         </Col>
@@ -338,7 +338,7 @@ const StaffUsers = () => {
               <div style={{ fontSize: 24, fontWeight: 600, color: "#faad14" }}>
                 {stats.staff}
               </div>
-              <div style={{ fontSize: 12, color: "#999" }}>Staff</div>
+              <div style={{ fontSize: 12, color: "#999" }}>{t("ui.staffUsers.staff")}</div>
             </div>
           </Card>
         </Col>
@@ -347,7 +347,7 @@ const StaffUsers = () => {
       <Card>
         <Space style={{ marginBottom: 16 }}>
           <Input
-            placeholder="Search users..."
+            placeholder={t("ui.staffUsers.search_ph")}
             prefix={<SearchOutlined />}
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
@@ -355,15 +355,15 @@ const StaffUsers = () => {
             allowClear
           />
           <Select
-            placeholder="Filter by role"
+            placeholder={t("ui.staffUsers.filter_role")}
             style={{ width: 150 }}
             value={roleFilter}
             onChange={setRoleFilter}
             allowClear
           >
-            <Option value="student">Student</Option>
-            <Option value="teacher">Teacher</Option>
-            <Option value="staff">Staff</Option>
+            <Option value="student">{t("ui.staffUsers.student")}</Option>
+            <Option value="teacher">{t("ui.staffUsers.teacher")}</Option>
+            <Option value="staff">{t("ui.staffUsers.staff")}</Option>
             <Option value="admin">{t("ui.common.admin")}</Option>
           </Select>
         </Space>
@@ -396,35 +396,35 @@ const StaffUsers = () => {
             <Col span={12}>
               <Form.Item
                 name="first_name"
-                label="First Name"
+                label={t("ui.staffUsers.first_name")}
                 rules={[{ required: true, message: "Required" }]}
               >
-                <Input prefix={<UserOutlined />} placeholder="John" />
+                <Input prefix={<UserOutlined />} placeholder={t("ui.staffUsers.first_name_ph")} />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="last_name" label="Last Name">
-                <Input prefix={<UserOutlined />} placeholder="Doe" />
+              <Form.Item name="last_name" label={t("ui.staffUsers.last_name")}>
+                <Input prefix={<UserOutlined />} placeholder={t("ui.staffUsers.last_name_ph")} />
               </Form.Item>
             </Col>
           </Row>
 
           <Form.Item
             name="phone_number"
-            label="Phone"
+            label={t("ui.staffUsers.phone")}
             rules={[{ required: true, message: "Required" }]}
           >
             <Input prefix={<PhoneOutlined />} placeholder="+998 90 123 45 67" />
           </Form.Item>
 
-          <Form.Item name="email" label="Email">
+          <Form.Item name="email" label={t("ui.staffUsers.email")}>
             <Input prefix={<MailOutlined />} placeholder="user@example.com" />
           </Form.Item>
 
           {!editingUser && (
             <Form.Item
               name="password"
-              label="Password"
+              label={t("ui.staffUsers.password")}
               rules={[
                 { required: true, message: "Required" },
                 { min: 6, message: "Min 6 chars" },
@@ -436,19 +436,19 @@ const StaffUsers = () => {
 
           <Form.Item
             name="role"
-            label="Role"
+            label={t("ui.staffUsers.role")}
             rules={[{ required: true }]}
           >
             <Select>
-              <Option value="student">Student</Option>
-              <Option value="teacher">Teacher</Option>
-              <Option value="staff">Staff</Option>
+              <Option value="student">{t("ui.staffUsers.student")}</Option>
+              <Option value="teacher">{t("ui.staffUsers.teacher")}</Option>
+              <Option value="staff">{t("ui.staffUsers.staff")}</Option>
             </Select>
           </Form.Item>
 
           <Form.Item>
             <Space style={{ width: "100%", justifyContent: "flex-end" }}>
-              <Button onClick={() => setIsModalVisible(false)}>Cancel</Button>
+              <Button onClick={() => setIsModalVisible(false)}>{t("ui.staffUsers.cancel")}</Button>
               <Button type="primary" htmlType="submit">
                 {editingUser ? "Update" : "Create"}
               </Button>
@@ -480,7 +480,7 @@ const StaffUsers = () => {
             rows={4}
             value={ratingComment}
             onChange={(e) => setRatingComment(e.target.value)}
-            placeholder="Write your feedback for this teacher..."
+            placeholder={t("ui.staffUsers.feedback_ph")}
           />
         </div>
       </Modal>

@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
 
+import { useTranslation } from 'react-i18next';
 const { Title, Text } = Typography;
 
 const SETTINGS_KEY = 'platform_settings';
@@ -24,6 +25,7 @@ const defaultSettings = {
 };
 
 const PlatformSettings = () => {
+    const { t } = useTranslation();
     const stored = (() => {
         try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; }
         catch { return defaultSettings; }
@@ -54,7 +56,7 @@ const PlatformSettings = () => {
                     enterprise_limit: data.enterprise_limit,
                 });
             })
-            .catch(() => message.warning('Could not load plan settings'))
+            .catch(() => message.warning(t("ui.platformSettings.load_failed")))
             .finally(() => setPricesLoading(false));
     }, [priceForm]);
 
@@ -71,9 +73,9 @@ const PlatformSettings = () => {
                 large_limit: values.large_limit,
                 enterprise_limit: values.enterprise_limit,
             });
-            message.success('✅ Plan settings updated successfully');
+            message.success(t("ui.platformSettings.plans_saved"));
         } catch {
-            message.error('Failed to update settings. Please try again.');
+            message.error(t("ui.platformSettings.plans_failed"));
         } finally {
             setPricesSaving(false);
         }
@@ -90,9 +92,9 @@ const PlatformSettings = () => {
                 show_leaderboards: leaderboards,
             };
             localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-            message.success('✅ Platform settings saved successfully');
+            message.success(t("ui.platformSettings.saved"));
         } catch (err) {
-            message.error('Failed to save settings');
+            message.error(t("ui.platformSettings.save_failed"));
         } finally {
             setSaving(false);
         }
@@ -101,14 +103,14 @@ const PlatformSettings = () => {
     return (
         <div>
             <div style={{ marginBottom: 24 }}>
-                <Title level={3} style={{ margin: 0 }}>Platform Settings</Title>
-                <Text type="secondary">Global configuration for the EduComfort platform</Text>
+                <Title level={3} style={{ margin: 0 }}>{t("ui.platformSettings.title")}</Title>
+                <Text type="secondary">{t("ui.platformSettings.subtitle")}</Text>
             </div>
 
             {maintenanceMode && (
                 <Alert
                     message="Maintenance Mode is ON"
-                    description="All non-admin users will see a maintenance page until this is turned off."
+                    description={t("ui.platformSettings.maintenance_warn")}
                     type="warning"
                     icon={<WarningOutlined />}
                     showIcon
@@ -120,7 +122,7 @@ const PlatformSettings = () => {
             <Card
                 title={<><DollarOutlined style={{ marginRight: 8 }} />Subscription Plan Settings (Price & Student Limit)</>}
                 style={{ borderRadius: 10, marginBottom: 24 }}
-                extra={<Tag color="blue">Live – affects revenue dashboard</Tag>}
+                extra={<Tag color="blue">{t("ui.platformSettings.live")}</Tag>}
             >
                 {pricesLoading ? (
                     <Spin />
@@ -130,7 +132,7 @@ const PlatformSettings = () => {
                             {/* Small Plan */}
                             <Col xs={24} sm={12} lg={6}>
                                 <div style={{ marginBottom: 16 }}>
-                                    <Tag color="green" style={{ marginBottom: 8 }}>Small Plan</Tag>
+                                    <Tag color="green" style={{ marginBottom: 8 }}>{t("ui.platformSettings.small_plan")}</Tag>
                                     <Form.Item
                                         label="Monthly Price ($)"
                                         name="small_price"
@@ -139,7 +141,7 @@ const PlatformSettings = () => {
                                         <InputNumber prefix="$" min={0} precision={2} style={{ width: '100%' }} />
                                     </Form.Item>
                                     <Form.Item
-                                        label="Student Limit"
+                                        label={t("ui.platformSettings.student_limit")}
                                         name="small_limit"
                                         rules={[{ required: true, message: 'Required' }]}
                                     >
@@ -151,7 +153,7 @@ const PlatformSettings = () => {
                             {/* Medium Plan */}
                             <Col xs={24} sm={12} lg={6}>
                                 <div style={{ marginBottom: 16 }}>
-                                    <Tag color="blue" style={{ marginBottom: 8 }}>Medium Plan</Tag>
+                                    <Tag color="blue" style={{ marginBottom: 8 }}>{t("ui.platformSettings.medium_plan")}</Tag>
                                     <Form.Item
                                         label="Monthly Price ($)"
                                         name="medium_price"
@@ -160,7 +162,7 @@ const PlatformSettings = () => {
                                         <InputNumber prefix="$" min={0} precision={2} style={{ width: '100%' }} />
                                     </Form.Item>
                                     <Form.Item
-                                        label="Student Limit"
+                                        label={t("ui.platformSettings.student_limit")}
                                         name="medium_limit"
                                         rules={[{ required: true, message: 'Required' }]}
                                     >
@@ -172,7 +174,7 @@ const PlatformSettings = () => {
                             {/* Large Plan */}
                             <Col xs={24} sm={12} lg={6}>
                                 <div style={{ marginBottom: 16 }}>
-                                    <Tag color="gold" style={{ marginBottom: 8 }}>Large Plan</Tag>
+                                    <Tag color="gold" style={{ marginBottom: 8 }}>{t("ui.platformSettings.large_plan")}</Tag>
                                     <Form.Item
                                         label="Monthly Price ($)"
                                         name="large_price"
@@ -181,7 +183,7 @@ const PlatformSettings = () => {
                                         <InputNumber prefix="$" min={0} precision={2} style={{ width: '100%' }} />
                                     </Form.Item>
                                     <Form.Item
-                                        label="Student Limit"
+                                        label={t("ui.platformSettings.student_limit")}
                                         name="large_limit"
                                         rules={[{ required: true, message: 'Required' }]}
                                     >
@@ -193,7 +195,7 @@ const PlatformSettings = () => {
                             {/* Enterprise Plan */}
                             <Col xs={24} sm={12} lg={6}>
                                 <div style={{ marginBottom: 16 }}>
-                                    <Tag color="purple" style={{ marginBottom: 8 }}>Enterprise Plan</Tag>
+                                    <Tag color="purple" style={{ marginBottom: 8 }}>{t("ui.platformSettings.enterprise_plan")}</Tag>
                                     <Form.Item
                                         label="Monthly Price ($)"
                                         name="enterprise_price"
@@ -202,7 +204,7 @@ const PlatformSettings = () => {
                                         <InputNumber prefix="$" min={0} precision={2} style={{ width: '100%' }} />
                                     </Form.Item>
                                     <Form.Item
-                                        label="Student Limit"
+                                        label={t("ui.platformSettings.student_limit")}
                                         name="enterprise_limit"
                                         rules={[{ required: true, message: 'Required' }]}
                                     >
@@ -235,19 +237,19 @@ const PlatformSettings = () => {
                     {/* --- General --- */}
                     <Col xs={24} md={12}>
                         <Card
-                            title={<><GlobalOutlined /> General</>}
+                            title={<><GlobalOutlined /> {t("ui.platformSettings.general")}</>}
                             style={{ borderRadius: 10, marginBottom: 24 }}
                         >
-                            <Form.Item label="Platform Name" name="platform_name">
+                            <Form.Item label={t("ui.platformSettings.platform_name")} name="platform_name">
                                 <Input prefix={<GlobalOutlined />} size="large" />
                             </Form.Item>
-                            <Form.Item label="Support Email" name="support_email">
+                            <Form.Item label={t("ui.platformSettings.support_email")} name="support_email">
                                 <Input prefix={<MailOutlined />} size="large" type="email" />
                             </Form.Item>
-                            <Form.Item label="Default Language" name="default_language">
+                            <Form.Item label={t("ui.platformSettings.default_language")} name="default_language">
                                 <Input size="large" placeholder="uz / en / ru" />
                             </Form.Item>
-                            <Form.Item label="Max Institutions" name="max_institutions">
+                            <Form.Item label={t("ui.platformSettings.max_institutions")} name="max_institutions">
                                 <Input size="large" type="number" min={1} />
                             </Form.Item>
                         </Card>
@@ -256,14 +258,14 @@ const PlatformSettings = () => {
                     {/* --- Feature Flags --- */}
                     <Col xs={24} md={12}>
                         <Card
-                            title={<><SettingOutlined /> Feature Flags</>}
+                            title={<><SettingOutlined /> {t("ui.platformSettings.feature_flags")}</>}
                             style={{ borderRadius: 10, marginBottom: 24 }}
                         >
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                                 {/* Maintenance Mode */}
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <div>
-                                        <Text strong><PoweroffOutlined /> Maintenance Mode</Text>
+                                        <Text strong><PoweroffOutlined /> {t("ui.platformSettings.maintenance")}</Text>
                                         <br />
                                         <Text type="secondary" style={{ fontSize: 12 }}>
                                             Lock platform to admins only
@@ -272,8 +274,8 @@ const PlatformSettings = () => {
                                     <Switch
                                         checked={maintenanceMode}
                                         onChange={setMaintenanceMode}
-                                        checkedChildren="ON"
-                                        unCheckedChildren="OFF"
+                                        checkedChildren={t("ui.platformSettings.on")}
+                                        unCheckedChildren={t("ui.platformSettings.off")}
                                         style={{ background: maintenanceMode ? '#ff4d4f' : undefined }}
                                     />
                                 </div>
@@ -283,7 +285,7 @@ const PlatformSettings = () => {
                                 {/* Self Registration */}
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <div>
-                                        <Text strong>Self Registration</Text>
+                                        <Text strong>{t("ui.platformSettings.self_registration")}</Text>
                                         <br />
                                         <Text type="secondary" style={{ fontSize: 12 }}>
                                             Allow public sign-ups
@@ -292,8 +294,8 @@ const PlatformSettings = () => {
                                     <Switch
                                         checked={selfReg}
                                         onChange={setSelfReg}
-                                        checkedChildren="ON"
-                                        unCheckedChildren="OFF"
+                                        checkedChildren={t("ui.platformSettings.on")}
+                                        unCheckedChildren={t("ui.platformSettings.off")}
                                     />
                                 </div>
 
@@ -302,7 +304,7 @@ const PlatformSettings = () => {
                                 {/* Leaderboards */}
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <div>
-                                        <Text strong>Leaderboards</Text>
+                                        <Text strong>{t("ui.platformSettings.leaderboards")}</Text>
                                         <br />
                                         <Text type="secondary" style={{ fontSize: 12 }}>
                                             Show student leaderboards
@@ -311,8 +313,8 @@ const PlatformSettings = () => {
                                     <Switch
                                         checked={leaderboards}
                                         onChange={setLeaderboards}
-                                        checkedChildren="ON"
-                                        unCheckedChildren="OFF"
+                                        checkedChildren={t("ui.platformSettings.on")}
+                                        unCheckedChildren={t("ui.platformSettings.off")}
                                     />
                                 </div>
                             </div>
@@ -320,15 +322,15 @@ const PlatformSettings = () => {
 
                         {/* System Info */}
                         <Card
-                            title="System Info"
+                            title={t("ui.platformSettings.system_info")}
                             style={{ borderRadius: 10 }}
                         >
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                                <div><Text type="secondary">Environment:</Text> <Tag color="green">Production</Tag></div>
-                                <div><Text type="secondary">Version:</Text> <Tag>EduComfort v1.0</Tag></div>
-                                <div><Text type="secondary">Database:</Text> <Tag color="blue">PostgreSQL</Tag></div>
+                                <div><Text type="secondary">{t("ui.platformSettings.environment")}</Text> <Tag color="green">Production</Tag></div>
+                                <div><Text type="secondary">{t("ui.platformSettings.version")}</Text> <Tag>EduComfort v1.0</Tag></div>
+                                <div><Text type="secondary">{t("ui.platformSettings.database")}</Text> <Tag color="blue">PostgreSQL</Tag></div>
                                 <div>
-                                    <Text type="secondary">Platform Owner:</Text>{' '}
+                                    <Text type="secondary">{t("ui.platformSettings.owner")}</Text>{' '}
                                     <Tag color="purple">Abutolib Rashidov</Tag>
                                 </div>
                             </div>

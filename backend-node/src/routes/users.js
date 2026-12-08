@@ -21,6 +21,13 @@ async function applyLinks(current, user, links) {
   if (links.group_ids && user.role === Role.STUDENT) await syncStudentGroups(current, user.id, links.group_ids);
 }
 
+/** A user can only be placed in a branch of their own institution. */
+async function requireOwnBranch(branchId, institutionId) {
+  if (branchId == null) return;
+  const branch = await findById("branches", branchId);
+  if (!branch || (institutionId != null && branch.institution_id !== institutionId)) throw badRequest("Branch not found");
+}
+
 const router = createRouter();
 
 // Who may assign which role. Roles not listed can be assigned by any user manager.
@@ -167,6 +174,15 @@ async function listUsers(req) {
     if (bad) throw badRequest(`Invalid role: ${bad}`);
     q = q.whereIn("role", roles);
   }
+  const branchId = optInt(req.query.branch_id);
+  if (branchId) {
+    // A branch's people: assigned to it directly, or through its groups (as student or teacher)
+    q = q.where((b) => {
+      b.where("branch_id", branchId)
+        .orWhereIn("id", db("groups as g").join("group_students as gs", "gs.group_id", "g.id").where("g.branch_id", branchId).select("gs.student_id"))
+        .orWhereIn("id", db("groups").where("branch_id", branchId).whereNotNull("teacher_id").select("teacher_id"));
+    });
+  }
   if (search) {
     const like = `%${search}%`;
     const op = isSqlite ? "like" : "ilike";
@@ -248,6 +264,7 @@ async function createUser(req) {
 
   if (!current.is_platform_admin && current.institution_id) data.institution_id = current.institution_id;
   else data.institution_id = optInt(req.body?.institution_id);
+  await requireOwnBranch(data.branch_id, data.institution_id);
 
   if (CODE_ROLES.includes(data.role)) data.access_code = await generateAccessCode();
   if (data.role === Role.STUDENT) data.student_token = await generateStudentToken();
@@ -305,6 +322,7 @@ router.put("/:userId", requireUser, async (req) => {
 
   if (data.password) data.password_hash = hashPassword(data.password);
   delete data.password;
+  if ("branch_id" in data) await requireOwnBranch(data.branch_id, user.institution_id);
 
   if (data.phone_number) {
     const clash = await db("users").where("phone_number", data.phone_number).whereNot("id", id).where(where("users", { is_active: true })).first("id");
