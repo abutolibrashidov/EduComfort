@@ -10,16 +10,15 @@ Har bir prompt alohida ishlatiladi. Loyiha ildizi: `EduComfort/`.
 ```
 EduComfort — o'quv markazlari va maktablar uchun multi-tenant LMS + CRM.
 Monorepo:
-  backend/       FastAPI + SQLAlchemy 2 + Alembic (Python 3.12) — HOZIRGI ishlaydigan API
-  backend-node/  Express + Knex — FastAPI'ning "drop-in" o'rnini bosuvchisi (YARIM TAYYOR:
-                 config, db, middleware, lib bor; server.js, routes/, services/ hali yo'q)
+  backend-node/  Express + Knex — HOZIRGI ishlaydigan API (production, Railway)
+  backend/       eski FastAPI (Python) versiya — ishga tushirilmaydi; lokal baza va uploads hali shu yerda
   frontend/      React 19 + Vite 7 + antd 6 + framer-motion + i18next (uz 2026-lotin, uz-Cyrl, ru, en)
 Rollar: platform_owner, platform_admin, super_admin (markaz/maktab egasi), admin,
   institution_admin, school_owner/principal/registrar, teacher, school_teacher, student, parent, staff.
 Tenant = Institution (CENTER yoki SCHOOL). Har bir user institution_id bilan bog'langan.
 Auth: JWT (HS256) localStorage'da `sp_token`, user `sp_user`. Login: telefon/email + parol,
   o'quvchi/o'qituvchi uchun kod bilan kirish (/auth/login-code), Google, Telegram.
-DB: lokalda SQLite (backend/educomfort.db), prodda PostgreSQL (Neon).
+DB: lokalda SQLite (backend/educomfort.db), prodda PostgreSQL (Railway).
 ```
 
 ---

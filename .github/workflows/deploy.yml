@@ -7,66 +7,60 @@ on:
     branches: [main]
 
 env:
-  PYTHON_VERSION: "3.12"
-  NODE_VERSION: "20"
+  NODE_VERSION: "22"
 
 jobs:
   # ─── Backend ────────────────────────────────────────────────────────────────
   backend-test:
-    name: Backend – Lint & Test
+    name: Backend – Test
     runs-on: ubuntu-latest
     env:
-      # Set these in GitHub → Settings → Secrets and variables → Actions.
-      # When missing, the next step falls back to a throwaway SQLite DB and CI key.
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+      # Always a throwaway SQLite DB: the end-to-end checks create test institutions and users
+      DATABASE_URL: sqlite:///./ci.db
+      SECRET_KEY: ci-test-secret-key-not-for-production-64chars
       ENVIRONMENT: development
       CORS_ORIGINS: http://localhost:5173
+      PORT: "8000"
+      MEDIA_ROOT: ci-uploads
+      SUPER_ADMIN_EMAIL: ci-owner@example.com
+      SUPER_ADMIN_PHONE: "+998900000000"
+      SUPER_ADMIN_PASSWORD: ci-owner-password
     defaults:
       run:
         shell: bash
-        working-directory: backend
+        working-directory: backend-node
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set CI defaults for missing secrets
-        run: |
-          echo "DATABASE_URL=${DATABASE_URL:-sqlite:///./test.db}" >> $GITHUB_ENV
-          echo "SECRET_KEY=${SECRET_KEY:-ci-test-secret-key-not-for-production-64chars}" >> $GITHUB_ENV
-
-      - name: Set up Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v5
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
-          cache-dependency-path: backend/requirements.txt
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: "backend-node/package-lock.json"
 
-      - name: Install system dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start API
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            libgl1 libglib2.0-0 libsm6 libxext6 libxrender-dev \
-            poppler-utils tesseract-ocr \
-            libpq-dev
+          nohup npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8000/health > /dev/null && exit 0
+            sleep 1
+          done
+          cat server.log
+          exit 1
 
-      - name: Install backend dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check imports (smoke test)
+      - name: End-to-end checks
         run: |
-          python -c "from app.core.config import settings; print('✅ Config OK')"
-          python -c "from app.core.database import engine; print('✅ DB engine OK')"
-          python -c "from app.main import app; print('✅ FastAPI app OK')"
+          node test/smoke.mjs http://localhost:8000 "$SUPER_ADMIN_EMAIL" "$SUPER_ADMIN_PASSWORD"
+          node test/features.mjs http://localhost:8000 "$SUPER_ADMIN_EMAIL" "$SUPER_ADMIN_PASSWORD"
 
-      - name: Run pytest (if api tests exist)
-        run: |
-          if find Tests -name "test_api_*.py" -o -name "*_test.py" | grep -q .; then
-            pip install pytest pytest-cov
-            pytest Tests/ -v --tb=short -k "not Integration"
-          else
-            echo "⚠️  No pytest API test files found — skipping. Add Tests/test_api_*.py to enable."
-          fi
+      - name: Server log
+        if: failure()
+        run: cat server.log
 
   # ─── Frontend ───────────────────────────────────────────────────────────────
   frontend-build:
@@ -109,21 +103,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Uncomment for Railway backend:
-      # - name: Deploy backend
-      #   uses: bervProject/railway-deploy@main
-      #   with:
-      #     railway_token: ${{ secrets.RAILWAY_TOKEN }}
-      #     service: educomfort-backend
-
-      # Uncomment for Vercel frontend:
-      # - name: Deploy frontend
-      #   uses: amondnet/vercel-action@v25
-      #   with:
-      #     vercel-token: ${{ secrets.VERCEL_TOKEN }}
-      #     vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-      #     vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-      #     working-directory: frontend
-
+      # Railway (backend-node) and Vercel (frontend) deploy on their own from the main branch.
       - name: CI passed
-        run: echo "✅ All checks passed. Configure deploy steps above for your provider."
+        run: echo "✅ All checks passed."
