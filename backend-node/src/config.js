@@ -13,7 +13,10 @@ export const settings = {
 
   SECRET_KEY: env.SECRET_KEY,
   ACCESS_TOKEN_EXPIRE_MINUTES: int(env.ACCESS_TOKEN_EXPIRE_MINUTES, 60),
+  REFRESH_TOKEN_EXPIRE_DAYS: int(env.REFRESH_TOKEN_EXPIRE_DAYS, 30),
   ALGORITHM: env.ALGORITHM || "HS256",
+  // Sign-up must prove the phone number with an SMS code (/auth/phone/*)
+  REQUIRE_PHONE_VERIFICATION: env.REQUIRE_PHONE_VERIFICATION === "true" || env.REQUIRE_PHONE_VERIFICATION === "1",
 
   // Google Gemini: AI tutor, teacher assistant and question generator (/ai)
   GEMINI_API_KEY: env.GEMINI_API_KEY || null,

@@ -1,10 +1,10 @@
 # EduComfort API — Node.js (Express)
 
-Python/FastAPI backendning (`../backend`) to'liq o'rnini bosuvchi Express versiyasi.
+EduComfort'ning yagona backendi. Avval Python/FastAPI'da yozilgan edi; to'liq shu Express versiyaga ko'chirildi
+(API yo'llari, `{"detail": ...}` xato formati, baza sxemasi, bcrypt parollar va JWT tokenlar o'shandagidek).
 
-- **Xuddi shu API**: frontend chaqiradigan barcha yo'llar, so'rov/javob formatlari va xato matnlari (`{"detail": ...}`) saqlangan — frontendni o'zgartirish shart emas.
-- **Xuddi shu ma'lumotlar bazasi**: jadvallar, ustunlar, enum qiymatlari, sana formatlari SQLAlchemy bilan bir xil. Mavjud PostgreSQL (yoki SQLite) bazaga to'g'ridan-to'g'ri ulanadi, ma'lumot ko'chirish kerak emas. Bcrypt parollar va JWT tokenlar ham mos (bir xil `SECRET_KEY` bilan foydalanuvchilar qayta kirishi shart emas).
-- **Celery/Redis shart emas**: fon vazifalari (kitob qayta ishlash, AI) va rejali ishlar (to'lov eslatmalari, bloklash) server ichida ishlaydi. Redis faqat bir nechta server nusxasi ishlatilganda kerak.
+- **Fon vazifalari server ichida**: kitob qayta ishlash, AI va rejali ishlar (to'lov eslatmalari, bloklash). Redis faqat bir nechta server nusxasi ishlatilganda kerak.
+- **Sessiyalar**: kirishda 60 daqiqalik access token va 30 kunlik refresh token beriladi (`/auth/refresh` har safar yangisini beradi, eskisini qayta ishlatish butun sessiyani yopadi). Kirishlar, parol o'zgarishlari va impersonatsiya audit jurnaliga yoziladi (`/admin/audit-logs`).
 
 ## Ishga tushirish
 
@@ -17,16 +17,10 @@ npm run dev               # http://localhost:8000
 
 Frontend `.env`dagi `VITE_API_URL=http://localhost:8000` o'zgarmaydi.
 
-Server har safar ishga tushganda bazani tekshiradi: yetishmayotgan jadval va ustunlarni yaratadi, platforma egasini (`SUPER_ADMIN_*`) qo'shadi, eski o'quvchi/o'qituvchilarga kirish kodlarini beradi. Buni alohida bajarish ham mumkin: `npm run db:init`.
+Server har safar ishga tushganda bazani tekshiradi: yetishmayotgan jadval va ustunlarni yaratadi, platforma egasini (`SUPER_ADMIN_*`) yaratadi yoki shu qiymatlarga moslaydi, eski o'quvchi/o'qituvchilarga kirish kodlarini beradi. Buni alohida bajarish ham mumkin: `npm run db:init`.
 
-### Python backenddan o'tish
-
-1. `../backend/.env`dagi `DATABASE_URL` va **`SECRET_KEY`** ni shu yerdagi `.env`ga ko'chiring.
-2. Avval yuklangan fayllar uchun: `MEDIA_ROOT=../backend/uploads` (yoki `uploads` papkasini ko'chiring).
-3. Python serverni to'xtatib, `npm start` bilan Node serverni xuddi shu portda ishga tushiring.
-4. Celery worker/beat endi kerak emas.
-
-Ikkala backend bir vaqtda bitta bazada ishlay oladi (sinov bosqichida foydali).
+Lokal ma'lumotlar shu papkada (gitga kirmaydi): `educomfort.db`, `uploads/`, `backups/`.
+Lokal bazani test akkauntlari bilan noldan yaratish: `node scripts/reset-local-db.js` (avval zaxira nusxa oladi).
 
 ## Buyruqlar
 
@@ -37,6 +31,7 @@ Ikkala backend bir vaqtda bitta bazada ishlay oladi (sinov bosqichida foydali).
 | `npm run job -- <nom>` | Rejali ishni hozir bajarish: `subscription-reminders`, `subscription-blocking`, `student-billing`, `leaderboard-close`, `teacher-rating-cycle` |
 | `npm run telegram:webhook -- https://api.domen.uz` | Telegram botni shu serverga ulash |
 | `npm run test:smoke -- http://localhost:8000 [owner-email] [parol]` | 77 ta tekshiruvli end-to-end test (o'z muassasasini yaratadi) |
+| `node test/features.mjs http://localhost:8000 [owner-email] [parol]` | Qo'shimcha end-to-end tekshiruvlar (filiallar, kitoblar, AI, ...) |
 
 ## Rejali ishlar (Asia/Tashkent)
 
@@ -62,17 +57,15 @@ src/
   routes/            har bir API moduli (auth, admin/users, groups, exams, ...)
   jobs/              rejali ishlar
 db/
-  schema.*.sql       SQLAlchemy modellaridan generatsiya qilingan DDL
-  columns.json       ustun turlari va default qiymatlar
+  schema.*.sql       jadvallar (PostgreSQL va SQLite uchun) — yangi jadval/ustun shu ikkala faylga yoziladi
+  columns.json       ustun turlari va default qiymatlar (yangi ustun shu yerga ham qo'shiladi)
   enums.json         enum nomi ↔ qiymat
-  dump_*.py          modellar o'zgarsa qayta generatsiya (backend papkasida):
-                       venv/Scripts/python ../backend-node/db/dump_schema.py ../backend-node/db
-                       venv/Scripts/python ../backend-node/db/dump_enums.py ../backend-node/db/enums.json
+  indexes.sql        qo'shimcha indekslar
 ```
 
-## Python versiyadan farqlar
+## Python versiyadan farqlar (tarix)
 
-Javob formatlari bir xil; quyidagi nosozliklar tuzatildi:
+Javob formatlari bir xil; ko'chirishda quyidagi nosozliklar tuzatildi:
 
 - Registratsiya (muassasa + filiallar + maktab o'quv yili/sinflar/choraklar + egasi) bitta tranzaksiyada.
 - Telefon raqamlari bitta formatda saqlanadi (`+998XXXXXXXXX`), qidiruvda har qanday yozilishi topiladi.

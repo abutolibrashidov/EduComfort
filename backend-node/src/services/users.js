@@ -1,6 +1,7 @@
 import { db, findById, hydrateAll } from "../db/index.js";
 import { logger } from "../lib/logger.js";
 import { createAccessToken, randomChoice } from "../lib/security.js";
+import { issueRefreshToken } from "./authSessions.js";
 
 /** "90 123 45 67", "901234567", "998901234567", "+998 (90) 123-45-67" -> "+998901234567". */
 export function normalizePhone(value) {
@@ -52,7 +53,8 @@ export async function userProfile(user, institution) {
 }
 
 /** Same token + user payload as /auth/login. */
-export async function tokenResponse(user) {
+/** Token + user payload of /auth/login. With `req` it also starts a refresh-token session. */
+export async function tokenResponse(user, req = null) {
   const profile = await userProfile(user);
   const access_token = createAccessToken({
     ...profile,
@@ -60,7 +62,9 @@ export async function tokenResponse(user) {
     user_id: user.id,
     is_platform_admin: Boolean(user.is_platform_admin),
   });
-  return { access_token, token_type: "bearer", user: profile };
+  const result = { access_token, token_type: "bearer", user: profile };
+  if (req) result.refresh_token = await issueRefreshToken(user, req);
+  return result;
 }
 
 /** Unique 6-character token parents use to link to a student. */

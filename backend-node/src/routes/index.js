@@ -40,6 +40,7 @@ import onlineCourses from "./onlineCourses.js";
 import { learningEngine, distractors } from "./learningEngine.js";
 import telegram from "./telegram.js";
 import ai from "./ai.js";
+import audit from "./audit.js";
 
 const routes = Router();
 
@@ -53,6 +54,7 @@ routes.use("/api/upload", upload);
 routes.use("/admin/users", users);
 routes.use("/admin/groups", groups);
 routes.use("/admin/monthly-fees", monthlyFees);
+routes.use("/admin/audit-logs", audit);
 routes.use("/admin", admin);
 
 routes.use("/platform", platform);
@@ -91,7 +93,7 @@ routes.use("/book-jobs", bookJobs);
 routes.use("/interactive-books", interactiveBooks);
 // The FastAPI app mounted these with a doubled prefix; kept for compatibility
 routes.use("/workbooks/workbooks", workbooks);
-routes.use("/ielts/ielts", ielts);
+routes.use("/ielts", ielts);
 routes.use("/online-course/online-courses", onlineCourses);
 routes.use("/learning-engine", learningEngine);
 routes.use("/telegram", telegram);

@@ -1,9 +1,9 @@
 /**
  * Self-healing schema setup, run on every start.
  *
- * db/schema.<dialect>.sql is generated from the SQLAlchemy models (db/dump_schema.py),
- * and every statement is idempotent: missing tables and indexes are created, and
- * columns that exist in the models but not in the live database are added.
+ * db/schema.<dialect>.sql holds every table (first exported from the original SQLAlchemy
+ * models, now edited by hand), and every statement is idempotent: missing tables and
+ * indexes are created, and columns listed there but missing in the live database are added.
  */
 import fs from "node:fs";
 import path from "node:path";

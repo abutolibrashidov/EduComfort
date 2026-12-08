@@ -5,7 +5,8 @@ import { badRequest, forbidden, notFound, validationError } from "../lib/errors.
 import { intParam, optInt } from "../lib/params.js";
 import { logger } from "../lib/logger.js";
 import { requireUser } from "../middleware/auth.js";
-import { hashPassword, randomToken } from "../lib/security.js";
+import { hashPassword, randomChoice, randomToken } from "../lib/security.js";
+import { recordAudit, revokeAllForUser } from "../services/authSessions.js";
 import { Role, ALL_ROLES } from "../lib/roles.js";
 import { isPlatformOwner, isSuperAdmin, isAdminOrHigher, isStudent, canViewUser, requirePlatformOwner, requireSuperAdmin } from "../lib/permissions.js";
 import { generateAccessCode, formatAccessCode, CODE_ROLES } from "../services/accessCode.js";
@@ -299,6 +300,22 @@ router.post("/:userId/regenerate-access-code", requireUser, async (req) => {
   return { id: user.id, access_code: code, formatted: formatAccessCode(code) };
 });
 
+/** 8 characters without look-alikes (0/O, 1/l/I) so it can be read out or written down. */
+const readablePassword = () => randomChoice("abcdefghjkmnpqrstuvwxyz23456789", 8);
+
+/** Give a user a new password (shown once) so the admin can hand it over with their phone number. */
+router.post("/:userId/reset-password", requireUser, async (req) => {
+  const user = await activeUser(intParam(req.params.userId, "user_id"));
+  requireUserManager(req.user);
+  requireCanManage(req.user, user);
+
+  const password = readablePassword();
+  await update("users", { id: user.id }, { password_hash: hashPassword(password) });
+  await revokeAllForUser(user.id);
+  await recordAudit("password.changed", { req, user, actor: req.user });
+  return { id: user.id, login: user.phone_number || user.email, password };
+});
+
 router.get("/:userId", requireUser, async (req) => {
   const user = await activeUser(intParam(req.params.userId, "user_id"));
   if (!canViewUser(req.user, user)) throw forbidden("Access denied: user belongs to a different institution");
@@ -337,6 +354,11 @@ router.put("/:userId", requireUser, async (req) => {
 
   const updated = Object.keys(data).length ? await updateById("users", id, data) : user;
   await applyLinks(req.user, updated, links);
+  if (data.password_hash) {
+    // A password set by an admin signs the user out everywhere
+    if (user.id !== req.user.id) await revokeAllForUser(user.id);
+    await recordAudit("password.changed", { req, user, actor: req.user });
+  }
   return userRead(updated);
 });
 

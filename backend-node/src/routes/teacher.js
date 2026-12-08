@@ -6,6 +6,7 @@ import { intParam, optInt, validateBody } from "../lib/params.js";
 import { requireUser } from "../middleware/auth.js";
 import { canViewUser, isAdminOrHigher } from "../lib/permissions.js";
 import { hashPassword, verifyPassword } from "../lib/security.js";
+import { recordAudit } from "../services/authSessions.js";
 import { normalizePhone } from "../services/users.js";
 import { attendanceRate } from "../services/stats.js";
 import { saveUpload, deleteStored, uploader, extOf } from "../lib/storage.js";
@@ -464,6 +465,7 @@ router.post("/change-password", async (req) => {
   if (!verifyPassword(d.current_password, req.user.password_hash)) throw badRequest("Current password is incorrect");
   if (d.new_password.length < 6) throw badRequest("New password must be at least 6 characters");
   await update("users", { id: req.user.id }, { password_hash: hashPassword(d.new_password) });
+  await recordAudit("password.changed", { req, user: req.user, actor: req.user });
   return { message: "Password changed successfully" };
 });
 

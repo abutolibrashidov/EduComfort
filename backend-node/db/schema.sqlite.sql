@@ -38,11 +38,11 @@ CREATE TABLE IF NOT EXISTS institutions (
 
 CREATE UNIQUE INDEX IF NOT EXISTS ix_institutions_subdomain ON institutions (subdomain);
 
+CREATE INDEX IF NOT EXISTS ix_institutions_is_active ON institutions (is_active);
+
 CREATE INDEX IF NOT EXISTS ix_institutions_id ON institutions (id);
 
 CREATE INDEX IF NOT EXISTS ix_institutions_name ON institutions (name);
-
-CREATE INDEX IF NOT EXISTS ix_institutions_is_active ON institutions (is_active);
 
 CREATE TABLE IF NOT EXISTS learning_levels (
 	id INTEGER NOT NULL, 
@@ -53,9 +53,24 @@ CREATE TABLE IF NOT EXISTS learning_levels (
 	PRIMARY KEY (id)
 );
 
+CREATE INDEX IF NOT EXISTS ix_learning_levels_sequence_order ON learning_levels (sequence_order);
+
 CREATE INDEX IF NOT EXISTS ix_learning_levels_id ON learning_levels (id);
 
-CREATE INDEX IF NOT EXISTS ix_learning_levels_sequence_order ON learning_levels (sequence_order);
+CREATE TABLE IF NOT EXISTS phone_verifications (
+	id INTEGER NOT NULL, 
+	phone_number VARCHAR(20) NOT NULL, 
+	code_hash VARCHAR(64) NOT NULL, 
+	attempts INTEGER NOT NULL, 
+	expires_at DATETIME NOT NULL, 
+	verified_at DATETIME, 
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	PRIMARY KEY (id)
+);
+
+CREATE INDEX IF NOT EXISTS ix_phone_verifications_phone_number ON phone_verifications (phone_number);
+
+CREATE INDEX IF NOT EXISTS ix_phone_verifications_id ON phone_verifications (id);
 
 CREATE TABLE IF NOT EXISTS platform_settings (
 	id INTEGER NOT NULL, 
@@ -103,9 +118,9 @@ CREATE TABLE IF NOT EXISTS academic_years (
 	FOREIGN KEY(institution_id) REFERENCES institutions (id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS ix_academic_years_institution_id ON academic_years (institution_id);
-
 CREATE INDEX IF NOT EXISTS ix_academic_years_id ON academic_years (id);
+
+CREATE INDEX IF NOT EXISTS ix_academic_years_institution_id ON academic_years (institution_id);
 
 CREATE TABLE IF NOT EXISTS branches (
 	id INTEGER NOT NULL, 
@@ -204,11 +219,11 @@ CREATE TABLE IF NOT EXISTS subjects (
 	FOREIGN KEY(institution_id) REFERENCES institutions (id)
 );
 
+CREATE INDEX IF NOT EXISTS ix_subjects_institution_id ON subjects (institution_id);
+
 CREATE INDEX IF NOT EXISTS ix_subjects_code ON subjects (code);
 
 CREATE INDEX IF NOT EXISTS ix_subjects_id ON subjects (id);
-
-CREATE INDEX IF NOT EXISTS ix_subjects_institution_id ON subjects (institution_id);
 
 CREATE TABLE IF NOT EXISTS courses (
 	id INTEGER NOT NULL, 
@@ -230,11 +245,11 @@ CREATE TABLE IF NOT EXISTS courses (
 	FOREIGN KEY(branch_id) REFERENCES branches (id) ON DELETE CASCADE
 );
 
+CREATE INDEX IF NOT EXISTS ix_courses_id ON courses (id);
+
 CREATE INDEX IF NOT EXISTS ix_courses_name ON courses (name);
 
 CREATE INDEX IF NOT EXISTS ix_courses_institution_id ON courses (institution_id);
-
-CREATE INDEX IF NOT EXISTS ix_courses_id ON courses (id);
 
 CREATE INDEX IF NOT EXISTS ix_courses_course_code ON courses (course_code);
 
@@ -252,9 +267,9 @@ CREATE TABLE IF NOT EXISTS learning_lessons (
 	FOREIGN KEY(module_id) REFERENCES learning_modules (id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS ix_learning_lessons_module_id ON learning_lessons (module_id);
-
 CREATE INDEX IF NOT EXISTS ix_learning_lessons_id ON learning_lessons (id);
+
+CREATE INDEX IF NOT EXISTS ix_learning_lessons_module_id ON learning_lessons (module_id);
 
 CREATE TABLE IF NOT EXISTS terms (
 	id INTEGER NOT NULL, 
@@ -270,11 +285,11 @@ CREATE TABLE IF NOT EXISTS terms (
 	FOREIGN KEY(academic_year_id) REFERENCES academic_years (id) ON DELETE CASCADE
 );
 
+CREATE INDEX IF NOT EXISTS ix_terms_academic_year_id ON terms (academic_year_id);
+
 CREATE INDEX IF NOT EXISTS ix_terms_id ON terms (id);
 
 CREATE INDEX IF NOT EXISTS ix_terms_institution_id ON terms (institution_id);
-
-CREATE INDEX IF NOT EXISTS ix_terms_academic_year_id ON terms (academic_year_id);
 
 CREATE TABLE IF NOT EXISTS users (
 	id INTEGER NOT NULL, 
@@ -315,21 +330,21 @@ CREATE TABLE IF NOT EXISTS users (
 	FOREIGN KEY(branch_id) REFERENCES branches (id) ON DELETE SET NULL
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users (email);
-
-CREATE INDEX IF NOT EXISTS ix_users_is_platform_admin ON users (is_platform_admin);
-
-CREATE INDEX IF NOT EXISTS ix_users_id ON users (id);
-
-CREATE INDEX IF NOT EXISTS ix_users_user_type ON users (user_type);
-
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_student_token ON users (student_token);
-
-CREATE INDEX IF NOT EXISTS ix_users_institution_id ON users (institution_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_phone_number ON users (phone_number);
 
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_access_code ON users (access_code);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users (email);
+
+CREATE INDEX IF NOT EXISTS ix_users_id ON users (id);
+
+CREATE INDEX IF NOT EXISTS ix_users_is_platform_admin ON users (is_platform_admin);
+
+CREATE INDEX IF NOT EXISTS ix_users_user_type ON users (user_type);
+
+CREATE INDEX IF NOT EXISTS ix_users_institution_id ON users (institution_id);
 
 CREATE TABLE IF NOT EXISTS announcements (
 	id INTEGER NOT NULL, 
@@ -344,9 +359,34 @@ CREATE TABLE IF NOT EXISTS announcements (
 	FOREIGN KEY(author_id) REFERENCES users (id)
 );
 
+CREATE INDEX IF NOT EXISTS ix_announcements_id ON announcements (id);
+
 CREATE INDEX IF NOT EXISTS ix_announcements_institution_id ON announcements (institution_id);
 
-CREATE INDEX IF NOT EXISTS ix_announcements_id ON announcements (id);
+CREATE TABLE IF NOT EXISTS audit_logs (
+	id INTEGER NOT NULL, 
+	action VARCHAR(50) NOT NULL, 
+	user_id INTEGER, 
+	actor_id INTEGER, 
+	institution_id INTEGER, 
+	ip VARCHAR(64), 
+	user_agent VARCHAR(255), 
+	details JSON, 
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE SET NULL, 
+	FOREIGN KEY(actor_id) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_audit_logs_user_id ON audit_logs (user_id);
+
+CREATE INDEX IF NOT EXISTS ix_audit_logs_id ON audit_logs (id);
+
+CREATE INDEX IF NOT EXISTS ix_audit_logs_institution_id ON audit_logs (institution_id);
+
+CREATE INDEX IF NOT EXISTS ix_audit_logs_action ON audit_logs (action);
+
+CREATE INDEX IF NOT EXISTS ix_audit_logs_created_at ON audit_logs (created_at);
 
 CREATE TABLE IF NOT EXISTS books (
 	id INTEGER NOT NULL, 
@@ -387,6 +427,16 @@ CREATE TABLE IF NOT EXISTS books (
 	FOREIGN KEY(uploaded_by_user_id) REFERENCES users (id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_books_published ON books (is_published);
+
+CREATE INDEX IF NOT EXISTS idx_books_subject ON books (subject);
+
+CREATE INDEX IF NOT EXISTS ix_books_id ON books (id);
+
+CREATE INDEX IF NOT EXISTS ix_books_file_hash ON books (file_hash);
+
+CREATE INDEX IF NOT EXISTS idx_books_institution ON books (institution_id);
+
 CREATE INDEX IF NOT EXISTS ix_books_is_published ON books (is_published);
 
 CREATE INDEX IF NOT EXISTS ix_books_processing_status ON books (processing_status);
@@ -394,16 +444,6 @@ CREATE INDEX IF NOT EXISTS ix_books_processing_status ON books (processing_statu
 CREATE INDEX IF NOT EXISTS ix_books_needs_manual_review ON books (needs_manual_review);
 
 CREATE INDEX IF NOT EXISTS idx_books_status ON books (processing_status);
-
-CREATE INDEX IF NOT EXISTS idx_books_published ON books (is_published);
-
-CREATE INDEX IF NOT EXISTS idx_books_subject ON books (subject);
-
-CREATE INDEX IF NOT EXISTS ix_books_id ON books (id);
-
-CREATE INDEX IF NOT EXISTS idx_books_institution ON books (institution_id);
-
-CREATE INDEX IF NOT EXISTS ix_books_file_hash ON books (file_hash);
 
 CREATE TABLE IF NOT EXISTS expenses (
 	id INTEGER NOT NULL, 
@@ -463,9 +503,9 @@ CREATE TABLE IF NOT EXISTS groups (
 	FOREIGN KEY(academic_year_id) REFERENCES academic_years (id)
 );
 
-CREATE INDEX IF NOT EXISTS ix_groups_id ON groups (id);
-
 CREATE INDEX IF NOT EXISTS ix_groups_institution_id ON groups (institution_id);
+
+CREATE INDEX IF NOT EXISTS ix_groups_id ON groups (id);
 
 CREATE TABLE IF NOT EXISTS ielts_exams (
 	id INTEGER NOT NULL, 
@@ -511,9 +551,9 @@ CREATE TABLE IF NOT EXISTS interactive_workbooks (
 	FOREIGN KEY(created_by_id) REFERENCES users (id)
 );
 
-CREATE INDEX IF NOT EXISTS ix_interactive_workbooks_institution_id ON interactive_workbooks (institution_id);
-
 CREATE INDEX IF NOT EXISTS ix_interactive_workbooks_id ON interactive_workbooks (id);
+
+CREATE INDEX IF NOT EXISTS ix_interactive_workbooks_institution_id ON interactive_workbooks (institution_id);
 
 CREATE TABLE IF NOT EXISTS learning_certificates (
 	id BIGINT NOT NULL, 
@@ -526,11 +566,11 @@ CREATE TABLE IF NOT EXISTS learning_certificates (
 	FOREIGN KEY(level_id) REFERENCES learning_levels (id) ON DELETE CASCADE
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_learning_cert_user_level ON learning_certificates (user_id, level_id);
-
 CREATE INDEX IF NOT EXISTS ix_learning_certificates_user_id ON learning_certificates (user_id);
 
 CREATE INDEX IF NOT EXISTS ix_learning_certificates_id ON learning_certificates (id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_learning_cert_user_level ON learning_certificates (user_id, level_id);
 
 CREATE INDEX IF NOT EXISTS ix_learning_certificates_level_id ON learning_certificates (level_id);
 
@@ -626,11 +666,11 @@ CREATE TABLE IF NOT EXISTS parent_students (
 	FOREIGN KEY(student_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS ix_parent_students_parent_id ON parent_students (parent_id);
+CREATE INDEX IF NOT EXISTS ix_parent_students_id ON parent_students (id);
 
 CREATE INDEX IF NOT EXISTS ix_parent_students_student_id ON parent_students (student_id);
 
-CREATE INDEX IF NOT EXISTS ix_parent_students_id ON parent_students (id);
+CREATE INDEX IF NOT EXISTS ix_parent_students_parent_id ON parent_students (parent_id);
 
 CREATE TABLE IF NOT EXISTS payments (
 	id INTEGER NOT NULL, 
@@ -665,6 +705,28 @@ CREATE TABLE IF NOT EXISTS posts (
 
 CREATE INDEX IF NOT EXISTS ix_posts_id ON posts (id);
 
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+	id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	token_hash VARCHAR(64) NOT NULL, 
+	family VARCHAR(32) NOT NULL, 
+	expires_at DATETIME NOT NULL, 
+	revoked_at DATETIME, 
+	user_agent VARCHAR(255), 
+	ip VARCHAR(64), 
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ix_refresh_tokens_family ON refresh_tokens (family);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_refresh_tokens_token_hash ON refresh_tokens (token_hash);
+
+CREATE INDEX IF NOT EXISTS ix_refresh_tokens_user_id ON refresh_tokens (user_id);
+
+CREATE INDEX IF NOT EXISTS ix_refresh_tokens_id ON refresh_tokens (id);
+
 CREATE TABLE IF NOT EXISTS school_classes (
 	id INTEGER NOT NULL, 
 	name VARCHAR(50) NOT NULL, 
@@ -682,15 +744,15 @@ CREATE TABLE IF NOT EXISTS school_classes (
 	FOREIGN KEY(homeroom_teacher_id) REFERENCES users (id) ON DELETE SET NULL
 );
 
+CREATE INDEX IF NOT EXISTS ix_school_classes_institution_id ON school_classes (institution_id);
+
+CREATE INDEX IF NOT EXISTS ix_school_classes_id ON school_classes (id);
+
 CREATE INDEX IF NOT EXISTS ix_school_classes_grade_level_id ON school_classes (grade_level_id);
 
 CREATE INDEX IF NOT EXISTS ix_school_classes_name ON school_classes (name);
 
 CREATE INDEX IF NOT EXISTS ix_school_classes_academic_year_id ON school_classes (academic_year_id);
-
-CREATE INDEX IF NOT EXISTS ix_school_classes_id ON school_classes (id);
-
-CREATE INDEX IF NOT EXISTS ix_school_classes_institution_id ON school_classes (institution_id);
 
 CREATE TABLE IF NOT EXISTS student_performance (
 	id INTEGER NOT NULL, 
@@ -764,6 +826,14 @@ CREATE TABLE IF NOT EXISTS teacher_ratings (
 
 CREATE INDEX IF NOT EXISTS ix_teacher_ratings_id ON teacher_ratings (id);
 
+CREATE TABLE IF NOT EXISTS teacher_subjects (
+	teacher_id INTEGER NOT NULL, 
+	subject_id INTEGER NOT NULL, 
+	PRIMARY KEY (teacher_id, subject_id), 
+	FOREIGN KEY(teacher_id) REFERENCES users (id) ON DELETE CASCADE, 
+	FOREIGN KEY(subject_id) REFERENCES subjects (id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS user_achievements (
 	id INTEGER NOT NULL, 
 	user_id INTEGER NOT NULL, 
@@ -835,12 +905,6 @@ CREATE TABLE IF NOT EXISTS ai_processing_logs (
 	FOREIGN KEY(book_id) REFERENCES books (id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS ix_ai_processing_logs_status ON ai_processing_logs (status);
-
-CREATE INDEX IF NOT EXISTS idx_ai_logs_status ON ai_processing_logs (status);
-
-CREATE INDEX IF NOT EXISTS idx_ai_logs_timestamp ON ai_processing_logs (created_at);
-
 CREATE INDEX IF NOT EXISTS idx_ai_logs_book ON ai_processing_logs (book_id);
 
 CREATE INDEX IF NOT EXISTS ix_ai_processing_logs_job_id ON ai_processing_logs (job_id);
@@ -850,6 +914,12 @@ CREATE INDEX IF NOT EXISTS ix_ai_processing_logs_book_id ON ai_processing_logs (
 CREATE INDEX IF NOT EXISTS ix_ai_processing_logs_id ON ai_processing_logs (id);
 
 CREATE INDEX IF NOT EXISTS idx_ai_logs_job ON ai_processing_logs (job_id);
+
+CREATE INDEX IF NOT EXISTS ix_ai_processing_logs_status ON ai_processing_logs (status);
+
+CREATE INDEX IF NOT EXISTS idx_ai_logs_status ON ai_processing_logs (status);
+
+CREATE INDEX IF NOT EXISTS idx_ai_logs_timestamp ON ai_processing_logs (created_at);
 
 CREATE TABLE IF NOT EXISTS attendance (
 	id INTEGER NOT NULL, 
@@ -945,6 +1015,8 @@ CREATE TABLE IF NOT EXISTS daily_attendance (
 	FOREIGN KEY(recorded_by_id) REFERENCES users (id) ON DELETE SET NULL
 );
 
+CREATE INDEX IF NOT EXISTS ix_daily_attendance_date ON daily_attendance (date);
+
 CREATE INDEX IF NOT EXISTS ix_daily_attendance_id ON daily_attendance (id);
 
 CREATE INDEX IF NOT EXISTS ix_daily_attendance_school_class_id ON daily_attendance (school_class_id);
@@ -952,8 +1024,6 @@ CREATE INDEX IF NOT EXISTS ix_daily_attendance_school_class_id ON daily_attendan
 CREATE INDEX IF NOT EXISTS ix_daily_attendance_student_id ON daily_attendance (student_id);
 
 CREATE INDEX IF NOT EXISTS ix_daily_attendance_institution_id ON daily_attendance (institution_id);
-
-CREATE INDEX IF NOT EXISTS ix_daily_attendance_date ON daily_attendance (date);
 
 CREATE TABLE IF NOT EXISTS enrollments (
 	id INTEGER NOT NULL, 
@@ -971,10 +1041,6 @@ CREATE TABLE IF NOT EXISTS enrollments (
 	FOREIGN KEY(school_class_id) REFERENCES school_classes (id) ON DELETE SET NULL
 );
 
-CREATE INDEX IF NOT EXISTS ix_enrollments_academic_year_id ON enrollments (academic_year_id);
-
-CREATE INDEX IF NOT EXISTS ix_enrollments_institution_id ON enrollments (institution_id);
-
 CREATE INDEX IF NOT EXISTS ix_enrollments_student_id ON enrollments (student_id);
 
 CREATE INDEX IF NOT EXISTS ix_enrollments_grade_level_id ON enrollments (grade_level_id);
@@ -982,6 +1048,10 @@ CREATE INDEX IF NOT EXISTS ix_enrollments_grade_level_id ON enrollments (grade_l
 CREATE INDEX IF NOT EXISTS ix_enrollments_school_class_id ON enrollments (school_class_id);
 
 CREATE INDEX IF NOT EXISTS ix_enrollments_id ON enrollments (id);
+
+CREATE INDEX IF NOT EXISTS ix_enrollments_academic_year_id ON enrollments (academic_year_id);
+
+CREATE INDEX IF NOT EXISTS ix_enrollments_institution_id ON enrollments (institution_id);
 
 CREATE TABLE IF NOT EXISTS exams (
 	id INTEGER NOT NULL, 
@@ -1056,9 +1126,9 @@ CREATE TABLE IF NOT EXISTS grades (
 	FOREIGN KEY(group_id) REFERENCES groups (id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS ix_grades_term_id ON grades (term_id);
-
 CREATE INDEX IF NOT EXISTS ix_grades_student_id ON grades (student_id);
+
+CREATE INDEX IF NOT EXISTS ix_grades_term_id ON grades (term_id);
 
 CREATE INDEX IF NOT EXISTS ix_grades_group_id ON grades (group_id);
 
@@ -1253,9 +1323,9 @@ CREATE TABLE IF NOT EXISTS monthly_fees (
 	FOREIGN KEY(grade_level_id) REFERENCES grade_levels (id) ON DELETE SET NULL
 );
 
-CREATE INDEX IF NOT EXISTS ix_monthly_fees_id ON monthly_fees (id);
-
 CREATE INDEX IF NOT EXISTS ix_monthly_fees_student_id ON monthly_fees (student_id);
+
+CREATE INDEX IF NOT EXISTS ix_monthly_fees_id ON monthly_fees (id);
 
 CREATE INDEX IF NOT EXISTS ix_monthly_fees_institution_id ON monthly_fees (institution_id);
 
@@ -1341,8 +1411,6 @@ CREATE TABLE IF NOT EXISTS timetables (
 	FOREIGN KEY(academic_year_id) REFERENCES academic_years (id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS ix_timetables_school_class_id ON timetables (school_class_id);
-
 CREATE INDEX IF NOT EXISTS ix_timetables_academic_year_id ON timetables (academic_year_id);
 
 CREATE INDEX IF NOT EXISTS ix_timetables_day_of_week ON timetables (day_of_week);
@@ -1350,6 +1418,8 @@ CREATE INDEX IF NOT EXISTS ix_timetables_day_of_week ON timetables (day_of_week)
 CREATE INDEX IF NOT EXISTS ix_timetables_institution_id ON timetables (institution_id);
 
 CREATE INDEX IF NOT EXISTS ix_timetables_id ON timetables (id);
+
+CREATE INDEX IF NOT EXISTS ix_timetables_school_class_id ON timetables (school_class_id);
 
 CREATE TABLE IF NOT EXISTS units (
 	id INTEGER NOT NULL, 
@@ -1382,17 +1452,17 @@ CREATE TABLE IF NOT EXISTS units (
 	FOREIGN KEY(reviewed_by_user_id) REFERENCES users (id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_units_book ON units (book_id);
+
 CREATE INDEX IF NOT EXISTS ix_units_needs_review ON units (needs_review);
 
 CREATE INDEX IF NOT EXISTS ix_units_book_id ON units (book_id);
 
-CREATE INDEX IF NOT EXISTS idx_units_needs_review ON units (needs_review);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_units_book_number ON units (book_id, unit_number);
 
 CREATE INDEX IF NOT EXISTS ix_units_id ON units (id);
 
-CREATE INDEX IF NOT EXISTS idx_units_book ON units (book_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS idx_units_book_number ON units (book_id, unit_number);
+CREATE INDEX IF NOT EXISTS idx_units_needs_review ON units (needs_review);
 
 CREATE TABLE IF NOT EXISTS workbook_exercises (
 	id INTEGER NOT NULL, 
@@ -1528,13 +1598,13 @@ CREATE TABLE IF NOT EXISTS book_processing_jobs (
 	FOREIGN KEY(book_id) REFERENCES student_books (id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS ix_book_processing_jobs_id ON book_processing_jobs (id);
-
-CREATE INDEX IF NOT EXISTS ix_book_processing_jobs_status ON book_processing_jobs (status);
-
 CREATE INDEX IF NOT EXISTS ix_book_processing_jobs_celery_task_id ON book_processing_jobs (celery_task_id);
 
 CREATE INDEX IF NOT EXISTS ix_book_processing_jobs_book_id ON book_processing_jobs (book_id);
+
+CREATE INDEX IF NOT EXISTS ix_book_processing_jobs_status ON book_processing_jobs (status);
+
+CREATE INDEX IF NOT EXISTS ix_book_processing_jobs_id ON book_processing_jobs (id);
 
 CREATE TABLE IF NOT EXISTS book_progress (
 	id INTEGER NOT NULL, 
@@ -1567,14 +1637,6 @@ CREATE TABLE IF NOT EXISTS book_progress (
 	FOREIGN KEY(current_unit_id) REFERENCES units (id)
 );
 
-CREATE INDEX IF NOT EXISTS ix_book_progress_id ON book_progress (id);
-
-CREATE INDEX IF NOT EXISTS idx_book_progress_student ON book_progress (student_id);
-
-CREATE INDEX IF NOT EXISTS idx_book_progress_composite ON book_progress (student_id, status, completion_percentage);
-
-CREATE UNIQUE INDEX IF NOT EXISTS idx_book_progress_unique ON book_progress (student_id, book_id);
-
 CREATE INDEX IF NOT EXISTS ix_book_progress_status ON book_progress (status);
 
 CREATE INDEX IF NOT EXISTS idx_book_progress_status ON book_progress (status);
@@ -1584,6 +1646,14 @@ CREATE INDEX IF NOT EXISTS ix_book_progress_book_id ON book_progress (book_id);
 CREATE INDEX IF NOT EXISTS idx_book_progress_book ON book_progress (book_id);
 
 CREATE INDEX IF NOT EXISTS ix_book_progress_student_id ON book_progress (student_id);
+
+CREATE INDEX IF NOT EXISTS ix_book_progress_id ON book_progress (id);
+
+CREATE INDEX IF NOT EXISTS idx_book_progress_student ON book_progress (student_id);
+
+CREATE INDEX IF NOT EXISTS idx_book_progress_composite ON book_progress (student_id, status, completion_percentage);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_book_progress_unique ON book_progress (student_id, book_id);
 
 CREATE TABLE IF NOT EXISTS conversation_participants (
 	id INTEGER NOT NULL, 
@@ -1717,15 +1787,11 @@ CREATE TABLE IF NOT EXISTS exercises (
 	FOREIGN KEY(reviewed_by_user_id) REFERENCES users (id)
 );
 
-CREATE INDEX IF NOT EXISTS ix_exercises_unit_id ON exercises (unit_id);
-
-CREATE INDEX IF NOT EXISTS idx_exercises_unit ON exercises (unit_id);
-
-CREATE INDEX IF NOT EXISTS ix_exercises_exercise_type ON exercises (exercise_type);
-
 CREATE INDEX IF NOT EXISTS ix_exercises_book_id ON exercises (book_id);
 
 CREATE INDEX IF NOT EXISTS idx_exercises_book ON exercises (book_id);
+
+CREATE INDEX IF NOT EXISTS ix_exercises_exercise_type ON exercises (exercise_type);
 
 CREATE INDEX IF NOT EXISTS ix_exercises_id ON exercises (id);
 
@@ -1735,7 +1801,11 @@ CREATE INDEX IF NOT EXISTS idx_exercises_needs_review ON exercises (needs_review
 
 CREATE INDEX IF NOT EXISTS idx_exercises_sequence ON exercises (unit_id, sequence_order);
 
+CREATE INDEX IF NOT EXISTS ix_exercises_unit_id ON exercises (unit_id);
+
 CREATE INDEX IF NOT EXISTS ix_exercises_needs_review ON exercises (needs_review);
+
+CREATE INDEX IF NOT EXISTS idx_exercises_unit ON exercises (unit_id);
 
 CREATE TABLE IF NOT EXISTS gradebook_exams (
 	id INTEGER NOT NULL, 
@@ -1985,10 +2055,6 @@ CREATE TABLE IF NOT EXISTS unit_progress (
 	FOREIGN KEY(book_id) REFERENCES books (id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS idx_unit_progress_unit ON unit_progress (unit_id);
-
-CREATE INDEX IF NOT EXISTS ix_unit_progress_unit_id ON unit_progress (unit_id);
-
 CREATE INDEX IF NOT EXISTS ix_unit_progress_student_id ON unit_progress (student_id);
 
 CREATE INDEX IF NOT EXISTS idx_unit_progress_student ON unit_progress (student_id);
@@ -2006,6 +2072,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_unit_progress_unique ON unit_progress (stu
 CREATE INDEX IF NOT EXISTS idx_unit_progress_book ON unit_progress (book_id);
 
 CREATE INDEX IF NOT EXISTS ix_unit_progress_book_id ON unit_progress (book_id);
+
+CREATE INDEX IF NOT EXISTS idx_unit_progress_unit ON unit_progress (unit_id);
+
+CREATE INDEX IF NOT EXISTS ix_unit_progress_unit_id ON unit_progress (unit_id);
 
 CREATE TABLE IF NOT EXISTS workbook_performance_detail (
 	id INTEGER NOT NULL, 
@@ -2154,15 +2224,11 @@ CREATE TABLE IF NOT EXISTS student_answers (
 	FOREIGN KEY(graded_by_user_id) REFERENCES users (id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_student_answers_unit ON student_answers (unit_id);
-
 CREATE INDEX IF NOT EXISTS ix_student_answers_exercise_id ON student_answers (exercise_id);
 
-CREATE INDEX IF NOT EXISTS idx_student_answers_student ON student_answers (student_id);
-
-CREATE INDEX IF NOT EXISTS idx_student_answers_exercise ON student_answers (exercise_id);
-
 CREATE INDEX IF NOT EXISTS ix_student_answers_student_id ON student_answers (student_id);
+
+CREATE INDEX IF NOT EXISTS idx_student_answers_student ON student_answers (student_id);
 
 CREATE INDEX IF NOT EXISTS ix_student_answers_id ON student_answers (id);
 
@@ -2175,6 +2241,10 @@ CREATE INDEX IF NOT EXISTS idx_student_answers_grading ON student_answers (is_co
 CREATE INDEX IF NOT EXISTS idx_student_answers_composite ON student_answers (student_id, exercise_id, attempt_number);
 
 CREATE INDEX IF NOT EXISTS ix_student_answers_unit_id ON student_answers (unit_id);
+
+CREATE INDEX IF NOT EXISTS idx_student_answers_unit ON student_answers (unit_id);
+
+CREATE INDEX IF NOT EXISTS idx_student_answers_exercise ON student_answers (exercise_id);
 
 CREATE TABLE IF NOT EXISTS student_book_answers (
 	id INTEGER NOT NULL, 
@@ -2235,33 +2305,24 @@ CREATE TABLE IF NOT EXISTS teacher_reviews (
 	FOREIGN KEY(exercise_id) REFERENCES exercises (id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS ix_teacher_reviews_teacher_id ON teacher_reviews (teacher_id);
+CREATE INDEX IF NOT EXISTS idx_teacher_reviews_action ON teacher_reviews (action);
 
 CREATE INDEX IF NOT EXISTS ix_teacher_reviews_action ON teacher_reviews (action);
 
-CREATE INDEX IF NOT EXISTS ix_teacher_reviews_id ON teacher_reviews (id);
-
-CREATE INDEX IF NOT EXISTS idx_teacher_reviews_book ON teacher_reviews (book_id);
-
-CREATE INDEX IF NOT EXISTS ix_teacher_reviews_exercise_id ON teacher_reviews (exercise_id);
-
-CREATE INDEX IF NOT EXISTS idx_teacher_reviews_teacher ON teacher_reviews (teacher_id);
-
-CREATE INDEX IF NOT EXISTS idx_teacher_reviews_action ON teacher_reviews (action);
-
 CREATE INDEX IF NOT EXISTS ix_teacher_reviews_unit_id ON teacher_reviews (unit_id);
-
-CREATE INDEX IF NOT EXISTS ix_teacher_reviews_review_type ON teacher_reviews (review_type);
 
 CREATE INDEX IF NOT EXISTS idx_teacher_reviews_type ON teacher_reviews (review_type);
 
+CREATE INDEX IF NOT EXISTS ix_teacher_reviews_review_type ON teacher_reviews (review_type);
+
 CREATE INDEX IF NOT EXISTS ix_teacher_reviews_book_id ON teacher_reviews (book_id);
 
+CREATE INDEX IF NOT EXISTS ix_teacher_reviews_teacher_id ON teacher_reviews (teacher_id);
 
-CREATE TABLE IF NOT EXISTS teacher_subjects (
-	teacher_id INTEGER NOT NULL, 
-	subject_id INTEGER NOT NULL, 
-	PRIMARY KEY (teacher_id, subject_id), 
-	FOREIGN KEY(teacher_id) REFERENCES users (id) ON DELETE CASCADE, 
-	FOREIGN KEY(subject_id) REFERENCES subjects (id) ON DELETE CASCADE
-);
+CREATE INDEX IF NOT EXISTS idx_teacher_reviews_book ON teacher_reviews (book_id);
+
+CREATE INDEX IF NOT EXISTS ix_teacher_reviews_id ON teacher_reviews (id);
+
+CREATE INDEX IF NOT EXISTS idx_teacher_reviews_teacher ON teacher_reviews (teacher_id);
+
+CREATE INDEX IF NOT EXISTS ix_teacher_reviews_exercise_id ON teacher_reviews (exercise_id);

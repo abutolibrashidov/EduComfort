@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "EduComfort API (Express + Knex). Drop-in replacement for the FastAPI backend: same routes, same database.",
+  "description": "EduComfort API (Express + Knex, PostgreSQL or SQLite).",
   "engines": {
     "node": ">=20"
   },

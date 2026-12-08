@@ -14,6 +14,8 @@ import { googleEnabled, verifyGoogleToken } from "../services/google.js";
 import * as telegramLogin from "../services/telegramLogin.js";
 import { normalizeAccessCode, CODE_LENGTH, CODE_ROLES, generateAccessCode } from "../services/accessCode.js";
 import { sendEmail, passwordResetEmail } from "../services/email.js";
+import { sendSms } from "../services/sms.js";
+import * as authSessions from "../services/authSessions.js";
 import {
   whereLogin,
   tokenResponse,
@@ -52,9 +54,18 @@ async function authenticate(loginVal, password) {
 // so they must allow a classroom-sized burst.
 router.post("/login", perMinute(30), async (req) => {
   const data = validateBody(req.body, { login: "string", password: "string" });
-  const user = await authenticate(data.login, data.password);
+  let user;
+  try {
+    user = await authenticate(data.login, data.password);
+  } catch (err) {
+    if (err instanceof HttpError) {
+      await authSessions.recordAudit("login.failed", { req, login: data.login.trim().slice(0, 100), status: err.status });
+    }
+    throw err;
+  }
   logger.info(`Login successful for user_id=${user.id}`);
-  return tokenResponse(user);
+  await authSessions.recordAudit("login.success", { req, user, method: "password" });
+  return tokenResponse(user, req);
 });
 
 /** Code-only sign-in for students and teachers (admin-issued 12-digit code). */
@@ -65,10 +76,12 @@ router.post("/login-code", perMinute(60), async (req) => {
   const user = await findOne("users", { access_code: code, is_active: true });
   if (!user || !CODE_ROLES.includes(user.role)) {
     logger.warn(`Code login failed for code=${code}`);
+    await authSessions.recordAudit("login.failed", { req, method: "code" });
     throw unauthorized("Invalid access code");
   }
   logger.info(`Code login successful for user_id=${user.id}`);
-  return tokenResponse(user);
+  await authSessions.recordAudit("login.success", { req, user, method: "code" });
+  return tokenResponse(user, req);
 });
 
 /** OAuth2 password flow (form-encoded username/password), e.g. for API tools. */
@@ -78,6 +91,49 @@ router.post("/token", perMinute(5), async (req) => {
   const user = await authenticate(username, password);
   const { access_token, token_type } = await tokenResponse(user);
   return { access_token, token_type };
+});
+
+/** Trade a refresh token for a new access token. The refresh token rotates: use the new one next time. */
+router.post("/refresh", perMinute(60), async (req) => {
+  const data = validateBody(req.body, { refresh: "string" });
+  const [user, refreshToken] = await authSessions.rotateRefreshToken(data.refresh, req);
+  return { ...(await tokenResponse(user)), refresh_token: refreshToken };
+});
+
+/** End this device's session by revoking its refresh token. Always succeeds. */
+router.post("/logout", async (req) => {
+  const data = validateBody(req.body, { refresh: "string" });
+  const record = await authSessions.revokeRefreshToken(data.refresh);
+  if (record) await authSessions.recordAudit("logout", { req, user: await findById("users", record.user_id) });
+  return { message: "Logged out" };
+});
+
+/** Public sign-up settings the registration form adapts to. */
+router.get("/config", () => ({ phone_verification_required: settings.REQUIRE_PHONE_VERIFICATION }));
+
+/** Text a 6-digit code to the number (valid 5 minutes, 5 tries, one new code per minute). */
+router.post("/phone/send-code", perMinute(5), async (req) => {
+  const data = validateBody(req.body, { phone_number: "string" });
+  const phone = normalizeUzPhone(data.phone_number);
+  if (!phone) throw badRequest("Invalid phone number");
+  if (settings.ENVIRONMENT === "production" && !(settings.ESKIZ_EMAIL && settings.ESKIZ_PASSWORD)) {
+    throw new HttpError(503, "SMS is not configured");
+  }
+  const code = await authSessions.startPhoneVerification(phone);
+  // Without Eskiz credentials (local dev) sendSms only logs the text, code included
+  if (!(await sendSms(phone, `EduComfort tasdiqlash kodi: ${code}. Kodni hech kimga bermang.`))) {
+    throw new HttpError(503, "Could not send SMS");
+  }
+  return { message: "Code sent", expires_in: authSessions.PHONE_CODE_TTL_SECONDS };
+});
+
+/** Check the SMS code. Returns `phone_verification_token` to pass to /auth/register. */
+router.post("/phone/verify", perMinute(20), async (req) => {
+  const data = validateBody(req.body, { phone_number: "string", code: "string" });
+  const phone = normalizeUzPhone(data.phone_number);
+  if (!phone) throw badRequest("Invalid phone number");
+  const token = await authSessions.checkPhoneCode(phone, data.code);
+  return { verified: true, phone_verification_token: token };
 });
 
 /** Super Admin or Platform Owner can impersonate any user (institution-scoped for super admins). */
@@ -95,6 +151,7 @@ router.post("/impersonate/:userId", requireUser, async (req) => {
     if (isPlatformOwner(target)) throw forbidden("Cannot impersonate Platform Owner");
   }
   logger.warn(`Impersonation: user_id=${current.id} -> user_id=${target.id}`);
+  await authSessions.recordAudit("impersonate", { req, user: target, actor: current });
 
   const profile = await userProfile(target);
   const access_token = createAccessToken({
@@ -144,7 +201,8 @@ router.post("/google", perMinute(10), async (req) => {
     user = { ...user, avatar: identity.picture };
   }
   logger.info(`Google login successful for user_id=${user.id}`);
-  return tokenResponse(user);
+  await authSessions.recordAudit("login.success", { req, user, method: "google" });
+  return tokenResponse(user, req);
 });
 
 // ───────────────────────── Telegram ─────────────────────────
@@ -169,7 +227,8 @@ router.get("/telegram/status/:nonce", async (req) => {
   const user = await findById("users", parseInt(state.split(":")[1], 10));
   if (!user || !user.is_active) throw forbidden("Account is inactive");
   logger.info(`Telegram login successful for user_id=${user.id}`);
-  return { status: "ok", ...(await tokenResponse(user)) };
+  await authSessions.recordAudit("login.success", { req, user, method: "telegram" });
+  return { status: "ok", ...(await tokenResponse(user, req)) };
 });
 
 // ───────────────────────── Registration ─────────────────────────
@@ -286,6 +345,9 @@ router.post("/register", perMinute(5), async (req, res) => {
   if (!data.phone_number) throw badRequest("Phone number required");
   const phone = normalizeUzPhone(data.phone_number);
   if (!phone) throw badRequest("Invalid phone number");
+  if (settings.REQUIRE_PHONE_VERIFICATION && !authSessions.phoneProofMatches(data.phone_verification_token, phone)) {
+    throw badRequest("Phone number not verified");
+  }
   let email = cleanEmail(data.email);
 
   // Google sign-up: the verified Google email replaces any typed one and the
@@ -372,7 +434,8 @@ router.post("/register", perMinute(5), async (req, res) => {
   });
 
   logger.info(`User registered: id=${user.id} role=${role} institution=${user.institution_id}`);
-  const tokens = await tokenResponse(user);
+  await authSessions.recordAudit("register", { req, user, role });
+  const tokens = await tokenResponse(user, req);
   return status(res, 201, { message: "User registered successfully", ...tokens });
 });
 
@@ -515,6 +578,7 @@ router.post("/forgot-password", perMinute(3), async (req) => {
     const resetUrl = `${settings.FRONTEND_URL}/reset-password?token=${resetToken}`;
     await sendEmail(user.email, "EduComfort — Password Reset", passwordResetEmail(resetUrl, user.first_name || "User"));
     logger.info(`Password reset email sent to user_id=${user.id}`);
+    await authSessions.recordAudit("password.reset_requested", { req, user });
   } else {
     logger.warn(`Password reset requested for unknown login: '${data.login}'`);
   }
@@ -534,6 +598,9 @@ router.post("/reset-password", perMinute(5), async (req) => {
   if (data.new_password.length < 8) throw badRequest("Password must be at least 8 characters");
 
   await update("users", { id: user.id }, { password_hash: hashPassword(data.new_password) });
+  // A new password ends every existing session
+  await authSessions.revokeAllForUser(user.id);
+  await authSessions.recordAudit("password.reset", { req, user });
   logger.info(`Password reset successful for user_id=${user.id}`);
   return { message: "Password updated successfully. You can now log in." };
 });

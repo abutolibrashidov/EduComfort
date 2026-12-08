@@ -1,9 +1,8 @@
 /**
- * Database access shared with the legacy FastAPI backend.
+ * Database access.
  *
- * The schema (tables, columns, Python-side defaults, enum storage) was exported
- * from the SQLAlchemy models into db/columns.json and db/enums.json, so rows
- * written here read back identically in either backend:
+ * Column types, defaults and enum storage live in db/columns.json and db/enums.json
+ * (first exported from the original SQLAlchemy models, so existing data keeps its format):
  *   - booleans, JSON and enum columns are converted on the way in and out
  *   - SQLAlchemy `default=` values (which never reached the DDL) are applied on insert
  *   - `onupdate=func.now()` columns are refreshed on update

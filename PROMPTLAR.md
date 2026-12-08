@@ -11,101 +11,13 @@ Har bir prompt alohida ishlatiladi. Loyiha ildizi: `EduComfort/`.
 EduComfort — o'quv markazlari va maktablar uchun multi-tenant LMS + CRM.
 Monorepo:
   backend-node/  Express + Knex — HOZIRGI ishlaydigan API (production, Railway)
-  backend/       eski FastAPI (Python) versiya — ishga tushirilmaydi; lokal baza va uploads hali shu yerda
   frontend/      React 19 + Vite 7 + antd 6 + framer-motion + i18next (uz 2026-lotin, uz-Cyrl, ru, en)
 Rollar: platform_owner, platform_admin, super_admin (markaz/maktab egasi), admin,
   institution_admin, school_owner/principal/registrar, teacher, school_teacher, student, parent, staff.
 Tenant = Institution (CENTER yoki SCHOOL). Har bir user institution_id bilan bog'langan.
 Auth: JWT (HS256) localStorage'da `sp_token`, user `sp_user`. Login: telefon/email + parol,
   o'quvchi/o'qituvchi uchun kod bilan kirish (/auth/login-code), Google, Telegram.
-DB: lokalda SQLite (backend/educomfort.db), prodda PostgreSQL (Railway).
-```
-
----
-
-## 1. BACKEND PROMPT — backend-node (Express) ni FastAPI bilan to'liq tenglashtirish
-
-```
-Sen senior Node.js backend muhandisisan. EduComfort monoreposida ishlaysan.
-
-MAQSAD
-backend-node/ dagi Express + Knex API'ni backend/ dagi FastAPI bilan 100% mos (bir xil URL,
-bir xil request/response JSON, bir xil status kodlar, bir xil DB) qilib tugatish. Frontend
-(frontend/src) hech qanday o'zgarishsiz yangi backendga ulana olishi shart.
-
-AVVAL O'QI (kod yozishdan oldin)
-1. backend/app/main.py — barcha include_router'lar va prefikslar ro'yxati.
-2. backend/app/**/routers/*.py — har bir endpoint: method, path, query/body, javob shakli.
-3. backend-node/src/{config.js, db/index.js, db/schema.js, lib/*, middleware/*} — mavjud poydevor.
-   db/index.js allaqachon SQLAlchemy defaultlari, boolean/JSON/enum konvertatsiyasini qiladi —
-   undan foydalan, uni chetlab o'tma.
-4. frontend/src/api/*.js va frontend/src/services/*.js — frontend aslida qaysi endpointlarni chaqiradi.
-
-ISH TARTIBI
-1. backend/app/main.py asosida `docs/ENDPOINTS.md` jadvalini yarat: modul | method | path |
-   auth/rol | FastAPI fayli | frontend qayerda ishlatadi. Ishlatilmaydigan endpointlarni belgila.
-2. backend-node/src/server.js: helmet, cors (settings.CORS_ORIGINS), json limit 10mb, morgan,
-   express-rate-limit (global 200/min), /uploads static, markaziy error handler
-   ({ detail } formatida — FastAPI bilan bir xil), /health endpoint.
-3. Routerlarni modul bo'yicha yoz, shu tartibda (har biri alohida commit):
-   a) auth   b) institutions/users/admin   c) branches, groups, enrollments
-   d) school: academic_years, grade_levels, school_classes, timetables
-   e) payments, monthly_fees, billing, expenses, teacher payments
-   f) attendance, gradebook, exams, workbooks   g) messaging_v2, announcements, feed
-   h) platform/*, public/*, waitlist   i) qolganlari (books, ielts, online-course, AI) — oxirida.
-4. Har bir modul uchun node:test + supertest bilan testlar (test/<modul>.test.js):
-   muvaffaqiyatli holat, 401/403 (rol va tenant izolyatsiyasi), 400 validatsiya, 404.
-5. TENANT IZOLYATSIYASI — eng muhim qoida: platform rollaridan tashqari har bir so'rov
-   faqat req.user.institution_id ma'lumotlarini ko'rsin/o'zgartirsin. Client yuborgan
-   institution_id ga hech qachon ishonma.
-
-AUTH MODULI — ANIQ SHARTNOMA (FastAPI backend/app/core/routers/auth.py bilan bir xil)
-- POST /auth/login {login, password} → {access_token, token_type, user}. login = email yoki
-  telefon har qanday formatda ("90 123 45 67", "998901234567", "+998 (90) 123-45-67").
-  Xato: 401 "Invalid credentials", 403 "Account is inactive". Limit 30/min/IP.
-- POST /auth/login-code {code} → shu javob. Limit 60/min (butun sinf bitta IP'dan kiradi).
-- POST /auth/register/check {phone_number?, email?} → {phone?: "available"|"taken"|"invalid",
-  email?: ...}. Limit 20/min.
-- POST /auth/register — FAQAT role ∈ {student, super_admin}, boshqasi 403.
-  Body: full_name, phone_number, email?, password (min 8, max 128), google_token?,
-  role, institution_name, institution_type (CENTER|SCHOOL), region, branch_count (1..20).
-  * Telefon "+998XXXXXXXXX" ga normallashtiriladi, noto'g'ri bo'lsa 400 "Invalid phone number".
-  * Email kichik harfga o'tkaziladi; noto'g'ri bo'lsa 400 "Invalid email address".
-  * Band bo'lsa 400 "Phone number already registered" / "Email already registered".
-  * super_admin uchun BITTA TRANZAKSIYADA: institution (address=region, contact_phone,
-    contact_email, unikal subdomain), branch_count ta filial ("Asosiy filial", "2-filial"...),
-    SCHOOL bo'lsa: joriy o'quv yili (sentabrdan boshlanadi), "1-sinf".."11-sinf",
-    4 ta chorak (1-chorak aktiv), keyin user. Xato bo'lsa hammasi rollback — yetim
-    institution qolmasin.
-  * student uchun 6 belgili unikal student_token.
-  * 201 → {message, access_token, token_type, user} (login bilan bir xil user shakli).
-  * Limit 5/min/IP.
-- POST /auth/forgot-password, /auth/reset-password (purpose="reset" li token, parol hash
-  fingerprinti bilan bir martalik), /auth/google, /auth/telegram/*, /auth/me,
-  /auth/me/children, /auth/register-parent, /auth/impersonate/{id} — FastAPI'dagidek.
-- JWT payload: sub, user_id, role, institution_id, branch_id, is_super_admin,
-  is_platform_admin, exp. Parol hash: bcrypt (passlib bilan mos — mavjud hashlar ishlashi shart).
-
-YANGI YAXSHILANISHLAR (FastAPI'da ham qo'sh, ikkala backend bir xil bo'lsin)
-- Refresh token: POST /auth/refresh {refresh} → yangi access_token. Refresh token DB'da
-  (jadval refresh_tokens: id, user_id, token_hash, expires_at, revoked_at, user_agent, ip),
-  rotation bilan; logout'da revoke. Access token 60 daqiqa, refresh 30 kun.
-  frontend/src/api/auth.js dagi refreshToken() va axiosClient 401 interceptori bilan ulash.
-- Telefonni SMS-kod bilan tasdiqlash (Eskiz, settings.ESKIZ_*): POST /auth/phone/send-code,
-  POST /auth/phone/verify. Kod 6 xonali, 5 daqiqa, 5 urinish, Redis yoki DB'da hash holida.
-  Ro'yxatdan o'tishda ixtiyoriy flag bilan yoqiladi (REQUIRE_PHONE_VERIFICATION=false default).
-- Audit log: login, register, parol o'zgarishi, impersonate → audit_logs jadvali.
-
-QOIDALAR
-- DB sxemasini o'zgartirsang: backend/alembic/versions ga Alembic migratsiya + backend-node/db
-  dump'larni (dump_schema.py) yangila. Ikkala backend bir DB bilan ishlaydi.
-- Har bir yangi endpoint uchun test. `npm test` va backend `pytest` yashil bo'lishi shart.
-- Sirlarni kodga yozma; .env.example ni yangila.
-- Har bir modul tugagach: nima qilinganini, qolgan farqlarni docs/ENDPOINTS.md da belgila.
-
-TUGADI DEGANI: frontend `VITE_API_URL` ni backend-node'ga qaratganda login, markaz
-ro'yxatdan o'tishi, admin paneli (users, groups, payments), o'qituvchi davomati va o'quvchi
-paneli xatosiz ishlaydi; barcha testlar o'tadi.
+DB: lokalda SQLite (backend-node/educomfort.db), prodda PostgreSQL (Railway).
 ```
 
 ---

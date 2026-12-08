@@ -118,6 +118,31 @@
    "default": true
   }
  },
+ "phone_verifications": {
+  "id": {
+   "type": "Integer"
+  },
+  "phone_number": {
+   "type": "String"
+  },
+  "code_hash": {
+   "type": "String"
+  },
+  "attempts": {
+   "type": "Integer",
+   "default": 0
+  },
+  "expires_at": {
+   "type": "DateTime"
+  },
+  "verified_at": {
+   "type": "DateTime"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
  "platform_settings": {
   "id": {
    "type": "Integer"
@@ -599,6 +624,36 @@
   "created_at": {
    "type": "DateTime",
    "default": "$now"
+  }
+ },
+ "audit_logs": {
+  "id": {
+   "type": "Integer"
+  },
+  "action": {
+   "type": "String"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "actor_id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "ip": {
+   "type": "String"
+  },
+  "user_agent": {
+   "type": "String"
+  },
+  "details": {
+   "type": "JSON"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
   }
  },
  "books": {
@@ -1172,6 +1227,36 @@
    "onupdate": "$now"
   }
  },
+ "refresh_tokens": {
+  "id": {
+   "type": "Integer"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "token_hash": {
+   "type": "String"
+  },
+  "family": {
+   "type": "String"
+  },
+  "expires_at": {
+   "type": "DateTime"
+  },
+  "revoked_at": {
+   "type": "DateTime"
+  },
+  "user_agent": {
+   "type": "String"
+  },
+  "ip": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
  "school_classes": {
   "id": {
    "type": "Integer"
@@ -1347,6 +1432,14 @@
   "created_at": {
    "type": "DateTime",
    "server_default": true
+  }
+ },
+ "teacher_subjects": {
+  "teacher_id": {
+   "type": "Integer"
+  },
+  "subject_id": {
+   "type": "Integer"
   }
  },
  "user_achievements": {

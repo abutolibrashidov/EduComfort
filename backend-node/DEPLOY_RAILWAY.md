@@ -29,7 +29,7 @@ Railway diski har deployda tozalanadi. Ikki yo'l:
 
 ## 4. Baza
 Server har ishga tushganda jadvallarni o'zi yaratadi/to'ldiradi (`ensureSchema`) — migratsiya buyrug'i kerak emas.
-Local SQLite (`backend/educomfort.db`)dagi ma'lumotlar Postgres'ga **o'zi o'tmaydi**; production bo'sh bazadan boshlanadi.
+Local SQLite (`backend-node/educomfort.db`)dagi ma'lumotlar Postgres'ga **o'zi o'tmaydi**; production bo'sh bazadan boshlanadi.
 
 ## 5. Frontend
 Vercel'da `VITE_API_URL` = Railway servis domeni (yoki `https://api.educomfort.uz`, agar custom domain ulansa: servis → Settings → Networking → Custom Domain, DNS'da CNAME).

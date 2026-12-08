@@ -1,26 +1,20 @@
 # EduComfort
 
 ```
-backend/   FastAPI + SQLAlchemy + Alembic (Python 3.12)
-frontend/  React + Vite
+backend-node/  Node.js + Express + Knex (PostgreSQL yoki SQLite)
+frontend/      React + Vite
 ```
 
 ## Backend
 
 ```powershell
-cd backend
-python -m venv venv
-.\venv\Scripts\activate
-pip install -r requirements.txt
+cd backend-node
+npm install
 copy .env.example .env      # DATABASE_URL va SECRET_KEY ni to'ldiring
-$env:PYTHONIOENCODING="utf-8"
-uvicorn app.main:app --reload --port 8000
+npm run dev                 # http://localhost:8000
 ```
 
-API docs: http://localhost:8000/docs
-
-> Alembic migratsiyalari PostgreSQL uchun yozilgan. Lokal SQLite bilan ishlaganda
-> jadvallarni modellardan yarating va `alembic stamp head` qiling.
+Batafsil: [backend-node/README.md](backend-node/README.md), Railway'ga joylash: [backend-node/DEPLOY_RAILWAY.md](backend-node/DEPLOY_RAILWAY.md).
 
 ## Frontend
 

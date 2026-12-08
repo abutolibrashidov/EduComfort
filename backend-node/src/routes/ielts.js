@@ -1,4 +1,4 @@
-/** /ielts/ielts — IELTS mock tests: reading, listening and writing, with band scores. */
+/** /ielts — IELTS mock tests: reading, listening and writing, with band scores. */
 import { createRouter, status } from "../lib/router.js";
 import { db, findById, findOne, hydrateAll, insert, update, updateById } from "../db/index.js";
 import { badRequest, forbidden, notFound, validationError } from "../lib/errors.js";
