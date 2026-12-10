@@ -73,7 +73,8 @@ const AdminAnnouncements = () => {
         },
         {
             title: '', key: 'action', width: 60,
-            render: (_, rec) => (
+            // Platform-wide announcements (no institution) belong to the platform owner
+            render: (_, rec) => rec.institution_id == null ? null : (
                 <Popconfirm title={tr("ui.common.ochirilsinmi")} onConfirm={() => handleDelete(rec.id)} okText={tr("ui.common.ha")} cancelText={tr("ui.common.yoq")}>
                     <Button size="small" danger type="text" icon={<DeleteOutlined />} />
                 </Popconfirm>

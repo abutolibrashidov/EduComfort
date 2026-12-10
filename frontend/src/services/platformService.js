@@ -18,6 +18,16 @@ export const getSystemHealth = async () => {
   return response.data;
 };
 
+export const getGeneralSettings = async () => {
+  const response = await axiosClient.get('/platform/settings/general');
+  return response.data;
+};
+
+export const updateGeneralSettings = async (data) => {
+  const response = await axiosClient.put('/platform/settings/general', data);
+  return response.data;
+};
+
 // ==================== Institutions ====================
 
 export const getAllInstitutions = async () => {
@@ -74,11 +84,6 @@ export const getAllUsers = async () => {
   return response.data;
 };
 
-export const getAllLearners = async () => {
-  const response = await axiosClient.get('/platform/learners');
-  return response.data;
-};
-
 // Emails left on the learner sign-up waitlist, newest first
 export const getWaitlist = async () => {
   const response = await axiosClient.get('/platform/waitlist');
@@ -128,9 +133,8 @@ export const getSubscriptions = async () => {
   return response.data;
 };
 
-export const assignSubscription = async (institutionId, plan) => {
-  const response = await axiosClient.post(
-    `/billing/institutions/${institutionId}/subscribe?plan=${plan}`
-  );
+// data: { plan, monthly_price, contact_phone }
+export const assignSubscription = async (institutionId, data) => {
+  const response = await axiosClient.post(`/billing/institutions/${institutionId}/subscribe`, data);
   return response.data;
 };

@@ -1,16 +1,19 @@
 /** /platform — platform owner console: institutions, users, plan prices, growth, notifications. */
+import os from "node:os";
 import { createRouter, status } from "../lib/router.js";
 import { db, findById, findOne, hydrateAll, insert, update, where, enumValue, transaction } from "../db/index.js";
 import { badRequest, forbidden, notFound } from "../lib/errors.js";
 import { intParam, optBool, validateBody } from "../lib/params.js";
 import { logger } from "../lib/logger.js";
 import { requireUser } from "../middleware/auth.js";
+import { s3Configured } from "../lib/storage.js";
 import { isPlatformOwner } from "../lib/permissions.js";
 import { hashPassword } from "../lib/security.js";
 import { normalizePhone } from "../services/users.js";
 import { cascadeDeleteUser, deletedPhone } from "../services/users.js";
 import { cascadeDeleteInstitution, seedDefaultPrices, getPlanSettings, setPlatformSetting } from "../services/institutions.js";
 import { monthRange } from "../services/stats.js";
+import { GENERAL_DEFAULTS, getGeneralSettings, generalSettingKey, assertInstitutionCapacity } from "../services/platformSettings.js";
 
 const router = createRouter();
 
@@ -46,6 +49,33 @@ router.put("/settings/prices", async (req) => {
   return out;
 });
 
+router.get("/settings/general", async () => getGeneralSettings());
+
+router.put("/settings/general", async (req) => {
+  const d = validateBody(req.body, {
+    platform_name: "string", support_email: "string", default_language: "string", max_institutions: "int",
+    maintenance_mode: "bool", allow_self_registration: "bool",
+  });
+  if (!["uz", "ru", "en"].includes(d.default_language)) throw badRequest("default_language must be uz, ru or en");
+  if (Number(d.max_institutions) < 1) throw badRequest("max_institutions must be at least 1");
+  d.maintenance_mode = Boolean(d.maintenance_mode);
+  d.allow_self_registration = Boolean(d.allow_self_registration);
+  d.max_institutions = Math.trunc(Number(d.max_institutions));
+  for (const name of Object.keys(GENERAL_DEFAULTS)) await setPlatformSetting(generalSettingKey(name), d[name]);
+  return getGeneralSettings();
+});
+
+/** Database round-trip time; null when the database is unreachable. */
+async function pingDb() {
+  const started = Date.now();
+  try {
+    await db.raw("select 1");
+    return Date.now() - started;
+  } catch {
+    return null;
+  }
+}
+
 router.get("/dashboard", async () => {
   const totalInstitutions = await countOf(db("institutions").whereNot("subdomain", "like", "%__deleted_%"));
   const activeInstitutions = await countOf(db("institutions").where(where("institutions", { is_active: true })));
@@ -71,7 +101,7 @@ router.get("/dashboard", async () => {
       total_users: totalUsers,
       individual_learners: individualLearners,
       revenue_mtd: revenueMtd,
-      system_health: 98.5,
+      system_health: (await pingDb()) == null ? 0 : 100,
     },
   };
 });
@@ -87,6 +117,12 @@ router.get("/institutions", async () => {
     .select("id", "institution_id");
   const adminBy = new Map();
   for (const a of admins) if (!adminBy.has(a.institution_id)) adminBy.set(a.institution_id, a.id);
+  const branchCounts = await db("branches").groupBy("institution_id").select("institution_id").count({ c: "*" });
+  const branchesBy = new Map(branchCounts.map((c) => [c.institution_id, Number(c.c)]));
+  const planBy = new Map(
+    hydrateAll("institution_subscriptions", await db("institution_subscriptions").select("institution_id", "plan", "status"))
+      .map((s) => [s.institution_id, s])
+  );
 
   return institutions.map((inst) => ({
     id: inst.id,
@@ -98,6 +134,11 @@ router.get("/institutions", async () => {
     user_count: countBy.get(inst.id) || 0,
     ai_credits_balance: inst.ai_credits_balance || 0,
     admin_id: adminBy.get(inst.id) ?? null,
+    branch_count: branchesBy.get(inst.id) || 0,
+    subscription_tier: inst.subscription_tier,
+    // Billing plan (small/medium/large/enterprise) once one is assigned
+    plan: planBy.get(inst.id)?.plan || null,
+    subscription_status: planBy.get(inst.id)?.status || null,
   }));
 });
 
@@ -110,6 +151,7 @@ router.post("/institutions", async (req, res) => {
   const subdomain = d.subdomain.trim().toLowerCase();
   if (!/^[a-z0-9-]{2,100}$/.test(subdomain)) throw badRequest("Subdomain may contain only letters, digits and dashes");
   const phone = normalizePhone(d.admin_phone);
+  await assertInstitutionCapacity();
   if (d.admin_password.length < 6) throw badRequest("Password must be at least 6 characters");
   const institutionType = String(d.institution_type || "CENTER").toUpperCase();
   if (!["CENTER", "SCHOOL"].includes(institutionType)) throw badRequest("institution_type must be CENTER or SCHOOL");
@@ -206,7 +248,9 @@ router.put("/institutions/:institutionId/credits", async (req) => {
 router.get("/users", async () => {
   const rows = await db("users as u")
     .leftJoin("institutions as i", "i.id", "u.institution_id")
-    .where("u.is_active", where("users", { is_active: true }).is_active)
+    // Blocked users stay listed so they can be unblocked; deleted ones carry a "del…" phone
+    .where((b) => b.whereNull("u.phone_number").orWhereNot("u.phone_number", "like", "del%"))
+    .whereNot("u.role", "platform_owner")
     .orderBy("u.id")
     .select("u.*", "i.name as institution_name", "i.institution_type");
   return hydrateAll("users", rows).map((u) => ({
@@ -262,19 +306,29 @@ router.post("/users/:userId/unblock", async (req) => {
 });
 
 router.get("/health", async () => {
-  const started = Date.now();
-  let dbStatus = "operational";
-  try {
-    await db.raw("select 1");
-  } catch {
-    dbStatus = "down";
-  }
+  const dbLatency = await pingDb();
+  const mem = process.memoryUsage();
+  const total = os.totalmem();
+  const [load1] = os.loadavg();
+  const settings = await getGeneralSettings().catch(() => GENERAL_DEFAULTS);
   return {
+    status: dbLatency == null ? "down" : "operational",
+    checked_at: new Date().toISOString(),
     services: [
-      { name: "Database", status: dbStatus, latency: `${Date.now() - started}ms` },
-      { name: "API Gateway", status: "operational", latency: "1ms" },
+      { name: "API", status: "operational", latency_ms: 0 },
+      { name: "Database", status: dbLatency == null ? "down" : "operational", latency_ms: dbLatency },
+      { name: "File storage", status: s3Configured() ? "operational" : "local", latency_ms: null },
     ],
-    features: { payments: "active" },
+    resources: {
+      uptime_seconds: Math.round(process.uptime()),
+      process_memory_mb: Math.round(mem.rss / 1048576),
+      heap_used_mb: Math.round(mem.heapUsed / 1048576),
+      heap_total_mb: Math.round(mem.heapTotal / 1048576),
+      system_memory_percent: Math.round(((total - os.freemem()) / total) * 100),
+      cpu_load_percent: Math.min(100, Math.round((load1 / os.cpus().length) * 100)),
+      node_version: process.version,
+    },
+    maintenance_mode: Boolean(settings.maintenance_mode),
   };
 });
 

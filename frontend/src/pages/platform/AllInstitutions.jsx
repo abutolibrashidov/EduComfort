@@ -156,9 +156,10 @@ const AllInstitutions = () => {
         },
         {
             title: t("ui.allInstitutions.plan"),
-            dataIndex: 'subscription_tier',
-            key: 'subscription_tier',
-            render: plan => {
+            key: 'plan',
+            // The billing plan once assigned, else the tier chosen at creation
+            render: (_, record) => {
+                const plan = record.plan || record.subscription_tier;
                 const color = plan === 'enterprise' ? 'purple'
                     : plan === 'large' ? 'gold'
                         : plan === 'medium' ? 'blue'

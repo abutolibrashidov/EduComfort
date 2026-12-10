@@ -319,6 +319,10 @@ html[data-pn-mode="dark"] {
   color-scheme: dark;
 }
 html[data-pn-mode="dark"] * { scrollbar-color: #2C3360 transparent; }
+
+/* Dark accents (e.g. navy) vanish on dark surfaces: accent text uses the light tint instead */
+html[data-pn-mode="dark"] .ant-btn-default { color: var(--pn-indigo-soft, #8F88FF) !important; }
+html[data-pn-mode="dark"] .ant-btn-default:not(:disabled):hover { color: var(--edu-ink) !important; border-color: var(--pn-indigo-soft, #8F88FF) !important; }
 html[data-pn-mode="dark"] *::-webkit-scrollbar-thumb { background: #2C3360; background-clip: padding-box; }
 
 /* Tables: readable text, quiet row lines and a dark hover instead of the light one */

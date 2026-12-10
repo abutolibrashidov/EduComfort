@@ -73,11 +73,11 @@ const PlatformAnalytics = () => {
             title: t("ui.platformAnalytics.plan"),
             dataIndex: 'plan',
             key: 'plan',
-            render: (plan) => (
-                <Tag color={plan === 'premium' ? 'gold' : plan === 'basic' ? 'blue' : 'default'}>
-                    {plan ? plan.toUpperCase() : 'FREE'}
-                </Tag>
-            ),
+            render: (plan, record) => {
+                const value = plan || record.subscription_tier;
+                const color = { enterprise: 'purple', large: 'gold', medium: 'blue', small: 'green' }[value] || 'default';
+                return <Tag color={color}>{value ? value.toUpperCase() : '—'}</Tag>;
+            },
         },
     ];
 

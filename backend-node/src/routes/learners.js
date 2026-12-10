@@ -8,6 +8,7 @@ import { perMinute } from "../middleware/rateLimit.js";
 import { hashPassword } from "../lib/security.js";
 import { normalizePhone, generateStudentToken } from "../services/users.js";
 import { generateAccessCode } from "../services/accessCode.js";
+import { assertSelfRegistrationOpen } from "../services/platformSettings.js";
 
 const router = createRouter();
 
@@ -16,6 +17,7 @@ const COURSE_FIELDS = ["id", "name", "description", "course_code", "level", "cat
 const GROUP_FIELDS = ["id", "name", "level", "max_students", "current_students", "institution_id"];
 
 router.post("/register", perMinute(5), async (req, res) => {
+  await assertSelfRegistrationOpen();
   const data = validateBody(req.body, {
     first_name: "string",
     last_name: "string",

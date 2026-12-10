@@ -5,7 +5,7 @@ import { getPlans, getSubscriptions, assignSubscription } from '../../services/p
 import { getAllInstitutions } from '../../services/platformService';
 
 import { getGlobalUsageReport, addCredits } from '../../services/aiBillingService';
-import { InputNumber, Form } from 'antd';
+import { Input, InputNumber, Form } from 'antd';
 
 import { useTranslation } from 'react-i18next';
 const { Option } = Select;
@@ -52,20 +52,27 @@ const BillingManagement = () => {
         }
     };
 
-    const handleAssignPlan = (institutionId) => {
-        setSelectedInstitution(institutionId);
+    const handleAssignPlan = (record) => {
+        setSelectedInstitution(record);
+        setSelectedPlan(record.plan || '');
         setIsModalVisible(true);
     };
 
     const handleOk = async () => {
         if (!selectedPlan) return;
         try {
-            await assignSubscription(selectedInstitution, selectedPlan);
+            // The new plan's list price; the SMS contact stays the one already on file
+            const plan = plans.find(p => p.id === selectedPlan);
+            await assignSubscription(selectedInstitution.institution_id, {
+                plan: selectedPlan,
+                monthly_price: plan ? plan.price : 0,
+                contact_phone: selectedInstitution.contact_phone || '',
+            });
             message.success(t("ui.billingManagement.plan_assigned"));
             setIsModalVisible(false);
             fetchData(); // Refresh
         } catch (error) {
-            message.error(t("ui.billingManagement.plan_failed"));
+            message.error(error.response?.data?.detail || t("ui.billingManagement.plan_failed"));
         }
     };
 
@@ -93,7 +100,7 @@ const BillingManagement = () => {
         const planDetails = plans.find(p => p.id === sub.plan.toLowerCase());
         return {
             ...sub,
-            price: planDetails ? planDetails.price : 0
+            price: sub.monthly_price ?? (planDetails ? planDetails.price : 0)
         };
     });
 
@@ -142,7 +149,7 @@ const BillingManagement = () => {
             title: t("ui.billingManagement.action"),
             key: 'action',
             render: (_, record) => (
-                <Button type="link" onClick={() => handleAssignPlan(record.institution_id)}>{t("ui.billingManagement.change_plan")}</Button>
+                <Button type="link" onClick={() => handleAssignPlan(record)}>{t("ui.billingManagement.change_plan")}</Button>
             )
         }
     ];
@@ -236,7 +243,7 @@ const BillingManagement = () => {
 
             <Modal title={t("ui.billingManagement.change_sub_plan")} open={isModalVisible} onOk={handleOk} onCancel={() => setIsModalVisible(false)}>
                 <p>{t("ui.billingManagement.select_plan")}</p>
-                <Select style={{ width: '100%' }} onChange={setSelectedPlan}>
+                <Select style={{ width: '100%' }} value={selectedPlan || undefined} onChange={setSelectedPlan}>
                     {plans.map(p => (
                         <Option key={p.id} value={p.id}>{p.name} - ${p.price}/mo</Option>
                     ))}
@@ -263,7 +270,7 @@ const BillingManagement = () => {
                         />
                     </Form.Item>
                     <Form.Item name="note" label={t("ui.billingManagement.note")}>
-                        <InputNumber style={{ width: '100%' }} placeholder={t("ui.billingManagement.reason_ph")} />
+                        <Input placeholder={t("ui.billingManagement.reason_ph")} />
                     </Form.Item>
                 </Form>
             </Modal>
