@@ -25,6 +25,7 @@ import {
   splitFullName,
 } from "../services/users.js";
 
+import { assertSelfRegistrationOpen, assertInstitutionCapacity } from "../services/platformSettings.js";
 const router = createRouter();
 
 const passwordFingerprint = (user) => sha256(user.password_hash || "").slice(0, 16);
@@ -336,6 +337,8 @@ router.post("/register", perMinute(5), async (req, res) => {
   const data = req.body && typeof req.body === "object" ? req.body : {};
   const role = data.role || "student";
   if (!["student", "super_admin"].includes(role)) throw forbidden("This role cannot be self-registered");
+  await assertSelfRegistrationOpen();
+  if (role === "super_admin") await assertInstitutionCapacity();
 
   let fullName = collapse(data.full_name);
   let password = data.password;

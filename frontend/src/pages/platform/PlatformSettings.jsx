@@ -1,41 +1,39 @@
 import React, { useState, useEffect } from 'react';
 import {
     Card, Form, Input, Switch, Button, message, Divider,
-    Typography, Row, Col, Tag, Alert, InputNumber, Spin,
+    Typography, Row, Col, Tag, Alert, InputNumber, Spin, Select,
 } from 'antd';
 import {
     SettingOutlined, GlobalOutlined, MailOutlined, WarningOutlined,
     SaveOutlined, PoweroffOutlined, DollarOutlined,
 } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
+import { getCurrentUser } from '../../api/auth';
+import { getGeneralSettings, updateGeneralSettings } from '../../services/platformService';
 
 import { useTranslation } from 'react-i18next';
 const { Title, Text } = Typography;
 
-const SETTINGS_KEY = 'platform_settings';
-
-const defaultSettings = {
-    platform_name: 'EduComfort',
-    support_email: 'support@educomfort.uz',
-    default_language: 'uz',
-    maintenance_mode: false,
-    allow_self_registration: true,
-    show_leaderboards: true,
-    max_institutions: 100,
-};
-
 const PlatformSettings = () => {
     const { t } = useTranslation();
-    const stored = (() => {
-        try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; }
-        catch { return defaultSettings; }
-    })();
+    const owner = getCurrentUser();
 
-    const [maintenanceMode, setMaintenanceMode] = useState(stored.maintenance_mode);
-    const [selfReg, setSelfReg] = useState(stored.allow_self_registration);
-    const [leaderboards, setLeaderboards] = useState(stored.show_leaderboards);
+    const [maintenanceMode, setMaintenanceMode] = useState(false);
+    const [selfReg, setSelfReg] = useState(true);
+    const [generalLoading, setGeneralLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [form] = Form.useForm();
+
+    useEffect(() => {
+        getGeneralSettings()
+            .then((data) => {
+                form.setFieldsValue(data);
+                setMaintenanceMode(Boolean(data.maintenance_mode));
+                setSelfReg(Boolean(data.allow_self_registration));
+            })
+            .catch(() => message.warning(t("ui.platformSettings.general_load_failed")))
+            .finally(() => setGeneralLoading(false));
+    }, [form]);
 
     // ── Plan Pricing ──────────────────────────────────────────────────
     const [priceForm] = Form.useForm();
@@ -85,16 +83,16 @@ const PlatformSettings = () => {
     const onFinish = async (values) => {
         setSaving(true);
         try {
-            const settings = {
+            const saved = await updateGeneralSettings({
                 ...values,
+                max_institutions: Number(values.max_institutions),
                 maintenance_mode: maintenanceMode,
                 allow_self_registration: selfReg,
-                show_leaderboards: leaderboards,
-            };
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            });
+            form.setFieldsValue(saved);
             message.success(t("ui.platformSettings.saved"));
         } catch (err) {
-            message.error(t("ui.platformSettings.save_failed"));
+            message.error(err.response?.data?.detail || t("ui.platformSettings.save_failed"));
         } finally {
             setSaving(false);
         }
@@ -227,10 +225,10 @@ const PlatformSettings = () => {
             </Card>
             {/* ─────────────────────────────────────────────────────── */}
 
+            <Spin spinning={generalLoading}>
             <Form
                 form={form}
                 layout="vertical"
-                initialValues={stored}
                 onFinish={onFinish}
             >
                 <Row gutter={[24, 0]}>
@@ -240,17 +238,21 @@ const PlatformSettings = () => {
                             title={<><GlobalOutlined /> {t("ui.platformSettings.general")}</>}
                             style={{ borderRadius: 10, marginBottom: 24 }}
                         >
-                            <Form.Item label={t("ui.platformSettings.platform_name")} name="platform_name">
+                            <Form.Item label={t("ui.platformSettings.platform_name")} name="platform_name" rules={[{ required: true }]}>
                                 <Input prefix={<GlobalOutlined />} size="large" />
                             </Form.Item>
-                            <Form.Item label={t("ui.platformSettings.support_email")} name="support_email">
+                            <Form.Item label={t("ui.platformSettings.support_email")} name="support_email" rules={[{ required: true, type: 'email' }]}>
                                 <Input prefix={<MailOutlined />} size="large" type="email" />
                             </Form.Item>
                             <Form.Item label={t("ui.platformSettings.default_language")} name="default_language">
-                                <Input size="large" placeholder="uz / en / ru" />
+                                <Select size="large" options={[
+                                    { value: 'uz', label: "O'zbekcha" },
+                                    { value: 'ru', label: 'Русский' },
+                                    { value: 'en', label: 'English' },
+                                ]} />
                             </Form.Item>
-                            <Form.Item label={t("ui.platformSettings.max_institutions")} name="max_institutions">
-                                <Input size="large" type="number" min={1} />
+                            <Form.Item label={t("ui.platformSettings.max_institutions")} name="max_institutions" rules={[{ required: true }]}>
+                                <InputNumber size="large" min={1} precision={0} style={{ width: '100%' }} />
                             </Form.Item>
                         </Card>
                     </Col>
@@ -299,24 +301,6 @@ const PlatformSettings = () => {
                                     />
                                 </div>
 
-                                <Divider style={{ margin: '0' }} />
-
-                                {/* Leaderboards */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <div>
-                                        <Text strong>{t("ui.platformSettings.leaderboards")}</Text>
-                                        <br />
-                                        <Text type="secondary" style={{ fontSize: 12 }}>
-                                            Show student leaderboards
-                                        </Text>
-                                    </div>
-                                    <Switch
-                                        checked={leaderboards}
-                                        onChange={setLeaderboards}
-                                        checkedChildren={t("ui.platformSettings.on")}
-                                        unCheckedChildren={t("ui.platformSettings.off")}
-                                    />
-                                </div>
                             </div>
                         </Card>
 
@@ -326,12 +310,13 @@ const PlatformSettings = () => {
                             style={{ borderRadius: 10 }}
                         >
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                                <div><Text type="secondary">{t("ui.platformSettings.environment")}</Text> <Tag color="green">Production</Tag></div>
-                                <div><Text type="secondary">{t("ui.platformSettings.version")}</Text> <Tag>EduComfort v1.0</Tag></div>
-                                <div><Text type="secondary">{t("ui.platformSettings.database")}</Text> <Tag color="blue">PostgreSQL</Tag></div>
+                                <div>
+                                    <Text type="secondary">{t("ui.platformSettings.environment")}</Text>{' '}
+                                    <Tag color={import.meta.env.PROD ? 'green' : 'orange'}>{import.meta.env.PROD ? 'Production' : 'Development'}</Tag>
+                                </div>
                                 <div>
                                     <Text type="secondary">{t("ui.platformSettings.owner")}</Text>{' '}
-                                    <Tag color="purple">Abutolib Rashidov</Tag>
+                                    <Tag color="purple">{[owner?.first_name, owner?.last_name].filter(Boolean).join(' ') || '—'}</Tag>
                                 </div>
                             </div>
                         </Card>
@@ -349,6 +334,7 @@ const PlatformSettings = () => {
                     Save Settings
                 </Button>
             </Form>
+            </Spin>
         </div>
     );
 };

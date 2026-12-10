@@ -2,6 +2,7 @@ import { db, findById, hydrateAll } from "../db/index.js";
 import { logger } from "../lib/logger.js";
 import { createAccessToken, randomChoice } from "../lib/security.js";
 import { issueRefreshToken } from "./authSessions.js";
+import { assertSignInAllowed } from "./platformSettings.js";
 
 /** "90 123 45 67", "901234567", "998901234567", "+998 (90) 123-45-67" -> "+998901234567". */
 export function normalizePhone(value) {
@@ -55,6 +56,7 @@ export async function userProfile(user, institution) {
 /** Same token + user payload as /auth/login. */
 /** Token + user payload of /auth/login. With `req` it also starts a refresh-token session. */
 export async function tokenResponse(user, req = null) {
+  await assertSignInAllowed(user);
   const profile = await userProfile(user);
   const access_token = createAccessToken({
     ...profile,

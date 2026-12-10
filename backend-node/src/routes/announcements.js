@@ -52,7 +52,9 @@ router.get("/", async (req) => {
   const { skip, limit } = paging(req.query, { limit: 50, max: 200 });
   let q = withAuthor().orderBy("a.created_at", "desc");
   if (!isOwner(req.user)) {
-    q = req.user.institution_id ? q.where("a.institution_id", req.user.institution_id) : q.whereNull("a.institution_id");
+    // Platform-wide announcements (institution_id null) reach every institution
+    const instId = req.user.institution_id;
+    q = instId ? q.where((b) => b.where("a.institution_id", instId).orWhereNull("a.institution_id")) : q.whereNull("a.institution_id");
   }
   return hydrateAll("announcements", await q.offset(skip).limit(limit)).map(serialize);
 });
