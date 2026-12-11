@@ -86,7 +86,7 @@
 .pn-nav__item.is-active svg { color: #FFFFFF; }
 .pn-nav__item.is-active::before { content: ''; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--pn-indigo-soft); }
 .pn-nav__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.pn-nav__badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--pn-amber); color: var(--pn-ink); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.pn-nav__badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--pn-amber); color: #0B0D1A; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
 .pn-nav__item:focus-visible, .pn-side button:focus-visible { outline: 2px solid var(--pn-indigo-soft); outline-offset: 2px; }
 
 .pn-side__foot { display: flex; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid var(--pn-side-line); }
@@ -276,8 +276,13 @@
 .pn .ant-table-tbody > tr > td { border-bottom: 1px solid #EEEFF5 !important; }
 .pn .ant-table-tbody > tr:hover > td { background: #F8F8FE !important; }
 .pn .ant-btn { font-weight: 700; box-shadow: none; }
-.pn .ant-btn-primary:not(.ant-btn-dangerous) { background: var(--pn-indigo) !important; border-color: var(--pn-indigo) !important; }
-.pn .ant-btn-primary:not(.ant-btn-dangerous):hover { background: var(--pn-indigo-hi) !important; border-color: var(--pn-indigo-hi) !important; }
+/* Filled accent buttons. Ghost buttons keep their transparent fill and disabled ones their own look:
+   forcing the accent fill on them gave blue text on a blue button ("Add Members", "Click (Tez orada)",
+   the message send button while the box is empty) */
+.pn .ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled) { background: var(--pn-indigo) !important; border-color: var(--pn-indigo) !important; color: #FFFFFF !important; }
+.pn .ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled):hover { background: var(--pn-indigo-hi) !important; border-color: var(--pn-indigo-hi) !important; }
+.pn .ant-btn-primary.ant-btn-background-ghost:not(.ant-btn-dangerous):not(:disabled) { background: transparent !important; color: var(--pn-indigo) !important; border-color: var(--pn-indigo) !important; }
+.pn .ant-btn-primary:disabled { background: var(--pn-surface-2) !important; border-color: var(--pn-line-2) !important; color: var(--pn-faint) !important; box-shadow: none !important; }
 .pn .ant-tag { border-radius: 999px; font-weight: 700; padding-inline: 10px; }
 .pn .ant-tabs-tab { font-weight: 700; }
 .pn .ant-modal-content, .ant-modal .ant-modal-content { border-radius: 18px; }

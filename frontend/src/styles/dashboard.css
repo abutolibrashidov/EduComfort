@@ -85,7 +85,7 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 .ant-btn:not(:disabled):active { transform: translateY(1px) scale(0.99); }
-.ant-btn-primary {
+.ant-btn-primary:not(:disabled):not(.ant-btn-background-ghost) {
   background: linear-gradient(135deg, var(--edu-primary), var(--edu-primary-dark)) !important;
   border-color: transparent !important;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--pn-indigo, #4F46E5) 22%, transparent);
@@ -207,6 +207,8 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
 .ant-avatar { font-weight: 700; }
 .ant-statistic-title { color: var(--edu-muted) !important; font-size: 12px !important; font-weight: 600; }
 .ant-statistic-content { font-weight: 800 !important; letter-spacing: -0.03em; color: var(--edu-ink) !important; }
+/* Figures on a coloured card (the payment totals) are white: the rule above made them dark navy on blue/purple */
+.stat-on-color .ant-statistic-content { color: #FFFFFF !important; }
 .ant-progress-bg { border-radius: 20px !important; }
 .ant-tabs-nav::before { border-color: var(--edu-line) !important; }
 .ant-tabs-tab-active .ant-tabs-tab-btn { color: var(--edu-primary) !important; font-weight: 700 !important; }

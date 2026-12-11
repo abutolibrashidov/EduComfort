@@ -140,7 +140,7 @@ const TeacherGroups = () => {
       title: t('groups.attendance'),
       dataIndex: "attendance_rate",
       key: "attendance",
-      render: (rate) => (
+      render: (rate) => (rate == null ? <Text type="secondary">—</Text> : (
         <div style={{ width: 100 }}>
           <Progress
             percent={rate}
@@ -148,15 +148,16 @@ const TeacherGroups = () => {
             status={rate >= 80 ? "success" : rate >= 60 ? "normal" : "exception"}
           />
         </div>
-      ),
-      sorter: (a, b) => a.attendance_rate - b.attendance_rate,
+      )),
+      sorter: (a, b) => (a.attendance_rate ?? -1) - (b.attendance_rate ?? -1),
     },
     {
       title: t('groups.completion'),
       dataIndex: "completion_rate",
       key: "completion",
       responsive: ['sm'],
-      render: (rate) => (
+      // Not measured yet: "—" rather than an invented 0%
+      render: (rate) => (rate == null ? <Text type="secondary">—</Text> : (
         <div style={{ width: 100 }}>
           <Progress
             percent={rate}
@@ -164,8 +165,8 @@ const TeacherGroups = () => {
             status={rate >= 70 ? "success" : rate >= 50 ? "normal" : "exception"}
           />
         </div>
-      ),
-      sorter: (a, b) => a.completion_rate - b.completion_rate,
+      )),
+      sorter: (a, b) => (a.completion_rate ?? -1) - (b.completion_rate ?? -1),
     },
   ];
 
@@ -305,23 +306,21 @@ const TeacherGroups = () => {
                         </div>
                       )}
 
+                      {/* Real attendance of the group (present + late out of all marks); "—" until attendance is taken.
+                          It replaces a progress bar that always showed an invented 0%. */}
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                          <Text type="secondary">{t('groups.progress')}</Text>
-                          <Text type="secondary">{group.progress_percentage}%</Text>
+                          <Text type="secondary">{t('groups.attendance')}</Text>
+                          <Text type="secondary">{group.attendance_rate == null ? '—' : `${group.attendance_rate}%`}</Text>
                         </div>
-                        <Progress
-                          percent={group.progress_percentage}
-                          size="small"
-                          showInfo={false}
-                          status={
-                            group.progress_percentage >= 70
-                              ? "success"
-                              : group.progress_percentage >= 50
-                                ? "normal"
-                                : "exception"
-                          }
-                        />
+                        {group.attendance_rate != null && (
+                          <Progress
+                            percent={group.attendance_rate}
+                            size="small"
+                            showInfo={false}
+                            status={group.attendance_rate >= 80 ? "success" : group.attendance_rate >= 60 ? "normal" : "exception"}
+                          />
+                        )}
                       </div>
                     </Space>
                   </div>

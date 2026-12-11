@@ -3,7 +3,10 @@ import i18n from '../i18n';
 
 // ── Shared brand palette ──────────────────────────────────────────────────
 export const B = {
-    primary: '#4F46E5',
+    // The panel's accent colour (the one the user picked; lifted in dark mode so it stays readable)
+    primary: 'var(--pn-indigo, #4F46E5)',
+    // Plain hex for values that are stored or need a real colour (e.g. a subject's default colour)
+    primaryHex: '#4F46E5',
     primary2: '#3F37C9',
     teal: '#0891b2',
     deep: '#1e40af',

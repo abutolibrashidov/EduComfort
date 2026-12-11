@@ -744,4 +744,9 @@ export const enUi = {
     "ui.myBooks.count": "{{count}} books",
     "ui.teacherWorkbookDetail.published": "Workbook published",
     "ui.teacherWorkbookDetail.updated": "Workbook updated",
+    "ui.ai.sentToGroupChat": "Task sent to the group chat",
+    "ui.ai.groupChatNote": "The task goes to the chosen group's chat: students see it under Messages.",
+    "ui.ai.includeAnswers": "Include the answers",
+    "ui.billingSettings.no_plan": "No plan selected yet",
+    "ui.common.hozir": "NOW",
 };

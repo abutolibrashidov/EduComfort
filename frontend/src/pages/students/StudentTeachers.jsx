@@ -109,7 +109,7 @@ const StudentTeachers = () => {
                             <Card
                                 className="hover-card"
                                 bordered={false}
-                                style={{ borderRadius: 16, overflow: 'hidden', height: '100%', textAlign: 'center', background: '#fff' }}
+                                style={{ borderRadius: 16, overflow: 'hidden', height: '100%', textAlign: 'center', background: 'var(--pn-surface, #fff)' }}
                             >
                                 <div
                                     onClick={() => navigate(`/profile/${teacher.id}`)}
@@ -121,7 +121,7 @@ const StudentTeachers = () => {
                                         icon={<UserOutlined />}
                                         style={{
                                             marginBottom: 16,
-                                            border: '4px solid #fff',
+                                            border: '4px solid var(--pn-surface, #fff)',
                                             boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                                             background: 'linear-gradient(135deg, #4F46E5 0%, #8F88FF 100%)',
                                             color: '#fff'
@@ -139,8 +139,9 @@ const StudentTeachers = () => {
                                     </Text>
                                 </div>
 
+                                {/* Panel colour variables, so the stats box follows light/dark mode instead of staying white */}
                                 {teacher.stats && (
-                                    <div style={{ textAlign: 'left', background: '#f9fafb', padding: '16px', borderRadius: '12px', marginBottom: '16px', border: '1px solid #f0f0f0' }}>
+                                    <div style={{ textAlign: 'left', background: 'var(--pn-surface-2, #f9fafb)', padding: '16px', borderRadius: '12px', marginBottom: '16px', border: '1px solid var(--pn-line, #f0f0f0)' }}>
                                         <Row justify="space-between" style={{ marginBottom: 8 }}>
                                             <Col><Text type="secondary"><StarOutlined style={{ color: '#faad14' }} /> {tr("ui.studentTeachers.reyting")}</Text></Col>
                                             <Col><Rate disabled defaultValue={teacher.stats.average_rating} style={{ fontSize: 12 }} /> <Text strong>{teacher.stats.average_rating}</Text></Col>

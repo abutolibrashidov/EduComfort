@@ -200,9 +200,9 @@ const TeacherAttendance = () => {
               type={attendanceMarks[record.student_id] === "present" ? "primary" : "default"}
               shape="circle"
               style={{
-                backgroundColor: attendanceMarks[record.student_id] === "present" ? "#10b981" : undefined,
-                borderColor: attendanceMarks[record.student_id] === "present" ? "#10b981" : undefined,
-                color: attendanceMarks[record.student_id] === "present" ? "#fff" : "#10b981"
+                backgroundColor: attendanceMarks[record.student_id] === "present" ? "#047857" : undefined,
+                borderColor: attendanceMarks[record.student_id] === "present" ? "#047857" : undefined,
+                color: attendanceMarks[record.student_id] === "present" ? "#fff" : "#047857"
               }}
               icon={<CheckCircleOutlined />}
               onClick={() => handleMarkAttendance(record.student_id, "present")}
@@ -227,9 +227,9 @@ const TeacherAttendance = () => {
               type={attendanceMarks[record.student_id] === "late" ? "primary" : "default"}
               shape="circle"
               style={{
-                backgroundColor: attendanceMarks[record.student_id] === "late" ? "#f59e0b" : undefined,
-                borderColor: attendanceMarks[record.student_id] === "late" ? "#f59e0b" : undefined,
-                color: attendanceMarks[record.student_id] === "late" ? "#fff" : "#f59e0b"
+                backgroundColor: attendanceMarks[record.student_id] === "late" ? "#B45309" : undefined,
+                borderColor: attendanceMarks[record.student_id] === "late" ? "#B45309" : undefined,
+                color: attendanceMarks[record.student_id] === "late" ? "#fff" : "#B45309"
               }}
               icon={<ClockCircleOutlined />}
               onClick={() => handleMarkAttendance(record.student_id, "late")}
@@ -276,9 +276,9 @@ const TeacherAttendance = () => {
       align: 'center',
       width: 70,
       render: (status) => {
-        if (status === 'present') return <CheckCircleOutlined style={{ color: '#10b981' }} />;
+        if (status === 'present') return <CheckCircleOutlined style={{ color: '#047857' }} />;
         if (status === 'absent') return <CloseCircleOutlined style={{ color: '#ef4444' }} />;
-        if (status === 'late') return <ClockCircleOutlined style={{ color: '#f59e0b' }} />;
+        if (status === 'late') return <ClockCircleOutlined style={{ color: '#B45309' }} />;
         return <Text type="secondary">-</Text>;
       }
     }))
@@ -357,9 +357,9 @@ const TeacherAttendance = () => {
                     title={<Text type="secondary" strong>{group.group_name}</Text>}
                     value={group.attendance_rate}
                     suffix="%"
-                    prefix={<BarChartOutlined style={{ color: group.attendance_rate >= 80 ? "#10b981" : "#f59e0b" }} />}
+                    prefix={<BarChartOutlined style={{ color: group.attendance_rate >= 80 ? "#047857" : "#B45309" }} />}
                     valueStyle={{
-                      color: group.attendance_rate >= 80 ? "#10b981" : "#f59e0b",
+                      color: group.attendance_rate >= 80 ? "#047857" : "#B45309",
                       fontWeight: 'bold'
                     }}
                   />
@@ -440,9 +440,9 @@ const TeacherAttendance = () => {
               <div style={{ marginTop: 24, borderTop: '1px solid #f0f0f0', paddingTop: 16 }}>
                 <Text strong style={{ display: 'inline-block', marginRight: 16 }}>{t('attendance.legend')}:</Text>
                 <Space size="middle">
-                  <Tag color="#10b981" icon={<CheckCircleOutlined />} style={{ borderRadius: 4, padding: '4px 8px' }}>{t('attendance.present')}</Tag>
+                  <Tag color="#047857" icon={<CheckCircleOutlined />} style={{ borderRadius: 4, padding: '4px 8px' }}>{t('attendance.present')}</Tag>
                   <Tag color="#ef4444" icon={<CloseCircleOutlined />} style={{ borderRadius: 4, padding: '4px 8px' }}>{t('attendance.absent')}</Tag>
-                  <Tag color="#f59e0b" icon={<ClockCircleOutlined />} style={{ borderRadius: 4, padding: '4px 8px' }}>{t('attendance.late')}</Tag>
+                  <Tag color="#B45309" icon={<ClockCircleOutlined />} style={{ borderRadius: 4, padding: '4px 8px' }}>{t('attendance.late')}</Tag>
                 </Space>
               </div>
             </Tabs.TabPane>

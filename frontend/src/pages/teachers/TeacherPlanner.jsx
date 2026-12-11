@@ -30,6 +30,8 @@ import {
   CheckCircleOutlined
 } from "@ant-design/icons";
 import axiosClient from "../../api/axiosClient";
+import { formatDays, formatTime } from "../../utils/format";
+import { useIsMobile } from "../../hooks/useMediaQuery";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
@@ -68,6 +70,7 @@ const TeacherPlanner = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [form] = Form.useForm();
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     fetchPlanner();
@@ -107,10 +110,13 @@ const TeacherPlanner = () => {
 
     // 2. Check for recurring schedule if no real lesson exists for this group on this day
     if (plannerData?.schedule) {
-      const dayName = value.format("ddd");
+      // Group days are stored as "Mon,Wed,Fri". value.format("ddd") follows the interface language
+      // ("Du", "Пн"), so it never matched and the regular timetable was missing from the calendar
+      const dayName = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][value.day()];
       plannerData.schedule.forEach((item) => {
         const hasRealLessonForThisGroup = displayItems.some(di => di.group_name === item.group_name);
-        if (!hasRealLessonForThisGroup && item.days?.includes(dayName)) {
+        const days = String(item.days || "").split(",").map((d) => d.trim());
+        if (!hasRealLessonForThisGroup && days.includes(dayName)) {
           displayItems.push({
             type: "schedule",
             content: `${item.group_name} - ${item.subject}`,
@@ -135,6 +141,13 @@ const TeacherPlanner = () => {
         ))}
       </ul>
     );
+  };
+
+  // Phones: a small dot under each day that has lessons; the list for the chosen day sits under the calendar
+  const dotCellRender = (value) => {
+    const items = getListData(value);
+    if (!items.length) return null;
+    return <span style={{ display: 'block', width: 6, height: 6, margin: '2px auto 0', borderRadius: '50%', background: items.some((i) => i.type === 'lesson') ? '#16A34A' : 'var(--pn-indigo, #4F46E5)' }} />;
   };
 
   const handleAddPlan = () => {
@@ -257,9 +270,9 @@ const TeacherPlanner = () => {
                           <div style={{ marginTop: 4 }}>
                             <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>{item.subject}</Text>
                             <Space size="small">
-                              <Tag icon={<CalendarOutlined />}>{item.days}</Tag>
+                              <Tag icon={<CalendarOutlined />}>{formatDays(item.days)}</Tag>
                               {item.time && (
-                                <Tag icon={<ClockCircleOutlined />}>{item.time}</Tag>
+                                <Tag icon={<ClockCircleOutlined />}>{formatTime(item.time)}</Tag>
                               )}
                             </Space>
                           </div>
@@ -284,10 +297,10 @@ const TeacherPlanner = () => {
               styles={{ body: { padding: 0 } }}
             >
               <Calendar
-                dateCellRender={dateCellRender}
+                cellRender={(value, info) => (info.type === "date" ? (isMobile ? dotCellRender(value) : dateCellRender(value)) : info.originNode)}
                 onSelect={(date) => setSelectedDate(date)}
-                fullscreen
-                style={{ padding: 24 }}
+                fullscreen={!isMobile}
+                style={{ padding: isMobile ? 8 : 24 }}
                 headerRender={({ value, type, onChange, onTypeChange }) => {
                   const start = 0;
                   const end = 12;
@@ -320,9 +333,9 @@ const TeacherPlanner = () => {
                     );
                   }
                   return (
-                    <div style={{ padding: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #f0f0f0' }}>
-                      <Title level={4} style={{ margin: 0 }}>{value.format('MMMM YYYY')}</Title>
-                      <Space>
+                    <div style={{ padding: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid var(--pn-line, #f0f0f0)' }}>
+                      <Title level={4} style={{ margin: 0, whiteSpace: 'nowrap' }}>{value.format('MMMM YYYY')}</Title>
+                      <Space wrap>
                         <Select
                           size="middle"
                           dropdownMatchSelectWidth={false}
@@ -352,6 +365,24 @@ const TeacherPlanner = () => {
                   );
                 }}
               />
+              {isMobile && (
+                <div style={{ padding: '4px 16px 16px', borderTop: '1px solid var(--pn-line, #f0f0f0)' }}>
+                  <Title level={5} style={{ margin: '12px 0 8px' }}>{selectedDate.format('D MMMM, dddd')}</Title>
+                  {getListData(selectedDate).length ? (
+                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
+                      {getListData(selectedDate).map((item, i) => (
+                        <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <Badge color={item.color} />
+                          {item.time && <Text strong>{formatTime(item.time)}</Text>}
+                          <Text>{item.content}</Text>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <Text type="secondary">{t('planner.no_lessons_day', "Bu kunda dars yo'q")}</Text>
+                  )}
+                </div>
+              )}
             </Card>
           </motion.div>
         </Col>

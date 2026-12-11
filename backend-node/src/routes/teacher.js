@@ -10,6 +10,7 @@ import { recordAudit } from "../services/authSessions.js";
 import { normalizePhone } from "../services/users.js";
 import { attendanceRate } from "../services/stats.js";
 import { saveUpload, deleteStored, uploader, extOf } from "../lib/storage.js";
+import { hhmm, localDate, localTime, weekdayOf } from "../lib/time.js";
 
 const router = createRouter();
 router.use(requireUser);
@@ -17,7 +18,6 @@ router.use(requireUser);
 const TEACHER_ROLES = ["teacher", "school_teacher", "admin", "super_admin", "school_owner", "school_principal", "institution_admin", "platform_owner"];
 const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".mp4", ".avi", ".png", ".jpg", ".jpeg"];
 const ATT_STATUSES = ["present", "absent", "late", "excused"];
-const DAY_ABBR = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 router.use((req, _res, next) => {
   if (!TEACHER_ROLES.includes(req.user.role)) return next(forbidden("Only teachers and admins can access this endpoint"));
@@ -63,7 +63,53 @@ async function activeStudentCounts(groupIds) {
 const groupStudents = (groupId) =>
   db("users as u").join("group_students as gs", "gs.student_id", "u.id").where("gs.group_id", groupId).orderBy("u.first_name").select("u.id", "u.first_name", "u.last_name", "u.email", "u.phone_number");
 
-const today = () => new Date().toISOString().slice(0, 10);
+/**
+ * Attendance as a whole percent per `column` value (group_id or student_id) over the rows `scope` selects:
+ * "present" and "late" count as attended, the same rule as the admin and student dashboards (services/stats.js).
+ * Keys with no marks yet are absent from the map, so the UI can show "—" instead of an invented 0%.
+ */
+async function attendanceRates(column, scope) {
+  const attended = [enumValue("attendance", "status", "present"), enumValue("attendance", "status", "late")];
+  const rows = await scope(db("attendance"))
+    .groupBy(column)
+    .select(column, db.raw("count(*) as total"), db.raw("sum(case when status in (?, ?) then 1 else 0 end) as attended", attended));
+  return new Map(rows.filter((r) => Number(r.total) > 0).map((r) => [r[column], Math.trunc((Number(r.attended) / Number(r.total)) * 100)]));
+}
+
+const CALENDAR_DAYS = 8; // today plus a full week, so a group that meets once a week always has its next lesson in range
+
+/**
+ * Every lesson of the CALENDAR_DAYS days from today (local time), in order: lessons planned for a group
+ * on a date, plus each group's regular weekly slot (days_of_week + start_time) on its other days.
+ */
+function lessonCalendar(groups, planned, now) {
+  const byId = new Map(groups.map((g) => [g.id, g]));
+  const entry = (g, groupId, date, topic) => ({
+    group_id: groupId,
+    group_name: g?.name || "",
+    subject: g?.subject_name || "",
+    time: g?.start_time || "TBD",
+    end_time: g?.end_time || null,
+    topic,
+    lesson_date: date,
+  });
+  const calendar = [];
+  for (let i = 0; i < CALENDAR_DAYS; i++) {
+    const date = localDate(now, i);
+    const weekday = weekdayOf(date);
+    const plannedThatDay = planned.filter((l) => l.lesson_date === date);
+    const day = plannedThatDay.map((l) => entry(byId.get(l.group_id), l.group_id, date, l.title));
+    const plannedGroups = new Set(plannedThatDay.map((l) => l.group_id));
+    for (const g of groups) {
+      const meets = String(g.days_of_week || "").split(",").map((d) => d.trim()).includes(weekday);
+      if (meets && !plannedGroups.has(g.id)) day.push(entry(g, g.id, date, null));
+    }
+    // By start time; lessons without one ("TBD") last
+    day.sort((a, b) => (hhmm(a.time) ?? "~").localeCompare(hhmm(b.time) ?? "~"));
+    calendar.push(...day);
+  }
+  return calendar;
+}
 
 router.get("/dashboard", async (req) => {
   const teacherId = await targetTeacherId(req);
@@ -71,7 +117,13 @@ router.get("/dashboard", async (req) => {
   const groupIds = groups.map((g) => g.id);
   const counts = await activeStudentCounts(groupIds);
 
-  const lessons = hydrateAll("lessons", await db("lessons").where("teacher_id", teacherId).where("lesson_date", ">=", today()).orderBy("lesson_date"));
+  const now = new Date();
+  const today = localDate(now);
+  const nowTime = localTime(now);
+  const lessons = hydrateAll(
+    "lessons",
+    await db("lessons").where("teacher_id", teacherId).where("lesson_date", ">=", today).where("lesson_date", "<", localDate(now, CALENDAR_DAYS)).orderBy("lesson_date")
+  );
   const exams = hydrateAll(
     "exams",
     await db("exams as e")
@@ -83,38 +135,31 @@ router.get("/dashboard", async (req) => {
       .select("e.*", "g.name as group_name", "s.name as subject_name")
   );
   const avg = await db("teacher_ratings").where("teacher_id", teacherId).avg({ a: "rating" }).first();
-  const byId = new Map(groups.map((g) => [g.id, g]));
 
-  // Next day (within a week) that has lessons: planned lessons plus regular group days
-  let todays = [];
-  for (let i = 0; i < 8 && !todays.length; i++) {
-    const d = new Date(Date.now() + i * 86_400_000);
-    const ds = d.toISOString().slice(0, 10);
-    const dayName = DAY_ABBR[d.getUTCDay()];
-    const planned = lessons.filter((l) => l.lesson_date === ds);
-    for (const l of planned) {
-      const g = byId.get(l.group_id);
-      todays.push({ group_id: l.group_id, group_name: g?.name || "", subject: g?.subject_name || "", time: g?.start_time || "TBD", topic: l.title, lesson_date: ds });
-    }
-    const plannedIds = new Set(planned.map((l) => l.group_id));
-    for (const g of groups) {
-      if (!plannedIds.has(g.id) && g.days_of_week && g.days_of_week.includes(dayName)) {
-        todays.push({ group_id: g.id, group_name: g.name, subject: g.subject_name || "", time: g.start_time || "TBD", topic: null, lesson_date: ds });
-      }
-    }
-    todays.sort((a, b) => String(a.time).localeCompare(String(b.time)));
-  }
+  const calendar = lessonCalendar(groups, lessons, now);
+  // The first day that has lessons (today, when there are any): the day list on the dashboard
+  const todays = calendar.filter((l) => l.lesson_date === calendar[0].lesson_date);
+  // Lessons that have not started yet, soonest first. A lesson that began at 14:00 is not "next" at 14:26.
+  const upcoming = calendar.filter((l) => {
+    if (l.lesson_date > today) return true;
+    const start = hhmm(l.time);
+    return start !== null && start > nowTime;
+  });
+  const weekEnd = localDate(now, 7);
 
   return {
     kpis: {
       total_groups: groups.length,
       total_students: [...counts.values()].reduce((s, n) => s + n, 0),
       active_courses: groups.filter((g) => g.status === "active").length,
-      upcoming_lessons: lessons.length,
+      // Group timetable lessons count too, not only the ones planned in the planner
+      upcoming_lessons: upcoming.filter((l) => l.lesson_date < weekEnd).length,
       upcoming_exams: exams.length,
       average_rating: Math.round(Number(avg?.a || 0) * 10) / 10,
     },
     todays_lessons: todays,
+    // The first entry is the next lesson; the rest let the page move on by itself as the day goes by
+    next_lessons: upcoming.filter((l) => hhmm(l.time) !== null).slice(0, 30),
     upcoming_exams: exams.map((e) => ({
       exam_id: e.id,
       exam_name: e.title,
@@ -139,6 +184,7 @@ router.get("/groups", async (req) => {
   const chats = new Set(
     ids.length ? (await db("conversations").where("type", enumValue("conversations", "type", "group")).whereIn("group_id", ids).select("group_id")).map((c) => c.group_id) : []
   );
+  const attendance = ids.length ? await attendanceRates("group_id", (q) => q.whereIn("group_id", ids)) : new Map();
   return groups.map((g) => ({
     id: g.id,
     name: g.name,
@@ -151,7 +197,9 @@ router.get("/groups", async (req) => {
     days_of_week: g.days_of_week ?? null,
     start_time: g.start_time ?? null,
     end_time: g.end_time ?? null,
-    progress_percentage: 0.0,
+    // Nothing measures course progress yet, so no invented 0%; attendance is the real figure
+    progress_percentage: null,
+    attendance_rate: attendance.get(g.id) ?? null,
     has_group_chat: chats.has(g.id),
   }));
 });
@@ -159,13 +207,15 @@ router.get("/groups", async (req) => {
 router.get("/groups/:groupId/students", async (req) => {
   const teacherId = await targetTeacherId(req);
   const group = await accessibleGroup(req, intParam(req.params.groupId, "group_id"), teacherId);
+  const attendance = await attendanceRates("student_id", (q) => q.where("group_id", group.id));
   return (await groupStudents(group.id)).map((s) => ({
     id: s.id,
     name: `${s.first_name} ${s.last_name}`,
     email: s.email,
     phone_number: s.phone_number,
-    attendance_rate: 0.0,
-    completion_rate: 0.0,
+    // Marks in this group only; null until the teacher has taken attendance
+    attendance_rate: attendance.get(s.id) ?? null,
+    completion_rate: null,
     last_activity: null,
   }));
 });
@@ -252,15 +302,13 @@ router.delete("/materials/:materialId", async (req) => {
 
 router.get("/attendance", async (req) => {
   const groups = await activeGroups(await targetTeacherId(req));
-  const out = [];
-  const present = enumValue("attendance", "status", "present");
-  const counts = await activeStudentCounts(groups.map((g) => g.id));
-  for (const g of groups) {
-    const row = await db("attendance").where("group_id", g.id).select(db.raw("count(*) as total"), db.raw("sum(case when status = ? then 1 else 0 end) as present", [present])).first();
-    const total = Number(row?.total || 0);
-    out.push({ group_id: g.id, group_name: g.name, total_students: counts.get(g.id) || 0, attendance_rate: total ? Math.round((Number(row.present || 0) / total) * 1000) / 10 : 0 });
-  }
-  return { groups: out };
+  const ids = groups.map((g) => g.id);
+  const counts = await activeStudentCounts(ids);
+  // Same rule as every other attendance figure: late still counts as attended
+  const rates = ids.length ? await attendanceRates("group_id", (q) => q.whereIn("group_id", ids)) : new Map();
+  return {
+    groups: groups.map((g) => ({ group_id: g.id, group_name: g.name, total_students: counts.get(g.id) || 0, attendance_rate: rates.get(g.id) ?? 0 })),
+  };
 });
 
 router.get("/groups/:groupId/attendance/history", async (req) => {
@@ -445,7 +493,8 @@ router.get("/profile", async (req) => {
     stats: {
       total_groups: groups.length,
       total_students: [...counts.values()].reduce((s, n) => s + n, 0),
-      average_rating: avg?.a ? Math.round(Number(avg.a) * 10) / 10 : 4.5,
+      // Real average only: 0 until students have rated (the rating page shows the same number)
+      average_rating: avg?.a ? Math.round(Number(avg.a) * 10) / 10 : 0,
     },
   };
 });

@@ -558,7 +558,7 @@ export default function Messaging() {
                                   )}
                                 </Text>
                               )}
-                              <div style={{ wordBreak: "break-word" }}>
+                              <div style={{ wordBreak: "break-word", whiteSpace: "pre-wrap" }}>
                                 {msg.content}
                               </div>
                               <div

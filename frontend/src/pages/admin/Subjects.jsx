@@ -31,7 +31,7 @@ export default function Subjects() {
 
     const openEdit = (s) => {
         setEditingSubject(s);
-        form.setFieldsValue({ name: s.name, name_uz: s.name_uz, name_ru: s.name_ru, code: s.code, description: s.description, color: s.color || B.primary });
+        form.setFieldsValue({ name: s.name, name_uz: s.name_uz, name_ru: s.name_ru, code: s.code, description: s.description, color: s.color || B.primaryHex });
         setModalVisible(true);
     };
 
@@ -39,9 +39,9 @@ export default function Subjects() {
         try {
             const payload = { ...values };
             if (payload.color && typeof payload.color === 'object') {
-                payload.color = payload.color.toHexString?.() || B.primary;
+                payload.color = payload.color.toHexString?.() || B.primaryHex;
             }
-            if (!payload.color) payload.color = B.primary;
+            if (!payload.color) payload.color = B.primaryHex;
             if (editingSubject) {
                 await axiosClient.put(`/subjects/${editingSubject.id}`, payload);
                 message.success(tr("ui.subjects.fan_yangilandi"));

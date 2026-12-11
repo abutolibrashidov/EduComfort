@@ -121,7 +121,7 @@ const TeacherRating = () => {
         <Col xs={24} lg={8}>
           <motion.div variants={itemVariants}>
             <Card style={{ borderRadius: 16, textAlign: 'center', marginBottom: 24, boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
-              <Title level={1} style={{ fontSize: 64, margin: 0, color: '#f59e0b' }}>
+              <Title level={1} style={{ fontSize: 64, margin: 0, color: '#B45309' }}>
                 {data.overall_rating}
               </Title>
               <Rate disabled allowHalf value={data.overall_rating} style={{ color: '#f59e0b' }} />

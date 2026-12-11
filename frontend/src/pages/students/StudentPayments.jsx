@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { Table, Tag, Spin, Card, Statistic, Row, Col, Empty } from "antd";
-import { DollarOutlined, CheckCircleOutlined, ClockCircleOutlined } from "@ant-design/icons";
+import { WalletOutlined, CheckCircleOutlined, ClockCircleOutlined } from "@ant-design/icons";
 import { getStudentPayments } from "../../services/users.service";
 import PageHeader from "../../components/PageHeader";
 
 import { useTranslation } from 'react-i18next';
 const StudentPayments = () => {
   const { t } = useTranslation();
+  // Sums in so'm with spaces between thousands ("350 000 so'm"), not dollars
+  const som = (v) => `${Math.round(Number(v) || 0).toLocaleString("ru-RU").replace(/[\u00a0\u202f,]/g, " ")} ${t("ui.common.som")}`;
+  const methodLabel = (m) => ({ cash: t("ui.payments.naqd"), card: t("ui.common.karta"), transfer: t("ui.common.bank_otkazma"), online: "Online" }[m] || m);
+  const statusLabel = (s) => ({ completed: t("ui.payments.bajarilgan"), pending: t("ui.common.kutilmoqda"), failed: t("ui.payments.rad_etilgan") }[s] || s);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -53,14 +57,14 @@ const StudentPayments = () => {
       title: t("ui.studentPayments.date"),
       dataIndex: "payment_date",
       key: "date",
-      render: (date) => new Date(date).toLocaleDateString(),
+      render: (date) => (date ? String(date).slice(0, 10).split("-").reverse().join(".") : "—"),
       sorter: (a, b) => new Date(a.payment_date) - new Date(b.payment_date),
     },
     {
       title: t("ui.studentPayments.amount"),
       dataIndex: "amount",
       key: "amount",
-      render: (amount) => `$${amount.toFixed(2)}`,
+      render: (amount) => som(amount),
       sorter: (a, b) => a.amount - b.amount,
     },
     {
@@ -74,7 +78,7 @@ const StudentPayments = () => {
           transfer: "purple",
           online: "cyan",
         };
-        return <Tag color={colors[method]}>{method.toUpperCase()}</Tag>;
+        return <Tag color={colors[method]}>{methodLabel(method)}</Tag>;
       },
     },
     {
@@ -90,7 +94,7 @@ const StudentPayments = () => {
         const { color, icon } = config[status] || config.failed;
         return (
           <Tag color={color} icon={icon}>
-            {status.toUpperCase()}
+            {statusLabel(status)}
           </Tag>
         );
       },
@@ -123,9 +127,9 @@ const StudentPayments = () => {
             <Statistic
               title={t("ui.studentPayments.total")}
               value={stats.total}
-              precision={2}
-              prefix={<DollarOutlined />}
-              valueStyle={{ color: "#4F46E5" }}
+              formatter={(v) => som(v)}
+              prefix={<WalletOutlined />}
+              valueStyle={{ color: "var(--pn-indigo, #4F46E5)" }}
             />
           </Card>
         </Col>
@@ -134,7 +138,7 @@ const StudentPayments = () => {
             <Statistic
               title={t("ui.studentPayments.completed")}
               value={stats.completed}
-              precision={2}
+              formatter={(v) => som(v)}
               prefix={<CheckCircleOutlined />}
               valueStyle={{ color: "#52c41a" }}
             />
@@ -145,7 +149,7 @@ const StudentPayments = () => {
             <Statistic
               title={t("ui.studentPayments.pending")}
               value={stats.pending}
-              precision={2}
+              formatter={(v) => som(v)}
               prefix={<ClockCircleOutlined />}
               valueStyle={{ color: "#faad14" }}
             />
@@ -168,7 +172,7 @@ const StudentPayments = () => {
             pagination={{
               pageSize: 10,
               showSizeChanger: true,
-              showTotal: (total) => `Total ${total} payments`,
+              showTotal: (total) => `${t("ui.common.jami", "Jami")}: ${total}`,
             }}
           />
         )}

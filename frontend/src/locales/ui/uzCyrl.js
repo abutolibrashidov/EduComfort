@@ -1505,4 +1505,9 @@ export const uzCyrlUi = {
     "ui.myBooks.count": "{{count}} та китоб",
     "ui.teacherWorkbookDetail.published": "Дафтар чоп этилди",
     "ui.teacherWorkbookDetail.updated": "Дафтар янгиланди",
+    "ui.ai.sentToGroupChat": "Вазифа гуруҳ чатига юборилди",
+    "ui.ai.groupChatNote": "Вазифа танланган гуруҳнинг чатига юборилади: ўқувчилар уни «Хабарлар» бўлимида кўради.",
+    "ui.ai.includeAnswers": "Жавобларни ҳам юбориш",
+    "ui.billingSettings.no_plan": "Тариф ҳали танланмаган",
+    "ui.common.hozir": "ҲОЗИР",
 };

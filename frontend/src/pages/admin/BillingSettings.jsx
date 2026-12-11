@@ -32,12 +32,18 @@ const BillingSettings = () => {
         fetchPlans();
     }, []);
 
-    const currentPlanCode = branding?.subscription?.plan || 'Unknown';
+    // A new center has no subscription record until the platform assigns a plan: say so plainly
+    // instead of "plan.unknown" / "INACTIVE", and take the status from the center itself
+    const currentPlanCode = branding?.subscription?.plan || '';
     const planInfo = plans.find(p => p.id === currentPlanCode.toLowerCase());
-    const status = branding?.subscription?.status || 'inactive';
+    const planLabel = currentPlanCode
+        ? t(`plan.${currentPlanCode.toLowerCase()}`, { defaultValue: currentPlanCode.toUpperCase() })
+        : tr("ui.billingSettings.no_plan");
+    const statusCode = (branding?.subscription?.status || (branding?.is_active === false ? 'inactive' : 'active')).toLowerCase();
+    const status = statusCode === 'active' ? tr("ui.institutionSettings.status_active") : tr("ui.institutionSettings.nofaol");
     const nextBilling = branding?.subscription?.next_billing_date
         ? new Date(branding.subscription.next_billing_date).toLocaleDateString()
-        : 'N/A';
+        : '—';
     const monthlyPrice = branding?.subscription?.monthly_price || planInfo?.price || 0;
 
     const handleClickCheckout = async () => {
@@ -99,8 +105,8 @@ const BillingSettings = () => {
                         children: (
                             <Card>
                                 <Alert
-                                    title={tr("ui.billingSettings.joriy_obuna_rejangiz", { v0: t(`plan.${currentPlanCode.toLowerCase()}`) || currentPlanCode.toUpperCase() })}
-                                    description={tr("ui.billingSettings.holat_keyingi_tolov_sanasi", { v0: status.toUpperCase(), nextBilling })}
+                                    title={tr("ui.billingSettings.joriy_obuna_rejangiz", { v0: planLabel })}
+                                    description={tr("ui.billingSettings.holat_keyingi_tolov_sanasi", { v0: status, nextBilling })}
                                     type="info"
                                     showIcon
                                     style={{ marginBottom: 24 }}
@@ -115,7 +121,7 @@ const BillingSettings = () => {
                                 </div>
                                 <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
                                     <Card title={t("ui.billingSettings.plan_details")} size="small" style={{ width: 350 }} loading={plansLoading}>
-                                        <h3>{t(`plan.${currentPlanCode.toLowerCase()}`) || currentPlanCode.toUpperCase()}</h3>
+                                        <h3>{planLabel}</h3>
                                         <div style={{ marginBottom: 16 }}>
                                             <Title level={4} style={{ margin: 0 }}>
                                                 {monthlyPrice.toLocaleString('uz')} <small>UZS/oy</small>
@@ -136,7 +142,6 @@ const BillingSettings = () => {
                                                 icon={<SafetyCertificateOutlined />}
                                                 loading={loading}
                                                 onClick={handleClickCheckout}
-                                                style={{ background: '#d9d9d9', borderColor: '#d9d9d9', color: 'rgba(0, 0, 0, 0.25)', cursor: 'not-allowed' }}
                                                 disabled
                                             >
                                                {tr("ui.billingSettings.click_tez_orada")}
@@ -148,7 +153,6 @@ const BillingSettings = () => {
                                                 icon={<CreditCardOutlined />}
                                                 loading={uzumLoading}
                                                 onClick={handleUzumCheckout}
-                                                style={{ background: '#d9d9d9', borderColor: '#d9d9d9', color: 'rgba(0, 0, 0, 0.25)', cursor: 'not-allowed' }}
                                                 disabled
                                             >
                                                {tr("ui.billingSettings.uzum_bank_visa_tez_orada")}

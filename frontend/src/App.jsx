@@ -12,7 +12,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/uz-latn';
 import 'dayjs/locale/uz';
 import 'dayjs/locale/ru';
-import { panelSurfaces, usePanelAppearance } from './components/panel/appearance';
+import { accentFor, panelSurfaces, usePanelAppearance } from './components/panel/appearance';
 import InstitutionBlocked from "./components/InstitutionBlocked";
 
 // Auth
@@ -154,8 +154,10 @@ function RouteTracker() {
 }
 
 // One antd theme for every panel: Manrope, soft radii, and the user's chosen mode + accent colour
-const buildPanelTheme = ({ colors, isDark }) => {
-  const surfaces = panelSurfaces(colors, isDark);
+const buildPanelTheme = ({ colors: picked, isDark }) => {
+  const surfaces = panelSurfaces(picked, isDark);
+  // Dark mode: a dark accent (navy) is lifted so buttons, tabs and links stay readable on dark surfaces
+  const colors = accentFor(picked, isDark);
   // Inputs and selects: a clear border, a faintly tinted fill and readable placeholders
   const control = {
     borderRadius: 12,
@@ -169,7 +171,8 @@ const buildPanelTheme = ({ colors, isDark }) => {
     token: {
       colorPrimary: colors.main,
       colorInfo: colors.main,
-      colorLink: colors.main,
+      // Links are text: on dark surfaces they use the light tint, never a dark blue on dark blue
+      colorLink: isDark ? colors.soft : colors.main,
       colorSuccess: "#16A34A",
       colorWarning: "#F5A524",
       colorError: "#E5484D",
@@ -186,6 +189,8 @@ const buildPanelTheme = ({ colors, isDark }) => {
         colorBgLayout: surfaces.bg,
         colorBorder: "rgba(255, 255, 255, 0.12)",
         colorBorderSecondary: "rgba(255, 255, 255, 0.07)",
+        // antd's dark default (25% white) is too faint to read in inputs and selects
+        colorTextPlaceholder: "rgba(255, 255, 255, 0.5)",
       } : {
         colorText: "#1B1E33",
         colorTextSecondary: "#5B6180",
