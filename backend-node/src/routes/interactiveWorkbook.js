@@ -184,7 +184,9 @@ router.get("/:workbookId", async (req) => {
   return { ...workbookOut(w), exercises: exercises.map(exerciseOut) };
 });
 
-router.put("/:workbookId", async (req) => {
+// The teacher screen sends this as multipart/form-data: .none() parses those fields, so "Publish" really
+// publishes (before, the body arrived empty and the workbook silently stayed a draft students never saw)
+router.put("/:workbookId", uploader({ maxMb: 1 }).none(), async (req) => {
   const w = await loadWorkbook(intParam(req.params.workbookId, "workbook_id"));
   ensureCanManage(w, req.user);
   const b = req.body || {};

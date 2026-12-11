@@ -681,4 +681,7 @@ export const uz = {
     "teacher.tomorrows_schedule": "Ertangi darslar",
     "teacher.upcoming_schedule": "Kelgusi darslar",
     "menu.more": "Köproq",
+    "teacher.lesson_in_progress": "Dars bölyapti",
+    "teacher.now": "Hozir",
+    "planner.no_lessons_day": "Bu kunda dars yöq",
 };

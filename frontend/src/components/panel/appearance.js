@@ -99,12 +99,41 @@ export const panelSurfaces = (colors, isDark) => (isDark ? {
     side2: mix('#0E1020', colors.main, 0.14),
 });
 
+// Relative luminance (WCAG) of a #RRGGBB colour, 0 (black) … 1 (white)
+const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/*
+ * Dark panels: an accent like navy is nearly invisible as text or as a button on the near-black surfaces
+ * (blue on dark blue). It is lifted toward white just enough to read there, while white text on it
+ * (buttons, your own chat bubbles) keeps good contrast. Accents that are already light enough stay as they are.
+ */
+export const darkSafe = (hex, target = 0.18) => {
+    if (luminance(hex) >= target) return hex;
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 18; i++) {
+        const t = (lo + hi) / 2;
+        if (luminance(mix(hex, '#FFFFFF', t)) < target) lo = t; else hi = t;
+    }
+    return mix(hex, '#FFFFFF', hi);
+};
+
+// Accent colours as used on screen: the light-mode values, or their readable dark-mode versions
+export const accentFor = (colors, isDark) => (isDark
+    ? { ...colors, main: darkSafe(colors.main), hi: darkSafe(colors.hi, 0.24) }
+    : colors);
+
 // CSS variables for the panel root (panel.css reads --pn-* everywhere; the legacy layer reads --edu-*)
 export const accentVars = (colors, isDark) => {
     const s = panelSurfaces(colors, isDark);
+    const shown = accentFor(colors, isDark);
     return {
-        '--pn-indigo': colors.main,
-        '--pn-indigo-hi': colors.hi,
+        '--pn-indigo': shown.main,
+        '--pn-indigo-hi': shown.hi,
         '--pn-indigo-soft': colors.soft,
         '--pn-indigo-tint': isDark ? colors.ring.replace(/[\d.]+\)$/, '.18)') : colors.tint,
         '--pn-ring': colors.ring,

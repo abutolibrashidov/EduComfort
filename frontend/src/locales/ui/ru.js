@@ -1505,4 +1505,9 @@ export const ruUi = {
     "ui.myBooks.count": "Книг: {{count}}",
     "ui.teacherWorkbookDetail.published": "Тетрадь опубликована",
     "ui.teacherWorkbookDetail.updated": "Тетрадь обновлена",
+    "ui.ai.sentToGroupChat": "Задание отправлено в чат группы",
+    "ui.ai.groupChatNote": "Задание уйдёт в чат выбранной группы: ученики увидят его в разделе «Сообщения».",
+    "ui.ai.includeAnswers": "Отправить вместе с ответами",
+    "ui.billingSettings.no_plan": "Тариф ещё не выбран",
+    "ui.common.hozir": "СЕЙЧАС",
 };

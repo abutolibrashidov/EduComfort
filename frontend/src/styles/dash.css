@@ -10,6 +10,11 @@
 .dash-hero__facts > div { min-width: 120px; padding: 12px 16px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
 .dash-hero__facts dt { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #9EA4C4; }
 .dash-hero__facts dd { margin: 6px 0 0; font-family: var(--pn-font-display); font-size: 22px; font-weight: 600; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.dash-hero__facts dd.dash-hero__note { margin-top: 4px; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--pn-amber, #F5A524); }
+.dash-hero__facts dd.dash-hero__note--live { color: #34D399; }
+.dash-hero__note--live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; animation: dash-live 1.6s ease-in-out infinite; }
+@keyframes dash-live { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .dash-hero__note--live::before { animation: none; } }
 
 .dash-stat--link { text-decoration: none; color: inherit; transition: border-color .18s, box-shadow .18s, transform .18s; }
 .dash-stat--link:hover { border-color: var(--pn-indigo-soft, #CFCBFF); box-shadow: var(--pn-shadow-lg); transform: translateY(-2px); }
@@ -49,6 +54,11 @@
 .dash-pill--warn { background: var(--pn-amber-tint); color: #A15C00; }
 .dash-pill--bad { background: var(--pn-rose-tint); color: #B4232A; }
 .dash-pill--muted { background: #F0F1F6; color: var(--pn-muted); }
+/* Dark panels: the light-mode pill text colours are too dark on their dark tints */
+.pn[data-mode="dark"] .dash-pill--good { color: #5BD38F; }
+.pn[data-mode="dark"] .dash-pill--warn { color: #F5B544; }
+.pn[data-mode="dark"] .dash-pill--bad { color: #FF8A94; }
+.pn[data-mode="dark"] .dash-pill--muted { background: var(--pn-surface-2); }
 
 /* progress bar */
 .dash-bar { height: 8px; border-radius: 999px; background: #EDEEF5; overflow: hidden; }

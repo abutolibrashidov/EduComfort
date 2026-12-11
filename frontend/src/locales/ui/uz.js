@@ -1505,4 +1505,9 @@ export const uzUi = {
     "ui.myBooks.count": "{{count}} ta kitob",
     "ui.teacherWorkbookDetail.published": "Daftar çop etildi",
     "ui.teacherWorkbookDetail.updated": "Daftar yangilandi",
+    "ui.ai.sentToGroupChat": "Vazifa guruh çatiga yuborildi",
+    "ui.ai.groupChatNote": "Vazifa tanlangan guruhning çatiga yuboriladi: öquvçilar uni «Xabarlar» bölimida köradi.",
+    "ui.ai.includeAnswers": "Javoblarni ham yuboriş",
+    "ui.billingSettings.no_plan": "Tarif hali tanlanmagan",
+    "ui.common.hozir": "HOZIR",
 };

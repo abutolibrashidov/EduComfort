@@ -231,18 +231,22 @@ export default function InstitutionSettings() {
                     <Col xs={24} lg={12}>
                         <Card title={t("ui.institutionSettings.obuna_holati")} style={{ marginBottom: 24 }}>
                             <div style={{ textAlign: 'center', marginBottom: 16 }}>
-                                <Title level={4} style={{ margin: 0, color: '#4F46E5' }}>
+                                <Title level={4} style={{ margin: 0, color: 'var(--pn-indigo, #4F46E5)' }}>
                                     {t("ui.institutionSettings.tarif", {
                                         plan: branding?.subscription?.plan
                                             ? t(`plan.${branding.subscription.plan.toLowerCase()}`, { defaultValue: branding.subscription.plan.toUpperCase() })
-                                            : t("ui.institutionSettings.nomalum"),
+                                            : t("ui.billingSettings.no_plan"),
                                     })}
                                 </Title>
-                                <Tag color={branding?.subscription?.status === 'active' ? 'success' : 'error'}>
-                                    {branding?.subscription?.status
-                                        ? t(`ui.institutionSettings.status_${branding.subscription.status.toLowerCase()}`, { defaultValue: branding.subscription.status.toUpperCase() })
-                                        : t("ui.institutionSettings.nofaol")}
-                                </Tag>
+                                {/* Without a subscription record the center's own state decides (a working center is active) */}
+                                {(() => {
+                                    const st = (branding?.subscription?.status || (branding?.is_active === false ? 'inactive' : 'active')).toLowerCase();
+                                    return (
+                                        <Tag color={st === 'active' ? 'success' : 'error'}>
+                                            {st === 'active' ? t("ui.institutionSettings.status_active") : t(`ui.institutionSettings.status_${st}`, { defaultValue: t("ui.institutionSettings.nofaol") })}
+                                        </Tag>
+                                    );
+                                })()}
                             </div>
 
                             {branding?.subscription?.next_billing_date && (

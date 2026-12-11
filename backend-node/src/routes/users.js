@@ -230,8 +230,19 @@ router.post("/rate-teacher", requireUser, async (req) => {
     .where("id", teacherId)
     .whereIn("role", ["teacher", "school_teacher", "admin", "super_admin"])
     .where(where("users", { is_active: true }))
-    .first("id");
+    .first("id", "institution_id");
   if (!teacher) throw notFound("Teacher not found");
+  // Ratings come from the teacher's own center; a student rates only a teacher of one of their groups
+  if (!req.user.is_platform_admin && req.user.role !== "platform_owner" && teacher.institution_id !== req.user.institution_id) {
+    throw forbidden("You can only rate teachers of your own center");
+  }
+  if (req.user.role === "student") {
+    const teaches = await db("groups as g")
+      .join("group_students as gs", "gs.group_id", "g.id")
+      .where({ "g.teacher_id": teacherId, "gs.student_id": req.user.id })
+      .first("g.id");
+    if (!teaches) throw forbidden("You can only rate your own teachers");
+  }
 
   const existing = await findOne("teacher_ratings", { rater_id: req.user.id, teacher_id: teacherId });
   if (existing) {

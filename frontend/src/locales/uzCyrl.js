@@ -681,4 +681,7 @@ export const uzCyrl = {
     "teacher.tomorrows_schedule": "Эртанги дарслар",
     "teacher.upcoming_schedule": "Келгуси дарслар",
     "menu.more": "Кўпроқ",
+    "teacher.lesson_in_progress": "Дарс бўляпти",
+    "teacher.now": "Ҳозир",
+    "planner.no_lessons_day": "Бу кунда дарс йўқ",
 };

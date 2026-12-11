@@ -158,7 +158,7 @@ export default function Payments() {
           { grad: 'linear-gradient(135deg,#d97706,#f59e0b)', shadow: '0 4px 14px rgba(217,119,6,0.2)', title: tr("ui.common.kutilmoqda"), value: stats.pending, suffix: tr("ui.payments.ta"), icon: <ClockCircleOutlined /> },
         ].map((s, i) => (
           <Col xs={24} sm={12} xl={6} key={i}>
-            <Card variant="borderless" style={statCardStyle(s.grad, s.shadow)}>
+            <Card variant="borderless" className="stat-on-color" style={statCardStyle(s.grad, s.shadow)}>
               <Statistic
                 title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>{s.title}</span>}
                 value={s.value}

@@ -35,21 +35,28 @@ router.get("/rating", async (req) => {
   const studentId = await target(req);
   const student = await findById("users", studentId);
   return {
-    rank: "Top 10%",
+    // No ranking is computed for this view; null instead of a made-up "Top 10%"
+    rank: null,
     total_score: student?.xp ?? 0,
     attendance_rate: await attendanceRate({ studentId }),
     assignment_completion: await courseCompletionRate({ studentId }),
   };
 });
 
-/** Teachers of the student's institution with their group stats. */
+/** The student's own teachers (those who teach one of the student's groups) with their group stats. */
 router.get("/teachers", async (req) => {
   const student = await findById("users", await target(req));
   if (!student) throw notFound("Student not found");
   if (!student.institution_id) return [];
 
+  // Only the teachers of the student's groups: "Mening o'qituvchilarim" and the rating page
+  // must not list (or let the student rate) teachers who do not teach them
+  const groupIds = await activeGroupIds(student.id);
+  if (!groupIds.length) return [];
+  const teacherIds = db("groups").whereIn("id", groupIds).whereNotNull("teacher_id").select("teacher_id");
   const teachers = await db("users")
     .where({ institution_id: student.institution_id })
+    .whereIn("id", teacherIds)
     .whereIn("role", ["teacher", "school_teacher"])
     .where(where("users", { is_active: true }))
     .select("id", "first_name", "last_name", "phone_number", "avatar");

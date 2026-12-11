@@ -5,6 +5,7 @@ import axiosClient from "../../api/axiosClient";
 import { getCurrentUser } from "../../api/auth";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
+import { useDateFormat } from "../../components/panel/Dash";
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -36,6 +37,14 @@ const TeacherAnnouncements = () => {
     const [form] = Form.useForm();
     const currentUser = getCurrentUser();
     const { t } = useTranslation();
+    const fmt = useDateFormat();
+    const formatDate = (d) => fmt(d, { day: "numeric", month: "short" });
+    // Who the announcement is for, in the interface language (not "STUDENTS")
+    const audienceLabel = (a) => ({
+        all: t("ui.adminAnnouncements.barcha"),
+        students: t("ui.common.oquvchilar"),
+        teachers: t("ui.common.oqituvchilar"),
+    }[a] || a);
 
     useEffect(() => {
         fetchAnnouncements();
@@ -136,48 +145,40 @@ const TeacherAnnouncements = () => {
                         dataSource={filteredAnnouncements}
                         loading={loading}
                         renderItem={item => (
+                            // Avatar + text side by side used to leave ~60px for the text on phones, so words broke
+                            // letter by letter; the text now takes the full width under a small header row
                             <List.Item
-                                style={{ padding: '24px', borderBottom: '1px solid #f0f0f0', transition: 'all 0.3s' }}
+                                style={{ padding: '18px 0', borderBottom: '1px solid var(--pn-line, #f0f0f0)', display: 'block' }}
                                 className="announcement-item"
                             >
-                                <List.Item.Meta
-                                    avatar={
-                                        <Avatar
-                                            size={48}
-                                            icon={<NotificationOutlined />}
-                                            style={{ backgroundColor: '#fff1f2', color: '#f43f5e' }}
-                                        />
-                                    }
-                                    title={
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                            <Text strong style={{ fontSize: 18 }}>{item.title}</Text>
-                                            <Tag icon={<CalendarOutlined />} style={{ borderRadius: 12 }}>
-                                                {new Date(item.created_at).toLocaleDateString()}
-                                            </Tag>
-                                        </div>
-                                    }
-                                    description={
-                                        <div style={{ marginTop: 8 }}>
-                                            <Paragraph
-                                                ellipsis={{ rows: 2, expandable: true, symbol: 'more' }}
-                                                style={{ fontSize: 15, color: '#4b5563', marginBottom: 12 }}
-                                            >
-                                                {item.content}
-                                            </Paragraph>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                                                <Space size={4}>
-                                                    <UserOutlined style={{ color: '#9ca3af' }} />
-                                                    <Text type="secondary" style={{ fontSize: 13 }}>{item.author_name}</Text>
-                                                </Space>
-                                                {item.target_audience && (
-                                                    <Tag color="geekblue" style={{ borderRadius: 10, fontSize: 12 }}>
-                                                        {item.target_audience.toUpperCase()}
-                                                    </Tag>
-                                                )}
-                                            </div>
-                                        </div>
-                                    }
-                                />
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                                    <Avatar
+                                        size={40}
+                                        icon={<NotificationOutlined />}
+                                        style={{ backgroundColor: '#fff1f2', color: '#e11d48', flexShrink: 0 }}
+                                    />
+                                    <Text strong style={{ fontSize: 17, flex: '1 1 160px', minWidth: 0, overflowWrap: 'anywhere' }}>{item.title}</Text>
+                                    <Tag icon={<CalendarOutlined />} style={{ borderRadius: 12, marginInlineEnd: 0 }}>
+                                        {formatDate(item.created_at)}
+                                    </Tag>
+                                </div>
+                                <Paragraph
+                                    ellipsis={{ rows: 3, expandable: true, symbol: t('ui.studentTeachers.batafsil') }}
+                                    style={{ fontSize: 15, color: 'var(--pn-text, #1B1E33)', margin: '10px 0 10px' }}
+                                >
+                                    {item.content}
+                                </Paragraph>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                                    <Space size={4}>
+                                        <UserOutlined style={{ color: 'var(--pn-faint, #8A8FAB)' }} />
+                                        <Text type="secondary" style={{ fontSize: 13 }}>{item.author_name}</Text>
+                                    </Space>
+                                    {item.target_audience && (
+                                        <Tag color="geekblue" style={{ borderRadius: 10, fontSize: 12 }}>
+                                            {audienceLabel(item.target_audience)}
+                                        </Tag>
+                                    )}
+                                </div>
                             </List.Item>
                         )}
                     />

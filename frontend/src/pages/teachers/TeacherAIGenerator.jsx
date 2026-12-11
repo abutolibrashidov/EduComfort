@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Button, Form, Input, InputNumber, Modal, Segmented, Select, message } from 'antd';
+import { Button, Checkbox, Form, Input, InputNumber, Modal, Segmented, Select, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Copy, Eye, EyeOff, FileCheck2, Printer, Send, Sparkles, Wand2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
 import { aiErrorMessage } from '../../api/aiErrors';
 import { apiError, localizedName } from '../../utils/format';
@@ -41,6 +41,10 @@ export default function TeacherAIGenerator() {
     const [groups, setGroups] = useState([]);
     const [subjects, setSubjects] = useState([]);
     const [saving, setSaving] = useState(false);
+    // "Send to group" while exams are switched off: the task goes to the group's chat, where students see it
+    const [chatDialog, setChatDialog] = useState(false);
+    const [chatForm] = Form.useForm();
+    const navigate = useNavigate();
 
     const openExamDialog = async (publish) => {
         setExamDialog({ publish });
@@ -58,6 +62,35 @@ export default function TeacherAIGenerator() {
             await saveAsExam(result, { subjectId: subject_id, groupId: group_id, publish: examDialog.publish });
             message.success(examDialog.publish ? t('ui.ai.sentToGroup') : t('ui.ai.savedAsExam'));
             setExamDialog(null);
+        } catch (err) {
+            message.error(apiError(err, t('ui.common.xatolik')));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const openChatDialog = async () => {
+        setChatDialog(true);
+        chatForm.resetFields();
+        try {
+            const { data } = await axiosClient.get('/teacher/groups');
+            setGroups(data || []);
+        } catch { /* the select stays empty; sending reports the reason */ }
+    };
+
+    const sendToGroupChat = async ({ group_id, with_answers }) => {
+        setSaving(true);
+        try {
+            // Listing conversations also creates any missing group chat of the teacher's groups
+            const { data: chats } = await axiosClient.get('/messaging/conversations');
+            let chat = (chats || []).find((c) => c.group_id === group_id);
+            if (!chat) chat = (await axiosClient.post(`/messaging/groups/${group_id}/conversation`)).data;
+            const kind = result.kind === 'test' ? t('ui.ai.kindTest') : t('ui.ai.kindHomework');
+            await axiosClient.post(`/messaging/conversations/${chat.id}/messages`, {
+                content: `📝 ${kind}\n${asText(result, Boolean(with_answers), t)}`.trim(),
+            });
+            message.success(t('ui.ai.sentToGroupChat'));
+            setChatDialog(false);
         } catch (err) {
             message.error(apiError(err, t('ui.common.xatolik')));
         } finally {
@@ -164,10 +197,12 @@ export default function TeacherAIGenerator() {
                                     </Button>
                                     <Button icon={<Copy size={15} />} onClick={copy}>{t('ui.ai.copy')}</Button>
                                     <Button icon={<Printer size={15} />} onClick={() => window.print()}>{t('ui.ai.print')}</Button>
-                                    {EXAMS_ENABLED && <>
+                                    {EXAMS_ENABLED ? <>
                                         <Button icon={<FileCheck2 size={15} />} onClick={() => openExamDialog(false)}>{t('ui.ai.saveAsExam')}</Button>
                                         <Button type="primary" icon={<Send size={15} />} onClick={() => openExamDialog(true)}>{t('ui.ai.sendToGroup')}</Button>
-                                    </>}
+                                    </> : (
+                                        <Button type="primary" icon={<Send size={15} />} onClick={openChatDialog}>{t('ui.ai.sendToGroup')}</Button>
+                                    )}
                                 </div>
                             </div>
                             <ol className="ai-items">
@@ -201,6 +236,28 @@ export default function TeacherAIGenerator() {
                     )}
                 </section>
             </div>
+
+            <Modal
+                open={chatDialog}
+                title={t('ui.ai.sendToGroup')}
+                okText={t('ui.ai.sendToGroup')}
+                confirmLoading={saving}
+                onOk={() => chatForm.submit()}
+                onCancel={() => setChatDialog(false)}
+                destroyOnHidden
+            >
+                <Form form={chatForm} layout="vertical" onFinish={sendToGroupChat} style={{ paddingTop: 8 }} initialValues={{ with_answers: false }}>
+                    <Form.Item name="group_id" label={t('ui.common.guruh')} rules={[{ required: true, message: t('ui.ai.chooseGroup') }]}>
+                        <Select placeholder={t('ui.ai.chooseGroup')} options={groups.map((g) => ({ value: g.id, label: g.name }))} />
+                    </Form.Item>
+                    <Form.Item name="with_answers" valuePropName="checked" style={{ marginBottom: 8 }}>
+                        <Checkbox>{t('ui.ai.includeAnswers')}</Checkbox>
+                    </Form.Item>
+                    <p style={{ margin: 0, color: 'var(--pn-muted)' }}>
+                        {t('ui.ai.groupChatNote')} <a onClick={() => navigate('/teacher/chat')}>{t('menu.messages')}</a>
+                    </p>
+                </Form>
+            </Modal>
 
             <Modal
                 open={!!examDialog}

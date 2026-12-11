@@ -340,7 +340,7 @@ const TeacherMaterials = () => {
                           <Space direction="vertical" size={2}>
                             <Text type="secondary" style={{ fontSize: 13 }}>{material.description || t('common.no_description')}</Text>
                             <Space split={<Text type="secondary">•</Text>} size="small" style={{ fontSize: 12 }}>
-                              <Tag color="#10b981">{material.file_type.toUpperCase()}</Tag>
+                              <Tag color="#047857">{material.file_type.toUpperCase()}</Tag>
                               <Text type="secondary">{material.group_name || t('groups.all_groups')}</Text>
                               <Text type="secondary">{new Date(material.created_at).toLocaleDateString()}</Text>
                             </Space>

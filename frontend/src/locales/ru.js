@@ -358,4 +358,7 @@ export const ru = {
     "teacher.tomorrows_schedule": "Уроки на завтра",
     "teacher.upcoming_schedule": "Ближайшие уроки",
     "menu.more": "Ещё",
+    "teacher.lesson_in_progress": "Идёт урок",
+    "teacher.now": "Сейчас",
+    "planner.no_lessons_day": "В этот день уроков нет",
 };

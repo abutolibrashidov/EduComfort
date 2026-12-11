@@ -51,7 +51,9 @@ export const useDateFormat = () => {
  * Styles live in styles/panel.css (.pn-hero, .pn-stat, .pn-card ...) and styles/dash.css.
  */
 
-// Dark hero band at the top of a dashboard: greeting, one line of context, optional side facts.
+// Dark hero band at the top of a dashboard: greeting, one line of context, optional side facts
+// ({ label, value, note, noteTone }; the note is a small line under the value, e.g. "Ertaga";
+// noteTone "live" shows it green with a pulsing dot, e.g. "Dars bo'lyapti").
 export const DashHero = ({ eyebrow, title, sub, facts = [], actions }) => (
     <section className="pn-hero dash-hero">
         <div className="dash-hero__main">
@@ -66,6 +68,7 @@ export const DashHero = ({ eyebrow, title, sub, facts = [], actions }) => (
                     <div key={f.label}>
                         <dt>{f.label}</dt>
                         <dd>{f.value}</dd>
+                        {f.note && <dd className={`dash-hero__note${f.noteTone ? ` dash-hero__note--${f.noteTone}` : ''}`}>{f.note}</dd>}
                     </div>
                 ))}
             </dl>

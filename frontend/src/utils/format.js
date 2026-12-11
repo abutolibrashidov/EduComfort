@@ -1,4 +1,4 @@
-import i18n, { intlLocale } from '../i18n';
+import i18n, { findLanguage, intlLocale } from '../i18n';
 
 /** "14:00:00" / "14:00" / Date / dayjs → "14:00". Empty input gives "". */
 export function formatTime(value) {
@@ -33,12 +33,21 @@ export function formatDays(value) {
 
 const EN_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
+// Browsers ship no Uzbek month names (Chrome prints "M07"), so Uzbek is spelled out here, as in Dash.jsx
+const UZ_LATIN_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const UZ_MONTHS = {
+  uz: UZ_LATIN_MONTHS,
+  'uz-Latn': UZ_LATIN_MONTHS,
+  'uz-Cyrl': ['январ', 'феврал', 'март', 'апрел', 'май', 'июн', 'июл', 'август', 'сентабр', 'октабр', 'ноябр', 'декабр'],
+};
+
 /** Month (English name like "July", or 1–12) and year in the current language: "Iyul 2026", "Июль 2026". */
 export function formatMonthYear(month, year) {
   const index = typeof month === 'number' ? month - 1 : EN_MONTHS.indexOf(String(month).toLowerCase());
   if (index < 0) return [month, year].filter(Boolean).join(' ');
   const date = new Date(Date.UTC(Number(year) || 2000, index, 15));
-  const name = new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'long', timeZone: 'UTC' }).format(date);
+  const uzNames = UZ_MONTHS[findLanguage(i18n.language).code];
+  const name = uzNames ? uzNames[index] : new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'long', timeZone: 'UTC' }).format(date);
   // Shown on its own, so capitalise it ("iyul" → "Iyul")
   const label = name.charAt(0).toUpperCase() + name.slice(1);
   return year ? `${label} ${year}` : label;

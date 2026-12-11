@@ -363,4 +363,7 @@ export const en = {
     "teacher.tomorrows_schedule": "Tomorrow's lessons",
     "teacher.upcoming_schedule": "Upcoming lessons",
     "menu.more": "More",
+    "teacher.lesson_in_progress": "Lesson in progress",
+    "teacher.now": "Now",
+    "planner.no_lessons_day": "No lessons on this day",
 };

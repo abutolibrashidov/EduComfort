@@ -15,6 +15,8 @@ import CertificateModal from '../../components/CertificateModal';
 import { ASSET_BASE_URL } from '../../api/config';
 import { EXAMS_ENABLED } from '../../constants/features';
 import { DashCard, DashColumns, DashEmpty, DashHero, DashSkeleton, QuickActions, StatGrid, useDateFormat } from '../../components/panel/Dash';
+import { formatTime } from '../../utils/format';
+import { addDays, schoolClock } from '../../utils/schedule';
 
 const ATTENDANCE_MARK = {
   present: { label: '✓', cls: 'dash-pill--good' },
@@ -237,14 +239,19 @@ const CenterStudentDashboard = ({ school = false }) => {
             {upcoming_lessons.length > 0 ? (
               <ul className="dash-list">
                 {upcoming_lessons.map((l) => {
-                  const d = dayjs(l.lesson_date);
-                  const day = d.isSame(dayjs(), 'day') ? t('ui.common.bugun') : d.isSame(dayjs().add(1, 'day'), 'day') ? t('ui.common.ertaga') : d.format('DD.MM');
-                  const time = d.format('HH:mm') !== '00:00' ? d.format('HH:mm') : '—';
+                  // lesson_date is the center's local date and time ("2026-12-12T16:25:00"), compared with the center's clock
+                  const date = String(l.lesson_date).slice(0, 10);
+                  const today = schoolClock().date;
+                  const day = l.in_progress
+                    ? t('ui.common.hozir')
+                    : date === today ? t('ui.common.bugun') : date === addDays(today, 1) ? t('ui.common.ertaga') : dayjs(date).format('DD.MM');
+                  const time = formatTime(l.start_time || String(l.lesson_date).slice(11, 16)) || '—';
                   return (
                     <li key={l.id} className="dash-row">
                       <div className="dash-row__lead" style={{ width: 64 }}>
                         {time}
-                        <div style={{ fontFamily: 'var(--pn-font)', fontSize: 11, fontWeight: 800, color: 'var(--pn-indigo)', textTransform: 'uppercase' }}>{day}</div>
+                        {/* The lesson under way right now reads "HOZIR" in green */}
+                        <div style={{ fontFamily: 'var(--pn-font)', fontSize: 11, fontWeight: 800, color: l.in_progress ? 'var(--pn-green, #16A34A)' : 'var(--pn-indigo)', textTransform: 'uppercase' }}>{day}</div>
                       </div>
                       <div className="dash-row__main">
                         <strong>{l.title}</strong>

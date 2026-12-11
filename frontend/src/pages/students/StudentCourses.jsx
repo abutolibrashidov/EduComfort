@@ -102,7 +102,7 @@ const StudentCourses = () => {
                     icon={<MessageOutlined />}
                     onClick={() => navigate("/student/chat")}
                   >
-                    Group Chat
+                    {t("ui.studentCourses.guruh_chatlari")}
                   </Button>,
                 ]}
               >
@@ -117,9 +117,9 @@ const StudentCourses = () => {
                       { icon: <TeamOutlined />, label: t("ui.common.oquvchilar"), value: `${course.current_students} / ${course.max_students}` },
                     ].filter(Boolean).map((item, i) => (
                       <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13 }}>
-                        <span style={{ color: '#4F46E5', flexShrink: 0, marginTop: 2 }}>{item.icon}</span>
-                        <span style={{ color: '#8c8c8c', flexShrink: 0, minWidth: 80 }}>{item.label}:</span>
-                        <span style={{ color: '#1f2937', wordBreak: 'normal', overflowWrap: 'break-word', flex: 1 }}>{item.value}</span>
+                        <span style={{ color: 'var(--pn-indigo, #4F46E5)', flexShrink: 0, marginTop: 2 }}>{item.icon}</span>
+                        <span style={{ color: 'var(--pn-muted, #5B6180)', flexShrink: 0, minWidth: 80 }}>{item.label}:</span>
+                        <span style={{ color: 'var(--pn-text, #1B1E33)', wordBreak: 'normal', overflowWrap: 'break-word', flex: 1 }}>{item.value}</span>
                       </div>
                     ))}
                   </div>

@@ -17,20 +17,11 @@ const workbookService = {
         return response.data;
     },
 
+    // Plain JSON: the update has no file, and a multipart body arrived empty on the server, so
+    // "Publish" left the workbook a draft that students never saw
     updateWorkbook: async (id, data) => {
-        const formData = new FormData();
-        Object.keys(data).forEach((key) => {
-            if (data[key] !== undefined && data[key] !== null) {
-                formData.append(key, data[key]);
-            }
-        });
-
-        // Use put with form data for updates (consistent with router)
-        const response = await axiosClient.put(`/interactive-workbook/interactive-workbooks/${id}`, formData, {
-            headers: {
-                "Content-Type": "multipart/form-data",
-            },
-        });
+        const body = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined && v !== null));
+        const response = await axiosClient.put(`/interactive-workbook/interactive-workbooks/${id}`, body);
         return response.data;
     },
 
