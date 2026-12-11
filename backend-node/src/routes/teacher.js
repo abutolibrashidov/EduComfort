@@ -11,6 +11,7 @@ import { normalizePhone } from "../services/users.js";
 import { attendanceRate } from "../services/stats.js";
 import { saveUpload, deleteStored, uploader, extOf } from "../lib/storage.js";
 import { hhmm, localDate, localTime, weekdayOf } from "../lib/time.js";
+import { teacherClasses, timetableSlots } from "../services/school.js";
 
 const router = createRouter();
 router.use(requireUser);
@@ -116,6 +117,10 @@ router.get("/dashboard", async (req) => {
   const groups = await activeGroups(teacherId);
   const groupIds = groups.map((g) => g.id);
   const counts = await activeStudentCounts(groupIds);
+  // A school teacher's lessons come from the school timetable (dars jadvali), not from groups
+  const teacher = teacherId === req.user.id ? req.user : await findById("users", teacherId);
+  const slots = await timetableSlots(teacher?.institution_id, { teacherId });
+  const school = await teacherClasses(teacher?.institution_id, teacherId);
 
   const now = new Date();
   const today = localDate(now);
@@ -136,7 +141,7 @@ router.get("/dashboard", async (req) => {
   );
   const avg = await db("teacher_ratings").where("teacher_id", teacherId).avg({ a: "rating" }).first();
 
-  const calendar = lessonCalendar(groups, lessons, now);
+  const calendar = lessonCalendar([...groups, ...slots], lessons, now);
   // The first day that has lessons (today, when there are any): the day list on the dashboard
   const todays = calendar.filter((l) => l.lesson_date === calendar[0].lesson_date);
   // Lessons that have not started yet, soonest first. A lesson that began at 14:00 is not "next" at 14:26.
@@ -149,9 +154,10 @@ router.get("/dashboard", async (req) => {
 
   return {
     kpis: {
-      total_groups: groups.length,
-      total_students: [...counts.values()].reduce((s, n) => s + n, 0),
-      active_courses: groups.filter((g) => g.status === "active").length,
+      // Classes a school teacher leads or teaches count like groups
+      total_groups: groups.length + school.classIds.length,
+      total_students: [...counts.values()].reduce((s, n) => s + n, 0) + school.studentIds.length,
+      active_courses: groups.filter((g) => g.status === "active").length + school.classIds.length,
       // Group timetable lessons count too, not only the ones planned in the planner
       upcoming_lessons: upcoming.filter((l) => l.lesson_date < weekEnd).length,
       upcoming_exams: exams.length,

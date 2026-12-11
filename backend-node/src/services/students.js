@@ -4,6 +4,7 @@ import { optInt } from "../lib/params.js";
 import { canViewUser } from "../lib/permissions.js";
 import { attendanceRate, courseCompletionRate } from "./stats.js";
 import { hhmm, localDate, localTime, weekdayOf } from "../lib/time.js";
+import { studentClass, timetableSlots } from "./school.js";
 
 /** Which student's data to show: the caller, or (for staff impersonating) ?student_id. */
 export async function targetStudentId(user, studentIdParam) {
@@ -160,6 +161,9 @@ export function upcomingLessons(groups, planned, now = new Date(), days = 7) {
 export async function studentDashboard(studentId) {
   const groupIds = await activeGroupIds(studentId);
   const groups = await groupInfos(groupIds);
+  // School students: their class (sinf) and its weekly timetable (dars jadvali)
+  const schoolClass = await studentClass(studentId);
+  const slots = schoolClass ? await timetableSlots(schoolClass.institution_id, { classIds: [schoolClass.id] }) : [];
   const teacherIds = [...new Set(groups.map((g) => g.teacher_id).filter(Boolean))];
   const sum = async (status) => Number((await db("payments").where({ student_id: studentId, status }).sum({ s: "amount" }).first())?.s || 0);
   // Today in Uzbekistan (the server clock is UTC, which is still "yesterday" before 05:00)
@@ -219,9 +223,10 @@ export async function studentDashboard(studentId) {
       completion_rate: await courseCompletionRate({ studentId }),
     },
     enrolled_groups: groups.map(({ status, teacher_id, ...g }) => g),
+    school_class: schoolClass ? { ...schoolClass, institution_id: undefined } : null,
     recent_payments: await studentPayments(studentId, 5),
     upcoming_lessons: upcomingLessons(
-      groups,
+      [...groups, ...slots],
       hydrateAll("lessons", lessons).map((l) => ({ ...l, teacher_name: l.t_first != null ? `${l.t_first} ${l.t_last || ""}`.trim() : "" }))
     ).slice(0, 5),
     recent_materials: materials.map((m) => ({

@@ -6,11 +6,12 @@ import {
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined,
   UserOutlined, PhoneOutlined, MailOutlined, LockOutlined,
-  StarOutlined, EyeOutlined, CopyOutlined, KeyOutlined,
+  StarOutlined, EyeOutlined, CopyOutlined, KeyOutlined, FileExcelOutlined,
 } from '@ant-design/icons';
 import { Rate, Descriptions, Drawer } from 'antd';
 import axiosClient from '../../api/axiosClient';
-import { ROLE_HOME } from '../../api/auth';
+import { ROLE_HOME, getCurrentUser } from '../../api/auth';
+import ImportStudentsModal from '../../components/ImportStudentsModal';
 import { startImpersonation } from '../../api/session';
 import { AdminPage, B, roleTagStyle, Pill } from '../../components/AdminPage';
 import { useTranslation } from 'react-i18next';
@@ -72,11 +73,16 @@ export default function Users({ scope }) {
   // Branch controls only matter once the center has more than one branch
   const multiBranch = branches.length > 1;
 
+  // 8 digits like the passwords the server issues: easy to type on a phone and to write down
   const randomPassword = () => {
-    const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
     const bytes = crypto.getRandomValues(new Uint8Array(8));
-    return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+    return Array.from(bytes, (b, i) => (i === 0 ? 1 + (b % 9) : b % 10)).join('');
   };
+  // Students can be added from an Excel list (schools into classes, centers into groups)
+  const isSchool = getCurrentUser()?.institution_type === 'SCHOOL';
+  const canImport = !scopeDef || scopeDef.roles.includes('student');
+  const [importOpen, setImportOpen] = useState(false);
+  const [classes, setClasses] = useState([]);
   const copyText = async (text) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -121,6 +127,9 @@ export default function Users({ scope }) {
     try { const { data } = await axiosClient.get('/subjects/'); setSubjects(data); } catch { /* optional */ }
     try { const { data } = await axiosClient.get('/admin/groups/'); setGroups(data); } catch { /* optional */ }
     try { const { data } = await axiosClient.get('/branches'); setBranches(data); } catch { /* optional */ }
+    if (isSchool) {
+      try { const { data } = await axiosClient.get('/school_classes/', { params: { limit: 100 } }); setClasses(data); } catch { /* optional */ }
+    }
   };
 
   // The user's own branch, else the branches of the groups they study in or teach
@@ -380,6 +389,11 @@ export default function Users({ scope }) {
           >
            {t(scopeDef ? scopeDef.add : "ui.users.foydalanuvchi_qoshish")}
           </Button>
+          {canImport && (
+            <Button icon={<FileExcelOutlined />} size="large" style={{ borderRadius: 8, fontWeight: 600 }} onClick={() => setImportOpen(true)}>
+              {t("ui.import.button")}
+            </Button>
+          )}
         </>
       }
     >
@@ -698,6 +712,13 @@ ${credentials?.password}`)}>{t("ui.users.nusxalash")}</Button>,
           <small>{t("ui.users.malumotlarni_bering")}</small>
         </div>
       </Modal>
+      <ImportStudentsModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onDone={() => { fetchUsers(); fetchLookups(); }}
+        school={isSchool}
+        targets={isSchool ? classes : groups}
+      />
     </AdminPage>
   );
 }

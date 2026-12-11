@@ -90,12 +90,17 @@ const CenterStudentDashboard = ({ school = false }) => {
 
   const {
     enrolled_groups = [],
+    school_class = null,
     upcoming_lessons = [],
     recent_materials = [],
     gradebooks = [],
     stats = {},
   } = dashboardData || {};
-  const isNewLearner = enrolled_groups.length === 0;
+  // A school student's "Mening sinfim" is their class (sinf); centers list the student's groups
+  const myCourses = school && school_class
+    ? [{ ...school_class, id: `class-${school_class.id}`, isClass: true }, ...enrolled_groups]
+    : enrolled_groups;
+  const isNewLearner = myCourses.length === 0;
 
   return (
     <div>
@@ -116,7 +121,7 @@ const CenterStudentDashboard = ({ school = false }) => {
       <StatGrid items={[
         { label: t('student_attendance', 'Davomat'), value: `${stats.attendance_rate || 0}%`, icon: CheckCircle2 },
         { label: t('course_completion', "O'zlashtirish"), value: `${stats.completion_rate || 0}%`, icon: Trophy },
-        { label: t('menu.courses'), value: enrolled_groups.length, icon: BookOpen, to: '/student/courses' },
+        { label: t('menu.courses'), value: myCourses.length, icon: BookOpen, to: '/student/courses' },
         { label: t('ui.common.mening_yutuqlarim'), value: certificates.length, icon: Award },
       ]} />
 
@@ -137,20 +142,21 @@ const CenterStudentDashboard = ({ school = false }) => {
           )}
 
           <DashCard title={school ? t('ui.schoolStudentDashboard.mening_sinfim') : t('ui.centerStudentDashboard.organishda_davom_eting')} flush={!isNewLearner}
-            action={!isNewLearner ? { label: school ? t('ui.schoolStudentDashboard.sinf_jadvali') : t('ui.common.barchasini_korish'), to: '/student/courses' } : null}>
+            action={!isNewLearner && !school ? { label: t('ui.common.barchasini_korish'), to: '/student/courses' } : null}>
             {isNewLearner ? (
               <DashEmpty icon={BookOpen}
                 title={school ? t('ui.schoolStudentDashboard.siz_hech_qaysi_sinfga_biriktirilmagansiz') : t('ui.centerStudentDashboard.kurslaringiz_yoq')}
                 sub={school ? t('ui.schoolStudentDashboard.sinfingizga_qoshilish_uchun_maktab_mamuriyatiga') : t('ui.centerStudentDashboard.yangi_kurslarga_yozilish_uchun_administratorga')} />
             ) : (
               <ul className="dash-list">
-                {enrolled_groups.map((course) => (
-                  <li key={course.id} className="dash-row" style={{ cursor: 'pointer' }} onClick={() => navigate('/student/courses')}>
+                {myCourses.map((course) => (
+                  <li key={course.id} className="dash-row" style={{ cursor: course.isClass ? 'default' : 'pointer' }}
+                    onClick={course.isClass ? undefined : () => navigate('/student/courses')}>
                     <span className="dash-row__icon"><BookOpen size={18} aria-hidden="true" /></span>
                     <div className="dash-row__main">
                       <strong>{course.name}</strong>
-                      <span>{school
-                        ? `${t('ui.schoolStudentDashboard.sinf_rahbari')} ${course.teacher_name || ''}`
+                      <span>{course.isClass
+                        ? [course.teacher_name && `${t('ui.schoolStudentDashboard.sinf_rahbari')} ${course.teacher_name}`, `${course.current_students} ${t('ui.common.oquvchi').toLowerCase()}`].filter(Boolean).join(' · ')
                         : [course.subject_name, course.teacher_name].filter(Boolean).join(' · ')}</span>
                     </div>
                   </li>
