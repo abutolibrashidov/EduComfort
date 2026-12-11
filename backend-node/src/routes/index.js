@@ -3,6 +3,7 @@ import auth from "./auth.js";
 import institutions from "./institutions.js";
 import learners from "./learners.js";
 import users from "./users.js";
+import userImport from "./userImport.js";
 import admin from "./admin.js";
 import platform from "./platform.js";
 import branches from "./branches.js";
@@ -51,6 +52,8 @@ routes.use("/api/learners", learners);
 routes.use("/api/upload", upload);
 
 // More specific /admin/* prefixes first: the /admin router requires auth for everything
+// Before /admin/users so "/import" is not read as a user id
+routes.use("/admin/users/import", userImport);
 routes.use("/admin/users", users);
 routes.use("/admin/groups", groups);
 routes.use("/admin/monthly-fees", monthlyFees);

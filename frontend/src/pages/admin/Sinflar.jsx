@@ -10,6 +10,7 @@
  * - Are identified by grade + section: "1-A", "5-B", etc.
  */
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     Table, Button, Space, Tag, Input, Select, Modal, Form,
     message, Card, Row, Col, Typography, Statistic, Avatar,
@@ -17,19 +18,30 @@ import {
 } from 'antd';
 import {
     PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined,
-    UserOutlined, TeamOutlined, BookOutlined,
+    UserOutlined, TeamOutlined, BookOutlined, FileExcelOutlined,
 } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
 import { AdminPage, B, Pill, statusTagStyle } from '../../components/AdminPage';
 import { useTranslation } from 'react-i18next';
+import ImportStudentsModal from '../../components/ImportStudentsModal';
 
-const { Title, Text } = Typography;
-const { Option } = Select;
+const { Text } = Typography;
 const { Search } = Input;
+
+/** A 422 lists its field problems; anything else carries one message. */
+const errorText = (e, fallback) => {
+    const detail = e.response?.data?.detail;
+    if (Array.isArray(detail)) return detail.map((d) => d.msg).join('; ');
+    return typeof detail === 'string' ? detail : fallback;
+};
+const fullName = (u) => `${u?.first_name || ''} ${u?.last_name || ''}`.trim();
 
 export default function Sinflar() {
     const { t: tr } = useTranslation();
+    const navigate = useNavigate();
     const [sinflar, setSinflar] = useState([]);
+    const [gradeLevels, setGradeLevels] = useState([]);
+    const [importOpen, setImportOpen] = useState(false);
     const [teachers, setTeachers] = useState([]);
     const [academicYears, setAcademicYears] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -43,12 +55,13 @@ export default function Sinflar() {
     const [form] = Form.useForm();
     const [studentForm] = Form.useForm();
 
+    useEffect(() => { fetchSinflar(); }, [searchText]);
     useEffect(() => {
-        fetchSinflar();
         fetchTeachers();
         fetchAcademicYears();
+        fetchGradeLevels();
         fetchAllStudents();
-    }, [searchText]);
+    }, []);
 
     const fetchSinflar = async () => {
         setLoading(true);
@@ -78,6 +91,13 @@ export default function Sinflar() {
         } catch { }
     };
 
+    const fetchGradeLevels = async () => {
+        try {
+            const { data } = await axiosClient.get('/grade-levels/');
+            setGradeLevels(data);
+        } catch { /* optional: the server picks the grade from the class name */ }
+    };
+
     const fetchAllStudents = async () => {
         try {
             const { data } = await axiosClient.get('/admin/users/', { params: { limit: 1000 } });
@@ -95,14 +115,15 @@ export default function Sinflar() {
     };
 
     const handleSubmit = async (values) => {
+        // Year and grade may stay empty: the server takes the current year and the grade from the name (5-A → 5-sinf)
         const payload = {
-            name: values.name,
+            name: values.name?.trim(),
             homeroom_teacher_id: values.homeroom_teacher_id || null,
             academic_year_id: values.academic_year_id || null,
-            grade_level_id: values.grade_level_id || null, // Needed for the API
+            grade_level_id: values.grade_level_id || null,
             max_students: values.max_students || 30,
-            status: 'active',
         };
+        if (!editingId) payload.status = 'active';
         try {
             if (editingId) {
                 await axiosClient.put(`/school_classes/${editingId}`, payload);
@@ -115,8 +136,11 @@ export default function Sinflar() {
             form.resetFields();
             setEditingId(null);
             fetchSinflar();
+            // A new class may have created the school year and grade level on the server
+            fetchAcademicYears();
+            fetchGradeLevels();
         } catch (e) {
-            message.error(e.response?.data?.detail || tr("ui.common.saqlashda_xato_yuz_berdi"));
+            message.error(errorText(e, tr("ui.common.saqlashda_xato_yuz_berdi")));
         }
     };
 
@@ -159,7 +183,7 @@ export default function Sinflar() {
             fetchSinfStudents(selectedSinf.id);
             fetchSinflar();
         } catch (e) {
-            message.error(e.response?.data?.detail || tr("ui.common.qoshib_bolmadi"));
+            message.error(errorText(e, tr("ui.common.qoshib_bolmadi")));
         }
     };
 
@@ -183,11 +207,11 @@ export default function Sinflar() {
             title: tr("ui.common.sinf"),
             dataIndex: 'name',
             key: 'name',
-            width: 90,
+            width: 110,
             render: (n) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Avatar style={{ background: '#4F46E5', fontWeight: 700, minWidth: 32 }}>{n?.charAt(0)}</Avatar>
-                    <Text strong style={{ fontSize: 15 }}>{n}</Text>
+                    <Text strong style={{ fontSize: 15, whiteSpace: 'nowrap' }}>{n}</Text>
                 </div>
             ),
         },
@@ -202,7 +226,7 @@ export default function Sinflar() {
                     <Tooltip title={`${t.first_name} ${t.last_name}`}>
                         <Space style={{ flexWrap: 'nowrap' }}>
                             <UserOutlined style={{ color: '#4F46E5', flexShrink: 0 }} />
-                            <span style={{ whiteSpace: 'nowrap' }}>{t.first_name} {t.last_name}</span>
+                            <span style={{ whiteSpace: 'nowrap' }}>{fullName(t)}</span>
                         </Space>
                     </Tooltip>
                 )
@@ -255,7 +279,7 @@ export default function Sinflar() {
                             size="small"
                             type="primary"
                             icon={<BookOutlined />}
-                            onClick={() => window.location.href = `/admin/sinf-payments/${r.id}`}
+                            onClick={() => navigate(`/admin/sinf-payments/${r.id}`)}
                         >
                            {tr("ui.common.tolovlar")}
                         </Button>
@@ -386,7 +410,7 @@ export default function Sinflar() {
                     </Form.Item>
 
                     <Form.Item
-                        name="teacher_id"
+                        name="homeroom_teacher_id"
                         label={tr("ui.sinflar.sinfxona_rahbari_sinf_oqituvchisi")}
                         extra={tr("ui.sinflar.sinfxona_rahbari_ushbu_sinf_uchun")}
                     >
@@ -394,41 +418,38 @@ export default function Sinflar() {
                             placeholder={tr("ui.common.oqituvchi_tanlang")}
                             showSearch
                             allowClear
-                            filterOption={(inp, opt) =>
-                                opt.children.toLowerCase().includes(inp.toLowerCase())
-                            }
-                        >
-                            {teachers.map(t => (
-                                <Option key={t.id} value={t.id}>
-                                    {t.first_name} {t.last_name}
-                                </Option>
-                            ))}
-                        </Select>
+                            optionFilterProp="label"
+                            options={teachers.map((t) => ({ value: t.id, label: fullName(t) }))}
+                        />
                     </Form.Item>
 
-                    <Form.Item
-                        name="academic_year_id"
-                        label={tr("ui.sinflar.oquv_yili")}
-                        extra={tr("ui.sinflar.bu_sinf_qaysi_oquv_yiliga")}
-                    >
-                        <Select placeholder={tr("ui.sinflar.oquv_yilini_tanlang")} allowClear>
-                            {academicYears.map(ay => (
-                                <Option key={ay.id} value={ay.id}>
-                                    {ay.name} {ay.is_active && <Tag color="green" style={{ marginLeft: 6 }}>{tr("ui.sinflar.joriy")}</Tag>}
-                                </Option>
-                            ))}
-                        </Select>
-                    </Form.Item>
+                    <Row gutter={12}>
+                        <Col xs={24} sm={12}>
+                            <Form.Item name="grade_level_id" label={tr("ui.sinflar.sinf_darajasi")} extra={tr("ui.sinflar.daraja_avto")}>
+                                <Select
+                                    placeholder={tr("ui.sinflar.avtomatik")}
+                                    allowClear
+                                    options={gradeLevels.map((g) => ({ value: g.id, label: g.name }))}
+                                />
+                            </Form.Item>
+                        </Col>
+                        <Col xs={24} sm={12}>
+                            <Form.Item name="academic_year_id" label={tr("ui.sinflar.oquv_yili")} extra={tr("ui.sinflar.yil_avto")}>
+                                <Select
+                                    placeholder={tr("ui.sinflar.avtomatik")}
+                                    allowClear
+                                    options={academicYears.map((ay) => ({ value: ay.id, label: ay.is_active ? `${ay.name} · ${tr("ui.sinflar.joriy")}` : ay.name }))}
+                                />
+                            </Form.Item>
+                        </Col>
+                    </Row>
 
                     <Form.Item
                         name="max_students"
                         label={tr("ui.sinflar.sinfdagi_oquvchilar_soni_maksimal")}
                         initialValue={30}
                     >
-                        <Space.Compact style={{ width: '100%' }}>
-                            <InputNumber min={5} max={60} style={{ flex: 1 }} />
-                            <div style={{ background: '#fafafa', border: '1px solid #d9d9d9', borderLeft: 0, padding: '0 11px', lineHeight: '30px', color: 'rgba(0, 0, 0, 0.45)' }}>{tr("ui.common.ta_oquvchi")}</div>
-                        </Space.Compact>
+                        <InputNumber min={1} max={60} style={{ width: '100%' }} />
                     </Form.Item>
                 </Form>
             </Modal>
@@ -445,25 +466,20 @@ export default function Sinflar() {
                 <Card
                     title={<><PlusOutlined /> {tr("ui.common.oquvchi_qoshish")}</>}
                     size="small"
-                    style={{ marginBottom: 16, borderRadius: 10, background: '#f8faff' }}
+                    extra={<Button size="small" icon={<FileExcelOutlined />} onClick={() => setImportOpen(true)}>{tr("ui.import.button")}</Button>}
+                    style={{ marginBottom: 16, borderRadius: 10, background: 'var(--pn-surface-2, #f8faff)' }}
                 >
                     <Form form={studentForm} layout="inline" onFinish={handleAddStudent}>
                         <Form.Item name="student_id" rules={[{ required: true }]} style={{ flex: 1 }}>
                             <Select
                                 showSearch
                                 placeholder={tr("ui.sinflar.oquvchi_tanlang_yoki_qidiring")}
-                                filterOption={(inp, opt) => opt.children.toLowerCase().includes(inp.toLowerCase())}
-                                style={{ minWidth: 320 }}
-                            >
-                                {allStudents
+                                optionFilterProp="label"
+                                style={{ minWidth: 260 }}
+                                options={allStudents
                                     .filter(s => !sinfStudents.some(gs => gs.id === s.id))
-                                    .map(s => (
-                                        <Option key={s.id} value={s.id}>
-                                            {s.first_name} {s.last_name} ({s.phone_number})
-                                        </Option>
-                                    ))
-                                }
-                            </Select>
+                                    .map(s => ({ value: s.id, label: `${fullName(s)} (${s.phone_number || ''})` }))}
+                            />
                         </Form.Item>
                         <Form.Item>
                             <Button type="primary" htmlType="submit" icon={<PlusOutlined />}>
@@ -489,7 +505,7 @@ export default function Sinflar() {
                                     <Avatar size="small" style={{ background: '#4F46E5' }}>
                                         {r.first_name?.[0]}
                                     </Avatar>
-                                    <Text strong>{r.first_name} {r.last_name}</Text>
+                                    <Text strong>{fullName(r)}</Text>
                                 </Space>
                             ),
                         },
@@ -513,6 +529,15 @@ export default function Sinflar() {
                     ]}
                 />
             </Modal>
+
+            <ImportStudentsModal
+                open={importOpen}
+                onClose={() => setImportOpen(false)}
+                onDone={() => { fetchSinflar(); fetchAllStudents(); if (selectedSinf) fetchSinfStudents(selectedSinf.id); }}
+                school
+                targets={sinflar}
+                defaultTargetId={selectedSinf?.id ?? null}
+            />
         </AdminPage>
     );
 }

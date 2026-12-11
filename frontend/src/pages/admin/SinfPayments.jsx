@@ -63,7 +63,8 @@ export default function SinfPayments() {
 
     const fetchGroup = async () => {
         try {
-            const { data } = await axiosClient.get(`/admin/groups/${groupId}`);
+            // The route's id is a school class (sinf), not a learning-center group
+            const { data } = await axiosClient.get(`/school_classes/${groupId}`);
             setGroup(data);
         } catch { }
     };
@@ -71,7 +72,7 @@ export default function SinfPayments() {
     const fetchFees = async () => {
         setLoading(true);
         try {
-            const { data } = await axiosClient.get(`/admin/groups/${groupId}/fees`);
+            const { data } = await axiosClient.get(`/school_classes/${groupId}/fees`);
             setFees(data);
         } catch (e) {
             message.error(t("ui.sinfPayments.tolovlar_yuklanmadi"));
@@ -171,7 +172,9 @@ export default function SinfPayments() {
             width: 110,
             render: (_, r) => {
                 const firstFee = r.fees[0];
-                const dueDay = firstFee?.due_date ? dayjs(firstFee.due_date).date() : '—';
+                // School fees have no fixed day unless one was set: show a dash, not "Har oyning —-kuni"
+                if (!firstFee?.due_date) return <Text type="secondary">—</Text>;
+                const dueDay = dayjs(firstFee.due_date).date();
                 return (
                     <Tooltip title={t("ui.sinfPayments.har_oyning_shu_kunida_tolashi")}>
                         <Tag color="blue">Har oyning {dueDay}{t("ui.sinfPayments.kuni")}</Tag>

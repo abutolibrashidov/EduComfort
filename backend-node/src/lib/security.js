@@ -33,6 +33,16 @@ export function decodeAccessToken(token) {
   }
 }
 
+/** 8 digits for a password an admin hands out: no leading zero (Excel drops it), not 11111111 or 12345678. */
+export function numericPassword() {
+  for (;;) {
+    let p = String(crypto.randomInt(1, 10));
+    for (let i = 1; i < 8; i++) p += crypto.randomInt(10);
+    if (/^(\d)\1+$/.test(p) || "0123456789".includes(p) || "9876543210".includes(p)) continue;
+    return p;
+  }
+}
+
 export function randomToken(bytes = 32) {
   return crypto.randomBytes(bytes).toString("base64url");
 }

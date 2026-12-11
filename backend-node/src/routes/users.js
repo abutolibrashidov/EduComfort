@@ -5,7 +5,7 @@ import { badRequest, forbidden, notFound, validationError } from "../lib/errors.
 import { intParam, optInt } from "../lib/params.js";
 import { logger } from "../lib/logger.js";
 import { requireUser } from "../middleware/auth.js";
-import { hashPassword, randomChoice, randomToken } from "../lib/security.js";
+import { hashPassword, numericPassword, randomToken } from "../lib/security.js";
 import { recordAudit, revokeAllForUser } from "../services/authSessions.js";
 import { Role, ALL_ROLES } from "../lib/roles.js";
 import { isPlatformOwner, isSuperAdmin, isAdminOrHigher, isStudent, canViewUser, requirePlatformOwner, requireSuperAdmin } from "../lib/permissions.js";
@@ -311,8 +311,8 @@ router.post("/:userId/regenerate-access-code", requireUser, async (req) => {
   return { id: user.id, access_code: code, formatted: formatAccessCode(code) };
 });
 
-/** 8 characters without look-alikes (0/O, 1/l/I) so it can be read out or written down. */
-const readablePassword = () => randomChoice("abcdefghjkmnpqrstuvwxyz23456789", 8);
+/** Passwords the admin hands out are 8 digits: easy to type on a phone, read out or write down. */
+const readablePassword = () => numericPassword();
 
 /** Give a user a new password (shown once) so the admin can hand it over with their phone number. */
 router.post("/:userId/reset-password", requireUser, async (req) => {

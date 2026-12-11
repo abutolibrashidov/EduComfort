@@ -6,6 +6,7 @@ import { intParam, optInt, paging, validateBody } from "../lib/params.js";
 import { pick } from "../lib/serialize.js";
 import { requireUser } from "../middleware/auth.js";
 import { PUBLIC_USER_FIELDS } from "../services/groups.js";
+import { classSize, currentAcademicYear, enrollInClass, gradeLevelFor } from "../services/school.js";
 
 const SCHOOL_ADMIN_ROLES = ["super_admin", "admin", "platform_owner", "school_owner", "school_principal", "school_registrar", "institution_admin"];
 const CLASS_ADMIN_ROLES = ["super_admin", "admin", "school_owner", "school_principal", "school_registrar", "institution_admin"];
@@ -137,8 +138,14 @@ function parseClass(body, { create }) {
     if (n === null) errors.push([k, "Input should be a valid integer", "int_type"]);
     else out[k] = n;
   }
+  if (out.name !== undefined) {
+    out.name = out.name.trim();
+    if (!out.name) errors.push(["name", "String should have at least 1 character", "string_too_short"]);
+  }
+  if (out.max_students != null && (out.max_students < 1 || out.max_students > 200)) {
+    errors.push(["max_students", "Input should be between 1 and 200", "range"]);
+  }
   if (create) {
-    for (const k of ["academic_year_id", "grade_level_id"]) if (out[k] == null) errors.push([k, "Field required", "missing"]);
     out.max_students ??= 30;
     out.status = b.status ?? "active";
   } else if (b.status != null) out.status = b.status;
@@ -146,10 +153,37 @@ function parseClass(body, { create }) {
   return out;
 }
 
+/** Academic year, grade level and homeroom teacher must belong to the admin's own school. */
+async function checkClassLinks(institutionId, data) {
+  if (data.academic_year_id != null && !(await findOne("academic_years", { id: data.academic_year_id, institution_id: institutionId }))) {
+    throw notFound("O'quv yili topilmadi");
+  }
+  if (data.grade_level_id != null && !(await findOne("grade_levels", { id: data.grade_level_id, institution_id: institutionId }))) {
+    throw notFound("Sinf darajasi topilmadi");
+  }
+  if (data.homeroom_teacher_id != null && !(await findOne("users", { id: data.homeroom_teacher_id, institution_id: institutionId }))) {
+    throw notFound("O'qituvchi topilmadi");
+  }
+}
+
+/** One "5-A" per academic year (the table has a unique key on it): say so instead of failing with a 500. */
+async function requireFreeName(institutionId, academicYearId, name, exceptId = null) {
+  let q = db("school_classes").where({ institution_id: institutionId, academic_year_id: academicYearId }).whereRaw("lower(name) = ?", [name.toLowerCase()]);
+  if (exceptId) q = q.whereNot("id", exceptId);
+  if (await q.first("id")) throw badRequest(`"${name}" nomli sinf bu o'quv yilida allaqachon bor`);
+}
+
 schoolClasses.post("/", async (req) => {
   requireClassAdmin(req.user);
+  const institutionId = req.user.institution_id;
+  if (!institutionId) throw badRequest("No institution associated");
   const data = parseClass(req.body, { create: true });
-  return classResponse(await insert("school_classes", { ...data, institution_id: req.user.institution_id }));
+  await checkClassLinks(institutionId, data);
+  // Only a name is needed: the year defaults to the current one and the grade comes from the name ("5-A" → 5-sinf)
+  data.academic_year_id ??= (await currentAcademicYear(institutionId)).id;
+  data.grade_level_id ??= (await gradeLevelFor(institutionId, data.name)).id;
+  await requireFreeName(institutionId, data.academic_year_id, data.name);
+  return classResponse(await insert("school_classes", { ...data, institution_id: institutionId }));
 });
 
 schoolClasses.get("/", async (req) => {
@@ -177,7 +211,12 @@ schoolClasses.get("/:classId", async (req) => classResponse(await ownClass(req))
 schoolClasses.put("/:classId", async (req) => {
   requireClassAdmin(req.user);
   const cls = await ownClass(req);
-  return classResponse(await updateById("school_classes", cls.id, parseClass(req.body, { create: false })));
+  const data = parseClass(req.body, { create: false });
+  await checkClassLinks(req.user.institution_id, data);
+  if (data.name !== undefined || data.academic_year_id != null) {
+    await requireFreeName(req.user.institution_id, data.academic_year_id ?? cls.academic_year_id, data.name ?? cls.name, cls.id);
+  }
+  return classResponse(await updateById("school_classes", cls.id, data));
 });
 
 schoolClasses.delete("/:classId", async (req) => {
@@ -206,19 +245,36 @@ schoolClasses.post("/:classId/students", async (req) => {
   if (studentId == null) throw validationError([["student_id", "Field required", "missing"]]);
   const student = await findOne("users", { id: studentId, institution_id: req.user.institution_id });
   if (!student) throw notFound("O'quvchi topilmadi");
-
-  const enrollment = await findOne("enrollments", {
-    student_id: studentId, academic_year_id: cls.academic_year_id, institution_id: req.user.institution_id,
-  });
-  if (!enrollment) {
-    await insert("enrollments", {
-      student_id: studentId, academic_year_id: cls.academic_year_id, grade_level_id: cls.grade_level_id,
-      institution_id: req.user.institution_id, school_class_id: cls.id, status: "active",
-    });
-  } else {
-    await update("enrollments", { id: enrollment.id }, { school_class_id: cls.id });
-  }
+  if (await findOne("enrollments", { student_id: studentId, school_class_id: cls.id })) throw badRequest("O'quvchi allaqachon shu sinfda");
+  if ((await classSize(cls.id)) >= (cls.max_students ?? 30)) throw badRequest("Sinf to'lgan");
+  await enrollInClass(cls, studentId);
   return { message: "O'quvchi sinfga qo'shildi" };
+});
+
+/** Monthly fees of the class's students, in the shape the group fee list uses (SinfPayments page). */
+schoolClasses.get("/:classId/fees", async (req) => {
+  requireClassAdmin(req.user);
+  const cls = await ownClass(req);
+  const rows = await db("monthly_fees as f")
+    .leftJoin("users as u", "u.id", "f.student_id")
+    .whereIn("f.student_id", db("enrollments").where("school_class_id", cls.id).select("student_id"))
+    .where("f.institution_id", req.user.institution_id)
+    .whereNull("f.group_id")
+    .orderBy([{ column: "f.year", order: "desc" }, { column: "f.month", order: "desc" }])
+    .select("f.*", "u.first_name", "u.last_name", "u.phone_number");
+  return hydrateAll("monthly_fees", rows).map((f) => ({
+    id: f.id,
+    student_id: f.student_id,
+    student: f.first_name != null ? { id: f.student_id, first_name: f.first_name, last_name: f.last_name, phone_number: f.phone_number || "" } : null,
+    amount: f.amount,
+    month: f.month,
+    year: f.year,
+    status: f.status,
+    due_date: f.due_date || null,
+    paid_at: f.paid_at || null,
+    payment_id: f.payment_id,
+    notes: f.notes,
+  }));
 });
 
 schoolClasses.delete("/:classId/students/:studentId", async (req) => {
