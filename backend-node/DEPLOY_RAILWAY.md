@@ -22,6 +22,27 @@
 `PORT`ni Railway o'zi beradi — qo'lda yozmang.
 Ixtiyoriy: `SMTP_*`, `ESKIZ_*`, `TELEGRAM_*`, `CLICK_*`, `UZUM_*`, `GOOGLE_CLIENT_ID`, `AWS_*`.
 
+### Telegram bot (ota-onalar uchun)
+Token bo'lmasa bot **o'chiq** turadi: davomat va to'lov xabarlari, cheklar, Telegram orqali kirish ishlamaydi.
+Server logida buni `Telegram bot is OFF: TELEGRAM_BOT_TOKEN is not set` deb yozadi.
+
+1. @BotFather → `/newbot` (yoki `/mybots` → bot → **API Token**) — tokenni nusxalang.
+2. Railway → servis → **Variables** → `TELEGRAM_BOT_TOKEN` = token. Boshqasi shart emas: server ishga tushganda
+   webhook'ni Railway domeniga (`RAILWAY_PUBLIC_DOMAIN`) o'zi ulaydi, bot nomini Telegram'dan oladi.
+3. Servisda public domen bo'lishi kerak: Settings → Networking → **Generate Domain** (bor bo'lsa — tegmang).
+4. Bot kodi GitHub'dagi `main` branchida bo'lishi kerak — Railway shu yerdan deploy qiladi.
+
+Tekshirish:
+- `https://<domen>/auth/telegram/config` → `{"enabled":true}`
+- Deploy logida `Telegram bot @... is ready`, taxminan 1,5 daqiqadan keyin `Telegram bot: webhook OK`.
+- Logda `Telegram bot is OFF`, `NOT connected` yoki `cannot deliver updates` chiqsa — sababi va nima qilish shu qatorning o'zida yozilgan.
+
+Bot adminlari: `TELEGRAM_ADMIN_IDS` (standart: `6148632963,6644238666`); botda yashirin `/addadmin <id>` bilan yana qo'shiladi.
+
+**O'z kompyuteringizda sinash:** @BotFather'da alohida *test* bot oching va uning tokenini `backend-node/.env` ga yozing —
+server Telegram'dan xabarlarni o'zi so'rab turadi (polling). Jonli bot tokenini lokalda ishlatmang: u Railway'dagi webhook bilan to'qnashadi.
+Tokensiz tekshirish: `npm run test:bot` (butun botni soxta Telegram bilan sinaydi).
+
 ## 3. Yuklangan fayllar
 Railway diski har deployda tozalanadi. Ikki yo'l:
 - **Volume**: servis → Settings → Volumes → mount path `/app/uploads`. Server fayllarni o'zi `/uploads/...` da beradi.

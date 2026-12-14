@@ -5,6 +5,8 @@ import { forbidden, notFound, validationError } from "../lib/errors.js";
 import { intParam, optInt, optFloat, paging, validateBody } from "../lib/params.js";
 import { pick } from "../lib/serialize.js";
 import { requireUser } from "../middleware/auth.js";
+import { recordStudentPayment } from "../services/studentPayments.js";
+import { notifyPaymentReceived } from "../services/parentNotify.js";
 
 const router = createRouter();
 router.use(requireUser);
@@ -34,14 +36,6 @@ function serializePayment(row) {
   return pick({ ...p, student_name: row.student_name?.trim() ?? null, commission_amount: p.commission_amount ?? 0 }, PAYMENT_FIELDS);
 }
 
-/** One calendar month later, clamping the day (Jan 31 -> Feb 28). */
-function addOneMonth(d) {
-  const y = d.getUTCFullYear();
-  const m = d.getUTCMonth() + 1;
-  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-  return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last), d.getUTCHours(), d.getUTCMinutes()));
-}
-
 async function teacherInScope(user, teacherId) {
   const teacher = await findById("users", teacherId);
   if (!teacher) throw notFound("Teacher not found");
@@ -61,39 +55,11 @@ router.post("/", async (req) => {
     throw forbidden("Bu talaba sizning markazingizga tegishli emas");
   }
   const amount = Number(d.amount);
-  let commission = 0;
-  if (student.institution_id) {
-    const inst = await findById("institutions", student.institution_id);
-    if (inst) commission = amount * (inst.commission_rate ?? 0.1);
-  }
-
-  const payment = await transaction(async (trx) => {
-    const p = await insert(
-      "payments",
-      {
-        student_id: student.id,
-        amount,
-        payment_method: d.payment_method,
-        payment_date: d.payment_date.slice(0, 10),
-        description: d.description ?? null,
-        status: d.status || "completed",
-        commission_amount: commission,
-      },
-      trx
-    );
-    // Paying reactivates the student and moves the next due date (10th of the month) forward
-    let next;
-    if (student.next_payment_date) next = addOneMonth(new Date(student.next_payment_date));
-    else {
-      const now = new Date();
-      const tenth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 10));
-      next = now.getUTCDate() <= 10 ? tenth : addOneMonth(tenth);
-    }
-    const patch = { is_active: true, next_payment_date: next };
-    if (!student.monthly_fee) patch.monthly_fee = Math.round(amount);
-    await update("users", { id: student.id }, patch, trx);
-    return p;
-  });
+  const status = d.status || "completed";
+  const { payment, nextDate } = await transaction((trx) =>
+    recordStudentPayment(student, { amount, method: d.payment_method, date: d.payment_date, description: d.description ?? null, status }, trx)
+  );
+  if (status === "completed") notifyPaymentReceived(student.id, amount, { nextDate });
   return pick({ ...payment, student_name: `${student.first_name} ${student.last_name}` }, PAYMENT_FIELDS);
 });
 
@@ -225,7 +191,10 @@ router.patch("/:paymentId", async (req) => {
   }
   if (patch.amount != null) patch.amount = Number(patch.amount);
   await update("payments", { id: row.id }, patch);
-  return serializePayment(await scopedPayment(req));
+  const saved = serializePayment(await scopedPayment(req));
+  // A pending payment confirmed later gets the same "thank you" as one recorded as paid
+  if (patch.status === "completed" && row.status !== "completed") notifyPaymentReceived(saved.student_id, saved.amount);
+  return saved;
 });
 
 router.delete("/:paymentId", async (req) => {

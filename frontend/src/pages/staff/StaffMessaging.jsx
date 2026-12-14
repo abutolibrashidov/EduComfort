@@ -17,6 +17,7 @@ import {
   Tag,
   Spin,
   Modal,
+  Grid,
   message as antMessage,
 } from "antd";
 import {
@@ -27,6 +28,7 @@ import {
   TeamOutlined,
   UserOutlined,
   PlusOutlined,
+  ArrowLeftOutlined,
 } from "@ant-design/icons";
 import axiosClient from "../../api/axiosClient";
 import PageHeader from "../../components/PageHeader";
@@ -46,6 +48,9 @@ export default function StaffMessaging() {
   const [conversations, setConversations] = useState([]);
   const [messages, setMessages] = useState([]);
   const [selectedChat, setSelectedChat] = useState(null);
+  // Phones show one pane at a time: the list, or the open chat with a back button
+  const screens = Grid.useBreakpoint();
+  const isMobile = !screens.md;
   const [messageText, setMessageText] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("all"); // all, private, group
@@ -241,8 +246,12 @@ export default function StaffMessaging() {
   const groupChats = conversations.filter((c) => c.type === "group");
   const privateChats = conversations.filter((c) => c.type === "private");
 
+  const showConvList = !isMobile || !selectedChat;
+  const showChatWindow = !isMobile || !!selectedChat;
+
   return (
-    <div>
+    // pn-fill: exactly the screen under the top bar (panel.css); only the list and the thread scroll
+    <div className="pn-fill" style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
       <PageHeader
         title={t("ui.staffMessaging.title")}
         subTitle={t("ui.staffMessaging.subtitle")}
@@ -268,8 +277,9 @@ export default function StaffMessaging() {
         }
       />
 
-      <Row gutter={16} style={{ height: "calc(100vh - 200px)" }}>
+      <Row gutter={isMobile ? 0 : 16} style={{ flex: 1, minHeight: 0 }}>
         {/* Conversations List */}
+        {showConvList && (
         <Col xs={24} md={8} style={{ height: "100%" }}>
           <Card
             title={
@@ -284,10 +294,13 @@ export default function StaffMessaging() {
             }
             styles={{ body: {
               padding: 0,
-              height: "calc(100% - 57px)",
+              flex: 1,
+              minHeight: 0,
+              display: "flex",
+              flexDirection: "column",
               overflow: "hidden",
             } }}
-            style={{ height: "100%" }}
+            style={{ height: "100%", display: "flex", flexDirection: "column" }}
           >
             {/* Search and Filter */}
             <div
@@ -320,7 +333,7 @@ export default function StaffMessaging() {
             </div>
 
             {/* Conversations */}
-            <div style={{ height: "calc(100% - 100px)", overflowY: "auto" }}>
+            <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
               {loading ? (
                 <div style={{ textAlign: "center", padding: 40 }}>
                   <Spin />
@@ -419,13 +432,18 @@ export default function StaffMessaging() {
             </div>
           </Card>
         </Col>
+        )}
 
         {/* Chat Window */}
+        {showChatWindow && (
         <Col xs={24} md={16} style={{ height: "100%" }}>
           <Card
             title={
               selectedChat ? (
                 <Space>
+                  {isMobile && (
+                    <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => setSelectedChat(null)} aria-label={t("pub.chat.back")} />
+                  )}
                   <Avatar
                     style={{
                       backgroundColor: getConversationColor(selectedChat.type),
@@ -457,11 +475,12 @@ export default function StaffMessaging() {
             }
             styles={{ body: {
               padding: 0,
-              height: "calc(100% - 57px)",
+              flex: 1,
+              minHeight: 0,
               display: "flex",
               flexDirection: "column",
             } }}
-            style={{ height: "100%" }}
+            style={{ height: "100%", display: "flex", flexDirection: "column" }}
           >
             {selectedChat ? (
               <>
@@ -585,6 +604,7 @@ export default function StaffMessaging() {
             )}
           </Card>
         </Col>
+        )}
       </Row>
 
       {/* New Private Chat Modal */}

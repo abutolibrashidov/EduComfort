@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Dropdown, Modal, Popover, Spin } from 'antd';
@@ -10,6 +10,7 @@ import Logo from '../Logo';
 import FeedbackWidget from '../FeedbackWidget';
 import AiLauncher from '../ai/AiLauncher';
 import { ACCENT_IDS, ACCENTS, accentVars, usePanelAppearance } from './appearance';
+import useResponsiveTables from './useResponsiveTables';
 import { usePageMeta } from '../../seo';
 import '../../styles/panel.css';
 
@@ -55,6 +56,8 @@ export default function PanelShell({
     const [confirmLogout, setConfirmLogout] = useState(false);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
     const { mode, accent, colors, isDark, setMode, setAccent } = usePanelAppearance();
+    // Tables become cards on phones (styles/responsive.css)
+    useResponsiveTables();
 
     // Mode + accent also go on <html>, so antd popups rendered outside the panel (modals, dropdowns) match it
     useEffect(() => {
@@ -83,6 +86,20 @@ export default function PanelShell({
 
     // An admin viewing this panel as one of their users (see Users → "open dashboard")
     const viewingAs = !!impersonatingAdmin();
+    // Full-height views (chat, AI tutor) subtract the real height of the "viewing as" bar,
+    // whatever it wraps to on a phone, so they still fit the screen exactly
+    const shellRef = useRef(null);
+    const viewAsRef = useRef(null);
+    useEffect(() => {
+        const bar = viewAsRef.current;
+        const shell = shellRef.current;
+        if (!bar || !shell || typeof ResizeObserver === 'undefined') return undefined;
+        const sync = () => shell.style.setProperty('--pn-viewas-h', `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+        sync();
+        const ro = new ResizeObserver(sync);
+        ro.observe(bar);
+        return () => { ro.disconnect(); shell.style.removeProperty('--pn-viewas-h'); };
+    }, [viewingAs]);
     const backToAdmin = () => {
         stopImpersonation();
         window.location.assign('/admin/users');
@@ -157,7 +174,7 @@ export default function PanelShell({
     );
 
     return (
-        <div className={`pn${collapsed ? ' pn--collapsed' : ''}${bottomNav ? ' pn--has-bottom' : ''}`}
+        <div ref={shellRef} className={`pn${collapsed ? ' pn--collapsed' : ''}${bottomNav ? ' pn--has-bottom' : ''}`}
             data-mode={mode} style={accentVars(colors, isDark)}>
             {sidebar}
             {mobileOpen && <div className="pn-scrim" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
@@ -239,11 +256,14 @@ export default function PanelShell({
                 </header>
 
                 {viewingAs && (
-                    <div className="pn-viewas" role="status">
+                    <div className="pn-viewas" role="status" ref={viewAsRef}>
                         <Eye size={16} aria-hidden="true" />
-                        <span>{t('pub.panel.viewingAs', { name: userName })}</span>
-                        <button type="button" className="pn-viewas__back" onClick={backToAdmin}>
-                            <ArrowLeft size={15} aria-hidden="true" />{t('pub.panel.backToAdmin')}
+                        <span className="pn-viewas__text">{t('pub.panel.viewingAs', { name: userName })}</span>
+                        <button type="button" className="pn-viewas__back" onClick={backToAdmin} aria-label={t('pub.panel.backToAdmin')} title={t('pub.panel.backToAdmin')}>
+                            <ArrowLeft size={15} aria-hidden="true" />
+                            {/* phones get the short "Ortga" so the bar stays one line */}
+                            <span className="pn-viewas__full">{t('pub.panel.backToAdmin')}</span>
+                            <span className="pn-viewas__short" aria-hidden="true">{t('pub.chat.back')}</span>
                         </button>
                     </div>
                 )}

@@ -50,7 +50,12 @@ const StudentLayout = () => {
   ];
 
   // Phones get a bottom tab bar with the same destinations
-  const bottomItems = sections.flatMap((s) => s.items).map(({ key, icon: Icon, label }) => ({ key, label, icon: <Icon size={20} strokeWidth={1.9} /> }));
+  // (the dashboard tab says "Bosh sahifa": "Boshqaruv paneli" does not fit a fifth of a phone screen)
+  const bottomItems = sections.flatMap((s) => s.items).map(({ key, icon: Icon, label }) => ({
+    key,
+    label: key === '/student/dashboard' ? t('pub.common.home', label) : label,
+    icon: <Icon size={20} strokeWidth={1.9} />,
+  }));
 
   return (
     <PanelShell

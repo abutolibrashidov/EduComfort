@@ -4,6 +4,7 @@ import { db, findById, findOne, hydrateAll, insert, insertMany, update, remove, 
 import { HttpError, forbidden, notFound, validationError } from "../lib/errors.js";
 import { intParam, optInt, validateBody } from "../lib/params.js";
 import { requireUser } from "../middleware/auth.js";
+import { notifyAttendance } from "../services/parentNotify.js";
 
 const router = createRouter();
 router.use(requireUser);
@@ -82,6 +83,7 @@ router.post("", async (req, res) => {
   const rec = await insert("attendance", {
     student_id: Number(d.student_id), group_id: Number(d.group_id), date, status: parseStatus(req.body.status), remarks: d.remarks ?? null,
   });
+  notifyAttendance([{ studentId: rec.student_id, groupId: rec.group_id, date, status: rec.status }]);
   return status(res, 201, serialize(await recordsQuery(req.user.institution_id).where("a.id", rec.id))[0]);
 });
 
@@ -104,6 +106,7 @@ router.post("/bulk", async (req, res) => {
     rows.push({ student_id: studentId, group_id: groupId, date, status: parseStatus(entry.status), remarks: entry.remarks ?? null });
   }
   await insertMany("attendance", rows);
+  notifyAttendance(rows.map((r) => ({ studentId: r.student_id, groupId: r.group_id, date: r.date, status: r.status })));
   return status(res, 201, { message: `${rows.length} attendance records saved.`, count: rows.length });
 });
 
@@ -140,6 +143,7 @@ router.patch("/:attendanceId", async (req) => {
   if (req.body?.status != null) patch.status = parseStatus(req.body.status);
   if (req.body?.remarks !== undefined) patch.remarks = req.body.remarks;
   await update("attendance", { id: rec.id }, patch);
+  if (patch.status && patch.status !== rec.status) notifyAttendance([{ studentId: rec.student_id, groupId: rec.group_id, date: String(rec.date).slice(0, 10), status: patch.status }]);
   return serialize(await recordsQuery(req.user.institution_id).where("a.id", rec.id))[0];
 });
 

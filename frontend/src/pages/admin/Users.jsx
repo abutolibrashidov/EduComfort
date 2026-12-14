@@ -6,12 +6,13 @@ import {
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined,
   UserOutlined, PhoneOutlined, MailOutlined, LockOutlined,
-  StarOutlined, EyeOutlined, CopyOutlined, KeyOutlined, FileExcelOutlined,
+  StarOutlined, EyeOutlined, CopyOutlined, KeyOutlined, FileExcelOutlined, SendOutlined,
 } from '@ant-design/icons';
 import { Rate, Descriptions, Drawer } from 'antd';
 import axiosClient from '../../api/axiosClient';
 import { ROLE_HOME, getCurrentUser } from '../../api/auth';
 import ImportStudentsModal from '../../components/ImportStudentsModal';
+import TelegramParentLinkModal, { TelegramLinkPanel, TELEGRAM_BLUE } from '../../components/TelegramParentLink';
 import { startImpersonation } from '../../api/session';
 import { AdminPage, B, roleTagStyle, Pill } from '../../components/AdminPage';
 import { useTranslation } from 'react-i18next';
@@ -65,6 +66,8 @@ export default function Users({ scope }) {
   const [viewUser, setViewUser] = useState(null);
   // Phone + password shown once after creating a user or issuing a new password
   const [credentials, setCredentials] = useState(null);
+  // Student whose parent link to the Telegram bot is open
+  const [tgStudent, setTgStudent] = useState(null);
   // Subjects (for teachers) and groups (to link students to a teacher)
   const [subjects, setSubjects] = useState([]);
   const [groups, setGroups] = useState([]);
@@ -175,7 +178,11 @@ export default function Users({ scope }) {
       if (modalMode === 'create') {
         const { data } = await axiosClient.post('/admin/users', payload);
         message.success(t("ui.users.foydalanuvchi_yaratildi"));
-        setCredentials({ name: `${data.first_name} ${data.last_name || ''}`.trim(), login: data.phone_number || data.email, password: values.password });
+        setCredentials({
+          name: `${data.first_name} ${data.last_name || ''}`.trim(), login: data.phone_number || data.email, password: values.password,
+          // A new student: their parent can be sent to the Telegram bot right away
+          student: data.role === 'student' ? data : null,
+        });
       } else {
         await axiosClient.put(`/admin/users/${selectedUser.id}`, payload);
         message.success(t("ui.users.foydalanuvchi_yangilandi"));
@@ -349,6 +356,14 @@ export default function Users({ scope }) {
             title={t("ui.users.yangi_parol_berish")}
             onClick={() => issuePassword(r)}
           />
+          {r.role === 'student' && (
+            <Button type="text" size="small" icon={<SendOutlined />}
+              aria-label={t("ui.tgLink.sarlavha")}
+              title={`${t("ui.tgLink.sarlavha")} — ${r.parent_telegram_chat_id ? t("ui.tgLink.ulangan") : t("ui.tgLink.ulanmagan")}`}
+              style={{ color: r.parent_telegram_chat_id ? TELEGRAM_BLUE : '#94a3b8' }}
+              onClick={() => setTgStudent(r)}
+            />
+          )}
           <Button type="text" size="small" icon={<EditOutlined />} title={t("ui.common.tahrirlash")} aria-label={t("ui.common.tahrirlash")}
             style={{ color: B.primary }}
             onClick={() => {
@@ -400,7 +415,7 @@ export default function Users({ scope }) {
       {/* Filters */}
       <Card style={{ marginBottom: 16, borderRadius: 12, border: `1px solid ${B.border}` }}>
         <Row gutter={[12, 12]}>
-          <Col xs={24} sm={12} md={8}>
+          <Col xs={24} md={12} xl={8}>
             <Search
               placeholder={t("ui.users.ism_telefon_yoki_email_boyicha")}
               allowClear
@@ -410,7 +425,7 @@ export default function Users({ scope }) {
             />
           </Col>
           {roleOptions.length > 1 && (
-            <Col xs={12} sm={6} md={4}>
+            <Col xs={12} md={6} xl={4}>
               <Select placeholder={t("ui.users.rol_boyicha")} allowClear style={{ width: '100%' }} value={roleFilter} onChange={setRoleFilter}>
                 {roleOptions.map(([r, label]) => <Option key={r} value={r}>{t(label)}</Option>)}
                 {!scopeDef && <Option value="guest">{t("ui.common.mehmon")}</Option>}
@@ -418,12 +433,12 @@ export default function Users({ scope }) {
             </Col>
           )}
           {multiBranch && (
-            <Col xs={12} sm={6} md={4}>
+            <Col xs={12} md={6} xl={4}>
               <Select placeholder={t("ui.users.filial_boyicha")} allowClear style={{ width: '100%' }} value={branchFilter} onChange={setBranchFilter}
                 options={branches.map((b) => ({ value: b.id, label: b.name }))} />
             </Col>
           )}
-          <Col xs={12} sm={6} md={4}>
+          <Col xs={12} md={6} xl={4}>
             <Select placeholder={t("ui.users.holat_boyicha")} allowClear style={{ width: '100%' }} onChange={setStatusFilter}>
               <Option value={true}>{t("ui.common.faol")}</Option>
               <Option value={false}>{t("ui.common.faol_emas")}</Option>
@@ -687,6 +702,16 @@ export default function Users({ scope }) {
             {viewUser.role === 'student' && viewUser.parent_phone_number && (
               <Descriptions.Item label={t("ui.users.ota_ona_telfoni")}>{viewUser.parent_phone_number}</Descriptions.Item>
             )}
+            {viewUser.role === 'student' && (
+              <Descriptions.Item label="Telegram">
+                <Space wrap>
+                  <Pill bg={viewUser.parent_telegram_chat_id ? '#e0f2fe' : '#f1f5f9'} color={viewUser.parent_telegram_chat_id ? '#0369a1' : '#64748b'}>
+                    {viewUser.parent_telegram_chat_id ? t("ui.tgLink.ulangan") : t("ui.tgLink.ulanmagan")}
+                  </Pill>
+                  <Button size="small" icon={<SendOutlined />} onClick={() => setTgStudent(viewUser)}>{t("ui.tgLink.havola")}</Button>
+                </Space>
+              </Descriptions.Item>
+            )}
           </Descriptions>
         )}
       </Drawer>
@@ -711,7 +736,24 @@ ${credentials?.password}`)}>{t("ui.users.nusxalash")}</Button>,
           </Descriptions>
           <small>{t("ui.users.malumotlarni_bering")}</small>
         </div>
+        {credentials?.student && (
+          <div className="tg-newstudent">
+            <div className="tg-newstudent__head"><SendOutlined style={{ color: TELEGRAM_BLUE }} /> {t("ui.tgLink.yangi_oquvchi_sarlavha")}</div>
+            <div className="tg-newstudent__text">{t("ui.tgLink.yangi_oquvchi_izoh")}</div>
+            <TelegramLinkPanel student={credentials.student} compact />
+          </div>
+        )}
       </Modal>
+      <TelegramParentLinkModal
+        student={tgStudent}
+        open={!!tgStudent}
+        onClose={() => setTgStudent(null)}
+        onChanged={() => {
+          fetchUsers();
+          // Unlinked from the details drawer: show it there too
+          setViewUser((v) => (v && v.id === tgStudent?.id ? { ...v, parent_telegram_chat_id: null } : v));
+        }}
+      />
       <ImportStudentsModal
         open={importOpen}
         onClose={() => setImportOpen(false)}

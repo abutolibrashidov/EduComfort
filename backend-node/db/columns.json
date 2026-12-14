@@ -90,6 +90,12 @@
    "type": "Float",
    "default": 0.0
   },
+  "payment_card_number": {
+   "type": "String"
+  },
+  "payment_card_holder": {
+   "type": "String"
+  },
   "created_at": {
    "type": "DateTime",
    "server_default": true
@@ -1196,6 +1202,49 @@
    "type": "DateTime",
    "default": "$now",
    "onupdate": "$now"
+  }
+ },
+ "payment_receipts": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "chat_id": {
+   "type": "String"
+  },
+  "amount": {
+   "type": "Float"
+  },
+  "telegram_file_id": {
+   "type": "String"
+  },
+  "file_type": {
+   "type": "String"
+  },
+  "status": {
+   "type": "String",
+   "default": "pending"
+  },
+  "reject_reason": {
+   "type": "String"
+  },
+  "reviewed_by_id": {
+   "type": "Integer"
+  },
+  "reviewed_at": {
+   "type": "DateTime"
+  },
+  "payment_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "default": "$now"
   }
  },
  "posts": {

@@ -6,6 +6,7 @@ import App from "./App";
 import "antd/dist/reset.css";
 import "./index.css";
 import "./styles/dashboard.css";
+import "./styles/responsive.css"; // last: screen-size safety rules for every panel
 import "./i18n"; // Initialize i18n
 
 ReactDOM.createRoot(document.getElementById("root")).render(

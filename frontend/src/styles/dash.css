@@ -29,13 +29,16 @@
 .dash-cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
 @media (max-width: 1180px) { .dash-cols { grid-template-columns: minmax(0, 1fr); } }
 
-.dash-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.dash-action { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--pn-line); background: var(--pn-surface-2); color: var(--pn-text); font-size: 13.5px; font-weight: 700; text-decoration: none; transition: border-color .18s, background .18s; }
+/* Tiles never get narrower than their label: two per row only when each has ~190px
+   (a fixed 1fr 1fr pushed long labels like "Dars rejalashtirish" out of the 360px side card) */
+.dash-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.dash-action { position: relative; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--pn-line); background: var(--pn-surface-2); color: var(--pn-text); font-size: 13.5px; font-weight: 700; text-decoration: none; transition: border-color .18s, background .18s; }
+.dash-action > span:not(.dash-action__icon) { min-width: 0; overflow-wrap: break-word; }
 .dash-action:hover { border-color: var(--pn-indigo-soft, #CFCBFF); background: #FFFFFF; color: var(--pn-ink); }
 .dash-action__icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; display: grid; place-items: center; background: var(--pn-indigo-tint); color: var(--pn-indigo); }
 .dash-action__go { margin-left: auto; color: var(--pn-faint); opacity: 0; transition: opacity .18s; }
 .dash-action:hover .dash-action__go { opacity: 1; }
-@media (max-width: 420px) { .dash-actions { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .dash-actions { grid-template-columns: minmax(0, 1fr); } }
 
 /* list rows inside cards (lessons, payments, people ...) */
 .dash-list { list-style: none; margin: 0; padding: 0; }
@@ -113,4 +116,23 @@
   .dash-row__icon { width: 34px; height: 34px; }
   .dash-row__main strong { font-size: 14px; }
   .dash-row__main span { font-size: 12.5px; }
+}
+
+/* ---------- Phones: compact dashboards ----------
+   Side facts sit two to a row under the greeting instead of one narrow tile per line,
+   and the hero gives back some padding so the first screen shows real content */
+@media (max-width: 640px) {
+  .dash-hero { gap: 16px; }
+  .dash-hero__main { flex-basis: 100%; }
+  .dash-hero__actions { margin-top: 14px; gap: 8px; }
+  .dash-hero__actions .ant-btn { flex: 1 1 auto; justify-content: center; }
+  .dash-hero__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
+  .dash-hero__facts > div { min-width: 0; padding: 10px 12px; }
+  .dash-hero__facts > div:only-child { grid-column: 1 / -1; }
+  .dash-hero__facts dt { font-size: 10px; letter-spacing: .08em; overflow-wrap: break-word; }
+  .dash-hero__facts dd { font-size: 19px; }
+  .dash-hero__facts dd.dash-hero__note { font-size: 10px; letter-spacing: .06em; overflow-wrap: break-word; }
+  .dash-card { margin-bottom: 14px; }
+  .dash-cols { gap: 14px; }
+  .dash-notes { grid-template-columns: minmax(0, 1fr); }
 }

@@ -35,6 +35,13 @@
   --pn-font-display: Unbounded, Manrope, system-ui, sans-serif;
   --pn-side-w: 264px;
   --pn-ease: cubic-bezier(.22, 1, .36, 1);
+  /* Frame geometry: full-height views (chat, AI tutor) size themselves from these so the page never scrolls */
+  --pn-top-h: 68px;
+  --pn-pad-t: 28px;
+  --pn-pad-x: 28px;
+  --pn-pad-b: 48px;
+  --pn-fill-b: 20px;
+  --pn-viewas-h: 0px;
 
   min-height: 100vh;
   background: var(--pn-bg);
@@ -123,7 +130,7 @@
 /* ---------- Main column ---------- */
 .pn-main { margin-left: var(--pn-side-w); min-width: 0; min-height: 100vh; display: flex; flex-direction: column; transition: margin-left .28s var(--pn-ease); }
 .pn-top {
-  position: sticky; top: 0; z-index: 900; height: 68px;
+  position: sticky; top: 0; z-index: 900; height: var(--pn-top-h);
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 0 28px;
   background: color-mix(in srgb, var(--pn-bg) 84%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
@@ -155,7 +162,17 @@
 .pn-me__text strong { font-size: 13px; font-weight: 800; color: var(--pn-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pn-me__text small { font-size: 11.5px; color: var(--pn-muted); font-weight: 600; }
 
-.pn-content { flex: 1; width: 100%; max-width: 1480px; margin: 0 auto; padding: 28px 28px 48px; box-sizing: border-box; overflow-x: hidden; }
+.pn-content { flex: 1; width: 100%; max-width: 1480px; margin: 0 auto; padding: var(--pn-pad-t) var(--pn-pad-x) var(--pn-pad-b); box-sizing: border-box; overflow-x: hidden; }
+
+/* Full-height views (chat, AI tutor, messaging): exactly the space between the top bar and the screen bottom.
+   100dvh follows the phone's visible area (100vh hides the composer under the browser's address bar) */
+.pn-content:has(.pn-fill, .ch, .ai-chat) { padding-bottom: var(--pn-fill-b); }
+.pn:has(.pn-viewas) { --pn-viewas-h: 45px; } /* replaced by the bar's measured height (PanelShell) */
+.pn-fill {
+  height: calc(100vh - var(--pn-top-h) - var(--pn-viewas-h) - var(--pn-pad-t) - var(--pn-fill-b));
+  height: calc(100dvh - var(--pn-top-h) - var(--pn-viewas-h) - var(--pn-pad-t) - var(--pn-fill-b));
+  min-height: 420px;
+}
 .pn-loading { display: grid; place-items: center; min-height: 240px; }
 
 /* impersonation / context banner placed in `actions` */
@@ -164,19 +181,28 @@
 
 /* "Viewing as another user" bar under the top bar */
 .pn-viewas {
-  position: sticky; top: 68px; z-index: 880;
+  position: sticky; top: var(--pn-top-h); z-index: 880;
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 10px 28px;
   background: #FEF3C7; color: #78350F; border-bottom: 1px solid #FCD34D;
   font: 700 13.5px var(--pn-font);
 }
-.pn-viewas span { flex: 1; min-width: 0; }
+.pn-viewas__text { flex: 1; min-width: 0; }
 .pn-viewas__back {
-  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; flex-shrink: 0;
   border: 0; border-radius: 9px; background: #78350F; color: #FFFFFF; font: inherit; cursor: pointer;
 }
 .pn-viewas__back:hover { background: #92400E; }
+.pn-viewas__short { display: none; }
 @media (max-width: 1023px) { .pn-viewas { padding: 10px 16px; } }
+/* Phones: one compact line (it used to wrap to five lines and push the chat composer off the screen) */
+@media (max-width: 640px) {
+  .pn-viewas { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; font-size: 12.5px; line-height: 1.35; }
+  .pn-viewas__text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pn-viewas__back { height: 30px; padding: 0 10px; }
+  .pn-viewas__full { display: none; }
+  .pn-viewas__short { display: inline; }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1023px) {
@@ -203,17 +229,30 @@
   .pn-scrim { position: fixed; inset: 0; z-index: 999; background: rgba(8, 10, 20, .5); backdrop-filter: blur(2px); }
   .pn-top { padding: 0 16px; }
   .pn-top__burger { display: inline-grid !important; }
-  .pn-content { padding: 20px 16px 40px; }
+  .pn { --pn-pad-t: 20px; --pn-pad-x: 16px; --pn-pad-b: 40px; --pn-fill-b: 16px; }
 }
 @media (max-width: 640px) {
   .pn-me__text { display: none; }
   .pn-chip svg { display: none; }
   .pn-me { padding: 0 6px; }
   .pn-chip { padding: 0 11px; }
-  .pn-top__title h1 { font-size: 17px; }
+  .pn { --pn-top-h: 60px; --pn-pad-t: 16px; --pn-pad-x: 12px; }
+  .pn-top { padding: 0 12px; gap: 10px; }
+  .pn-top__left { gap: 10px; flex: 1; }
+  /* The page name may take two short lines instead of being cut to "Boshqa…" by the header buttons */
+  .pn-top__title h1 {
+    font-size: 15.5px; line-height: 1.2; white-space: normal; overflow-wrap: break-word;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
   .pn-top__title span { display: none; }
   .pn-top__right { gap: 6px; }
-  .pn--has-bottom .pn-content { padding-bottom: 96px; }
+  .pn-top .pn-icon-btn { width: 36px; height: 36px; border-radius: 11px; }
+  .pn-top .pn-chip { height: 36px; }
+  .pn-me { height: 40px; }
+}
+/* Small phones: the language switch lives in the menu drawer, the header keeps room for the page name */
+@media (max-width: 480px) {
+  .pn-top .pn-chip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pn-side, .pn-main, .pn-nav__item { transition: none; }
@@ -253,6 +292,27 @@
 .pn-stat__icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--pn-indigo-tint); color: var(--pn-indigo); }
 .pn-stat__value { margin-top: 12px; font-family: var(--pn-font-display); font-size: 26px; font-weight: 600; letter-spacing: -.03em; color: var(--pn-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .pn-stat__note { margin-top: 6px; font-size: 12.5px; color: var(--pn-muted); font-weight: 600; }
+
+/* Phones: two tiles per row (one per row made every dashboard four screens long);
+   an odd last tile takes the whole row */
+@media (max-width: 640px) {
+  .pn-stats, .pn-stats--3, .pn-stats--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .pn-stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pn-stat { min-width: 0; padding: 14px 14px 16px; border-radius: 14px; }
+  .pn-stat__top { align-items: flex-start; font-size: 12px; line-height: 1.3; }
+  .pn-stat__top > span:first-child { min-width: 0; overflow-wrap: break-word; }
+  .pn-stat__icon { width: 30px; height: 30px; flex: none; border-radius: 9px; }
+  .pn-stat__value { margin-top: 8px; font-size: 22px; overflow-wrap: anywhere; }
+  .pn-stat__note { font-size: 11.5px; padding-right: 16px; }
+  .pn-stat .dash-stat__go { right: 10px; bottom: 12px; }
+  .pn-hero { padding: 20px 18px; border-radius: 18px; margin-bottom: 14px; }
+  .pn-hero h2 { font-size: 21px; }
+  .pn-hero p { font-size: 14px; }
+  .pn-page-head { margin-bottom: 16px; }
+  .pn-page-head h2 { font-size: 21px; }
+  .pn-card__head { padding: 14px 16px; }
+  .pn-card__body { padding: 16px; }
+}
 
 .pn-empty { display: grid; justify-items: center; gap: 8px; padding: 40px 20px; text-align: center; color: var(--pn-muted); }
 .pn-empty svg { color: var(--pn-faint); }
@@ -313,7 +373,10 @@
 .pn-bottom { display: none; }
 @media (max-width: 767px) {
   .pn-bottom { display: block; }
-  .pn--has-bottom .pn-content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .pn--has-bottom { --pn-pad-b: calc(96px + env(safe-area-inset-bottom)); --pn-fill-b: calc(76px + env(safe-area-inset-bottom)); }
+  /* room under the last card so the floating AI button never covers it */
+  .pn:has(.ail-fab) { --pn-pad-b: calc(88px + env(safe-area-inset-bottom)); }
+  .pn--has-bottom:has(.ail-fab) { --pn-pad-b: calc(150px + env(safe-area-inset-bottom)); }
 }
 .pn-tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
@@ -384,7 +447,9 @@
 .pn .edu-page-header .ant-typography-secondary { font-size: 14px; color: var(--pn-muted); }
 
 /* cards: a small indigo marker before every titled card */
-.pn .ant-card-head-title { display: flex; align-items: center; gap: 10px; }
+/* Titles wrap instead of being cut: as a flex box the title can't show an ellipsis,
+   so long names ("IELTS Intensive 7.0+ — K") were simply chopped at the card edge */
+.pn .ant-card-head-title { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: normal; overflow-wrap: break-word; line-height: 1.35; }
 .pn .ant-card-head-title::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 3px; background: var(--pn-indigo); box-shadow: 0 0 0 4px var(--pn-indigo-tint); }
 .pn .ant-card-small > .ant-card-head .ant-card-head-title::before { width: 6px; height: 6px; box-shadow: 0 0 0 3px var(--pn-indigo-tint); }
 

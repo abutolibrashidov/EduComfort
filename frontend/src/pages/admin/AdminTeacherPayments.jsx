@@ -171,14 +171,14 @@ const AdminTeacherPayments = () => {
                 open={isViewModalVisible} onCancel={() => setIsViewModalVisible(false)}
                 width={820} footer={[<Button key="close" onClick={() => setIsViewModalVisible(false)}>{tr("ui.common.yopish")}</Button>]}
             >
-                <Row gutter={16} style={{ marginBottom: 20 }}>
+                <Row gutter={[16, 12]} style={{ marginBottom: 20 }}>
                     {[
                         { title: tr("ui.adminTeacherPayments.jami_maosh_xarajat"), value: totalSalary, color: '#991b1b', suffix: tr("ui.common.som_2") },
                         { title: tr("ui.adminTeacherPayments.oquvchi_tolovlari_kirim"), value: totalStudentPayments, color: '#065f46', suffix: tr("ui.common.som_2") },
                         { title: tr("ui.adminTeacherPayments.sof_foyda"), value: profit, color: profit >= 0 ? '#065f46' : '#991b1b', suffix: tr("ui.common.som_2"), icon: profit >= 0 ? <RiseOutlined /> : <FallOutlined /> },
                     ].map((s, i) => (
-                        <Col span={8} key={i}>
-                            <Card style={{ borderRadius: 10, textAlign: 'center' }}>
+                        <Col xs={24} sm={8} key={i}>
+                            <Card style={{ borderRadius: 10, textAlign: 'center', height: '100%' }}>
                                 <Statistic title={s.title} value={s.value} suffix={s.suffix}
                                     valueStyle={{ color: s.color, fontSize: 20, fontWeight: 700 }}
                                     prefix={s.icon}

@@ -245,7 +245,7 @@ const TeacherGroups = () => {
       ) : (
         <Row gutter={[24, 24]}>
           {groups.map((group) => (
-            <Col xs={24} md={12} lg={8} key={group.id}>
+            <Col xs={24} md={12} xl={8} key={group.id}>
               <motion.div variants={itemVariants} whileHover={{ y: -5 }}>
                 <Card
                   hoverable
@@ -285,24 +285,24 @@ const TeacherGroups = () => {
                     </div>
 
                     <Space direction="vertical" style={{ width: '100%' }} size="middle">
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 12, rowGap: 2 }}>
                         <Text type="secondary"><BookOutlined /> {t('groups.subject')}</Text>
-                        <Text strong>{group.subject_name}</Text>
+                        <Text strong style={{ marginLeft: 'auto', textAlign: 'right' }}>{group.subject_name}</Text>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 12, rowGap: 2 }}>
                         <Text type="secondary"><UserOutlined /> {t('groups.students_count')}</Text>
-                        <Text strong>{group.student_count} / {group.max_students ?? "—"}</Text>
+                        <Text strong style={{ marginLeft: 'auto', textAlign: 'right' }}>{group.student_count} / {group.max_students ?? "—"}</Text>
                       </div>
                       {group.days_of_week && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 12, rowGap: 2 }}>
                           <Text type="secondary"><CalendarOutlined /> {t('groups.schedule')}</Text>
-                          <Text strong>{formatDays(group.days_of_week)}</Text>
+                          <Text strong style={{ marginLeft: 'auto', textAlign: 'right' }}>{formatDays(group.days_of_week)}</Text>
                         </div>
                       )}
                       {group.start_time && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 12, rowGap: 2 }}>
                           <Text type="secondary"><ClockCircleOutlined /> {t('groups.time')}</Text>
-                          <Text strong>{formatTimeRange(group.start_time, group.end_time)}</Text>
+                          <Text strong style={{ marginLeft: 'auto', textAlign: 'right' }}>{formatTimeRange(group.start_time, group.end_time)}</Text>
                         </div>
                       )}
 

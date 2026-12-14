@@ -14,7 +14,8 @@
 
 /* ---------- Floating button ---------- */
 .ail-fab {
-  position: fixed; right: 24px; bottom: 24px; z-index: 1001;
+  /* under dialogs (antd modals/drawers sit at 1000) and the phone menu's dim layer (999), so it never covers them */
+  position: fixed; right: 24px; bottom: 24px; z-index: 998;
   width: 68px; height: 68px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   display: grid; place-items: center;
   background: radial-gradient(circle at 30% 25%, #7A72FF, var(--pn-indigo, #4F46E5) 55%, var(--pn-indigo, #3730A3));
@@ -117,7 +118,9 @@
 
 /* ---------- Phones: above the tab bar and the feedback button; the window becomes a full sheet ---------- */
 @media (max-width: 767px) {
-  .ail-fab { right: 16px; bottom: 96px; width: 60px; height: 60px; }
+  /* Low in the corner; above the tab bar only where there is one (students) */
+  .ail-fab { right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 56px; height: 56px; }
+  .pn--has-bottom .ail-fab { bottom: calc(80px + env(safe-area-inset-bottom)); }
   .ail-fab__label { display: none; }
   .ail-window { inset: 0; width: auto; height: auto; min-height: 0; border-radius: 0; border: 0; }
   .ail-fab.is-open { display: none; }

@@ -36,8 +36,18 @@ export function createApp() {
   );
   if (process.env.NODE_ENV !== "test") app.use(morgan(isProduction ? "combined" : "dev"));
 
-  // Global per-IP limit (slowapi default_limits=["200/minute"])
-  app.use(rateLimit({ windowMs: 60_000, limit: 200, standardHeaders: "draft-7", legacyHeaders: false, skip: () => process.env.NODE_ENV === "test" }));
+  // Global per-IP limit (slowapi default_limits=["200/minute"]).
+  // Not for the Telegram webhook: every parent's update comes from Telegram's few servers, so a busy
+  // bot would hit the limit and parents' button presses would be dropped (the secret header guards it)
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: 200,
+      standardHeaders: "draft-7",
+      legacyHeaders: false,
+      skip: (req) => process.env.NODE_ENV === "test" || req.path === "/telegram/webhook",
+    })
+  );
 
   // Telegram/Click/Uzum webhooks need the raw body for signature checks
   app.use(express.json({ limit: "25mb", verify: (req, _res, buf) => (req.rawBody = buf) }));

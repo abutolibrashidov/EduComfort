@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS institutions (
 	ai_credits_balance FLOAT, 
 	is_active BOOLEAN, 
 	default_monthly_fee FLOAT, 
+	payment_card_number VARCHAR(32), 
+	payment_card_holder VARCHAR(120), 
 	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
 	updated_at DATETIME, 
 	PRIMARY KEY (id)
@@ -688,6 +690,30 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 
 CREATE INDEX IF NOT EXISTS ix_payments_id ON payments (id);
+
+CREATE TABLE IF NOT EXISTS payment_receipts (
+	id INTEGER NOT NULL, 
+	institution_id INTEGER, 
+	student_id INTEGER NOT NULL, 
+	chat_id VARCHAR(50), 
+	amount FLOAT, 
+	telegram_file_id VARCHAR(255), 
+	file_type VARCHAR(50), 
+	status VARCHAR(20) NOT NULL, 
+	reject_reason VARCHAR(255), 
+	reviewed_by_id INTEGER, 
+	reviewed_at DATETIME, 
+	payment_id INTEGER, 
+	created_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(student_id) REFERENCES users (id)
+);
+
+CREATE INDEX IF NOT EXISTS ix_payment_receipts_id ON payment_receipts (id);
+
+CREATE INDEX IF NOT EXISTS ix_payment_receipts_institution_status ON payment_receipts (institution_id, status);
+
+CREATE INDEX IF NOT EXISTS ix_payment_receipts_student_id ON payment_receipts (student_id);
 
 CREATE TABLE IF NOT EXISTS posts (
 	id INTEGER NOT NULL, 

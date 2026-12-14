@@ -5,7 +5,7 @@ import { HttpError, badRequest, forbidden, notFound, validationError } from "../
 import { intParam } from "../lib/params.js";
 import { pick } from "../lib/serialize.js";
 import { requireUser } from "../middleware/auth.js";
-import { isAdminOrHigher } from "../lib/permissions.js";
+import { isAdminOrHigher, isSuperAdmin } from "../lib/permissions.js";
 import { saveUpload, deleteStored, uploader, extOf } from "../lib/storage.js";
 
 const router = createRouter();
@@ -17,11 +17,11 @@ const MAX_LOGO_SIZE_BYTES = 5 * 1024 * 1024;
 const FIELDS = [
   "id", "name", "subdomain", "institution_type", "contact_email", "contact_phone", "address",
   "description", "logo_url", "brand_name", "primary_color", "secondary_color", "slogan",
-  "subscription_tier", "is_active", "subscription",
+  "subscription_tier", "is_active", "subscription", "payment_card_number", "payment_card_holder",
 ];
 const EDITABLE = [
   "name", "contact_email", "contact_phone", "address", "description",
-  "brand_name", "primary_color", "secondary_color", "slogan",
+  "brand_name", "primary_color", "secondary_color", "slogan", "payment_card_number", "payment_card_holder",
 ];
 
 async function serialize(inst) {
@@ -60,6 +60,15 @@ function validateUpdate(body) {
     else if (key === "name" && (!v || v.length > 200)) errors.push([key, "String should have 1-200 characters", "string_too_short"]);
     else if ((key === "primary_color" || key === "secondary_color") && v !== null && !/^#[0-9A-Fa-f]{6}$/.test(v)) {
       errors.push([key, "String should match pattern '^#[0-9A-Fa-f]{6}$'", "string_pattern_mismatch"]);
+    } else if (key === "payment_card_number") {
+      // Card parents pay to from the Telegram bot: stored as digits only
+      const digits = String(v ?? "").replace(/[\s-]/g, "");
+      if (digits && !/^\d{16,19}$/.test(digits)) errors.push([key, "Karta raqami 16 ta raqamdan iborat bo'lishi kerak", "string_pattern_mismatch"]);
+      else data[key] = digits || null;
+    } else if (key === "payment_card_holder") {
+      const holder = String(v ?? "").trim();
+      if (holder.length > 120) errors.push([key, "String should have at most 120 characters", "string_too_long"]);
+      else data[key] = holder || null;
     } else data[key] = v;
   }
   if (errors.length) throw validationError(errors);
@@ -93,6 +102,9 @@ router.get("/current", async (req) => {
 
 router.put("/current", async (req) => {
   if (!isAdminOrHigher(req.user)) throw forbidden("Only admins can update institution settings");
+  // The card parents pay to is the owner's decision, not every admin's
+  const cardChange = ["payment_card_number", "payment_card_holder"].some((k) => req.body?.[k] !== undefined);
+  if (cardChange && !isSuperAdmin(req.user)) throw forbidden("Karta raqamini faqat markaz egasi o'zgartira oladi");
   const inst = await userInstitution(req.user);
   const updated = await updateById("institutions", inst.id, validateUpdate(req.body));
   return serialize(updated);

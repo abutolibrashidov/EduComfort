@@ -167,7 +167,7 @@ export default function DarsJadvali() {
                         {DAYS.map(day => {
                             const dayLessons = getTimetableForDay(day.value);
                             return (
-                                <Col xs={24} md={12} lg={8} key={day.value}>
+                                <Col xs={24} md={12} xl={8} key={day.value}>
                                     <Card
                                         title={<Text strong style={{ color: B.primary }}>{day.label}</Text>}
                                         variant="borderless"
