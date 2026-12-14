@@ -60,7 +60,8 @@ export const SHARE_KEYBOARD = {
 const keyboard = (rows) => ({
   keyboard: rows.map((r) => r.map((text) => ({ text }))),
   resize_keyboard: true,
-  is_persistent: true,
+  // Not persistent: Telegram then shows the ⌘ button that hides and shows the menu again
+  is_persistent: false,
   input_field_placeholder: "Bo'limni tanlang 👇",
 });
 
