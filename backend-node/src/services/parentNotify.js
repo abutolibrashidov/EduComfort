@@ -160,7 +160,7 @@ export async function sendDueReminder(student, { amount, dueDate, daysLeft, inst
 
 /**
  * "To'lov qilishingiz zarur" sent by the center's admin from the site: the child's name, what to
- * pay and a button straight to the center's card (the parent then sends the receipt here).
+ * pay and the card / cash choice (by card the parent then sends the receipt here).
  * Resolves to true when the message reached the parent's chat.
  */
 export async function sendPaymentRequest(student) {
@@ -174,12 +174,11 @@ export async function sendPaymentRequest(student) {
     amount ? `💰 To'lov summasi: <b>${money(amount)} so'm</b>` : null,
     dueDate ? `📅 To'lov sanasi: <b>${uzDay(dueDate)}</b>` : null,
     "",
-    inst?.payment_card_number
-      ? "Pastdagi tugmani bosing, markaz kartasiga to'lang va to'lov chekini (skrinshot) shu chatga yuboring 👇"
-      : "Oylik to'lovni markazda amalga oshirishingizni so'raymiz.",
+    "To'lov usulini tanlang 👇",
   ].filter((l) => l !== null).join("\n");
-  const extra = inst?.payment_card_number ? { reply_markup: { inline_keyboard: [[{ text: "💳 Karta orqali to'lash", callback_data: `card:${student.id}` }]] } } : {};
-  return Boolean(await sendMessage(student.parent_telegram_chat_id, text, extra));
+  // Same buttons as the bot's own payment screen (parentBot.payMethods)
+  const reply_markup = { inline_keyboard: [[{ text: "💳 Karta orqali", callback_data: `card:${student.id}` }, { text: "💵 Naqd", callback_data: `cash:${student.id}` }]] };
+  return Boolean(await sendMessage(student.parent_telegram_chat_id, text, { reply_markup }));
 }
 
 /** Tell the parent what the admin decided about the receipt they sent. */

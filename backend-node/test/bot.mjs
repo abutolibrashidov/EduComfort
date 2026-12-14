@@ -241,6 +241,9 @@ try {
   m = sent(a.fresh, PARENT_TG);
   ok(m.length === 1 && /To'lov qilishingiz zarur/.test(texts(m)) && /Ali Valiyev/.test(texts(m)) && /400 000 so'm/.test(texts(m)), `payment request text (${texts(m).slice(0, 200)})`);
   ok(m[0]?.payload.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data === `card:${S.id}`, "payment request has the card button");
+  ok(m[0]?.payload.reply_markup?.inline_keyboard?.[0]?.[1]?.callback_data === `cash:${S.id}`, "payment request has the cash button");
+  r = await deliver(callback(PARENT_TG, `cash:${S.id}`));
+  ok(/Naqd to'lov/.test(texts(sent(r, PARENT_TG))) && /Toshkent/.test(texts(sent(r, PARENT_TG))), `cash: pay at the center (${texts(sent(r, PARENT_TG)).slice(0, 160)})`);
   const stranger = (await json("POST", `${API}/admin/users`, { token: A, body: { first_name: "Yolg'iz", phone_number: `+99897${rnd()}`, role: "student" } })).data;
   const notLinked = await json("POST", `${API}/telegram/students/${stranger?.id}/payment-request`, { token: A });
   ok(notLinked.status === 400, `payment request to a parent without the bot is refused (${notLinked.status})`);
