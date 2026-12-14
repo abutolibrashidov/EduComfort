@@ -125,7 +125,6 @@ export function cardBrand(n) {
   return "Karta";
 }
 
-const cardLabel = (n) => `💳 ${cardBrand(n)} •••• ${String(n).replace(/\D/g, "").slice(-4)}`;
 
 // ───────────────────────── linking ─────────────────────────
 
@@ -319,14 +318,30 @@ async function showPayment(chatId, student) {
   if (due.amount) lines.push(`💰 Summa: <b>${money(due.amount)} so'm</b>`);
   if (due.dueDate) lines.push(`📅 To'lov sanasi: ${uzDay(due.dueDate)}`);
   if (pending) lines.push("", "⏳ Siz yuborgan chek hozir tekshirilmoqda.");
-  const card = inst?.payment_card_number;
-  if (!card) {
-    lines.push("", "ℹ️ Markaz hali onlayn to'lov uchun karta kiritmagan. To'lovni markazning o'zida qilishingiz mumkin.");
-    await bot.sendMessage(chatId, lines.join("\n"));
-    return;
-  }
-  lines.push("", "Markaz kartasiga to'lash uchun pastdagi tugmani bosing 👇");
-  await bot.sendMessage(chatId, lines.join("\n"), { reply_markup: { inline_keyboard: [[{ text: cardLabel(card), callback_data: `card:${student.id}` }]] } });
+  lines.push("", "To'lov usulini tanlang 👇");
+  await bot.sendMessage(chatId, lines.join("\n"), { reply_markup: payMethods(student.id) });
+}
+
+/** Card or cash: the two ways a parent can pay. */
+export const payMethods = (studentId) => ({
+  inline_keyboard: [[{ text: "💳 Karta orqali", callback_data: `card:${studentId}` }, { text: "💵 Naqd", callback_data: `cash:${studentId}` }]],
+});
+
+async function showCash(chatId, student) {
+  const [inst, due] = await Promise.all([student.institution_id ? findById("institutions", student.institution_id) : null, studentDue(student)]);
+  const lines = [
+    "💵 <b>Naqd to'lov</b>",
+    "",
+    `👦 O'quvchi: <b>${esc(fullName(student))}</b>`,
+    due.amount ? `💰 Summa: <b>${money(due.amount)} so'm</b>` : null,
+    "",
+    "To'lovni o'quv markaziga kelib, administratorga naqd topshiring. To'lov qayd etilgach, sizga shu yerga xabar keladi.",
+    inst ? "" : null,
+    inst ? `🏫 <b>${esc(inst.name)}</b>` : null,
+    inst?.address ? `📍 ${esc(inst.address)}` : null,
+    inst?.contact_phone ? `📞 ${esc(inst.contact_phone)}` : null,
+  ].filter((l) => l !== null);
+  await bot.sendMessage(chatId, lines.join("\n"));
 }
 
 const PAY_TTL = 24 * 3600;
@@ -334,12 +349,19 @@ const payKey = (chatId) => `tg_pay:${chatId}`;
 
 async function showCard(chatId, student) {
   const inst = student.institution_id ? await findById("institutions", student.institution_id) : null;
-  if (!inst?.payment_card_number) return showPayment(chatId, student);
+  if (!inst?.payment_card_number) {
+    await bot.sendMessage(chatId, "ℹ️ Markaz hali karta raqamini kiritmagan, shuning uchun hozircha karta orqali to'lab bo'lmaydi.\n\nTo'lovni naqd amalga oshirishingiz mumkin 👇", {
+      reply_markup: { inline_keyboard: [[{ text: "💵 Naqd", callback_data: `cash:${student.id}` }]] },
+    });
+    return;
+  }
   const due = await studentDue(student);
   const digits = String(inst.payment_card_number).replace(/\D/g, "");
   await kv.setex(payKey(chatId), PAY_TTL, String(student.id));
   const lines = [
     "💳 <b>Karta orqali to'lov</b>",
+    "",
+    due.amount ? `Quyidagi kartaga <b>${money(due.amount)} so'm</b> o'tkazing va to'lov chekini shu chatga yuboring 📸` : "Quyidagi kartaga oylik to'lovni o'tkazing va to'lov chekini shu chatga yuboring 📸",
     "",
     "Karta raqami:",
     `<code>${formatCard(digits)}</code>`,
@@ -628,7 +650,7 @@ export async function onCallback(query) {
     await bot.sendMessage(chatId, "To'lov bekor qilindi. Istalgan payt «💳 To'lov qilish» orqali qaytadan boshlashingiz mumkin.");
     return;
   }
-  const m = /^(att|pay|card|rc):(\d+)$/.exec(data);
+  const m = /^(att|pay|card|cash|rc):(\d+)$/.exec(data);
   const student = m ? await ownChild(chatId, m[2]) : null;
   if (!student) {
     await bot.answerCallback(query.id, "Bu tugma eskirgan");
@@ -638,6 +660,7 @@ export async function onCallback(query) {
   if (m[1] === "att") return showAttendance(chatId, student);
   if (m[1] === "pay") return showPayment(chatId, student);
   if (m[1] === "card") return showCard(chatId, student);
+  if (m[1] === "cash") return showCash(chatId, student);
   // rc: the receipt waiting for "whose is it?"
   const saved = await kv.get(rcptKey(chatId));
   if (!saved) return bot.sendMessage(chatId, "Chek topilmadi, iltimos uni qaytadan yuboring.");
