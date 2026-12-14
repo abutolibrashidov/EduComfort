@@ -207,11 +207,12 @@ export default function Sinflar() {
             title: tr("ui.common.sinf"),
             dataIndex: 'name',
             key: 'name',
-            width: 110,
+            width: 190,
             render: (n) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Avatar style={{ background: '#4F46E5', fontWeight: 700, minWidth: 32 }}>{n?.charAt(0)}</Avatar>
-                    <Text strong style={{ fontSize: 15, whiteSpace: 'nowrap' }}>{n}</Text>
+                    <Avatar style={{ background: '#4F46E5', fontWeight: 700, minWidth: 32, flexShrink: 0 }}>{n?.charAt(0)}</Avatar>
+                    {/* long names ("11-A (aniq fanlar yo'nalishi)") wrap inside the column instead of running into the next one */}
+                    <Text strong style={{ fontSize: 15, minWidth: 0 }}>{n}</Text>
                 </div>
             ),
         },
@@ -224,9 +225,9 @@ export default function Sinflar() {
             render: (t) => t
                 ? (
                     <Tooltip title={`${t.first_name} ${t.last_name}`}>
-                        <Space style={{ flexWrap: 'nowrap' }}>
+                        <Space style={{ flexWrap: 'nowrap', maxWidth: '100%' }}>
                             <UserOutlined style={{ color: '#4F46E5', flexShrink: 0 }} />
-                            <span style={{ whiteSpace: 'nowrap' }}>{fullName(t)}</span>
+                            <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>{fullName(t)}</span>
                         </Space>
                     </Tooltip>
                 )

@@ -68,6 +68,7 @@ const Sinflar = React.lazy(() => import("./pages/admin/Sinflar"));
 const SinfPayments = React.lazy(() => import("./pages/admin/SinfPayments"));
 const Branches = React.lazy(() => import("./pages/admin/Branches"));
 const Payments = React.lazy(() => import("./pages/admin/Payments"));
+const PaymentReceipts = React.lazy(() => import("./pages/admin/PaymentReceipts"));
 const Messaging = React.lazy(() => import("./pages/admin/Messaging"));
 const AdminProfile = React.lazy(() => import("./pages/admin/AdminProfile"));
 const InstitutionSettings = React.lazy(() => import("./pages/admin/InstitutionSettings"));
@@ -305,6 +306,7 @@ function App() {
               <Route path="sinf-payments/:groupId" element={<SinfPayments />} />
               <Route path="subjects" element={<Subjects />} />
               <Route path="payments" element={<Payments />} />
+              <Route path="receipts" element={<PaymentReceipts />} />
               <Route path="messages" element={<Messaging />} />
               <Route path="messages" element={<Messaging />} />
               <Route path="profile" element={<AdminProfile />} />

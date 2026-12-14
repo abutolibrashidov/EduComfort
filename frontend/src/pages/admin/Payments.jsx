@@ -82,13 +82,13 @@ export default function Payments() {
 
   const columns = [
     {
-      title: tr("ui.common.oquvchi"), key: 'student',
+      title: tr("ui.common.oquvchi"), key: 'student', width: 230,
       render: (_, r) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 32, height: 32, borderRadius: '50%', background: B.primary, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>
             {r.student_name?.[0]?.toUpperCase() || '?'}
           </div>
-          <span style={{ fontWeight: 600 }}>{r.student_name || 'N/A'}</span>
+          <span style={{ fontWeight: 600, minWidth: 0 }}>{r.student_name || 'N/A'}</span>
         </div>
       ),
     },
@@ -117,11 +117,13 @@ export default function Payments() {
       onFilter: (v, r) => r.status === v,
     },
     {
-      title: tr("ui.common.izoh"), dataIndex: 'description', key: 'description', ellipsis: true,
-      render: (t) => <span style={{ fontSize: 12, color: '#94a3b8' }}>{t}</span>,
+      // No `ellipsis`: it switches the whole table to fixed column widths, which squeezed the status pills
+      // out of their cells on 1024–1280px screens. Two lines of the note are shown instead.
+      title: tr("ui.common.izoh"), dataIndex: 'description', key: 'description', width: 200,
+      render: (t) => <span title={t} style={{ fontSize: 12, color: '#94a3b8', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t}</span>,
     },
     {
-      title: tr("ui.payments.ozgartirish"), key: 'actions',
+      title: tr("ui.payments.ozgartirish"), key: 'actions', width: 160,
       render: (_, r) => (
         <Select value={r.status} onChange={(v) => handleStatusChange(r.id, v)} style={{ width: 130 }} size="small">
           <Option value="completed">{tr("ui.payments.bajarilgan")}</Option>

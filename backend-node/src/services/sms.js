@@ -1,6 +1,7 @@
 /** Eskiz SMS (https://notify.eskiz.uz) and Telegram notifications. Never throws. */
 import { settings } from "../config.js";
 import { logger } from "../lib/logger.js";
+import { tg } from "./telegramBot.js";
 
 const ESKIZ_AUTH_URL = "https://notify.eskiz.uz/api/auth/login";
 const ESKIZ_SEND_URL = "https://notify.eskiz.uz/api/message/sms/send";
@@ -75,20 +76,10 @@ export async function sendSms(phone, message) {
   }
 }
 
+/** Plain-text Telegram message through the bot's client (true when Telegram accepted it). */
 export async function sendTelegramMessage(chatId, text, extra = {}) {
   if (!settings.TELEGRAM_BOT_TOKEN || !chatId) return false;
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${settings.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text, ...extra }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    return res.ok;
-  } catch (err) {
-    logger.error(`Telegram yuborishda xato: ${err.message}`);
-    return false;
-  }
+  return Boolean(await tg("sendMessage", { chat_id: chatId, text, ...extra }));
 }
 
 export const sendPaymentReminder = (phone, institutionName, amount, dueDate) =>

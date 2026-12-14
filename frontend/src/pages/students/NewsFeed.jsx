@@ -77,7 +77,7 @@ const NewsFeed = () => {
                                 onClick={() => { }} // Could open modal
                             />
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, paddingLeft: 48 }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'space-between', marginTop: 12, paddingLeft: 'clamp(0px, 10vw, 48px)' }}>
                             <Button type="text" icon={<EditOutlined />}>{t("ui.newsFeed.media")}</Button>
                             <Button type="text" onClick={() => message.info(t("ui.newsFeed.events_soon"))}>{t("ui.newsFeed.event")}</Button>
                             <Button type="text">{t("ui.newsFeed.article")}</Button>

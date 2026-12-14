@@ -4,8 +4,10 @@
   --ch-theirs: #FFFFFF;
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
-  height: calc(100vh - 140px);
-  min-height: 520px;
+  /* Fills the screen under the top bar exactly (see .pn-fill in panel.css): no page scroll, only the lists scroll */
+  height: calc(100vh - var(--pn-top-h, 68px) - var(--pn-viewas-h, 0px) - var(--pn-pad-t, 28px) - var(--pn-fill-b, 20px));
+  height: calc(100dvh - var(--pn-top-h, 68px) - var(--pn-viewas-h, 0px) - var(--pn-pad-t, 28px) - var(--pn-fill-b, 20px));
+  min-height: 420px;
   border: 1px solid var(--pn-line);
   border-radius: 20px;
   overflow: hidden;
@@ -126,7 +128,8 @@
 
 /* ---------- Phone/tablet: one pane at a time ---------- */
 @media (max-width: 860px) {
-  .ch { grid-template-columns: 1fr; height: calc(100vh - 150px); border-radius: 16px; }
+  /* minmax(0, …): a long chat name must not widen the column past the screen (it was cut off on the right) */
+  .ch { grid-template-columns: minmax(0, 1fr); border-radius: 16px; }
   .ch-list { border-right: 0; }
   .ch-pane { display: none; }
   .ch.is-thread .ch-list { display: none; }
@@ -138,7 +141,6 @@
   .ch-compose { padding: 8px 10px 12px; }
   .ch-person__go { opacity: 1; }
 }
-@media (max-width: 860px) { .pn--has-bottom .ch { height: calc(100vh - 210px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .ch-skel, .ch-spin { animation: none; }

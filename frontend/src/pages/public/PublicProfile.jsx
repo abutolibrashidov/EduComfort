@@ -60,8 +60,9 @@ const PublicProfile = () => {
                 Back
             </Button>
 
-            <Card style={{ borderRadius: 20, border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-                <div style={{ background: 'linear-gradient(135deg, #1890ff 0%, #096dd9 100%)', height: 120, margin: '-24px -24px 0 -24px' }} />
+            {/* The banner is the card's cover: edge to edge at any card padding (a -24px margin stuck out on phones) */}
+            <Card style={{ borderRadius: 20, border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', overflow: 'hidden' }}
+                cover={<div style={{ background: 'linear-gradient(135deg, #1890ff 0%, #096dd9 100%)', height: 120 }} />}>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginTop: -60, paddingBottom: 24 }}>
                     <Avatar
                         size={120}

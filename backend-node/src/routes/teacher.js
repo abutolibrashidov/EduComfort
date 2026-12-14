@@ -9,6 +9,7 @@ import { hashPassword, verifyPassword } from "../lib/security.js";
 import { recordAudit } from "../services/authSessions.js";
 import { normalizePhone } from "../services/users.js";
 import { attendanceRate } from "../services/stats.js";
+import { notifyAttendance } from "../services/parentNotify.js";
 import { saveUpload, deleteStored, uploader, extOf } from "../lib/storage.js";
 import { hhmm, localDate, localTime, weekdayOf } from "../lib/time.js";
 import { teacherClasses, timetableSlots } from "../services/school.js";
@@ -374,13 +375,17 @@ router.post("/attendance", async (req) => {
     if (studentId == null || !ATT_STATUSES.includes(status)) throw badRequest(`Invalid attendance record for student ${rec?.student_id}`);
     if (!members.has(studentId)) throw badRequest(`Student ${studentId} is not in this group`);
   }
+  const changes = [];
   for (const rec of d.records) {
     const studentId = Number(rec.student_id);
     const status = String(rec.status).toLowerCase();
     const existing = await findOne("attendance", { group_id: group.id, date, student_id: studentId });
     if (existing) await update("attendance", { id: existing.id }, { status, remarks: rec.remarks ?? null });
     else await insert("attendance", { group_id: group.id, date, student_id: studentId, status, remarks: rec.remarks ?? null });
+    // Parents hear about a new mark or a changed one, not about saving the same register again
+    if (existing?.status !== status) changes.push({ studentId, groupId: group.id, date, status });
   }
+  notifyAttendance(changes);
   return { message: "Attendance saved successfully" };
 });
 

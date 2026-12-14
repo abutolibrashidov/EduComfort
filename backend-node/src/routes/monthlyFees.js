@@ -5,6 +5,7 @@ import { badRequest, forbidden, notFound } from "../lib/errors.js";
 import { intParam, validateBody } from "../lib/params.js";
 import { requireUser } from "../middleware/auth.js";
 import { isAdminOrHigher, isPlatformOwner } from "../lib/permissions.js";
+import { notifyPaymentReceived } from "../services/parentNotify.js";
 
 const router = createRouter();
 router.use(requireUser);
@@ -70,6 +71,7 @@ router.post("/:feeId/pay", async (req) => {
     await update("monthly_fees", { id: fee.id }, patch, trx);
     return p;
   });
+  notifyPaymentReceived(fee.student_id, amount);
   return {
     message: "To'lov muvaffaqiyatli qayd etildi",
     payment_id: payment.id,

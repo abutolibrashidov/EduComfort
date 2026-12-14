@@ -51,7 +51,7 @@ const StudentInstitutions = () => {
             {loading ? <div style={{ textAlign: 'center', padding: 50 }}><Spin size="large" /></div> : (
                 <Row gutter={[24, 24]}>
                     {filteredList.length > 0 ? filteredList.map(inst => (
-                        <Col xs={24} sm={12} lg={8} key={inst.id}>
+                        <Col xs={24} sm={12} xl={8} key={inst.id}>
                             <Card
                                 hoverable
                                 style={{ borderRadius: 12, overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}

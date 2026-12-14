@@ -1,39 +1,37 @@
 /**
- * /telegram/webhook — the EduComfort bot: website sign-in confirmation and
- * linking parents (by their phone) to their children's notifications.
+ * /telegram — the EduComfort bot.
+ *   POST   /webhook              updates from Telegram: website sign-in and the parent bot
+ *   GET    /info                 whether the bot is on, and its username
+ *   GET    /students/:id/link    a student's parent link (opens the bot, asks for the number)
+ *   POST   /students/:id/payment-request   "To'lov qilishingiz zarur" to the parent, with the card button
+ *   DELETE /students/:id/link    unlink the parent's Telegram from a student
  */
 import crypto from "node:crypto";
 import { createRouter } from "../lib/router.js";
-import { db, where, findById } from "../db/index.js";
-import { forbidden } from "../lib/errors.js";
-import { settings } from "../config.js";
-import { kv } from "../lib/kv.js";
+import { db, where, findById, update } from "../db/index.js";
+import { badRequest, forbidden, notFound } from "../lib/errors.js";
+import { intParam } from "../lib/params.js";
 import { logger } from "../lib/logger.js";
-import { sendTelegramMessage } from "../services/sms.js";
+import { canViewUser, isPlatformOwner, isStudent } from "../lib/permissions.js";
+import { requireUser } from "../middleware/auth.js";
 import * as telegramLogin from "../services/telegramLogin.js";
+import * as bot from "../services/telegramBot.js";
+import * as parentBot from "../services/parentBot.js";
+import { sendPaymentRequest } from "../services/parentNotify.js";
 import { whereLogin } from "../services/users.js";
 
+export { normalizeTelegramPhone } from "../services/parentBot.js";
+
 const router = createRouter();
-const CONTACT_KEYBOARD = {
+const SITE_LOGIN_KEYBOARD = {
   keyboard: [[{ text: "📱 Raqamni yuborish", request_contact: true }]],
   resize_keyboard: true,
   one_time_keyboard: true,
 };
 const REMOVE_KEYBOARD = { remove_keyboard: true };
 
-/** +998XXXXXXXXX from anything Telegram sends ("998901234567", "+998 90 ..."). */
-export function normalizeTelegramPhone(phone) {
-  if (!phone) return "";
-  const clean = String(phone).replace(/[^\d+]/g, "");
-  if (clean.startsWith("998") && clean.length === 12) return "+" + clean;
-  if (clean.length === 9 && !clean.startsWith("+")) return "+998" + clean;
-  return clean.startsWith("+") ? clean : "+" + clean;
-}
-
-const send = (chatId, text, replyMarkup) => sendTelegramMessage(chatId, text, replyMarkup ? { reply_markup: replyMarkup } : {});
-
 function secretMatches(received) {
-  const expected = settings.TELEGRAM_WEBHOOK_SECRET;
+  const expected = bot.webhookSecret();
   if (!expected) return false;
   const a = Buffer.from(String(received || ""));
   const b = Buffer.from(expected);
@@ -45,34 +43,44 @@ router.post("/webhook", async (req) => {
   return processTelegramUpdate(req.body || {});
 });
 
+/** Handle one update. Always answers ok: an error must not make Telegram resend it forever. */
 export async function processTelegramUpdate(update) {
-  const message = update.message;
-  const chatId = message?.chat?.id;
-  if (!message || !chatId) return { ok: true };
-  const text = message.text || "";
-
-  if (text.startsWith("/start")) {
-    const arg = text.split(/\s+/)[1] || "";
-    if (arg.startsWith(telegramLogin.START_PREFIX)) return startSiteLogin(chatId, arg.slice(telegramLogin.START_PREFIX.length));
-    // /start inst_<id> — the institution's own bot link
-    const inst = arg.match(/^inst_(\d+)$/);
-    if (inst) await kv.setex(`tg_session:${chatId}`, 3600, inst[1]);
-    await send(chatId, "EduComfort tizimiga xush kelibsiz! O'z farzandingizga oid ma'lumotlarni qabul qilish uchun telefon raqamingizni yuboring:", CONTACT_KEYBOARD);
-    return { ok: true };
-  }
-
-  if (message.contact) {
-    const contact = message.contact;
-    if (!contact.phone_number) return { ok: true };
-    // Only the sender's own contact counts (Telegram has verified that number)
-    if (!message.from?.id || contact.user_id !== message.from.id) {
-      await send(chatId, 'Iltimos, "📱 Raqamni yuborish" tugmasi orqali o\'z raqamingizni yuboring.');
+  try {
+    if (update.callback_query) {
+      await parentBot.onCallback(update.callback_query);
       return { ok: true };
     }
-    const phone = normalizeTelegramPhone(contact.phone_number);
-    const nonce = await telegramLogin.pendingNonceForChat(chatId);
-    if (nonce) return finishSiteLogin(chatId, nonce, phone);
-    return linkParent(chatId, phone);
+    const message = update.message;
+    const chatId = message?.chat?.id;
+    if (!message || !chatId) return { ok: true };
+    if (message.chat.type && message.chat.type !== "private") return { ok: true };
+    const text = message.text || "";
+
+    if (/^\/start(@\w+)?(\s|$)/.test(text)) {
+      const arg = text.split(/\s+/)[1] || "";
+      if (arg.startsWith(telegramLogin.START_PREFIX)) return await startSiteLogin(chatId, arg.slice(telegramLogin.START_PREFIX.length));
+      await parentBot.start(message, arg);
+      return { ok: true };
+    }
+
+    if (message.contact) {
+      const contact = message.contact;
+      if (!contact.phone_number) return { ok: true };
+      // Only the sender's own contact counts (Telegram has verified that number)
+      if (!message.from?.id || contact.user_id !== message.from.id) {
+        await bot.sendMessage(chatId, "Iltimos, <b>«📱 Raqamni ulashish»</b> tugmasi orqali o'z raqamingizni yuboring.", { reply_markup: parentBot.SHARE_KEYBOARD });
+        return { ok: true };
+      }
+      const phone = parentBot.normalizeTelegramPhone(contact.phone_number);
+      const nonce = await telegramLogin.pendingNonceForChat(chatId);
+      if (nonce) return await finishSiteLogin(chatId, nonce, phone);
+      await parentBot.onContact(message, phone);
+      return { ok: true };
+    }
+
+    await parentBot.onMessage(message);
+  } catch (err) {
+    logger.error(`Telegram update failed: ${err.stack || err.message}`);
   }
   return { ok: true };
 }
@@ -80,13 +88,13 @@ export async function processTelegramUpdate(update) {
 async function startSiteLogin(chatId, nonce) {
   const code = await telegramLogin.bindChat(chatId, nonce);
   if (!code) {
-    await send(chatId, "Kirish havolasi eskirgan. Saytda Telegram tugmasini qaytadan bosing.");
+    await bot.sendMessage(chatId, "Kirish havolasi eskirgan. Saytda Telegram tugmasini qaytadan bosing.");
     return { ok: true };
   }
-  await send(
+  await bot.sendMessage(
     chatId,
-    `EduComfort saytiga kirish. Tasdiqlash kodi: ${code}\n\nKod saytdagi kod bilan bir xil ekanini tekshiring. Agar kirishni siz boshlamagan bo'lsangiz, raqamingizni yubormang.\n\nKirish uchun telefon raqamingizni yuboring:`,
-    CONTACT_KEYBOARD
+    `EduComfort saytiga kirish. Tasdiqlash kodi: <b>${bot.esc(code)}</b>\n\nKod saytdagi kod bilan bir xil ekanini tekshiring. Agar kirishni siz boshlamagan bo'lsangiz, raqamingizni yubormang.\n\nKirish uchun telefon raqamingizni yuboring:`,
+    { reply_markup: SITE_LOGIN_KEYBOARD }
   );
   return { ok: true };
 }
@@ -95,48 +103,50 @@ async function finishSiteLogin(chatId, nonce, phone) {
   const user = await whereLogin(db("users"), phone).where(where("users", { is_active: true })).first("id", "first_name");
   let text;
   if (!(await telegramLogin.complete(chatId, nonce, user?.id))) text = "Kirish havolasi eskirgan. Saytda Telegram tugmasini qaytadan bosing.";
-  else if (user) text = `✅ Xush kelibsiz, ${user.first_name}! Saytga qayting — kirish tasdiqlandi.`;
+  else if (user) text = `✅ Xush kelibsiz, ${bot.esc(user.first_name)}! Saytga qayting — kirish tasdiqlandi.`;
   else text = "Bu raqamga biriktirilgan hisob topilmadi. Login ma'lumotlarini muassasangiz administratoridan oling.";
-  await send(chatId, text, REMOVE_KEYBOARD);
+  await bot.sendMessage(chatId, text, { reply_markup: REMOVE_KEYBOARD });
   return { ok: true };
 }
 
-async function linkParent(chatId, phone) {
-  const instId = parseInt((await kv.get(`tg_session:${chatId}`)) || "", 10);
-  if (!Number.isFinite(instId)) {
-    await send(chatId, "Sessiya tugagan yoki noto'g'ri havola orqali kirdingiz. Iltimos, o'quv markazingiz taqdim etgan maxsus havola orqali qaytadan kiring.", REMOVE_KEYBOARD);
-    return { ok: true };
-  }
-  const students = await db("users")
-    .where({ role: "student", institution_id: instId, ...where("users", { is_active: true }) })
-    .whereNotNull("parent_phone_number")
-    .select("id", "first_name", "last_name", "parent_phone_number");
-  const matched = students.filter((s) => {
-    const p = normalizeTelegramPhone(s.parent_phone_number);
-    return p === phone || p.endsWith(phone.slice(-9));
-  });
-  if (!matched.length) {
-    await send(chatId, "Kechirasiz, ushbu telefon raqamga biriktirilgan o'quvchi bu o'quv markazidan topilmadi. Iltimos, telefon raqamingizni tekshiring.", REMOVE_KEYBOARD);
-    return { ok: true };
-  }
-  await db("users").whereIn("id", matched.map((s) => s.id)).update({ parent_telegram_chat_id: String(chatId) });
-  const names = matched.map((s) => `${s.first_name} ${s.last_name || ""}`.trim());
-  await send(chatId, `Muvaffaqiyatli! Siz ${names.join(", ")} uchun Telegram xabarnomalar qabul qilasiz.`, REMOVE_KEYBOARD);
-  logger.info(`Telegram chat linked to ${matched.length} student(s) of institution ${instId}`);
-  return { ok: true };
+// ───────────────────────── for the admin site ─────────────────────────
+
+router.get("/info", requireUser, async () => ({ enabled: bot.botEnabled(), username: bot.botEnabled() ? await bot.botUsername() : null }));
+
+/** A student the signed-in staff member may manage. */
+async function staffStudent(req) {
+  const u = req.user;
+  if (isStudent(u) || u.role === "parent") throw forbidden("Access denied");
+  const student = await findById("users", intParam(req.params.id, "id"));
+  if (!student || student.role !== "student") throw notFound("O'quvchi topilmadi");
+  if (!isPlatformOwner(u) && !canViewUser(u, student)) throw forbidden("Access denied");
+  return student;
 }
 
-/** Telegram reminder to a student's parents (linked parent accounts or the student's parent chat). */
-export async function sendPaymentReminderTelegram(studentId) {
-  const student = await findById("users", studentId);
-  if (!student) return false;
-  const parents = await db("parent_students as l").join("users as p", "p.id", "l.parent_id").where("l.student_id", studentId).whereNotNull("p.parent_telegram_chat_id").select("p.parent_telegram_chat_id");
-  const chats = new Set(parents.map((p) => p.parent_telegram_chat_id));
-  if (!chats.size && student.parent_telegram_chat_id) chats.add(student.parent_telegram_chat_id);
-  for (const chat of chats) {
-    await send(chat, `🚨 ${student.first_name} ${student.last_name || ""} uchun to'lov muddati keldi. Iltimos, o'z vaqtida to'lovni amalga oshiring.`);
-  }
-  return chats.size > 0;
-}
+router.get("/students/:id/link", requireUser, async (req) => {
+  const student = await staffStudent(req);
+  const enabled = bot.botEnabled();
+  return {
+    enabled,
+    url: enabled ? await bot.studentLink(student.id) : null,
+    linked: Boolean(student.parent_telegram_chat_id),
+    parent_phone_number: student.parent_phone_number || null,
+  };
+});
+
+/** "To'lov qilishingiz zarur": name, amount and the card button to the parent's chat. */
+router.post("/students/:id/payment-request", requireUser, async (req) => {
+  const student = await staffStudent(req);
+  if (!bot.botEnabled()) throw badRequest("Telegram bot ulanmagan");
+  if (!student.parent_telegram_chat_id) throw badRequest("Ota-ona Telegram botga ulanmagan");
+  if (!(await sendPaymentRequest(student))) throw badRequest("Xabar yuborilmadi: ota-ona botni bloklagan bo'lishi mumkin");
+  return { sent: true };
+});
+
+router.delete("/students/:id/link", requireUser, async (req) => {
+  const student = await staffStudent(req);
+  await update("users", { id: student.id }, { parent_telegram_chat_id: null });
+  return { linked: false };
+});
 
 export default router;

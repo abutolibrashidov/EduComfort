@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import axiosClient from '../../api/axiosClient';
+import '../../styles/telegram.css';
 import {
     Card,
     Form,
@@ -12,11 +14,13 @@ import {
     Row,
     Col,
     Typography,
-    Tag
+    Tag,
+    Alert
 } from 'antd';
 import {
     UploadOutlined,
     SaveOutlined,
+    SendOutlined,
 } from '@ant-design/icons';
 import { useBranding } from '../../contexts/BrandingContext';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +31,8 @@ import i18n, { intlLocale } from "../../i18n";
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
+const fmtCard = (n) => String(n || '').replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
+
 export default function InstitutionSettings() {
     const { t } = useTranslation();
     const [form] = Form.useForm();
@@ -36,6 +42,12 @@ export default function InstitutionSettings() {
     const [logoPreview, setLogoPreview] = useState(null);
     const [primaryColor, setPrimaryColor] = useState('#4F46E5');
     const [secondaryColor, setSecondaryColor] = useState('#52c41a');
+    // Parents' Telegram bot (username comes from the server once the token is set)
+    const [bot, setBot] = useState(null);
+    useEffect(() => {
+        axiosClient.get('/telegram/info').then(({ data }) => setBot(data)).catch(() => setBot({ enabled: false }));
+    }, []);
+    const instLink = bot?.username && branding?.id ? `https://t.me/${bot.username}?start=inst_${branding.id}` : null;
 
     // ✅ FIX: Populate form whenever branding changes (initial load + after save).
     // form.setFieldsValue() updates existing fields but does NOT reset validation state.
@@ -50,6 +62,8 @@ export default function InstitutionSettings() {
                 contact_phone: branding.contact_phone,
                 address: branding.address,
                 description: branding.description,
+                payment_card_number: fmtCard(branding.payment_card_number),
+                payment_card_holder: branding.payment_card_holder,
             });
             setPrimaryColor(branding.primary_color || '#4F46E5');
             setSecondaryColor(branding.secondary_color || '#52c41a');
@@ -80,6 +94,8 @@ export default function InstitutionSettings() {
         try {
             const data = {
                 ...values,
+                payment_card_number: values.payment_card_number ? values.payment_card_number.replace(/\s/g, '') : null,
+                payment_card_holder: values.payment_card_holder || null,
                 primary_color: typeof primaryColor === 'string'
                     ? primaryColor
                     : primaryColor?.toHexString?.() || '#4F46E5',
@@ -101,6 +117,8 @@ export default function InstitutionSettings() {
                     contact_phone: updated.contact_phone,
                     address: updated.address,
                     description: updated.description,
+                    payment_card_number: fmtCard(updated.payment_card_number),
+                    payment_card_holder: updated.payment_card_holder,
                 });
                 if (updated.primary_color) setPrimaryColor(updated.primary_color);
                 if (updated.secondary_color) setSecondaryColor(updated.secondary_color);
@@ -274,23 +292,50 @@ export default function InstitutionSettings() {
                             )}
                         </Card>
 
-                        <Card title={t("ui.institutionSettings.telegram_bot_ota_onalar_xabarnomasi")} style={{ marginBottom: 24, border: '1px solid #4F46E5' }}>
-                            <Text>{t("ui.institutionSettings.ota_onalarni_botga_ulash_uchun")}</Text>
-                            <Space.Compact style={{ width: '100%' }}>
-                                <Input
-                                    value={`https://t.me/Ogohlanirgich_bot?start=inst_${branding?.id}`}
-                                    readOnly
-                                />
-                                <Button
-                                    type="primary"
-                                    onClick={() => {
-                                        navigator.clipboard.writeText(`https://t.me/Ogohlanirgich_bot?start=inst_${branding?.id}`);
-                                        message.success(t("ui.institutionSettings.nusxa_olindi"));
-                                    }}
-                                >
-                                   {t("ui.institutionSettings.nusxa_olish")}
-                                </Button>
-                            </Space.Compact>
+                        <Card
+                            title={<span><SendOutlined style={{ color: '#229ED9' }} /> {t("ui.institutionSettings.telegram_bot_ota_onalar_xabarnomasi")}</span>}
+                            style={{ marginBottom: 24, border: '1px solid #229ED9' }}
+                        >
+                            {bot && !bot.enabled && (
+                                <Alert type="warning" showIcon style={{ marginBottom: 16 }} title={t("ui.tgLink.bot_ulanmagan")} description={t("ui.tgLink.bot_ulanmagan_izoh")} />
+                            )}
+                            {bot?.enabled && (
+                                <Text style={{ display: 'block', marginBottom: 12 }}>
+                                    {t("ui.institutionSettings.bot_ishlayapti")} <a href={`https://t.me/${bot.username}`} target="_blank" rel="noopener noreferrer">@{bot.username}</a>
+                                </Text>
+                            )}
+
+                            <Form.Item
+                                label={t("ui.receipts.karta_raqami")}
+                                name="payment_card_number"
+                                tooltip={t("ui.receipts.karta_izoh")}
+                                normalize={(v) => fmtCard(v).slice(0, 23)}
+                                rules={[{ validator: (_, v) => (!v || /^\d{16,19}$/.test(String(v).replace(/\s/g, '')) ? Promise.resolve() : Promise.reject(new Error(t("ui.receipts.karta_xato")))) }]}
+                            >
+                                <Input size="large" inputMode="numeric" placeholder="8600 1234 5678 9012" autoComplete="off" />
+                            </Form.Item>
+                            <Form.Item label={t("ui.receipts.karta_egasi")} name="payment_card_holder">
+                                <Input size="large" placeholder="ALIYEV ALI" maxLength={120} autoComplete="off" />
+                            </Form.Item>
+
+                            {instLink && (
+                                <>
+                                    <Text type="secondary" style={{ display: 'block', marginBottom: 6 }}>{t("ui.institutionSettings.ota_onalarni_botga_ulash_uchun")}</Text>
+                                    <Space.Compact style={{ width: '100%' }}>
+                                        <Input value={instLink} readOnly />
+                                        <Button
+                                            type="primary"
+                                            onClick={() => {
+                                                navigator.clipboard.writeText(instLink);
+                                                message.success(t("ui.institutionSettings.nusxa_olindi"));
+                                            }}
+                                        >
+                                            {t("ui.institutionSettings.nusxa_olish")}
+                                        </Button>
+                                    </Space.Compact>
+                                    <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>{t("ui.institutionSettings.har_oquvchi_havolasi")}</Text>
+                                </>
+                            )}
                         </Card>
 
                         <Card title={t("ui.institutionSettings.aloqa")} style={{ marginBottom: 24 }}>

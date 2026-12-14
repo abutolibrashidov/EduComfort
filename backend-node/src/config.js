@@ -60,6 +60,14 @@ export const settings = {
   TELEGRAM_BOT_TOKEN: env.TELEGRAM_BOT_TOKEN || null,
   TELEGRAM_WEBHOOK_SECRET: env.TELEGRAM_WEBHOOK_SECRET || null,
   TELEGRAM_BOT_USERNAME: env.TELEGRAM_BOT_USERNAME || null,
+  // Public address of this API for the bot's webhook; on Railway it is found automatically
+  TELEGRAM_WEBHOOK_URL: env.TELEGRAM_WEBHOOK_URL || (env.RAILWAY_PUBLIC_DOMAIN ? `https://${env.RAILWAY_PUBLIC_DOMAIN}` : null),
+  // Bot admins (Telegram user ids, comma-separated); more can be added in the bot with /addadmin <id>
+  TELEGRAM_ADMIN_IDS: env.TELEGRAM_ADMIN_IDS || "6148632963,6644238666",
+  TELEGRAM_API_BASE: env.TELEGRAM_API_BASE || "https://api.telegram.org",
+  // Without a public https address (your own computer) the server asks Telegram for updates itself.
+  // auto: on when not in production and TELEGRAM_WEBHOOK_URL is empty; 0: off; force: take over a bot that has a webhook
+  TELEGRAM_POLLING: String(env.TELEGRAM_POLLING || "auto").toLowerCase(),
 
   GOOGLE_CLIENT_ID: env.GOOGLE_CLIENT_ID || null,
 

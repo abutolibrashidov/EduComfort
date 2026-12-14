@@ -66,8 +66,11 @@ export const BrandingProvider = ({ children }) => {
                 customTerms,
                 contact_email: data.contact_email,
                 contact_phone: data.contact_phone,
+                address: data.address,
                 description: data.description,
                 subscription: data.subscription,
+                payment_card_number: data.payment_card_number,
+                payment_card_holder: data.payment_card_holder,
             });
 
             // GLOBALLY INJECT BRAND COLOR TO CSS VARIABLES

@@ -31,6 +31,7 @@ Lokal bazani test akkauntlari bilan noldan yaratish: `node scripts/reset-local-d
 | `npm run job -- <nom>` | Rejali ishni hozir bajarish: `subscription-reminders`, `subscription-blocking`, `student-billing`, `leaderboard-close`, `teacher-rating-cycle` |
 | `npm run telegram:webhook -- https://api.domen.uz` | Telegram botni shu serverga ulash |
 | `npm run test:smoke -- http://localhost:8000 [owner-email] [parol]` | 77 ta tekshiruvli end-to-end test (o'z muassasasini yaratadi) |
+| `npm run test:bot` | Telegram botni soxta Telegram bilan boshidan oxirigacha sinash (haqiqiy token kerak emas; polling va webhook) |
 | `node test/features.mjs http://localhost:8000 [owner-email] [parol]` | Qo'shimcha end-to-end tekshiruvlar (filiallar, kitoblar, AI, ...) |
 
 ## Rejali ishlar (Asia/Tashkent)

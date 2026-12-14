@@ -69,14 +69,11 @@ button {
 /* ── Mobile Responsive Overrides ── */
 @media (max-width: 768px) {
 
-  /* Tables: enable horizontal scroll container */
+  /* Tables: a wide table scrolls inside its own box (in the panels phones show tables as cards,
+     see styles/responsive.css). A fixed min-width here used to push every table past the screen. */
   .ant-table-wrapper {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-  }
-
-  .ant-table {
-    min-width: 480px;
   }
 
   .ant-table-thead>tr>th,

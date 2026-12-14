@@ -4,13 +4,14 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowLeftRight, BookOpen, Building2, CalendarRange, CreditCard, Eye, GitBranch, LayoutDashboard,
   Megaphone, MessagesSquare, ScrollText, Settings, UserRound, UsersRound, Wallet, Briefcase, PiggyBank,
-  GraduationCap, ShieldCheck, UserCog,
+  GraduationCap, ShieldCheck, UserCog, ReceiptText,
 } from "lucide-react";
 import { logout, getCurrentUser } from "../api/auth";
 import { useBranding } from "../contexts/BrandingContext";
 import { assetUrl } from "../api/config";
 import PanelShell from "../components/panel/PanelShell";
 import useUnreadCount from "../hooks/useUnreadCount";
+import usePendingReceipts from "../hooks/usePendingReceipts";
 
 export default function AdminLayout() {
   const { t } = useTranslation();
@@ -21,6 +22,8 @@ export default function AdminLayout() {
   const isParent = user?.role === "parent" || user?.role === "PARENT";
   const isSchool = branding?.institution_type === "SCHOOL";
   const unread = useUnreadCount();
+  // Receipts parents sent to the Telegram bot (the finance roles that use this panel)
+  const pendingReceipts = usePendingReceipts(!isParent && user?.role !== "school_registrar");
   const isImpersonating = !!localStorage.getItem("sp_platform_token");
 
   const handleExitAdminImpersonation = () => {
@@ -85,6 +88,7 @@ export default function AdminLayout() {
       title: t("pub.panel.sections.finance"),
       items: [
         { key: "/admin/payments", icon: CreditCard, label: t("payments", "To'lovlar") },
+        ...(user?.role !== "school_registrar" ? [{ key: "/admin/receipts", icon: ReceiptText, label: t("ui.receipts.menu"), badge: pendingReceipts }] : []),
         { key: "/admin/finance", icon: PiggyBank, label: t("finance.title", "Moliya") },
         ...(!isSuperAdmin ? [{ key: "/admin/my-salary", icon: Wallet, label: t("finance.my_salary", "Mening maoshim") }] : []),
       ],

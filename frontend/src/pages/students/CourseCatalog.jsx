@@ -74,7 +74,7 @@ const CourseCatalog = () => {
                 ) : filteredCourses.length > 0 ? (
                     <Row gutter={[24, 24]}>
                         {filteredCourses.map(course => (
-                            <Col xs={24} sm={12} lg={8} key={course.id}>
+                            <Col xs={24} sm={12} xl={8} key={course.id}>
                                 <Card
                                     hoverable
                                     style={{ borderRadius: '12px', overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}

@@ -8,28 +8,16 @@
 import crypto from "node:crypto";
 import { settings } from "../config.js";
 import { kv } from "../lib/kv.js";
-import { logger } from "../lib/logger.js";
+import { botUsername } from "./telegramBot.js";
 
 export const LOGIN_TTL = 300;
 export const START_PREFIX = "login_";
-let cachedUsername = null;
 
 const key = (nonce) => `tg_login:${nonce}`;
 const chatKey = (chatId) => `tg_login_chat:${chatId}`;
 
-export async function botUsername() {
-  if (settings.TELEGRAM_BOT_USERNAME) return settings.TELEGRAM_BOT_USERNAME.replace(/^@/, "");
-  if (cachedUsername || !settings.TELEGRAM_BOT_TOKEN) return cachedUsername;
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${settings.TELEGRAM_BOT_TOKEN}/getMe`, {
-      signal: AbortSignal.timeout(10_000),
-    });
-    cachedUsername = (await res.json())?.result?.username || null;
-  } catch (err) {
-    logger.error(`Telegram getMe failed: ${err.message}`);
-  }
-  return cachedUsername;
-}
+// One bot for parents and for website sign-in: same client, same cached username
+export { botUsername };
 
 // State falls back to process memory without Redis, so only the bot token is required
 export const telegramLoginEnabled = () => Boolean(settings.TELEGRAM_BOT_TOKEN);

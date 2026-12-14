@@ -253,13 +253,13 @@ export default function Messaging() {
   const showChatWindow = !isMobile || !!selectedChat;
 
   return (
-    <div className="messaging-container" style={{
-      padding: isMobile ? 0 : 24,
+    // pn-fill: exactly the screen under the top bar (panel.css), so the page itself never scrolls;
+    // the conversation list and the message thread scroll inside their cards
+    <div className="messaging-container pn-fill" style={{
       background: "transparent",
-      // On mobile, take full height minus header and bottom nav
-      height: isMobile ? 'calc(100vh - 120px)' : 'auto',
-      display: isMobile ? 'flex' : 'block',
+      display: 'flex',
       flexDirection: 'column',
+      minHeight: 0,
     }}>
       {!isMobile && (
         <MyPageHeader
@@ -288,7 +288,7 @@ export default function Messaging() {
         />
       )}
 
-      <Row gutter={isMobile ? 0 : 16} style={{ height: isMobile ? '100%' : 'calc(100vh - 200px)', flex: isMobile ? 1 : undefined }}>
+      <Row gutter={isMobile ? 0 : 16} style={{ flex: 1, minHeight: 0 }}>
         {/* Conversations List — hidden on mobile when a chat is open */}
         {showConvList && (
           <Col xs={24} md={8} style={{ height: "100%" }}>
@@ -306,11 +306,14 @@ export default function Messaging() {
               styles={{
                 body: {
                   padding: 0,
-                  height: "calc(100% - 57px)",
+                  flex: 1,
+                  minHeight: 0,
+                  display: "flex",
+                  flexDirection: "column",
                   overflow: "hidden",
                 }
               }}
-              style={{ height: "100%" }}
+              style={{ height: "100%", display: "flex", flexDirection: "column" }}
             >
               {/* Mobile: New Chat button */}
               {isMobile && (
@@ -349,7 +352,7 @@ export default function Messaging() {
               </div>
 
               {/* Conversations */}
-              <div style={{ height: "calc(100% - 100px)", overflowY: "auto" }}>
+              <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
                 {loading ? (
                   <div style={{ textAlign: "center", padding: 40 }}>
                     <Spin />
@@ -452,7 +455,7 @@ export default function Messaging() {
 
         {/* Chat Window — hidden on mobile when no chat selected */}
         {showChatWindow && (
-          <Col xs={24} md={16} style={{ height: isMobile ? '100%' : undefined }}>
+          <Col xs={24} md={16} style={{ height: "100%" }}>
             <Card
               title={
                 selectedChat ? (
@@ -490,12 +493,13 @@ export default function Messaging() {
               styles={{
                 body: {
                   padding: 0,
-                  height: isMobile ? 'calc(100vh - 180px)' : 'calc(100% - 57px)',
+                  flex: 1,
+                  minHeight: 0,
                   display: "flex",
                   flexDirection: "column",
                 }
               }}
-              style={{ height: isMobile ? '100%' : '100%', borderRadius: isMobile ? 0 : undefined }}
+              style={{ height: '100%', display: 'flex', flexDirection: 'column', borderRadius: isMobile ? 0 : undefined }}
             >
               {selectedChat ? (
                 <>
@@ -584,7 +588,7 @@ export default function Messaging() {
                   <div style={{
                     padding: isMobile ? '10px 12px' : '16px',
                     background: "var(--pn-surface)",
-                    paddingBottom: isMobile ? 'calc(10px + env(safe-area-inset-bottom) + 70px)' : '16px',
+                    paddingBottom: isMobile ? 'calc(10px + env(safe-area-inset-bottom))' : '16px',
                   }}>
                     <Space.Compact style={{ width: "100%" }}>
                       <TextArea

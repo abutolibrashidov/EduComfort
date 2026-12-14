@@ -110,7 +110,7 @@ const MyBooks = () => {
             ) : (
                 <Row gutter={[16, 16]}>
                     {books.map((book) => (
-                        <Col xs={24} sm={12} md={8} lg={6} key={book.id}>
+                        <Col xs={24} sm={12} xl={8} xxl={6} key={book.id}>
                             <Card
                                 hoverable
                                 style={{ height: '100%' }}
