@@ -337,9 +337,9 @@ export default function Users({ scope }) {
       title: t("ui.common.amallar"),
       key: 'actions',
       fixed: 'right',
-      width: 200,
+      width: 300,
       render: (_, r) => (
-        <Space>
+        <Space size={4} className="users-actions">
           {CODE_ROLES.includes(r.role) && r.role !== 'student' && (
             <Button type="text" size="small" icon={<StarOutlined />} aria-label={t("ui.users.reyting_berish")}
               style={{ color: '#d97706' }}
@@ -356,14 +356,6 @@ export default function Users({ scope }) {
             title={t("ui.users.yangi_parol_berish")}
             onClick={() => issuePassword(r)}
           />
-          {r.role === 'student' && (
-            <Button type="text" size="small" icon={<SendOutlined />}
-              aria-label={t("ui.tgLink.sarlavha")}
-              title={`${t("ui.tgLink.sarlavha")} — ${r.parent_telegram_chat_id ? t("ui.tgLink.ulangan") : t("ui.tgLink.ulanmagan")}`}
-              style={{ color: r.parent_telegram_chat_id ? TELEGRAM_BLUE : '#94a3b8' }}
-              onClick={() => setTgStudent(r)}
-            />
-          )}
           <Button type="text" size="small" icon={<EditOutlined />} title={t("ui.common.tahrirlash")} aria-label={t("ui.common.tahrirlash")}
             style={{ color: B.primary }}
             onClick={() => {
@@ -387,6 +379,17 @@ export default function Users({ scope }) {
           <Button type="text" size="small" icon={<DeleteOutlined />} danger title={t("ui.common.ochirish")} aria-label={t("ui.common.ochirish")}
             onClick={() => handleDelete(r)} disabled={r.is_super_admin}
           />
+          {/* Last and labelled, so the parent's bot (link, "payment required") is easy to find */}
+          {r.role === 'student' && (
+            <Button size="small" icon={<SendOutlined />}
+              className={r.parent_telegram_chat_id ? 'tg-blue users-actions__tg' : 'tg-outline users-actions__tg'}
+              aria-label={t("ui.tgLink.sarlavha")}
+              title={`${t("ui.tgLink.sarlavha")} — ${r.parent_telegram_chat_id ? t("ui.tgLink.ulangan") : t("ui.tgLink.ulanmagan")}`}
+              onClick={() => setTgStudent(r)}
+            >
+              Telegram
+            </Button>
+          )}
         </Space>
       ),
     },

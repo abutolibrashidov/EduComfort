@@ -81,3 +81,11 @@
 .pn[data-mode="dark"] .ant-btn.ant-btn.ant-btn.ant-btn.rc-reject:not(:disabled) { background: transparent !important; border-color: rgba(229, 72, 77, .45) !important; color: #fca5a5 !important; }
 .ant-btn.ant-btn.ant-btn.ant-btn.tg-blue:not(:disabled) { background: #229ED9 !important; border-color: #229ED9 !important; color: #fff !important; box-shadow: 0 6px 16px rgba(34, 158, 217, .22) !important; }
 .ant-btn.ant-btn.ant-btn.ant-btn.tg-blue:not(:disabled):hover { background: #1b8bc0 !important; border-color: #1b8bc0 !important; }
+
+/* Users table: the parent's Telegram bot button at the end of the row actions */
+.ant-btn.ant-btn.ant-btn.ant-btn.tg-outline:not(:disabled) { background: #fff !important; border-color: #229ED9 !important; color: #229ED9 !important; }
+.ant-btn.ant-btn.ant-btn.ant-btn.tg-outline:not(:disabled):hover { background: #e8f5fc !important; }
+.users-actions__tg.ant-btn { height: 30px; padding: 0 12px; border-radius: 8px; font-weight: 700; margin-left: 4px; }
+.users-actions .ant-btn-text.ant-btn-sm { width: 32px; height: 32px; }
+.users-actions .ant-btn .anticon { font-size: 17px; }
+.users-actions__tg.ant-btn .anticon { font-size: 15px; }
