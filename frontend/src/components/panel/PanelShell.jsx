@@ -43,10 +43,12 @@ const initialsOf = (user) => {
  * sections: [{ title?, items: [{ key, icon: LucideIcon, label, badge? }] }]
  * ai: { fullPath?, kind? } shows Edu, the floating AI (kind 'tutor' for students, 'assistant' for teachers;
  *     fullPath = the role's full AI page)
+ * tabs: [{ key, label? }] the main destinations for the phone tab bar; its last button ("Menu") opens the sidebar
+ *     with everything else
  */
 export default function PanelShell({
     sections, brand, roleLabel, user, unread = 0, messagesPath, profilePath,
-    onLogout, actions, bottomNav, fallbackTitle, ai,
+    onLogout, actions, tabs, fallbackTitle, ai,
 }) {
     const { t, i18n } = useTranslation();
     const location = useLocation();
@@ -174,7 +176,7 @@ export default function PanelShell({
     );
 
     return (
-        <div ref={shellRef} className={`pn${collapsed ? ' pn--collapsed' : ''}${bottomNav ? ' pn--has-bottom' : ''}`}
+        <div ref={shellRef} className={`pn${collapsed ? ' pn--collapsed' : ''}${tabs?.length ? ' pn--has-bottom' : ''}`}
             data-mode={mode} style={accentVars(colors, isDark)}>
             {sidebar}
             {mobileOpen && <div className="pn-scrim" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
@@ -278,7 +280,34 @@ export default function PanelShell({
                 </main>
             </div>
 
-            {bottomNav}
+            {tabs?.length > 0 && (
+                <div className="pn-bottom">
+                    <nav className="pn-tabbar" aria-label={t('pub.panel.navigation', 'Navigation')}>
+                        {tabs.map(({ key, label }) => {
+                            const item = sections.flatMap((s) => s.items).find((i) => i.key === key);
+                            if (!item) return null;
+                            const Icon = item.icon;
+                            const isActive = active?.key === key;
+                            return (
+                                <Link key={key} to={key} className={`pn-tabbar__item${isActive ? ' is-active' : ''}`} aria-current={isActive ? 'page' : undefined}>
+                                    {isActive && <motion.span layoutId="pnTabIndicator" className="pn-tabbar__indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
+                                    <span className="pn-tabbar__icon" aria-hidden="true">
+                                        <Icon size={20} strokeWidth={1.9} />
+                                        {item.badge > 0 && <span className="pn-tabbar__badge">{item.badge > 9 ? '9+' : item.badge}</span>}
+                                    </span>
+                                    <span className="pn-tabbar__label">{label || item.label}</span>
+                                </Link>
+                            );
+                        })}
+                        {/* Everything else lives in the sidebar */}
+                        <button type="button" className={`pn-tabbar__item${active && !tabs.some((x) => x.key === active.key) ? ' is-active' : ''}`}
+                            onClick={() => setMobileOpen(true)} aria-label={t('gm.menu', 'Menu')} aria-expanded={mobileOpen}>
+                            <span className="pn-tabbar__icon" aria-hidden="true"><Menu size={20} strokeWidth={1.9} /></span>
+                            <span className="pn-tabbar__label">{t('gm.menu', 'Menu')}</span>
+                        </button>
+                    </nav>
+                </div>
+            )}
             <FeedbackWidget open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
             {ai && <AiLauncher fullPath={ai.fullPath} kind={ai.kind} />}
 

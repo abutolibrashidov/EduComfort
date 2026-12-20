@@ -14,11 +14,11 @@ import { useNavigate } from 'react-router-dom';
 import {
     Table, Button, Space, Tag, Input, Select, Modal, Form,
     message, Card, Row, Col, Typography, Statistic, Avatar,
-    Popconfirm, Tooltip, InputNumber,
+    Popconfirm, Tooltip, InputNumber, Tabs,
 } from 'antd';
 import {
     PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined,
-    UserOutlined, TeamOutlined, BookOutlined, FileExcelOutlined,
+    UserOutlined, TeamOutlined, BookOutlined, FileExcelOutlined, AuditOutlined,
 } from '@ant-design/icons';
 import axiosClient from '../../api/axiosClient';
 import { AdminPage, B, Pill, statusTagStyle } from '../../components/AdminPage';
@@ -54,6 +54,7 @@ export default function Sinflar() {
     const [searchText, setSearchText] = useState('');
     const [form] = Form.useForm();
     const [studentForm] = Form.useForm();
+    const [newStudentForm] = Form.useForm();
 
     useEffect(() => { fetchSinflar(); }, [searchText]);
     useEffect(() => {
@@ -79,7 +80,7 @@ export default function Sinflar() {
 
     const fetchTeachers = async () => {
         try {
-            const { data } = await axiosClient.get('/admin/users/', { params: { role: 'teacher', limit: 200 } });
+            const { data } = await axiosClient.get('/admin/users/', { params: { role: 'teacher,school_teacher', limit: 200 } });
             setTeachers(data);
         } catch { }
     };
@@ -156,6 +157,17 @@ export default function Sinflar() {
         setIsModalOpen(true);
     };
 
+    // Quick homeroom teacher (sinf rahbari) assignment straight from the table
+    const assignHomeroom = async (sinf, teacherId) => {
+        try {
+            await axiosClient.put(`/school_classes/${sinf.id}`, { homeroom_teacher_id: teacherId ?? null });
+            message.success(teacherId ? "Sinf rahbari tayinlandi" : "Sinf rahbari olib tashlandi");
+            fetchSinflar();
+        } catch (e) {
+            message.error(errorText(e, tr("ui.common.saqlashda_xato_yuz_berdi")));
+        }
+    };
+
     const handleDelete = (sinf) => {
         Modal.confirm({
             title: tr("ui.sinflar.sinfni_ochirish"),
@@ -182,6 +194,24 @@ export default function Sinflar() {
             studentForm.resetFields();
             fetchSinfStudents(selectedSinf.id);
             fetchSinflar();
+        } catch (e) {
+            message.error(errorText(e, tr("ui.common.qoshib_bolmadi")));
+        }
+    };
+
+    const handleCreateStudent = async (values) => {
+        try {
+            await axiosClient.post(`/school_classes/${selectedSinf.id}/students`, {
+                first_name: values.first_name?.trim(),
+                last_name: values.last_name?.trim() || null,
+                phone_number: values.phone_number,
+                parent_phone_number: values.parent_phone_number || null,
+            });
+            message.success("O'quvchi yaratildi va sinfga qo'shildi");
+            newStudentForm.resetFields();
+            fetchSinfStudents(selectedSinf.id);
+            fetchSinflar();
+            fetchAllStudents();
         } catch (e) {
             message.error(errorText(e, tr("ui.common.qoshib_bolmadi")));
         }
@@ -220,18 +250,24 @@ export default function Sinflar() {
             title: tr("ui.sinflar.sinfxona_rahbari"),
             dataIndex: 'teacher',
             key: 'teacher',
-            width: 160,
-            ellipsis: { showTitle: false },
-            render: (t) => t
-                ? (
-                    <Tooltip title={`${t.first_name} ${t.last_name}`}>
-                        <Space style={{ flexWrap: 'nowrap', maxWidth: '100%' }}>
-                            <UserOutlined style={{ color: '#4F46E5', flexShrink: 0 }} />
-                            <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>{fullName(t)}</span>
-                        </Space>
-                    </Tooltip>
-                )
-                : <Tag color="orange">{tr("ui.sinflar.tayinlanmagan")}</Tag>,
+            width: 200,
+            render: (t, r) => (
+                <Select
+                    size="small"
+                    style={{ width: '100%' }}
+                    value={r.homeroom_teacher_id ?? undefined}
+                    placeholder={<span style={{ color: '#d97706' }}>{tr("ui.sinflar.tayinlanmagan")}</span>}
+                    showSearch
+                    allowClear
+                    optionFilterProp="label"
+                    suffixIcon={<UserOutlined style={{ color: '#4F46E5' }} />}
+                    onChange={(v) => assignHomeroom(r, v)}
+                    options={[
+                        ...(t && !teachers.some((x) => x.id === t.id) ? [t] : []),
+                        ...teachers,
+                    ].map((x) => ({ value: x.id, label: fullName(x) }))}
+                />
+            ),
         },
         {
             title: tr("ui.sinflar.oquv_yili"),
@@ -275,6 +311,15 @@ export default function Sinflar() {
             width: 220,
             render: (_, r) => (
                 <Space size={4}>
+                    <Tooltip title="Kundalik: yo'qlama, baho, chorak natijalari">
+                        <Button
+                            size="small"
+                            icon={<AuditOutlined />}
+                            onClick={() => navigate(`/admin/sinf-kundaligi?class_id=${r.id}`)}
+                        >
+                            Kundalik
+                        </Button>
+                    </Tooltip>
                     <Tooltip title={tr("ui.common.tolovlar")}>
                         <Button
                             size="small"
@@ -470,24 +515,61 @@ export default function Sinflar() {
                     extra={<Button size="small" icon={<FileExcelOutlined />} onClick={() => setImportOpen(true)}>{tr("ui.import.button")}</Button>}
                     style={{ marginBottom: 16, borderRadius: 10, background: 'var(--pn-surface-2, #f8faff)' }}
                 >
-                    <Form form={studentForm} layout="inline" onFinish={handleAddStudent}>
-                        <Form.Item name="student_id" rules={[{ required: true }]} style={{ flex: 1 }}>
-                            <Select
-                                showSearch
-                                placeholder={tr("ui.sinflar.oquvchi_tanlang_yoki_qidiring")}
-                                optionFilterProp="label"
-                                style={{ minWidth: 260 }}
-                                options={allStudents
-                                    .filter(s => !sinfStudents.some(gs => gs.id === s.id))
-                                    .map(s => ({ value: s.id, label: `${fullName(s)} (${s.phone_number || ''})` }))}
-                            />
-                        </Form.Item>
-                        <Form.Item>
-                            <Button type="primary" htmlType="submit" icon={<PlusOutlined />}>
-                               {tr("ui.common.qoshish")}
-                            </Button>
-                        </Form.Item>
-                    </Form>
+                    <Tabs
+                        size="small"
+                        items={[
+                            {
+                                key: 'existing',
+                                label: "Mavjud o'quvchi",
+                                children: (
+                                    <Form form={studentForm} layout="inline" onFinish={handleAddStudent}>
+                                        <Form.Item name="student_id" rules={[{ required: true }]} style={{ flex: 1 }}>
+                                            <Select
+                                                showSearch
+                                                placeholder={tr("ui.sinflar.oquvchi_tanlang_yoki_qidiring")}
+                                                optionFilterProp="label"
+                                                style={{ minWidth: 260 }}
+                                                options={allStudents
+                                                    .filter(s => !sinfStudents.some(gs => gs.id === s.id))
+                                                    .map(s => ({ value: s.id, label: `${fullName(s)} (${s.phone_number || ''})` }))}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item>
+                                            <Button type="primary" htmlType="submit" icon={<PlusOutlined />}>
+                                                {tr("ui.common.qoshish")}
+                                            </Button>
+                                        </Form.Item>
+                                    </Form>
+                                ),
+                            },
+                            {
+                                key: 'new',
+                                label: "Yangi o'quvchi yaratish",
+                                children: (
+                                    <Form form={newStudentForm} layout="vertical" onFinish={handleCreateStudent}>
+                                        <Row gutter={8}>
+                                            <Col xs={24} sm={8}>
+                                                <Form.Item name="first_name" label="Ism" rules={[{ required: true }]}>
+                                                    <Input placeholder="Ali" />
+                                                </Form.Item>
+                                            </Col>
+                                            <Col xs={24} sm={8}>
+                                                <Form.Item name="last_name" label="Familiya">
+                                                    <Input placeholder="Valiyev" />
+                                                </Form.Item>
+                                            </Col>
+                                            <Col xs={24} sm={8}>
+                                                <Form.Item name="phone_number" label="Telefon" rules={[{ required: true }]}>
+                                                    <Input placeholder="+998901234567" />
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                        <Button type="primary" htmlType="submit" icon={<PlusOutlined />}>Yaratish va qo'shish</Button>
+                                    </Form>
+                                ),
+                            },
+                        ]}
+                    />
                 </Card>
 
                 {/* Current students list */}

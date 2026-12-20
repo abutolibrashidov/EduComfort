@@ -1,5 +1,5 @@
 import axiosClient from "./axiosClient";
-import { clearSession, refreshAccessToken, revokeSession, saveSession } from "./session";
+import { clearSession, refreshAccessToken, resetPanelLayout, revokeSession, saveSession } from "./session";
 
 // Login
 export async function loginUser(login, password) {
@@ -8,6 +8,7 @@ export async function loginUser(login, password) {
 
   if (res?.data?.access_token) {
     saveSession({ ...res.data, user: res.data.user || decodeToken(res.data.access_token) });
+    resetPanelLayout();
   }
 
   return res.data;
@@ -18,6 +19,7 @@ export async function codeLogin(code) {
   const res = await axiosClient.post("/auth/login-code", { code });
   if (res?.data?.access_token) {
     saveSession({ ...res.data, user: res.data.user || decodeToken(res.data.access_token) });
+    resetPanelLayout();
   }
   return res.data;
 }

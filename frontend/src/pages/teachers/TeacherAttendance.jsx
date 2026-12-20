@@ -29,6 +29,8 @@ import {
   BarChartOutlined
 } from "@ant-design/icons";
 import axiosClient from "../../api/axiosClient";
+import SchoolJournal from "../../components/SchoolJournal";
+import { useBranding } from "../../contexts/BrandingContext";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
@@ -54,7 +56,7 @@ const itemVariants = {
   }
 };
 
-const TeacherAttendance = () => {
+const CenterTeacherAttendance = () => {
   const [loading, setLoading] = useState(true);
   const [attendanceData, setAttendanceData] = useState(null);
   const [selectedGroup, setSelectedGroup] = useState(null);
@@ -480,4 +482,9 @@ const TeacherAttendance = () => {
   );
 };
 
-export default TeacherAttendance;
+export default function TeacherAttendance() {
+    const { branding } = useBranding() || {};
+    return branding?.institution_type === "SCHOOL"
+        ? <SchoolJournal scope="teacher" initialTab="attendance" />
+        : <CenterTeacherAttendance />;
+}

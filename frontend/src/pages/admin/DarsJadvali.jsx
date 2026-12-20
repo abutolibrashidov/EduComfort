@@ -55,7 +55,7 @@ export default function DarsJadvali() {
             const [clsRes, subRes, tchRes] = await Promise.all([
                 axiosClient.get('/school_classes/'),
                 axiosClient.get('/subjects/'),
-                axiosClient.get('/admin/users/', { params: { role: 'teacher', limit: 200 } })
+                axiosClient.get('/admin/users/', { params: { role: 'teacher,school_teacher', limit: 200 } })
             ]);
             setClasses(clsRes.data);
             setSubjects(subRes.data);

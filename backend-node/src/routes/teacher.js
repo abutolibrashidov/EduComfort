@@ -211,6 +211,39 @@ router.get("/groups", async (req) => {
   }));
 });
 
+router.get("/school-classes", async (req) => {
+  const teacherId = await targetTeacherId(req);
+  const teacher = await findById("users", teacherId);
+  const { classIds } = await teacherClasses(teacher?.institution_id, teacherId);
+  if (!classIds.length) return [];
+  const classes = hydrateAll("school_classes", await db("school_classes").whereIn("id", classIds).orderBy("name"));
+  const out = [];
+  for (const cls of classes) {
+    const students = hydrateAll("users", await db("users as u")
+      .join("enrollments as e", "e.student_id", "u.id")
+      .where({ "e.school_class_id": cls.id, "e.institution_id": cls.institution_id })
+      .orderBy("u.first_name")
+      .select("u.id", "u.first_name", "u.last_name", "u.phone_number"));
+    const subjectQuery = db("timetables as t")
+      .join("subjects as s", "s.id", "t.subject_id")
+      .where({ "t.school_class_id": cls.id, "t.institution_id": cls.institution_id })
+      .where("t.teacher_id", teacherId)
+      .orderBy("s.name").select("s.id", "s.name").distinct();
+    // Subjects this teacher grades here; a homeroom teacher still sees every subject in the journal
+    const subjects = await subjectQuery;
+    out.push({
+      id: cls.id,
+      name: cls.name,
+      role: cls.homeroom_teacher_id === teacherId ? "homeroom" : "teacher",
+      student_count: students.length,
+      students: students.map((s) => ({ id: s.id, student_id: s.id, first_name: s.first_name, last_name: s.last_name, student_name: `${s.first_name} ${s.last_name || ""}`.trim(), phone_number: s.phone_number || "" })),
+      subjects,
+    });
+  }
+  // The teacher's own (homeroom) class first
+  return out.sort((a, b) => (a.role === "homeroom" ? 0 : 1) - (b.role === "homeroom" ? 0 : 1));
+});
+
 router.get("/groups/:groupId/students", async (req) => {
   const teacherId = await targetTeacherId(req);
   const group = await accessibleGroup(req, intParam(req.params.groupId, "group_id"), teacherId);

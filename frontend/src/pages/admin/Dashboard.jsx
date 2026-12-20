@@ -142,7 +142,7 @@ export default function Dashboard() {
           <DashCard title={t('quick_actions', 'Tezkor amallar')}>
             <QuickActions items={[
               { icon: UserPlus, label: t('add_student', "O'quvchi qo'shish"), to: '/admin/students' },
-              { icon: Building2, label: t('create_group', 'Guruh yaratish'), to: isSchool ? '/admin/sinflar' : '/admin/groups' },
+              { icon: Building2, label: isSchool ? t('create_class', 'Sinf yaratish') : t('create_group', 'Guruh yaratish'), to: isSchool ? '/admin/sinflar' : '/admin/groups' },
               { icon: CreditCard, label: t('view_payments', "To'lovlar"), to: '/admin/payments' },
               { icon: Wallet, label: t('finance.title', 'Moliya'), to: '/admin/finance' },
               { icon: MessagesSquare, label: t('messages', 'Xabarlar'), to: '/admin/messages' },

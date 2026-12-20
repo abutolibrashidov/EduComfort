@@ -34,6 +34,31 @@ router.post("/profile-setup", perMinute(5), async (req) => {
 });
 
 router.get("/certificates", () => []);
+
+/** What a scanned leaderboard certificate QR checks: the certificate exists and who it was issued to. */
+router.get("/certificates/:code", perMinute(30), async (req) => {
+  const code = String(req.params.code || "");
+  if (!/^[0-9a-f]{16}$/.test(code)) throw notFound("Sertifikat topilmadi.");
+  const row = await db("leaderboard_winners as w")
+    .join("users as u", "u.id", "w.student_id")
+    .join("leaderboard_events as e", "e.id", "w.event_id")
+    .leftJoin("groups as g", "g.id", "e.group_id")
+    .leftJoin("institutions as i", "i.id", "g.institution_id")
+    .where("w.verify_code", code)
+    .first("w.rank", "w.total_points", "w.certificate_url", "w.created_at", "u.first_name", "u.last_name", "g.name as group_name", "i.name as institution_name");
+  if (!row) throw notFound("Sertifikat topilmadi.");
+  const w = hydrateAll("leaderboard_winners", [row])[0];
+  return {
+    valid: true,
+    student_name: `${w.first_name} ${w.last_name || ""}`.trim(),
+    rank: w.rank,
+    total_points: w.total_points,
+    group_name: w.group_name ?? null,
+    institution_name: w.institution_name ?? null,
+    issued_at: w.created_at,
+    certificate_url: w.certificate_url,
+  };
+});
 router.get("/events", () => []);
 router.get("/lessons", () => []);
 

@@ -5,7 +5,7 @@ import { HttpError, badRequest, forbidden, notFound } from "../lib/errors.js";
 import { intParam, validateBody } from "../lib/params.js";
 import { requireUser } from "../middleware/auth.js";
 import { isPlatformOwner, isAdminOrHigher, isTeacher } from "../lib/permissions.js";
-import { generateCertificate } from "../services/certificate.js";
+import { generateCertificate, newVerifyCode } from "../services/certificate.js";
 
 const router = createRouter();
 router.use(requireUser);
@@ -98,13 +98,15 @@ router.post("/events/:eventId/end", async (req) => {
   let i = 0;
   for (const row of top) {
     i += 1;
+    const verifyCode = newVerifyCode();
     const certificateUrl = await generateCertificate({
       studentName: `${row.first_name} ${row.last_name || ""}`.trim() || "O'quvchi",
       rank: i,
       groupName: group?.name || "Guruh",
       totalPoints: Number(row.total_points),
+      verifyCode,
     });
-    await insert("leaderboard_winners", { student_id: row.student_id, event_id: event.id, rank: i, total_points: Number(row.total_points), certificate_url: certificateUrl });
+    await insert("leaderboard_winners", { student_id: row.student_id, event_id: event.id, rank: i, total_points: Number(row.total_points), certificate_url: certificateUrl, verify_code: verifyCode });
   }
   return { message: "Reyting taxtasi tugatildi, g'oliblar aniqlandi.", winners: top.length };
 });

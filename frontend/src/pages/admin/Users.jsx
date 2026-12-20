@@ -173,6 +173,9 @@ export default function Users({ scope }) {
 
       if (!TEACHER_ROLES.includes(payload.role)) delete payload.subject_ids;
       if (payload.role !== 'student') delete payload.group_ids;
+      // A school student belongs to a class (sinf), not to subject groups
+      if (payload.role !== 'student' || !isSchool) delete payload.school_class_id;
+      if (isSchool) delete payload.group_ids;
       if (!BRANCH_ROLES.includes(payload.role)) payload.branch_id = null;
 
       if (modalMode === 'create') {
@@ -295,7 +298,7 @@ export default function Users({ scope }) {
       },
     }] : []),
     {
-      title: t("ui.common.guruhlar"),
+      title: isSchool ? "Sinf / fan" : t("ui.common.guruhlar"),
       key: 'groups',
       render: (_, r) => {
         if (TEACHER_ROLES.includes(r.role)) {
@@ -307,6 +310,11 @@ export default function Users({ scope }) {
           );
         }
         if (r.role !== 'student') return <span style={{ color: '#cbd5e1' }}>—</span>;
+        if (isSchool) {
+          return r.school_class
+            ? <Pill bg="#e0f2fe" color="#0369a1">{r.school_class.name}</Pill>
+            : <Pill bg="#f1f5f9" color="#64748b">Sinfga biriktirilmagan</Pill>;
+        }
         if (!r.student_groups?.length) return <Pill bg="#f1f5f9" color="#64748b">{t("ui.users.guruh_yoq")}</Pill>;
         return (
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
@@ -372,6 +380,7 @@ export default function Users({ scope }) {
                 branch_id: r.branch?.id ?? null,
                 subject_ids: (r.subjects || []).map((s) => s.id),
                 group_ids: (r.student_groups || []).map((g) => g.id),
+                school_class_id: r.school_class?.id ?? null,
               });
               setIsModalVisible(true);
             }}
@@ -547,7 +556,14 @@ export default function Users({ scope }) {
             </Form.Item>
           )}
 
-          {selectedRole === 'student' && (
+          {selectedRole === 'student' && isSchool && (
+            <Form.Item name="school_class_id" label="Sinf" extra="O'quvchi shu sinfga qo'shiladi: barcha fanlarni sinf bilan birga o'qiydi">
+              <Select allowClear showSearch optionFilterProp="label" placeholder="Sinf tanlang"
+                options={classes.map((c) => ({ value: c.id, label: `${c.name} · ${c.current_students ?? 0}/${c.max_students ?? 30}` }))} />
+            </Form.Item>
+          )}
+
+          {selectedRole === 'student' && !isSchool && (
             <Form.Item name="group_ids" label={t("ui.users.guruhlari_oqituvchisi")} extra={t("ui.users.guruh_tanlang_eslatma")}>
               <Select mode="multiple" allowClear showSearch optionFilterProp="label"
                 placeholder={t("ui.common.guruh")}
@@ -656,7 +672,10 @@ export default function Users({ scope }) {
             {multiBranch && branchNames(viewUser).length > 0 && (
               <Descriptions.Item label={t("ui.groups.filial")}>{branchNames(viewUser).join(', ')}</Descriptions.Item>
             )}
-            {viewUser.student_groups?.length > 0 && (
+            {isSchool && viewUser.role === 'student' && (
+              <Descriptions.Item label="Sinf">{viewUser.school_class?.name || '—'}</Descriptions.Item>
+            )}
+            {!isSchool && viewUser.student_groups?.length > 0 && (
               <Descriptions.Item label={t("ui.common.guruhlar")}>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                   {viewUser.student_groups.map(g => (
@@ -674,7 +693,7 @@ export default function Users({ scope }) {
                 ) : '—'}
               </Descriptions.Item>
             )}
-            {TEACHER_ROLES.includes(viewUser.role) && viewUser.teaching_groups?.length > 0 && (
+            {!isSchool && TEACHER_ROLES.includes(viewUser.role) && viewUser.teaching_groups?.length > 0 && (
               <Descriptions.Item label={t("ui.common.guruhlar")}>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                   {viewUser.teaching_groups.map((g) => (
@@ -683,7 +702,7 @@ export default function Users({ scope }) {
                 </div>
               </Descriptions.Item>
             )}
-            {TEACHER_ROLES.includes(viewUser.role) && (
+            {!isSchool && TEACHER_ROLES.includes(viewUser.role) && (
               <Descriptions.Item label={t("ui.users.oquvchilari")}>
                 {studentsOfTeacher(viewUser).length ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

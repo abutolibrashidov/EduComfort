@@ -282,6 +282,8 @@ CREATE TABLE IF NOT EXISTS terms (
 	start_date DATE NOT NULL, 
 	end_date DATE NOT NULL, 
 	is_active BOOLEAN, 
+	is_closed BOOLEAN DEFAULT 0, 
+	closed_at DATETIME, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(institution_id) REFERENCES institutions (id) ON DELETE CASCADE, 
 	FOREIGN KEY(academic_year_id) REFERENCES academic_years (id) ON DELETE CASCADE
@@ -1160,6 +1162,61 @@ CREATE INDEX IF NOT EXISTS ix_grades_group_id ON grades (group_id);
 
 CREATE INDEX IF NOT EXISTS ix_grades_id ON grades (id);
 
+CREATE TABLE IF NOT EXISTS school_grades (
+	id INTEGER NOT NULL, 
+	institution_id INTEGER NOT NULL, 
+	student_id INTEGER NOT NULL, 
+	school_class_id INTEGER NOT NULL, 
+	subject_id INTEGER NOT NULL, 
+	term_id INTEGER NOT NULL, 
+	value FLOAT NOT NULL, 
+	grade_date DATE NOT NULL, 
+	recorded_by_id INTEGER, 
+	comment TEXT, 
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	updated_at DATETIME, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_school_grade_unique UNIQUE (student_id, school_class_id, subject_id, term_id, grade_date), 
+	FOREIGN KEY(institution_id) REFERENCES institutions (id) ON DELETE CASCADE, 
+	FOREIGN KEY(student_id) REFERENCES users (id) ON DELETE CASCADE, 
+	FOREIGN KEY(school_class_id) REFERENCES school_classes (id) ON DELETE CASCADE, 
+	FOREIGN KEY(subject_id) REFERENCES subjects (id) ON DELETE CASCADE, 
+	FOREIGN KEY(term_id) REFERENCES terms (id) ON DELETE CASCADE, 
+	FOREIGN KEY(recorded_by_id) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_school_grades_class ON school_grades (school_class_id);
+
+CREATE INDEX IF NOT EXISTS ix_school_grades_student ON school_grades (student_id);
+
+CREATE INDEX IF NOT EXISTS ix_school_grades_term ON school_grades (term_id);
+
+CREATE INDEX IF NOT EXISTS ix_school_grades_id ON school_grades (id);
+
+CREATE TABLE IF NOT EXISTS school_final_grades (
+	id INTEGER NOT NULL, 
+	institution_id INTEGER NOT NULL, 
+	student_id INTEGER NOT NULL, 
+	school_class_id INTEGER NOT NULL, 
+	subject_id INTEGER NOT NULL, 
+	term_id INTEGER, 
+	value FLOAT NOT NULL, 
+	recorded_by_id INTEGER, 
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	updated_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(institution_id) REFERENCES institutions (id) ON DELETE CASCADE, 
+	FOREIGN KEY(student_id) REFERENCES users (id) ON DELETE CASCADE, 
+	FOREIGN KEY(school_class_id) REFERENCES school_classes (id) ON DELETE CASCADE, 
+	FOREIGN KEY(subject_id) REFERENCES subjects (id) ON DELETE CASCADE, 
+	FOREIGN KEY(term_id) REFERENCES terms (id) ON DELETE CASCADE, 
+	FOREIGN KEY(recorded_by_id) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_school_final_grades_class ON school_final_grades (school_class_id);
+
+CREATE INDEX IF NOT EXISTS ix_school_final_grades_student ON school_final_grades (student_id);
+
 CREATE TABLE IF NOT EXISTS group_students (
 	id INTEGER NOT NULL, 
 	group_id INTEGER NOT NULL, 
@@ -1918,12 +1975,15 @@ CREATE TABLE IF NOT EXISTS leaderboard_winners (
 	rank INTEGER NOT NULL, 
 	total_points INTEGER NOT NULL, 
 	certificate_url VARCHAR(255), 
+	verify_code VARCHAR(32), 
 	prize_awarded BOOLEAN, 
 	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(student_id) REFERENCES users (id) ON DELETE CASCADE, 
 	FOREIGN KEY(event_id) REFERENCES leaderboard_events (id) ON DELETE CASCADE
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_leaderboard_winners_verify_code ON leaderboard_winners (verify_code);
 
 CREATE INDEX IF NOT EXISTS ix_leaderboard_winners_id ON leaderboard_winners (id);
 
@@ -2352,3 +2412,52 @@ CREATE INDEX IF NOT EXISTS ix_teacher_reviews_id ON teacher_reviews (id);
 CREATE INDEX IF NOT EXISTS idx_teacher_reviews_teacher ON teacher_reviews (teacher_id);
 
 CREATE INDEX IF NOT EXISTS ix_teacher_reviews_exercise_id ON teacher_reviews (exercise_id);
+
+CREATE TABLE IF NOT EXISTS game_profiles (
+	user_id INTEGER NOT NULL, 
+	rating INTEGER DEFAULT 800 NOT NULL, 
+	games_played INTEGER DEFAULT 0 NOT NULL, 
+	wins INTEGER DEFAULT 0 NOT NULL, 
+	losses INTEGER DEFAULT 0 NOT NULL, 
+	draws INTEGER DEFAULT 0 NOT NULL, 
+	best_rating INTEGER DEFAULT 800 NOT NULL, 
+	character VARCHAR(20), 
+	nickname VARCHAR(20), 
+	updated_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	PRIMARY KEY (user_id), 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ix_game_profiles_rating ON game_profiles (rating);
+
+CREATE TABLE IF NOT EXISTS game_seen_questions (
+	user_id INTEGER NOT NULL, 
+	qkey VARCHAR(160) NOT NULL, 
+	seen_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	PRIMARY KEY (user_id, qkey), 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS game_results (
+	id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	institution_id INTEGER, 
+	game VARCHAR(30) NOT NULL, 
+	mode VARCHAR(20) NOT NULL, 
+	subject VARCHAR(20), 
+	score INTEGER DEFAULT 0 NOT NULL, 
+	correct INTEGER DEFAULT 0 NOT NULL, 
+	total INTEGER DEFAULT 0 NOT NULL, 
+	xp INTEGER DEFAULT 0 NOT NULL, 
+	rating_change INTEGER DEFAULT 0 NOT NULL, 
+	place INTEGER, 
+	players INTEGER DEFAULT 1 NOT NULL, 
+	room_code VARCHAR(12), 
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ix_game_results_user_id ON game_results (user_id);
+
+CREATE INDEX IF NOT EXISTS ix_game_results_created_at ON game_results (created_at);

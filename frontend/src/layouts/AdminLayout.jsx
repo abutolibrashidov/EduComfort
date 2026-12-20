@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowLeftRight, BookOpen, Building2, CalendarRange, CreditCard, Eye, GitBranch, LayoutDashboard,
   Megaphone, MessagesSquare, ScrollText, Settings, UserRound, UsersRound, Wallet, Briefcase, PiggyBank,
-  GraduationCap, ShieldCheck, UserCog, ReceiptText,
+  GraduationCap, ShieldCheck, UserCog, ReceiptText, CalendarDays, ClipboardCheck,
 } from "lucide-react";
 import { logout, getCurrentUser } from "../api/auth";
 import { useBranding } from "../contexts/BrandingContext";
@@ -77,6 +77,9 @@ export default function AdminLayout() {
         ...(isSuperAdmin ? [{ key: "/admin/super-admins", icon: ShieldCheck, label: t("ui.users.super_adminlar") }] : []),
         { key: isSchool ? "/admin/sinflar" : "/admin/groups", icon: Building2, label: branding?.customTerms?.groups || (isSchool ? t("ui.common.sinflar") : t("groups", "Guruhlar")) },
         ...(isSchool ? [
+          { key: "/admin/choraklar", icon: CalendarRange, label: "Choraklar" },
+          { key: "/admin/dars-jadvali", icon: CalendarDays, label: "Dars jadvali" },
+          { key: "/admin/sinf-kundaligi", icon: ClipboardCheck, label: "Sinf kundaligi" },
           { key: "/admin/academic-years", icon: CalendarRange, label: t("ui.adminLayout.oquv_yillari") },
           { key: "/admin/promotions", icon: ArrowLeftRight, label: t("ui.adminLayout.sinf_kotarish") },
           { key: "/admin/school-staff", icon: Briefcase, label: t("ui.adminLayout.xodimlar") },

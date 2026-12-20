@@ -13,13 +13,24 @@ import { generateAccessCode, formatAccessCode, CODE_ROLES } from "../services/ac
 import { userRead, userReadMany, cascadeDeleteUser, normalizePhone, generateStudentToken, deletedPhone } from "../services/users.js";
 import { fullName } from "../lib/serialize.js";
 import { setTeacherSubjects, syncStudentGroups } from "../services/groups.js";
+import { classSize, enrollInClass } from "../services/school.js";
 
 const TEACHER_ROLES = [Role.TEACHER, Role.SCHOOL_TEACHER];
 
-/** Teachers: subjects they teach. Students: groups to enroll into (this links them to the group's teacher). */
+/**
+ * Teachers: subjects they teach. Students: groups to enroll into (this links them to the group's teacher),
+ * or in a school their class (sinf).
+ */
 async function applyLinks(current, user, links) {
   if (links.subject_ids && TEACHER_ROLES.includes(user.role)) await setTeacherSubjects(user, links.subject_ids);
   if (links.group_ids && user.role === Role.STUDENT) await syncStudentGroups(current, user.id, links.group_ids);
+  if (links.school_class_id != null && user.role === Role.STUDENT) {
+    const cls = await findOne("school_classes", { id: links.school_class_id, institution_id: user.institution_id });
+    if (!cls) throw notFound("Sinf topilmadi");
+    if (await findOne("enrollments", { student_id: user.id, school_class_id: cls.id })) return;
+    if ((await classSize(cls.id)) >= (cls.max_students ?? 30)) throw badRequest("Sinf to'lgan");
+    await enrollInClass(cls, user.id);
+  }
 }
 
 /** A user can only be placed in a branch of their own institution. */
@@ -116,6 +127,12 @@ function parseUserBody(body, { create }) {
     else data.password = b.password;
   }
 
+  if (b.school_class_id != null) {
+    const id = optInt(b.school_class_id);
+    if (id == null) errors.push(["school_class_id", "Input should be a valid integer", "int_type"]);
+    else data.school_class_id = id;
+  }
+
   for (const field of ["subject_ids", "group_ids"]) {
     if (b[field] === undefined || b[field] === null) continue;
     const ids = Array.isArray(b[field]) ? b[field].map((v) => optInt(v)) : null;
@@ -127,11 +144,12 @@ function parseUserBody(body, { create }) {
   return data;
 }
 
-/** Pull subject_ids / group_ids out of parsed body data (they are not users columns). */
+/** Pull subject_ids / group_ids / school_class_id out of parsed body data (they are not users columns). */
 function takeLinks(data) {
-  const links = { subject_ids: data.subject_ids, group_ids: data.group_ids };
+  const links = { subject_ids: data.subject_ids, group_ids: data.group_ids, school_class_id: data.school_class_id };
   delete data.subject_ids;
   delete data.group_ids;
+  delete data.school_class_id;
   return links;
 }
 
@@ -341,7 +359,7 @@ router.put("/:userId", requireUser, async (req) => {
 
   // Users may edit their own basic profile; anything else needs a user manager
   const selfEdit = user.id === req.user.id && !("role" in data) && !("is_active" in data) && !("branch_id" in data)
-    && !links.subject_ids && !links.group_ids;
+    && !links.subject_ids && !links.group_ids && links.school_class_id == null;
   if (!selfEdit) {
     requireUserManager(req.user);
     requireCanManage(req.user, user);

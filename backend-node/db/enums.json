@@ -33,6 +33,7 @@
   "status": {
    "PRESENT": "Keldi",
    "ABSENT": "Kelmadi",
+   "LATE": "Kechikdi",
    "EXCUSED": "Sababli"
   }
  },

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axiosClient from "./axiosClient";
-import { saveSession } from "./session";
+import { resetPanelLayout, saveSession } from "./session";
 
 // Google sign-in through Google Identity Services' token client, so our own
 // styled button can open the Google popup. The backend verifies the token.
@@ -72,5 +72,6 @@ export function useGoogleSignIn() {
 export async function googleLogin(token) {
   const res = await axiosClient.post("/auth/google", { token });
   saveSession(res.data);
+  resetPanelLayout();
   return res.data;
 }

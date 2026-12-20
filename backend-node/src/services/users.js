@@ -129,6 +129,17 @@ export async function userReadMany(users) {
     }
   }
 
+  // School students: their class (sinf)
+  const classByStudent = new Map();
+  for (let i = 0; i < ids.length; i += 500) {
+    const rows = await db("enrollments as e")
+      .join("school_classes as c", "c.id", "e.school_class_id")
+      .whereIn("e.student_id", ids.slice(i, i + 500))
+      .orderBy("e.id")
+      .select("e.student_id", "c.id", "c.name");
+    for (const r of rows) classByStudent.set(r.student_id, { id: r.id, name: r.name });
+  }
+
   // Teachers: the subjects they teach and the groups they lead
   const subjectsByTeacher = new Map();
   const groupsByTeacher = new Map();
@@ -163,6 +174,7 @@ export async function userReadMany(users) {
     out.is_super_admin = Boolean(u.is_super_admin);
     out.branch = u.branch_id ? branchById.get(u.branch_id) || null : null;
     out.student_groups = groupsByStudent.get(u.id) || [];
+    out.school_class = classByStudent.get(u.id) || null;
     out.subjects = subjectsByTeacher.get(u.id) || [];
     out.teaching_groups = groupsByTeacher.get(u.id) || [];
     return out;

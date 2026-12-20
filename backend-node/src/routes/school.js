@@ -1,12 +1,16 @@
 /** Private school module: academic years, grade levels, classes (sinflar), timetables (dars jadvali). */
 import { createRouter, status } from "../lib/router.js";
-import { db, findOne, hydrateAll, insert, update, updateById, remove, where, enumValue, ilike } from "../db/index.js";
+import { db, findById, findOne, hydrateAll, insert, update, updateById, remove, where, enumValue, ilike } from "../db/index.js";
 import { badRequest, forbidden, notFound, validationError } from "../lib/errors.js";
 import { intParam, optInt, paging, validateBody } from "../lib/params.js";
 import { pick } from "../lib/serialize.js";
 import { requireUser } from "../middleware/auth.js";
 import { PUBLIC_USER_FIELDS } from "../services/groups.js";
 import { classSize, currentAcademicYear, enrollInClass, gradeLevelFor } from "../services/school.js";
+import { activeAcademicYear, ensureTermsForYear, finalizeTerm, termInInstitution } from "../services/schoolTerms.js";
+import { hashPassword, randomToken } from "../lib/security.js";
+import { generateAccessCode } from "../services/accessCode.js";
+import { generateStudentToken, normalizePhone } from "../services/users.js";
 
 const SCHOOL_ADMIN_ROLES = ["super_admin", "admin", "platform_owner", "school_owner", "school_principal", "school_registrar", "institution_admin"];
 const CLASS_ADMIN_ROLES = ["super_admin", "admin", "school_owner", "school_principal", "school_registrar", "institution_admin"];
@@ -45,6 +49,7 @@ academicYears.post("/", async (req, res) => {
   const y = await insert("academic_years", {
     institution_id: institutionId, name: d.name, start_date: d.start_date, end_date: d.end_date, is_active: Boolean(d.is_active),
   });
+  await ensureTermsForYear(institutionId, y.id);
   return status(res, 201, { id: y.id, name: y.name });
 });
 
@@ -56,6 +61,7 @@ academicYears.put("/:yearId", async (req) => {
   const patch = {};
   for (const k of ["name", "start_date", "end_date", "is_active"]) if (b[k] != null) patch[k] = b[k];
   await update("academic_years", { id: y.id }, patch);
+  await ensureTermsForYear(req.user.institution_id, y.id);
   return { message: "Updated" };
 });
 
@@ -104,9 +110,129 @@ gradeLevels.put("/:gradeId", async (req) => {
 
 gradeLevels.delete("/:gradeId", async (req) => {
   const g = await findOne("grade_levels", { id: intParam(req.params.gradeId, "grade_id"), institution_id: req.user.institution_id });
-  if (!g) throw notFound("Grade level not found");
+  if (!g) throw notFound("Sinf darajasi topilmadi");
   await remove("grade_levels", { id: g.id });
   return { message: "Deleted" };
+});
+
+// ───────────────────────── /terms (choraklar) ─────────────────────────
+
+export const terms = createRouter();
+terms.use(requireUser, requireSchoolAdmin);
+
+const TERM_FIELDS = ["id", "name", "sequence", "start_date", "end_date", "is_active", "is_closed", "closed_at", "academic_year_id", "academic_year_name"];
+
+async function termResponse(t) {
+  const year = await findById("academic_years", t.academic_year_id);
+  return pick({ ...t, academic_year_name: year?.name || null }, TERM_FIELDS);
+}
+
+function parseTerm(body, { create }) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  const errors = [];
+  if (b.name != null) {
+    if (typeof b.name !== "string" || !b.name.trim()) errors.push(["name", "Field required", "missing"]);
+    else out.name = b.name.trim();
+  } else if (create) errors.push(["name", "Field required", "missing"]);
+  for (const [key, field] of [["start_date", "boshlanish sanasi"], ["end_date", "tugash sanasi"]]) {
+    if (b[key] == null) {
+      if (create) errors.push([key, "Field required", "missing"]);
+    } else if (!isDate(b[key])) errors.push([key, `${field} noto'g'ri formatda`, "date_parsing"]);
+    else out[key] = String(b[key]).slice(0, 10);
+  }
+  if (out.start_date && out.end_date && out.end_date < out.start_date) {
+    errors.push(["end_date", "Tugash sanasi boshlanish sanasidan oldin bo'lishi mumkin emas", "value_error"]);
+  }
+  if (b.sequence != null) {
+    const n = optInt(b.sequence);
+    if (n == null || n < 1 || n > 4) errors.push(["sequence", "Chorak tartibi 1 dan 4 gacha bo'lishi kerak", "range"]);
+    else out.sequence = n;
+  } else if (create) out.sequence = 4;
+  if (b.is_active != null) out.is_active = Boolean(b.is_active);
+  if (errors.length) throw validationError(errors);
+  return out;
+}
+
+terms.get("/", async (req) => {
+  if (!req.user.institution_id) return [];
+  const yearId = optInt(req.query.academic_year_id);
+  const year = yearId ? await findById("academic_years", yearId) : await activeAcademicYear(req.user.institution_id);
+  if (yearId && (!year || year.institution_id !== req.user.institution_id)) throw notFound("O'quv yili topilmadi");
+  const list = await ensureTermsForYear(req.user.institution_id, (year || (await currentAcademicYear(req.user.institution_id))).id);
+  const out = [];
+  for (const t of list) out.push(await termResponse(t));
+  return out;
+});
+
+terms.post("/", async (req, res) => {
+  if (!req.user.institution_id) throw badRequest("No institution associated");
+  const data = parseTerm(req.body, { create: true });
+  const yearId = optInt(req.body?.academic_year_id) || (await currentAcademicYear(req.user.institution_id)).id;
+  const year = await findById("academic_years", yearId);
+  if (!year || year.institution_id !== req.user.institution_id) throw notFound("O'quv yili topilmadi");
+  const count = Number((await db("terms").where({ institution_id: req.user.institution_id, academic_year_id: yearId }).count({ c: "*" }).first())?.c || 0);
+  if (count >= 4) throw badRequest("Bu o'quv yilida allaqachon 4 ta chorak bor");
+  if (req.body?.sequence == null) data.sequence = count + 1;
+  if (data.is_active) await update("terms", { institution_id: req.user.institution_id, academic_year_id: yearId }, { is_active: false });
+  const t = await insert("terms", { ...data, institution_id: req.user.institution_id, academic_year_id: yearId, is_active: Boolean(data.is_active) });
+  return status(res, 201, await termResponse(t));
+});
+
+async function ownTerm(req) {
+  const t = await termInInstitution(intParam(req.params.termId, "term_id"), req.user.institution_id);
+  if (!t) throw notFound("Chorak topilmadi");
+  return t;
+}
+
+// Starting and closing a quarter is the school leadership's decision
+const TERM_MANAGER_ROLES = ["super_admin", "admin", "platform_owner", "school_owner", "school_principal", "institution_admin"];
+const requireTermManager = (user) => {
+  if (!TERM_MANAGER_ROLES.includes(user.role)) throw forbidden("Chorakni faqat maktab rahbariyati ocha yoki yopa oladi");
+};
+
+terms.put("/:termId", async (req) => {
+  const t = await ownTerm(req);
+  const data = parseTerm(req.body, { create: false });
+  if (data.is_active && t.is_closed) throw badRequest("Yopilgan chorakni joriy qilib bo'lmaydi: avval uni qayta oching");
+  if (data.is_active) await update("terms", { institution_id: req.user.institution_id, academic_year_id: t.academic_year_id }, { is_active: false });
+  return termResponse(await updateById("terms", t.id, data));
+});
+
+/** The director starts a quarter: it becomes the current one and teachers grade into it. */
+terms.post("/:termId/open", async (req) => {
+  requireTermManager(req.user);
+  const t = await ownTerm(req);
+  if (t.is_closed) throw badRequest("Chorak yopilgan: avval uni qayta oching");
+  await update("terms", { institution_id: t.institution_id, academic_year_id: t.academic_year_id }, { is_active: false });
+  return termResponse(await updateById("terms", t.id, { is_active: true }));
+});
+
+/** The director closes a quarter: marks are locked and missing quarter grades are set from the averages. */
+terms.post("/:termId/close", async (req) => {
+  requireTermManager(req.user);
+  const t = await ownTerm(req);
+  if (t.is_closed) throw badRequest("Chorak allaqachon yopilgan");
+  const filled = await finalizeTerm(t, req.user.id);
+  const closed = await updateById("terms", t.id, { is_closed: true, is_active: false, closed_at: new Date() });
+  return { ...(await termResponse(closed)), filled_grades: filled };
+});
+
+/** Reopen a closed quarter so teachers can correct marks again. */
+terms.post("/:termId/reopen", async (req) => {
+  requireTermManager(req.user);
+  const t = await ownTerm(req);
+  if (!t.is_closed) throw badRequest("Chorak yopilmagan");
+  return termResponse(await updateById("terms", t.id, { is_closed: false, closed_at: null }));
+});
+
+terms.delete("/:termId", async (req) => {
+  const t = await ownTerm(req);
+  const grades = Number((await db("school_grades").where("term_id", t.id).count({ c: "*" }).first())?.c || 0)
+    + Number((await db("school_final_grades").where("term_id", t.id).count({ c: "*" }).first())?.c || 0);
+  if (grades) throw badRequest("Bu chorakda baholar mavjud: avval ularni o'chiring yoki chorakni tahrirlash orqali muddatini o'zgartiring");
+  await remove("terms", { id: t.id });
+  return { message: "Chorak o'chirildi" };
 });
 
 // ───────────────────────── /school_classes ─────────────────────────
@@ -138,6 +264,8 @@ function parseClass(body, { create }) {
     if (n === null) errors.push([k, "Input should be a valid integer", "int_type"]);
     else out[k] = n;
   }
+  // null removes the homeroom teacher (sinf rahbari)
+  if (!create && b.homeroom_teacher_id === null) out.homeroom_teacher_id = null;
   if (out.name !== undefined) {
     out.name = out.name.trim();
     if (!out.name) errors.push(["name", "String should have at least 1 character", "string_too_short"]);
@@ -154,15 +282,23 @@ function parseClass(body, { create }) {
 }
 
 /** Academic year, grade level and homeroom teacher must belong to the admin's own school. */
-async function checkClassLinks(institutionId, data) {
+async function checkClassLinks(institutionId, data, cls = null) {
   if (data.academic_year_id != null && !(await findOne("academic_years", { id: data.academic_year_id, institution_id: institutionId }))) {
     throw notFound("O'quv yili topilmadi");
   }
   if (data.grade_level_id != null && !(await findOne("grade_levels", { id: data.grade_level_id, institution_id: institutionId }))) {
     throw notFound("Sinf darajasi topilmadi");
   }
-  if (data.homeroom_teacher_id != null && !(await findOne("users", { id: data.homeroom_teacher_id, institution_id: institutionId }))) {
-    throw notFound("O'qituvchi topilmadi");
+  if (data.homeroom_teacher_id != null) {
+    const teacher = await findOne("users", { id: data.homeroom_teacher_id, institution_id: institutionId });
+    if (!teacher) throw notFound("O'qituvchi topilmadi");
+    if (!["teacher", "school_teacher"].includes(teacher.role)) throw badRequest("Sinf rahbari faqat o'qituvchi bo'lishi mumkin");
+    // One homeroom class per teacher in a school year
+    const yearId = data.academic_year_id ?? cls?.academic_year_id ?? (await currentAcademicYear(institutionId)).id;
+    const other = await db("school_classes")
+      .where({ institution_id: institutionId, academic_year_id: yearId, homeroom_teacher_id: data.homeroom_teacher_id })
+      .whereNot("id", cls?.id ?? 0).first("name");
+    if (other) throw badRequest(`Bu o'qituvchi allaqachon ${other.name} sinfining rahbari`);
   }
 }
 
@@ -212,7 +348,7 @@ schoolClasses.put("/:classId", async (req) => {
   requireClassAdmin(req.user);
   const cls = await ownClass(req);
   const data = parseClass(req.body, { create: false });
-  await checkClassLinks(req.user.institution_id, data);
+  await checkClassLinks(req.user.institution_id, data, cls);
   if (data.name !== undefined || data.academic_year_id != null) {
     await requireFreeName(req.user.institution_id, data.academic_year_id ?? cls.academic_year_id, data.name ?? cls.name, cls.id);
   }
@@ -241,14 +377,40 @@ schoolClasses.get("/:classId/students", async (req) => {
 schoolClasses.post("/:classId/students", async (req) => {
   requireClassAdmin(req.user);
   const cls = await ownClass(req);
-  const studentId = optInt(req.body?.student_id);
-  if (studentId == null) throw validationError([["student_id", "Field required", "missing"]]);
+  if ((await classSize(cls.id)) >= (cls.max_students ?? 30)) throw badRequest("Sinf to'lgan");
+
+  let studentId = optInt(req.body?.student_id);
+  if (studentId == null) {
+      const b = req.body || {};
+    const errors = [];
+    const first = typeof b.first_name === "string" ? b.first_name.trim() : "";
+    const phone = b.phone_number ? normalizePhone(b.phone_number) : null;
+    if (!first) errors.push(["first_name", "Field required", "missing"]);
+    if (!phone || phone.length < 7) errors.push(["phone_number", "Telefon raqami noto'g'ri", "value_error"]);
+    if (errors.length) throw validationError(errors);
+    if (await findOne("users", { phone_number: phone, is_active: true })) throw badRequest("Bu telefon raqami allaqachon ro'yxatdan o'tgan");
+    const student = await insert("users", {
+      first_name: first,
+      last_name: typeof b.last_name === "string" ? b.last_name.trim() : null,
+      phone_number: phone,
+      parent_phone_number: b.parent_phone_number ? normalizePhone(b.parent_phone_number) : null,
+      parent_name: b.parent_name || null,
+      password_hash: hashPassword(b.password || randomToken(24)),
+      role: "student",
+      is_active: true,
+      institution_id: req.user.institution_id,
+      user_type: "institution",
+      access_code: await generateAccessCode(),
+      student_token: await generateStudentToken(),
+    });
+    studentId = student.id;
+  }
   const student = await findOne("users", { id: studentId, institution_id: req.user.institution_id });
   if (!student) throw notFound("O'quvchi topilmadi");
+  if (student.role !== "student") throw badRequest("Faqat o'quvchi sinfga qo'shila oladi");
   if (await findOne("enrollments", { student_id: studentId, school_class_id: cls.id })) throw badRequest("O'quvchi allaqachon shu sinfda");
-  if ((await classSize(cls.id)) >= (cls.max_students ?? 30)) throw badRequest("Sinf to'lgan");
   await enrollInClass(cls, studentId);
-  return { message: "O'quvchi sinfga qo'shildi" };
+  return { message: "O'quvchi sinfga qo'shildi", student_id: studentId };
 });
 
 /** Monthly fees of the class's students, in the shape the group fee list uses (SinfPayments page). */
@@ -307,6 +469,16 @@ async function timetableResponse(rows) {
   return rows.map((r) => pick({ ...r, subject_name: subjects.get(r.subject_id) ?? null, teacher_name: teachers.get(r.teacher_id) ?? null }, TT_FIELDS));
 }
 
+async function checkTimetableLinks(institutionId, data) {
+  const cls = await findOne("school_classes", { id: data.school_class_id, institution_id: institutionId });
+  if (!cls) throw notFound("Sinf topilmadi");
+  if (data.subject_id != null && !(await findById("subjects", data.subject_id))) throw notFound("Fan topilmadi");
+  if (data.teacher_id != null) {
+    const teacher = await findOne("users", { id: data.teacher_id, institution_id: institutionId });
+    if (!teacher || !["teacher", "school_teacher"].includes(teacher.role)) throw notFound("O'qituvchi topilmadi");
+  }
+}
+
 function parseTimetable(body, { create }) {
   const b = body && typeof body === "object" ? body : {};
   const out = {};
@@ -338,7 +510,10 @@ function parseTimetable(body, { create }) {
 
 timetables.post("/", async (req) => {
   requireClassAdmin(req.user);
-  const t = await insert("timetables", { ...parseTimetable(req.body, { create: true }), institution_id: req.user.institution_id });
+  const data = parseTimetable(req.body, { create: true });
+  await checkTimetableLinks(req.user.institution_id, data);
+  data.academic_year_id = (await findById("school_classes", data.school_class_id))?.academic_year_id ?? null;
+  const t = await insert("timetables", { ...data, institution_id: req.user.institution_id });
   return (await timetableResponse([t]))[0];
 });
 
@@ -367,6 +542,7 @@ timetables.put("/:timetableId", async (req) => {
   requireClassAdmin(req.user);
   const t = await ownTimetable(req);
   const data = parseTimetable(req.body, { create: false });
+  await checkTimetableLinks(req.user.institution_id, { school_class_id: t.school_class_id, ...data });
   delete data.school_class_id;
   return (await timetableResponse([await updateById("timetables", t.id, data)]))[0];
 });
