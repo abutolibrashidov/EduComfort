@@ -120,12 +120,14 @@
 .pn-side.is-collapsed .pn-side__who,
 .pn-side.is-collapsed .pn-side__foot .pn-icon-btn { display: none; }
 .pn-side.is-collapsed .pn-side__brand { justify-content: center; padding-inline: 8px; }
-.pn-side.is-collapsed .pn-side__logo .edu-logo-text { display: none; }
+.pn-side.is-collapsed .pn-side__logo { overflow: hidden; }
+/* !important: EduLogo sets display:flex inline on its text */
+.pn-side.is-collapsed .pn-side__logo .edu-logo-text { display: none !important; }
 .pn-side.is-collapsed .pn-nav { padding-inline: 14px; }
 .pn-side.is-collapsed .pn-nav__item { justify-content: center; padding: 0; }
 .pn-side.is-collapsed .pn-nav__badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
 .pn-side.is-collapsed .pn-side__foot { justify-content: center; margin-inline: 10px; padding: 8px 0; }
-.pn-side.is-collapsed .pn-side__user { flex: 0; }
+.pn-side.is-collapsed .pn-side__user { flex: none; }
 
 /* ---------- Main column ---------- */
 .pn-main { margin-left: var(--pn-side-w); min-width: 0; min-height: 100vh; display: flex; flex-direction: column; transition: margin-left .28s var(--pn-ease); }
@@ -213,7 +215,7 @@
   .pn-side.is-collapsed .pn-side__name, .pn-side.is-collapsed .pn-side__who { display: flex; }
   .pn-side.is-collapsed .pn-nav__label, .pn-side.is-collapsed .pn-nav__title { display: block; }
   .pn-side.is-collapsed .pn-side__foot .pn-icon-btn { display: grid; }
-  .pn-side.is-collapsed .pn-side__logo .edu-logo-text { display: revert; }
+  .pn-side.is-collapsed .pn-side__logo .edu-logo-text { display: flex !important; }
   .pn-side.is-collapsed .pn-nav { padding-inline: 12px; }
   .pn-side { width: min(300px, 86vw); height: 100dvh; }
   .pn-side__brand { padding: 14px 14px 10px; }
@@ -369,7 +371,7 @@
 .pn .admin-page__title { font-size: 26px; font-weight: 800; letter-spacing: -.025em; color: var(--pn-ink); }
 .pn .admin-page__subtitle { color: var(--pn-muted); font-size: 14.5px; margin-top: 4px; }
 
-/* Student phone tab bar (rendered by StudentBottomNav) */
+/* Phone tab bar (PanelShell `tabs`): the main destinations + a Menu button for the sidebar */
 .pn-bottom { display: none; }
 @media (max-width: 767px) {
   .pn-bottom { display: block; }
@@ -398,6 +400,10 @@
 .pn-tabbar__item:active .pn-tabbar__icon { transform: scale(.9); }
 .pn-tabbar__icon { display: grid; place-items: center; width: 40px; height: 28px; border-radius: 14px; transition: background .2s, transform .15s; }
 .pn-tabbar__item.is-active .pn-tabbar__icon { background: var(--pn-indigo-tint); }
+.pn-tabbar__item { text-decoration: none; }
+.pn-tabbar__item:not(.is-active):hover { color: var(--pn-text); }
+.pn-tabbar__icon { position: relative; }
+.pn-tabbar__badge { position: absolute; top: -3px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--pn-amber); color: #0B0D1A; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
 .pn-tabbar__label { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pn-tabbar__indicator { position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 4px 4px; background: var(--pn-indigo); }
 .pn[data-mode="dark"] .pn-tabbar { box-shadow: 0 -6px 20px rgba(0, 0, 0, .35); }

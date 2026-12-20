@@ -80,7 +80,7 @@
   },
   "ai_credits_balance": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "is_active": {
    "type": "Boolean",
@@ -88,7 +88,7 @@
   },
   "default_monthly_fee": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "payment_card_number": {
    "type": "String"
@@ -287,7 +287,7 @@
   },
   "monthly_price": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "contact_phone": {
    "type": "String"
@@ -491,6 +491,13 @@
   "is_active": {
    "type": "Boolean",
    "default": true
+  },
+  "is_closed": {
+   "type": "Boolean",
+   "default": false
+  },
+  "closed_at": {
+   "type": "DateTime"
   }
  },
  "users": {
@@ -907,7 +914,7 @@
   },
   "total_band_score": {
    "type": "Float",
-   "default": 9.0
+   "default": 9
   },
   "passing_band_score": {
    "type": "Float",
@@ -1179,7 +1186,7 @@
   },
   "commission_amount": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "payment_method": {
    "type": "String"
@@ -1358,15 +1365,15 @@
   },
   "average_exam_score": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "best_exam_score": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "worst_exam_score": {
    "type": "Float",
-   "default": 100.0
+   "default": 100
   },
   "total_workbooks_completed": {
    "type": "Integer",
@@ -1374,19 +1381,19 @@
   },
   "average_workbook_score": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "best_workbook_score": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "worst_workbook_score": {
    "type": "Float",
-   "default": 100.0
+   "default": 100
   },
   "overall_percentage": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "grade": {
    "type": "String",
@@ -1398,7 +1405,7 @@
   },
   "last_score": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "created_at": {
    "type": "DateTime",
@@ -1558,7 +1565,7 @@
   },
   "max_points": {
    "type": "Float",
-   "default": 100.0
+   "default": 100
   },
   "status": {
    "type": "Enum",
@@ -1724,7 +1731,7 @@
   },
   "points_possible": {
    "type": "Float",
-   "default": 100.0
+   "default": 100
   },
   "created_date": {
    "type": "DateTime",
@@ -1742,7 +1749,7 @@
   },
   "late_penalty_percentage": {
    "type": "Float",
-   "default": 10.0
+   "default": 10
   }
  },
  "course_modules": {
@@ -1852,14 +1859,14 @@
   },
   "total_points": {
    "type": "Float",
-   "default": 100.0
+   "default": 100
   },
   "duration_minutes": {
    "type": "Integer"
   },
   "passing_score": {
    "type": "Float",
-   "default": 50.0
+   "default": 50
   },
   "status": {
    "type": "Enum",
@@ -1930,7 +1937,7 @@
   },
   "passing_percentage": {
    "type": "Float",
-   "default": 60.0
+   "default": 60
   },
   "expected_exams": {
    "type": "Integer",
@@ -1972,6 +1979,47 @@
   "created_at": {
    "type": "DateTime",
    "server_default": true
+  }
+ },
+ "school_grades": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "school_class_id": {
+   "type": "Integer"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "term_id": {
+   "type": "Integer"
+  },
+  "value": {
+   "type": "Float"
+  },
+  "grade_date": {
+   "type": "Date",
+   "default_fn": "date.today"
+  },
+  "recorded_by_id": {
+   "type": "Integer"
+  },
+  "comment": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "onupdate": "$now"
   }
  },
  "group_students": {
@@ -2152,7 +2200,7 @@
   },
   "max_band_score": {
    "type": "Float",
-   "default": 9.0
+   "default": 9
   },
   "created_at": {
    "type": "DateTime",
@@ -2453,7 +2501,7 @@
   },
   "completion_percentage": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "lessons_completed": {
    "type": "Integer",
@@ -2685,19 +2733,19 @@
   },
   "total_points": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "points_earned": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "completion_percentage": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "time_spent_minutes": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "started_at": {
    "type": "DateTime",
@@ -2847,7 +2895,7 @@
   },
   "ocr_confidence": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "needs_review": {
    "type": "Boolean",
@@ -2934,7 +2982,7 @@
   },
   "completion_percentage": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "total_units": {
    "type": "Integer",
@@ -2962,11 +3010,11 @@
   },
   "total_points_earned": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "total_points_possible": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "overall_score_percentage": {
    "type": "Float",
@@ -3084,7 +3132,7 @@
   },
   "points": {
    "type": "Float",
-   "default": 1.0
+   "default": 1
   },
   "sequence_order": {
    "type": "Integer"
@@ -3253,7 +3301,7 @@
   },
   "points": {
    "type": "Float",
-   "default": 1.0
+   "default": 1
   },
   "auto_gradable": {
    "type": "Boolean",
@@ -3335,7 +3383,7 @@
   },
   "max_score": {
    "type": "Float",
-   "default": 100.0
+   "default": 100
   },
   "exam_date": {
    "type": "DateTime",
@@ -3380,7 +3428,7 @@
   },
   "points": {
    "type": "Float",
-   "default": 1.0
+   "default": 1
   },
   "explanation": {
    "type": "Text"
@@ -3424,7 +3472,7 @@
   },
   "points": {
    "type": "Float",
-   "default": 1.0
+   "default": 1
   },
   "explanation": {
    "type": "Text"
@@ -3505,6 +3553,9 @@
    "type": "Integer"
   },
   "certificate_url": {
+   "type": "String"
+  },
+  "verify_code": {
    "type": "String"
   },
   "prize_awarded": {
@@ -3610,11 +3661,11 @@
   },
   "completion_percentage": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "time_spent_minutes": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "last_read_at": {
    "type": "DateTime",
@@ -3701,7 +3752,7 @@
   },
   "points_earned": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "feedback": {
    "type": "Text"
@@ -3760,7 +3811,7 @@
   },
   "completion_percentage": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "total_exercises": {
    "type": "Integer",
@@ -3776,11 +3827,11 @@
   },
   "total_points_earned": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "total_points_possible": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "score_percentage": {
    "type": "Float",
@@ -3802,7 +3853,7 @@
   },
   "reading_percentage": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "last_accessed_at": {
    "type": "DateTime"
@@ -3899,7 +3950,7 @@
   },
   "points_earned": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "answered_at": {
    "type": "DateTime",
@@ -3990,7 +4041,7 @@
   },
   "points_earned": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "answered_at": {
    "type": "DateTime",
@@ -4015,7 +4066,7 @@
   },
   "points_earned": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "answered_at": {
    "type": "DateTime",
@@ -4081,7 +4132,7 @@
   },
   "points_earned": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "points_possible": {
    "type": "Float"
@@ -4146,7 +4197,7 @@
   },
   "points_earned": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "auto_feedback": {
    "type": "Text"
@@ -4178,7 +4229,7 @@
   },
   "completion_percentage": {
    "type": "Float",
-   "default": 0.0
+   "default": 0
   },
   "started_at": {
    "type": "DateTime"
@@ -4231,6 +4282,145 @@
   "reviewed_at": {
    "type": "DateTime",
    "default": "$now"
+  }
+ },
+ "school_final_grades": {
+  "id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "student_id": {
+   "type": "Integer"
+  },
+  "school_class_id": {
+   "type": "Integer"
+  },
+  "subject_id": {
+   "type": "Integer"
+  },
+  "term_id": {
+   "type": "Integer"
+  },
+  "value": {
+   "type": "Float"
+  },
+  "recorded_by_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "onupdate": "$now"
+  }
+ },
+ "game_profiles": {
+  "user_id": {
+   "type": "Integer"
+  },
+  "rating": {
+   "type": "Integer",
+   "default": 800
+  },
+  "games_played": {
+   "type": "Integer",
+   "default": 0
+  },
+  "wins": {
+   "type": "Integer",
+   "default": 0
+  },
+  "losses": {
+   "type": "Integer",
+   "default": 0
+  },
+  "draws": {
+   "type": "Integer",
+   "default": 0
+  },
+  "best_rating": {
+   "type": "Integer",
+   "default": 800
+  },
+  "updated_at": {
+   "type": "DateTime",
+   "server_default": true
+  },
+  "character": {
+   "type": "String"
+  },
+  "nickname": {
+   "type": "String"
+  }
+ },
+ "game_seen_questions": {
+  "user_id": {
+   "type": "Integer"
+  },
+  "qkey": {
+   "type": "String"
+  },
+  "seen_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "game_results": {
+  "id": {
+   "type": "Integer"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "game": {
+   "type": "String"
+  },
+  "mode": {
+   "type": "String"
+  },
+  "subject": {
+   "type": "String"
+  },
+  "score": {
+   "type": "Integer",
+   "default": 0
+  },
+  "correct": {
+   "type": "Integer",
+   "default": 0
+  },
+  "total": {
+   "type": "Integer",
+   "default": 0
+  },
+  "xp": {
+   "type": "Integer",
+   "default": 0
+  },
+  "rating_change": {
+   "type": "Integer",
+   "default": 0
+  },
+  "place": {
+   "type": "Integer"
+  },
+  "players": {
+   "type": "Integer",
+   "default": 1
+  },
+  "room_code": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
   }
  }
 }

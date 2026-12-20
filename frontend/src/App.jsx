@@ -42,6 +42,7 @@ const CenterRegistration = React.lazy(() => import('./pages/public/CenterRegistr
 const ProfileSetup = React.lazy(() => import("./pages/public/ProfileSetup"));
 const InstitutionProfile = React.lazy(() => import('./pages/public/InstitutionProfile'));
 const PublicProfile = React.lazy(() => import('./pages/public/PublicProfile'));
+const VerifyCertificate = React.lazy(() => import('./pages/public/VerifyCertificate'));
 const PrivacyPolicyLazy = React.lazy(() => import("./pages/public/PrivacyPolicy"));
 const TermsOfServiceLazy = React.lazy(() => import("./pages/public/TermsOfService"));
 
@@ -66,6 +67,9 @@ const Users = React.lazy(() => import("./pages/admin/Users"));
 const Groups = React.lazy(() => import("./pages/admin/Groups"));
 const Sinflar = React.lazy(() => import("./pages/admin/Sinflar"));
 const SinfPayments = React.lazy(() => import("./pages/admin/SinfPayments"));
+const Choraklar = React.lazy(() => import("./pages/admin/Choraklar"));
+const SinfKundaligi = React.lazy(() => import("./pages/admin/SinfKundaligi"));
+const DarsJadvali = React.lazy(() => import("./pages/admin/DarsJadvali"));
 const Branches = React.lazy(() => import("./pages/admin/Branches"));
 const Payments = React.lazy(() => import("./pages/admin/Payments"));
 const PaymentReceipts = React.lazy(() => import("./pages/admin/PaymentReceipts"));
@@ -97,7 +101,13 @@ const StudentWorkbooks = React.lazy(() => import("./pages/students/StudentWorkbo
 const Achievements = React.lazy(() => import("./pages/students/Achievements"));
 const WorkbookRunner = React.lazy(() => import("./pages/students/WorkbookRunner"));
 const GamesHub = React.lazy(() => import('./pages/students/games/GamesHub'));
-const WordMatchGame = React.lazy(() => import('./pages/students/games/WordMatch/WordMatchGame'));
+const SoloGame = React.lazy(() => import('./pages/students/games/SoloGame'));
+const FriendsLobby = React.lazy(() => import('./pages/students/games/FriendsLobby'));
+const GameRoom = React.lazy(() => import('./pages/students/games/GameRoom'));
+const RankedGame = React.lazy(() => import('./pages/students/games/Ranked'));
+const GameLeaderboard = React.lazy(() => import('./pages/students/games/GameLeaderboard'));
+const JoinGame = React.lazy(() => import('./pages/students/games/JoinGame'));
+const TeacherGameHost = React.lazy(() => import('./pages/teachers/TeacherGameHost'));
 const NewsFeed = React.lazy(() => import('./pages/students/NewsFeed'));
 const StudentInstitutions = React.lazy(() => import('./pages/students/StudentInstitutions'));
 const StudentTeachers = React.lazy(() => import('./pages/students/StudentTeachers'));
@@ -111,6 +121,7 @@ const TeacherGroups = React.lazy(() => import("./pages/teachers/TeacherGroups"))
 const TeacherPlanner = React.lazy(() => import("./pages/teachers/TeacherPlanner"));
 const TeacherMaterials = React.lazy(() => import("./pages/teachers/TeacherMaterials"));
 const TeacherAttendance = React.lazy(() => import("./pages/teachers/TeacherAttendance"));
+const TeacherSchoolJournal = React.lazy(() => import("./pages/teachers/TeacherSchoolJournal"));
 const TeacherBooks = React.lazy(() => import("./components/books/TeacherBooks"));
 const TeacherCourses = React.lazy(() => import("./pages/teachers/TeacherCourses"));
 const TeacherChat = React.lazy(() => import("./pages/teachers/TeacherChat"));
@@ -271,6 +282,7 @@ function App() {
             <Route path="/profile-setup" element={<ProfileSetup />} />
             <Route path="/institutions/:id" element={<InstitutionProfile />} />
             <Route path="/profile/:id" element={<PublicProfile />} />
+            <Route path="/verify/:code" element={<VerifyCertificate />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
           </Route>
 
@@ -304,6 +316,9 @@ function App() {
               <Route path="groups" element={<Groups />} />
               <Route path="sinflar" element={<Sinflar />} />
               <Route path="sinf-payments/:groupId" element={<SinfPayments />} />
+              <Route path="choraklar" element={<Choraklar />} />
+              <Route path="dars-jadvali" element={<DarsJadvali />} />
+              <Route path="sinf-kundaligi" element={<SinfKundaligi />} />
               <Route path="subjects" element={<Subjects />} />
               <Route path="payments" element={<Payments />} />
               <Route path="receipts" element={<PaymentReceipts />} />
@@ -368,7 +383,12 @@ function App() {
               </> : <Route path="exams/*" element={<Navigate to="/student/dashboard" replace />} />}
               <Route path="books/:bookId/read" element={<BookReader />} />
               <Route path="games" element={<GamesHub />} />
-              <Route path="games/word-match/:levelId" element={<WordMatchGame />} />
+              <Route path="games/play/:game" element={<SoloGame />} />
+              <Route path="games/friends" element={<FriendsLobby />} />
+              <Route path="games/room/:code" element={<GameRoom />} />
+              <Route path="games/ranked" element={<RankedGame />} />
+              <Route path="games/leaderboard" element={<GameLeaderboard />} />
+              <Route path="games/join" element={<JoinGame />} />
               <Route path="*" element={<NotFound inPanel />} />
             </Route>
           </Route>
@@ -401,10 +421,13 @@ function App() {
               <Route path="workbooks/:id" element={<TeacherWorkbookDetail />} />
               <Route path="materials" element={<TeacherMaterials />} />
               <Route path="attendance" element={<TeacherAttendance />} />
+              <Route path="sinf-kundaligi" element={<TeacherSchoolJournal />} />
               <Route path="payments" element={<TeacherPayments />} />
               <Route path="chat" element={<TeacherChat />} />
               <Route path="announcements" element={<TeacherAnnouncements />} />
               <Route path="rating" element={<TeacherRating />} />
+              <Route path="games" element={<TeacherGameHost />} />
+              <Route path="games/:code" element={<TeacherGameHost />} />
               <Route path="leaderboards" element={<TeacherLeaderboards />} />
               <Route path="profile" element={<TeacherProfile />} />
               <Route path="marketplace" element={<Marketplace />} />

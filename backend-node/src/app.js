@@ -38,14 +38,16 @@ export function createApp() {
 
   // Global per-IP limit (slowapi default_limits=["200/minute"]).
   // Not for the Telegram webhook: every parent's update comes from Telegram's few servers, so a busy
-  // bot would hit the limit and parents' button presses would be dropped (the secret header guards it)
+  // bot would hit the limit and parents' button presses would be dropped (the secret header guards it).
+  // Nor for live game rooms: every player polls about once a second, and a whole class shares the
+  // school's one IP (the routes need a signed-in user)
   app.use(
     rateLimit({
       windowMs: 60_000,
       limit: 200,
       standardHeaders: "draft-7",
       legacyHeaders: false,
-      skip: (req) => process.env.NODE_ENV === "test" || req.path === "/telegram/webhook",
+      skip: (req) => process.env.NODE_ENV === "test" || req.path === "/telegram/webhook" || req.path.startsWith("/games/rooms/"),
     })
   );
 

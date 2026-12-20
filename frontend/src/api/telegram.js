@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axiosClient from "./axiosClient";
-import { saveSession } from "./session";
+import { resetPanelLayout, saveSession } from "./session";
 
 // Sign-in through the EduComfort Telegram bot: the bot asks for the user's own
 // contact and matches the phone number to an account; the page polls for the result.
@@ -48,6 +48,7 @@ export function waitForTelegramLogin(nonce, signal) {
         signal?.removeEventListener("abort", stop);
         if (data.status !== "ok") return reject({ code: data.status });
         saveSession(data);
+        resetPanelLayout();
         resolve(data);
       } catch (err) {
         if (signal?.aborted) return;

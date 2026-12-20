@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  BookOpen, CalendarDays, ClipboardCheck, FileText, FolderOpen, LayoutDashboard, Megaphone,
+  BookOpen, CalendarDays, ClipboardCheck, FileText, FolderOpen, Gamepad2, LayoutDashboard, Megaphone,
   MessagesSquare, Sparkles, Star, Store, Trophy, UserRound, UsersRound, Wallet,
 } from "lucide-react";
 import { logout, getCurrentUser } from "../api/auth";
@@ -16,6 +16,7 @@ function TeacherLayout() {
   const { t } = useTranslation();
   const currentUser = getCurrentUser();
   const { branding } = useBranding() || {};
+  const isSchool = branding?.institution_type === "SCHOOL";
   const unread = useUnreadCount();
 
   const handleLogout = () => {
@@ -36,10 +37,15 @@ function TeacherLayout() {
     {
       title: t('pub.panel.sections.teaching'),
       items: [
-        { key: "/teacher/groups", icon: UsersRound, label: t('menu.groups') },
+        ...(isSchool ? [
+          { key: "/teacher/sinf-kundaligi", icon: ClipboardCheck, label: "Sinf kundaligi" },
+        ] : [
+          { key: "/teacher/groups", icon: UsersRound, label: t('menu.groups') },
+          { key: "/teacher/attendance", icon: ClipboardCheck, label: t('menu.attendance') },
+        ]),
         { key: "/teacher/planner", icon: CalendarDays, label: t('menu.planner') },
-        { key: "/teacher/attendance", icon: ClipboardCheck, label: t('menu.attendance') },
         ...(EXAMS_ENABLED ? [{ key: "/teacher/exams", icon: FileText, label: t('menu.exams') }] : []),
+        { key: "/teacher/games", icon: Gamepad2, label: t('gm.host.menu') },
         { key: "/teacher/books", icon: BookOpen, label: t('menu.books') },
         { key: "/teacher/materials", icon: FolderOpen, label: t('menu.materials') },
       ],
@@ -49,7 +55,8 @@ function TeacherLayout() {
       items: [
         { key: "/teacher/chat", icon: MessagesSquare, label: t('menu.messages'), badge: unread },
         { key: "/teacher/announcements", icon: Megaphone, label: t('menu.announcements') },
-        { key: "/teacher/leaderboards", icon: Trophy, label: t("ui.common.reyting_va_liderlar_taxtasi") },
+        // Leaderboards are run per group: a school has classes instead
+        ...(!isSchool ? [{ key: "/teacher/leaderboards", icon: Trophy, label: t("ui.common.reyting_va_liderlar_taxtasi") }] : []),
         { key: "/teacher/rating", icon: Star, label: t('menu.rating') },
       ],
     },
@@ -61,6 +68,14 @@ function TeacherLayout() {
         { key: "/teacher/profile", icon: UserRound, label: t('menu.profile') },
       ],
     },
+  ];
+
+  // Phone tab bar: the everyday pages; "Menyu" opens the sidebar for the rest
+  const tabs = [
+    { key: "/teacher", label: t('pub.common.home') },
+    ...(isSchool ? [{ key: "/teacher/sinf-kundaligi", label: "Kundalik" }] : [{ key: "/teacher/groups" }, { key: "/teacher/attendance" }]),
+    { key: "/teacher/chat" },
+    ...(isSchool ? [{ key: "/teacher/profile" }] : []),
   ];
 
   return (
@@ -75,6 +90,7 @@ function TeacherLayout() {
       onLogout={handleLogout}
       ai={{ kind: "assistant", fullPath: "/teacher/ai" }}
       fallbackTitle={t('menu.teacher_panel')}
+      tabs={tabs}
     />
   );
 }

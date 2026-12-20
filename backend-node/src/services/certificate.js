@@ -1,5 +1,8 @@
 /** Leaderboard winner certificates, rendered as SVG (no native image libraries needed). */
 import crypto from "node:crypto";
+import fs from "node:fs";
+import QRCode from "qrcode";
+import { settings } from "../config.js";
 import { saveUpload } from "../lib/storage.js";
 import { escapeHtml } from "./email.js";
 
@@ -19,7 +22,45 @@ function star(cx, cy, rOut, rIn, points = 5) {
   return coords.join(" ");
 }
 
-export function certificateSvg({ studentName, rank, groupName, totalPoints, date = new Date() }) {
+/** Designed 1st-place template (864x1152); the winner's name goes on the line under "Ushbu sertifikat tantanali ravishda". */
+const RANK1_TEMPLATE = fs.readFileSync(new URL("../assets/certificate-rank1.jpeg", import.meta.url)).toString("base64");
+
+/** Unguessable code a certificate is verified by. */
+export const newVerifyCode = () => crypto.randomBytes(8).toString("hex");
+
+/** Public page a scanned certificate QR opens. */
+export const verifyUrl = (code) => `${settings.FRONTEND_URL.replace(/\/+$/, "")}/verify/${code}`;
+
+/** QR code as one SVG path of dark modules, fitted into a `box`-sized square at (x, y). */
+function qrSvg(text, x, y, box) {
+  const { size, data } = QRCode.create(text, { errorCorrectionLevel: "M" }).modules;
+  const quiet = 2;
+  const cell = box / (size + quiet * 2);
+  let d = "";
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) if (data[row * size + col]) d += `M${col + quiet},${row + quiet}h1v1h-1z`;
+  }
+  return `<g transform="translate(${x} ${y}) scale(${cell.toFixed(4)})"><rect width="${size + quiet * 2}" height="${size + quiet * 2}" fill="#ffffff"/><path d="${d}" fill="#1b2d55"/></g>`;
+}
+
+function rank1Svg(studentName, verifyCode) {
+  const W = 864;
+  const H = 1152;
+  const size = Math.min(46, Math.floor(1000 / Math.max(studentName.length, 1)));
+  // The template's own QR is decorative (x 607-711, y 931-1034): covered by a real one that links to the verification page
+  const qr = verifyCode
+    ? `<rect x="598" y="922" width="122" height="122" fill="#fbf7ec"/>${qrSvg(verifyUrl(verifyCode), 603, 927, 112)}`
+    : "";
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <image width="${W}" height="${H}" href="data:image/jpeg;base64,${RANK1_TEMPLATE}" xlink:href="data:image/jpeg;base64,${RANK1_TEMPLATE}"/>
+  <text x="${W / 2}" y="736" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${size}" font-weight="bold" fill="#1b2d55">${escapeHtml(studentName)}</text>
+  ${qr}
+</svg>`;
+}
+
+export function certificateSvg({ studentName, rank, groupName, totalPoints, verifyCode, date = new Date() }) {
+  if (rank === 1) return rank1Svg(studentName, verifyCode);
   const r = RANKS[rank] || RANKS[3];
   const W = 1600;
   const H = 1130;

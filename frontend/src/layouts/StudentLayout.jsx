@@ -5,7 +5,6 @@ import { logout, getCurrentUser } from '../api/auth';
 import { assetUrl } from '../api/config';
 import { useBranding } from '../contexts/BrandingContext';
 import PanelShell from '../components/panel/PanelShell';
-import StudentBottomNav from '../components/common/StudentBottomNav';
 import useUnreadCount from '../hooks/useUnreadCount';
 import { EXAMS_ENABLED } from '../constants/features';
 
@@ -49,13 +48,14 @@ const StudentLayout = () => {
     },
   ];
 
-  // Phones get a bottom tab bar with the same destinations
+  // Phones get a bottom tab bar with the main destinations; "Menyu" opens the sidebar for the rest
   // (the dashboard tab says "Bosh sahifa": "Boshqaruv paneli" does not fit a fifth of a phone screen)
-  const bottomItems = sections.flatMap((s) => s.items).map(({ key, icon: Icon, label }) => ({
-    key,
-    label: key === '/student/dashboard' ? t('pub.common.home', label) : label,
-    icon: <Icon size={20} strokeWidth={1.9} />,
-  }));
+  const tabs = [
+    { key: '/student/dashboard', label: t('pub.common.home') },
+    { key: '/student/courses' },
+    { key: '/student/games' },
+    { key: '/student/chat' },
+  ];
 
   return (
     <PanelShell
@@ -68,7 +68,7 @@ const StudentLayout = () => {
       profilePath="/student/profile"
       onLogout={handleLogout}
       ai={{ fullPath: "/student/ai" }}
-      bottomNav={<div className="pn-bottom"><StudentBottomNav menuItems={bottomItems} /></div>}
+      tabs={tabs}
     />
   );
 };

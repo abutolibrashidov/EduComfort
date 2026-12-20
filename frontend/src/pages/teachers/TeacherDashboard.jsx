@@ -56,6 +56,9 @@ const TeacherDashboard = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const user = getCurrentUser();
+  // A school teacher works with classes (sinflar) in the class journal, not with groups
+  const isSchool = user?.institution_type === "SCHOOL";
+  const classesPath = isSchool ? "/teacher/sinf-kundaligi" : "/teacher/groups";
   const fmt = useDateFormat();
   const now = useMinuteClock();
   const clock = schoolClock(now);
@@ -140,8 +143,8 @@ const TeacherDashboard = () => {
       />
 
       <StatGrid items={[
-        { label: t("teacher.total_students"), value: kpis.total_students ?? 0, note: t("teacher.across_all_groups"), icon: UserRound, to: "/teacher/groups" },
-        { label: t("teacher.active_groups"), value: kpis.total_groups ?? 0, note: t("teacher.currently_enrolled"), icon: UsersRound, to: "/teacher/groups" },
+        { label: t("teacher.total_students"), value: kpis.total_students ?? 0, note: isSchool ? t("teacher.across_all_classes", "Barcha sinflar bo'yicha") : t("teacher.across_all_groups"), icon: UserRound, to: classesPath },
+        { label: isSchool ? t("teacher.active_classes", "Sinflar") : t("teacher.active_groups"), value: kpis.total_groups ?? 0, note: t("teacher.currently_enrolled"), icon: UsersRound, to: classesPath },
         { label: t("teacher.completion_rate"), value: progress_snapshot.average_completion == null ? "—" : `${progress_snapshot.average_completion}%`, note: t("teacher.student_average"), icon: Trophy },
         { label: t("teacher.upcoming_lessons"), value: kpis.upcoming_lessons ?? 0, note: t("teacher.next_7_days"), icon: CalendarDays, to: "/teacher/planner" },
       ]} />
@@ -166,7 +169,7 @@ const TeacherDashboard = () => {
                       </div>
                       {isNow && <span className="dash-pill dash-pill--good">{t("teacher.now")}</span>}
                       {/* During the lesson the useful step is taking attendance */}
-                      <Button size="small" type={isPast ? "default" : "primary"} onClick={() => navigate(isNow ? "/teacher/attendance" : "/teacher/groups")}>
+                      <Button size="small" type={isPast ? "default" : "primary"} onClick={() => navigate(isSchool ? "/teacher/sinf-kundaligi" : isNow ? "/teacher/attendance" : "/teacher/groups")}>
                         {isPast ? t("teacher.review") : isNow ? t("teacher.attendance") : t("teacher.start")}
                       </Button>
                     </li>

@@ -17,6 +17,11 @@ const store = {
 };
 
 // Saves what /auth/login, /auth/register, /auth/google, ... return.
+// A collapsed sidebar is kept only within one sign-in: every new sign-in opens with it expanded
+export function resetPanelLayout() {
+  try { localStorage.removeItem("pn_sidebar_collapsed"); } catch { /* storage unavailable */ }
+}
+
 export function saveSession(data) {
   if (!data?.access_token) return;
   store.set(TOKEN_KEY, data.access_token);
@@ -26,6 +31,7 @@ export function saveSession(data) {
 
 export function clearSession() {
   [TOKEN_KEY, USER_KEY, REFRESH_KEY, ...IMPERSONATION_KEYS, "sp_platform_user", "admin_user", "admin_refresh_token"].forEach(store.remove);
+  resetPanelLayout();
   // "View as" state must not survive sign-out either
   try {
     ["impersonatedStudentId", "impersonatedTeacherId", "impersonatedStaffId"].forEach((k) => sessionStorage.removeItem(k));
