@@ -5,7 +5,8 @@ import {
 } from 'antd';
 import {
     PlusOutlined, DeleteOutlined, EyeOutlined,
-    EditOutlined, CheckOutlined, CloseOutlined, SearchOutlined, ExclamationCircleFilled
+    EditOutlined, CheckOutlined, CloseOutlined, SearchOutlined, ExclamationCircleFilled,
+    PauseCircleOutlined, PlayCircleOutlined
 } from '@ant-design/icons';
 import {
     getAllInstitutions, suspendInstitution, activateInstitution,
@@ -171,11 +172,13 @@ const AllInstitutions = ({ kind = 'CENTER' }) => {
             title: t("ui.allInstitutions.subdomain"),
             dataIndex: 'subdomain',
             key: 'subdomain',
+            responsive: ['xl'],
             render: v => <Text type="secondary">{v}</Text>,
         },
         {
             title: t("ui.allInstitutions.plan"),
             key: 'plan',
+            responsive: ['lg'],
             // The billing plan once assigned, else the tier chosen at creation
             render: (_, record) => {
                 const plan = record.plan || record.subscription_tier;
@@ -204,6 +207,7 @@ const AllInstitutions = ({ kind = 'CENTER' }) => {
         {
             title: t("ui.allInstitutions.ai_credits"),
             key: 'ai_credits_balance',
+            responsive: ['lg'],
             render: (_, record) => {
                 if (editingCreditsId === record.id) {
                     return (
@@ -267,25 +271,22 @@ const AllInstitutions = ({ kind = 'CENTER' }) => {
             title: t("ui.allInstitutions.actions"),
             key: 'action',
             render: (_, record) => (
-                <Space size="small" wrap>
-                    <Button
-                        size="small"
-                        icon={<EyeOutlined />}
-                        onClick={() => handleImpersonate(record.admin_id)}
-                        disabled={!record.is_active}
-                    >
-                        View
-                    </Button>
-                    <Button
-                        size="small"
-                        type={record.is_active ? 'default' : 'primary'}
-                        danger={record.is_active}
-                        onClick={() => handleStatusChange(record)}
-                    >
-                        {record.is_active ? 'Suspend' : 'Activate'}
-                    </Button>
-                    <Button size="small" type="primary" danger icon={<DeleteOutlined />}
-                        aria-label={t("ui.allInstitutions.yes_delete")} onClick={() => handleDelete(record)} />
+                // Icon buttons with tooltips keep the row narrow enough to stay a table on laptops
+                <Space size={6}>
+                    <Tooltip title={t("ui.allInstitutions.view")}>
+                        <Button size="small" icon={<EyeOutlined />} aria-label={t("ui.allInstitutions.view")}
+                            onClick={() => handleImpersonate(record.admin_id)} disabled={!record.is_active} />
+                    </Tooltip>
+                    <Tooltip title={record.is_active ? t("ui.allInstitutions.suspend") : t("ui.allInstitutions.activate")}>
+                        <Button size="small" danger={record.is_active}
+                            icon={record.is_active ? <PauseCircleOutlined /> : <PlayCircleOutlined />}
+                            aria-label={record.is_active ? t("ui.allInstitutions.suspend") : t("ui.allInstitutions.activate")}
+                            onClick={() => handleStatusChange(record)} />
+                    </Tooltip>
+                    <Tooltip title={t("ui.allInstitutions.yes_delete")}>
+                        <Button size="small" type="primary" danger icon={<DeleteOutlined />}
+                            aria-label={t("ui.allInstitutions.yes_delete")} onClick={() => handleDelete(record)} />
+                    </Tooltip>
                 </Space>
             ),
         },
@@ -321,7 +322,6 @@ const AllInstitutions = ({ kind = 'CENTER' }) => {
                 dataSource={shown}
                 rowKey="id"
                 loading={loading}
-                scroll={{ x: 900 }}
                 pagination={{ pageSize: 10 }}
             />
 
