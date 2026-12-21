@@ -4495,5 +4495,23 @@
    "type": "DateTime",
    "server_default": true
   }
+ },
+ "payment_webhook_events": {
+  "id": {
+   "type": "Integer"
+  },
+  "provider": {
+   "type": "String"
+  },
+  "external_id": {
+   "type": "String"
+  },
+  "institution_id": {
+   "type": "Integer"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
  }
 }

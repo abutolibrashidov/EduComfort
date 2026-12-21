@@ -4,6 +4,7 @@ import { db, findById, findOne, hydrateAll, insert, update, transaction } from "
 import { HttpError, badRequest, forbidden, notFound } from "../lib/errors.js";
 import { intParam, validateBody } from "../lib/params.js";
 import { logger } from "../lib/logger.js";
+import { sha256 } from "../lib/security.js";
 import { requireUser } from "../middleware/auth.js";
 import { isPlatformOwner, isAdminOrHigher } from "../lib/permissions.js";
 import { getPlanSettings } from "../services/institutions.js";
@@ -34,6 +35,20 @@ async function markPaid(sub, inst) {
   return { now, next };
 }
 
+/**
+ * Record a provider callback once. False when this exact payment was already processed, so a
+ * captured, correctly signed callback cannot be replayed to switch a subscription back on.
+ */
+async function firstDelivery(provider, externalId, institutionId) {
+  try {
+    await db("payment_webhook_events").insert({ provider, external_id: String(externalId).slice(0, 128), institution_id: institutionId });
+    return true;
+  } catch (err) {
+    if (/unique|duplicate/i.test(String(err.message))) return false;
+    throw err;
+  }
+}
+
 /** Institution admins may only create links for their own institution. */
 function requireOwnInstitution(user, institutionId) {
   if (isPlatformOwner(user)) return;
@@ -43,8 +58,8 @@ function requireOwnInstitution(user, institutionId) {
 router.get("/plans", async () => {
   const s = await getPlanSettings();
   return [
-    { id: "small", name: "🌱 Kichik Markaz", price: s.small_price, student_limit: s.small_limit, features: ["Barcha imkoniyatlar", "SMS xabarnomalar", "Gamifikatsiya"], description: `${s.small_limit} tagacha o'quvchisi bor markazlar uchun` },
-    { id: "medium", name: "🌿 O'rta Markaz", price: s.medium_price, student_limit: s.medium_limit, features: ["Barcha imkoniyatlar", "SMS xabarnomalar", "Gamifikatsiya"], description: `${s.small_limit + 1} dan ${s.medium_limit} tagacha o'quvchi uchun` },
+    { id: "small", name: "🌱 Kichik Markaz", price: s.small_price, student_limit: s.small_limit, features: ["Barcha imkoniyatlar", "Gamifikatsiya"], description: `${s.small_limit} tagacha o'quvchisi bor markazlar uchun` },
+    { id: "medium", name: "🌿 O'rta Markaz", price: s.medium_price, student_limit: s.medium_limit, features: ["Barcha imkoniyatlar", "Gamifikatsiya"], description: `${s.small_limit + 1} dan ${s.medium_limit} tagacha o'quvchi uchun` },
     { id: "large", name: "🌳 Yirik Markaz", price: s.large_price, student_limit: s.large_limit, features: ["Barcha imkoniyatlar", "Cheklanmagan o'qituvchilar"], description: `${s.medium_limit + 1} dan ${s.large_limit} tagacha o'quvchi uchun` },
     { id: "enterprise", name: "🏢 Korporativ", price: s.enterprise_price, student_limit: s.enterprise_limit, features: ["Barcha imkoniyatlar", "Ustuvor qo'llab-quvvatlash"], description: `${s.large_limit} dan ortiq o'quvchilar uchun` },
   ];
@@ -207,6 +222,10 @@ router.post("/click-webhook", async (req) => {
   if (clickError < 0) {
     return { click_trans_id: data.click_trans_id, merchant_trans_id: transId, error: -9, error_note: "Transaction cancelled" };
   }
+  if (!(await firstDelivery("click", data.click_trans_id, institutionId))) {
+    logger.warn(`Click callback replayed: click_trans_id=${data.click_trans_id}`);
+    return { click_trans_id: data.click_trans_id, merchant_trans_id: transId, merchant_confirm_id: data.click_trans_id, error: -4, error_note: "Already paid" };
+  }
   await markPaid(sub, inst);
   logger.info(`Click payment completed for institution ${institutionId}`);
   return { click_trans_id: data.click_trans_id, merchant_trans_id: transId, merchant_confirm_id: data.click_trans_id, error: 0, error_note: "Success" };
@@ -237,6 +256,12 @@ router.post("/uzum-webhook", async (req) => {
   if (!sub || !inst) return { status: "error", message: "Institution not found" };
   const paidTiyin = parseInt(data.amount, 10) || 0;
   if (paidTiyin !== Math.trunc((sub.monthly_price || 0) * 100)) return { status: "error", message: "Incorrect amount" };
+  // Uzum's transaction_id is the institution, so the signed body itself identifies one payment
+  const paymentKey = data.payment_id || data.id || sha256(req.rawBody || JSON.stringify(data));
+  if (!(await firstDelivery("uzum", paymentKey, institutionId))) {
+    logger.warn(`Uzum callback replayed for institution ${institutionId}`);
+    return { status: "ignored", message: "Already processed" };
+  }
   await markPaid(sub, inst);
   return { status: "success", message: "Payment recorded" };
 });

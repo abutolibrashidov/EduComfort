@@ -107,25 +107,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Nunito:wght@600..900&family=Manrope:wght@400..800&family=Unbounded:wght@500..800&display=swap" />
 
-  <!-- Google Analytics 4
-       The GA_ID is set as an env var VITE_GA_MEASUREMENT_ID in .env.production.
-       In local dev (where it is not set) this whole block is a safe no-op.   -->
-  <script>
-    // Vite replaces %VITE_GA_MEASUREMENT_ID% at build time.
-    var _gaId = "%VITE_GA_MEASUREMENT_ID%";
-    if (_gaId && _gaId.indexOf("%") === -1) {
-      var _s = document.createElement("script");
-      _s.async = true;
-      _s.src = "https://www.googletagmanager.com/gtag/js?id=" + _gaId;
-      document.head.appendChild(_s);
-      window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
-      window.gtag = gtag;
-      gtag("js", new Date());
-      // send_page_view: false — we fire page_view manually on route changes in App.jsx
-      gtag("config", _gaId, { send_page_view: false });
-    }
-  </script>
 </head>
 
 <body>
@@ -133,7 +114,7 @@
   <!-- What crawlers and no-JS visitors see before the app starts -->
   <noscript>
     <h1>EduComfort — o'quv markazlari va maktablar uchun yagona platforma</h1>
-    <p>O'quvchilar, o'qituvchilar, guruhlar, dars jadvali, davomat, imtihonlar, to'lovlar, SMS xabarnomalar va AI yordamchi — bitta platformada. O'zbek, rus va ingliz tillarida.</p>
+    <p>O'quvchilar, o'qituvchilar, guruhlar, dars jadvali, davomat, imtihonlar, to'lovlar, Telegram xabarnomalar va AI yordamchi — bitta platformada. O'zbek, rus va ingliz tillarida.</p>
     <p><a href="https://educomfort.uz/register-center">Muassasani ro'yxatdan o'tkazish</a> · <a href="https://educomfort.uz/login">Kirish</a> · <a href="mailto:support@educomfort.uz">support@educomfort.uz</a></p>
   </noscript>
   <script type="module" src="/src/main.jsx"></script>

@@ -56,6 +56,8 @@ export function createApp() {
   app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 
   // Uploaded files. With S3 the bucket serves them; otherwise this server does (e.g. a Railway volume at MEDIA_ROOT)
+  // Uploaded files never run scripts, even an HTML or SVG that slipped through
+  app.use(`/${mountName}`, (_req, res, next) => { res.setHeader("Content-Security-Policy", "script-src 'none'"); next(); });
   if (!isProduction || !s3Configured()) app.use(`/${mountName}`, express.static(mediaRoot, { fallthrough: false, dotfiles: "deny" }));
 
   app.get("/", (_req, res) =>

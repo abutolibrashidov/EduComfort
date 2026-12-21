@@ -1,5 +1,6 @@
 /** Port of app/security/permissions.py */
-import { forbidden } from "./errors.js";
+import { forbidden, notFound } from "./errors.js";
+import { db, findById } from "../db/index.js";
 import { Role } from "./roles.js";
 
 export const roleOf = (user) => user?.role;
@@ -66,4 +67,20 @@ export function canViewUser(requester, target) {
     return requester.institution_id != null && requester.institution_id === target.institution_id;
   }
   return false;
+}
+
+/**
+ * The user `userId` when `requester` may see their records: themselves, staff of the same
+ * institution, a parent linked to that student, or the platform owner. Otherwise 403 (404 if missing).
+ * Use it on every route that takes a student/teacher id from the URL.
+ */
+export async function requireViewableUser(requester, userId) {
+  const target = await findById("users", userId);
+  if (!target) throw notFound("User not found");
+  if (canViewUser(requester, target)) return target;
+  if (requester?.role === Role.PARENT) {
+    const link = await db("parent_students").where({ parent_id: requester.id, student_id: target.id }).first("id");
+    if (link) return target;
+  }
+  throw forbidden("Access denied");
 }

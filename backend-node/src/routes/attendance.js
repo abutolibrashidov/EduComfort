@@ -2,6 +2,7 @@
 import { createRouter, status } from "../lib/router.js";
 import { db, findById, findOne, hydrateAll, insert, insertMany, update, remove, enumValue } from "../db/index.js";
 import { HttpError, forbidden, notFound, validationError } from "../lib/errors.js";
+import { requireViewableUser } from "../lib/permissions.js";
 import { intParam, optInt, validateBody } from "../lib/params.js";
 import { requireUser } from "../middleware/auth.js";
 import { notifyAttendance } from "../services/parentNotify.js";
@@ -112,7 +113,7 @@ router.post("/bulk", async (req, res) => {
 
 router.get("/summary/:studentId", async (req) => {
   const studentId = intParam(req.params.studentId, "student_id");
-  if (req.user.role === "student" && req.user.id !== studentId) throw forbidden("Access denied");
+  await requireViewableUser(req.user, studentId);
   let q = db("attendance as a").join("groups as g", "g.id", "a.group_id").where({ "a.student_id": studentId, "g.institution_id": req.user.institution_id });
   const groupId = optInt(req.query.group_id);
   if (groupId) q = q.where("a.group_id", groupId);

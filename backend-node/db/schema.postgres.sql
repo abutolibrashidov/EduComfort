@@ -2546,3 +2546,14 @@ CREATE TABLE IF NOT EXISTS password_reset_requests (
 );
 
 CREATE INDEX IF NOT EXISTS ix_password_reset_requests_status ON password_reset_requests (status);
+
+CREATE TABLE IF NOT EXISTS payment_webhook_events (
+	id SERIAL NOT NULL, 
+	provider VARCHAR(20) NOT NULL, 
+	external_id VARCHAR(128) NOT NULL, 
+	institution_id INTEGER, 
+	created_at TIMESTAMP WITH TIME ZONE DEFAULT now(), 
+	PRIMARY KEY (id)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_payment_webhook_events_unique ON payment_webhook_events (provider, external_id);

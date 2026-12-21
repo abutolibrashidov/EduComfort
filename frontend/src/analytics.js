@@ -12,6 +12,24 @@
 const isGA = () => typeof window !== "undefined" && typeof window.gtag === "function";
 
 /**
+ * Load GA4 when VITE_GA_MEASUREMENT_ID is set (production). Lives in the bundle rather than an
+ * inline <script> in index.html, so the Content-Security-Policy can forbid inline scripts.
+ */
+export function initAnalytics() {
+    const id = import.meta.env.VITE_GA_MEASUREMENT_ID;
+    if (!id || typeof window === "undefined" || window.gtag) return;
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    // page_view is sent by hand on every route change (App.jsx)
+    window.gtag("config", id, { send_page_view: false });
+}
+
+/**
  * Fire a GA4 event.
  * @param {string} eventName  - GA4 event name (snake_case recommended)
  * @param {object} [params]   - additional event parameters
