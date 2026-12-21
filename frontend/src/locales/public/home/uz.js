@@ -146,7 +146,7 @@ export const uzHome = {
         },
         gamification: {
             title: "Reyting va yutuqlar",
-            body: "Ballar, reyting jadvali, yutuqlar va söz öyinlari [soon:games] öquvçilarni ruhlantiradi.",
+            body: "Ballar, reyting jadvali va yutuqlar öquvçilarni ruhlantiradi.",
             board: [
                 { name: "Nodira", points: "1 240" },
                 { name: "Şerzod", points: "1 180" },

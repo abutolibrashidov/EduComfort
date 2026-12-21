@@ -370,6 +370,7 @@ export const uzCyrlPub = {
             themes: { classic: "Классик", sunset: "Олов градиент", mono: "Оқ-қора" },
             colors: { navy: "Тўқ кўк", indigo: "Бинафша", blue: "Кўк", emerald: "Яшил", amber: "Олтин", rose: "Қизил", violet: "Сиёҳранг" },
         },
+        menu: "Меню",
         navigation: "Навигация",
         closeMenu: "Менюни ёпиш",
         expand: "Менюни кенгайтириш",

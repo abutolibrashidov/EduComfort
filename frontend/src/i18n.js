@@ -12,7 +12,6 @@ import { uzUi } from "./locales/ui/uz";
 import { uzCyrlUi } from "./locales/ui/uzCyrl";
 import { ruUi } from "./locales/ui/ru";
 import { enUi } from "./locales/ui/en";
-import { gamesEn, gamesRu, gamesUz, gamesUzCyrl } from "./locales/games";
 import { classicize } from "./locales/uzLatn";
 import { PAYMENT_PROVIDERS } from "./config/site";
 
@@ -37,19 +36,19 @@ export const intlLocale = (code) => findLanguage(code).intl;
 
 const resources = {
     en: {
-        translation: { ...en, ...enUi, ...gamesEn, pub: enPub }
+        translation: { ...en, ...enUi, pub: enPub }
     },
     uz: {
-        translation: { ...uz, ...uzUi, ...gamesUz, pub: uzPub }
+        translation: { ...uz, ...uzUi, pub: uzPub }
     },
     "uz-Latn": {
-        translation: classicize({ ...uz, ...uzUi, ...gamesUz, pub: uzPub })
+        translation: classicize({ ...uz, ...uzUi, pub: uzPub })
     },
     "uz-Cyrl": {
-        translation: { ...uzCyrl, ...uzCyrlUi, ...gamesUzCyrl, pub: uzCyrlPub }
+        translation: { ...uzCyrl, ...uzCyrlUi, pub: uzCyrlPub }
     },
     ru: {
-        translation: { ...ru, ...ruUi, ...gamesRu, pub: ruPub }
+        translation: { ...ru, ...ruUi, pub: ruPub }
     }
 };
 

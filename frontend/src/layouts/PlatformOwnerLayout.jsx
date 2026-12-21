@@ -56,9 +56,18 @@ export default function PlatformOwnerLayout() {
         },
     ];
 
+    // Phones: the main destinations in a bottom tab bar; "Menyu" opens the sidebar for the rest
+    const tabs = [
+        { key: "/platform", label: t("pub.common.home") },
+        { key: "/platform/centers" },
+        { key: "/platform/schools" },
+        { key: "/platform/analytics" },
+    ];
+
     return (
         <PanelShell
             variant="owner"
+            tabs={tabs}
             sections={sections}
             brand={{ name: "EduComfort" }}
             roleLabel={p("role")}

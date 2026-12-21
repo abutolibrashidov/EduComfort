@@ -114,6 +114,11 @@ export default function AdminLayout() {
     }] : []),
   ];
 
+  // Phones: the main destinations in a bottom tab bar; its "Menyu" button opens the sidebar for the rest
+  const tabs = isParent
+    ? [{ key: "/parent/dashboard", label: t("pub.common.home") }, { key: "/parent/messages" }, { key: "/parent/profile" }]
+    : [{ key: "/admin", label: t("pub.common.home") }, { key: "/admin/students" }, { key: "/admin/payments" }, { key: "/admin/messages" }];
+
   const roleLabel = isParent ? t("roles.parent", "Ota-ona") : isSuperAdmin ? t("ui.common.super_admin") : t("ui.common.admin");
 
   return (
@@ -127,6 +132,7 @@ export default function AdminLayout() {
       profilePath={isParent ? "/parent/profile" : "/admin/profile"}
       onLogout={handleLogout}
       fallbackTitle={t("admin_panel", "Boshqaruv Paneli")}
+      tabs={tabs}
       actions={isImpersonating && (
         <button type="button" className="pn-exit" onClick={handleExitAdminImpersonation}>
           <Eye size={16} aria-hidden="true" />{t("pub.panel.exitView")}

@@ -370,6 +370,7 @@ export const uzPub = {
             themes: { classic: "Klassik", sunset: "Olov gradient", mono: "Oq-qora" },
             colors: { navy: "Töq kök", indigo: "Binafşa", blue: "Kök", emerald: "Yaşil", amber: "Oltin", rose: "Qizil", violet: "Siyohrang" },
         },
+        menu: "Menyu",
         navigation: "Navigatsiya",
         closeMenu: "Menyuni yopiş",
         expand: "Menyuni kengaytiriş",

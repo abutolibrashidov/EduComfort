@@ -22,8 +22,6 @@ export const CONTACT = {
 export const PAYMENT_PROVIDERS = ['Click', 'Uzum'];
 
 export const FEATURES = {
-    // Games, rating and achievements (student panel → O'yinlar, leaderboards)
-    games: 'ready',
     // Parent Telegram bot: attendance, payment reminders, receipts
     telegramBot: 'ready',
     // Eskiz SMS needs ESKIZ_EMAIL / ESKIZ_PASSWORD on the server; production has none yet

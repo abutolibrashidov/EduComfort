@@ -47,7 +47,7 @@ export function createApp() {
       limit: 200,
       standardHeaders: "draft-7",
       legacyHeaders: false,
-      skip: (req) => process.env.NODE_ENV === "test" || req.path === "/telegram/webhook" || req.path.startsWith("/games/rooms/"),
+      skip: (req) => process.env.NODE_ENV === "test" || req.path === "/telegram/webhook",
     })
   );
 

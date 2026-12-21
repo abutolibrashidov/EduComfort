@@ -146,7 +146,7 @@ export const enHome = {
         },
         gamification: {
             title: "Ratings and achievements",
-            body: "Points, leaderboards, achievements and word games [soon:games] keep students motivated.",
+            body: "Points, leaderboards and achievements keep students motivated.",
             board: [
                 { name: "Nodira", points: "1 240" },
                 { name: "Sherzod", points: "1 180" },

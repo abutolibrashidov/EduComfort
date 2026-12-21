@@ -370,6 +370,7 @@ export const ruPub = {
             themes: { classic: "Классика", sunset: "Огненный градиент", mono: "Чёрно-белая" },
             colors: { navy: "Тёмно-синий", indigo: "Индиго", blue: "Синий", emerald: "Изумрудный", amber: "Золотой", rose: "Красный", violet: "Фиолетовый" },
         },
+        menu: "Меню",
         navigation: "Навигация",
         closeMenu: "Закрыть меню",
         expand: "Развернуть меню",

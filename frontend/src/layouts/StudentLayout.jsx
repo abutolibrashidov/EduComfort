@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, FileText, Gamepad2, LayoutDashboard, MessagesSquare, Sparkles, UserRound, UsersRound } from 'lucide-react';
+import { BookOpen, FileText, LayoutDashboard, MessagesSquare, Sparkles, UserRound, UsersRound } from 'lucide-react';
 import { logout, getCurrentUser } from '../api/auth';
 import { assetUrl } from '../api/config';
 import { useBranding } from '../contexts/BrandingContext';
@@ -36,7 +36,6 @@ const StudentLayout = () => {
         { key: '/student/courses', icon: BookOpen, label: t('menu.courses') },
         ...(EXAMS_ENABLED ? [{ key: '/student/exams', icon: FileText, label: t('menu.exams') }] : []),
         { key: '/student/teachers', icon: UsersRound, label: t('menu.teachers') },
-        { key: '/student/games', icon: Gamepad2, label: t('menu.games') },
       ],
     },
     {
@@ -53,7 +52,7 @@ const StudentLayout = () => {
   const tabs = [
     { key: '/student/dashboard', label: t('pub.common.home') },
     { key: '/student/courses' },
-    { key: '/student/games' },
+    { key: '/student/teachers' },
     { key: '/student/chat' },
   ];
 

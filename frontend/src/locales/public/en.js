@@ -370,6 +370,7 @@ export const enPub = {
             themes: { classic: "Classic", sunset: "Fire gradient", mono: "Black & white" },
             colors: { navy: "Navy", indigo: "Indigo", blue: "Blue", emerald: "Emerald", amber: "Gold", rose: "Red", violet: "Violet" },
         },
+        menu: "Menu",
         navigation: "Navigation",
         closeMenu: "Close menu",
         expand: "Expand menu",

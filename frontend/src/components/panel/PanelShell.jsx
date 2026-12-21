@@ -321,9 +321,9 @@ export default function PanelShell({
                         })}
                         {/* Everything else lives in the sidebar */}
                         <button type="button" className={`pn-tabbar__item${active && !tabs.some((x) => x.key === active.key) ? ' is-active' : ''}`}
-                            onClick={() => setMobileOpen(true)} aria-label={t('gm.menu', 'Menu')} aria-expanded={mobileOpen}>
+                            onClick={() => setMobileOpen(true)} aria-label={t('pub.panel.menu')} aria-expanded={mobileOpen}>
                             <span className="pn-tabbar__icon" aria-hidden="true"><Menu size={20} strokeWidth={1.9} /></span>
-                            <span className="pn-tabbar__label">{t('gm.menu', 'Menu')}</span>
+                            <span className="pn-tabbar__label">{t('pub.panel.menu')}</span>
                         </button>
                     </nav>
                 </div>
