@@ -4422,5 +4422,20 @@
    "type": "DateTime",
    "server_default": true
   }
+ },
+ "institution_activity": {
+  "institution_id": {
+   "type": "Integer"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "hour_utc": {
+   "type": "String"
+  },
+  "requests": {
+   "type": "Integer",
+   "default": 0
+  }
  }
 }

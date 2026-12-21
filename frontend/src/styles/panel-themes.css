@@ -1,0 +1,89 @@
+/*
+ * Gradient themes for the signed-in panels (Ko'rinish → Mavzu), on top of panel.css.
+ * A theme keeps plain white (light) or black (dark) surfaces and paints the brand bits
+ * with its gradient (--pn-grad): primary buttons, the active menu item, the hero, bars.
+ * Rules start at <html data-pn-theme> so antd modals and dropdowns outside the panel match too.
+ */
+
+/* ---------- Gradient themes sit in the colour row as one more swatch ---------- */
+.pn-look { width: 268px; }
+.pn-look__swatches { grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 0 3px 3px; }
+.pn-look__swatch--grad { background: var(--swg); }
+
+/* ---------- Sunset: white / black with orange gradient ---------- */
+
+/* Primary buttons everywhere (modals included); delete buttons stay red */
+html[data-pn-theme] body .ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled) {
+  background: var(--pn-grad) !important; border-color: transparent !important; color: #FFFFFF !important;
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--pn-indigo) 70%, transparent);
+}
+html[data-pn-theme] body .ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled):hover {
+  background: var(--pn-grad) !important; filter: brightness(1.08) saturate(1.1);
+  box-shadow: 0 12px 26px -8px color-mix(in srgb, var(--pn-indigo) 80%, transparent);
+}
+html[data-pn-theme] .ant-segmented-item-selected { background: var(--pn-grad) !important; color: #FFFFFF !important; }
+html[data-pn-theme] .ant-segmented-thumb { background: var(--pn-grad) !important; }
+html[data-pn-theme] .ant-switch.ant-switch-checked { background: var(--pn-grad) !important; }
+html[data-pn-theme] .ant-pagination-item-active { background: var(--pn-grad) !important; border-color: transparent !important; }
+html[data-pn-theme] .ant-pagination-item-active a { color: #FFFFFF !important; }
+
+/* Sidebar: pure black with a warm glow */
+.pn.pn--theme-sunset .pn-side {
+  background:
+    radial-gradient(110% 35% at 0% 0%, rgba(255, 106, 31, .28), transparent 65%),
+    radial-gradient(80% 25% at 100% 100%, rgba(242, 65, 46, .18), transparent 65%),
+    #000000;
+  box-shadow: inset -1px 0 0 rgba(255, 140, 60, .16);
+}
+.pn.pn--theme-sunset .pn-nav__title { color: rgba(255, 165, 60, .75); }
+.pn.pn--theme-sunset .pn-nav__item:hover { background: rgba(255, 140, 60, .1); }
+.pn.pn--theme-sunset .pn-nav__item.is-active { background: var(--pn-grad); box-shadow: 0 10px 22px -12px #FF6A1F; color: #FFFFFF; }
+.pn.pn--theme-sunset .pn-nav__item.is-active svg { color: #FFFFFF; }
+.pn.pn--theme-sunset .pn-nav__item.is-active::before { background: #FFA53C; box-shadow: 0 0 10px #FF6A1F; }
+.pn.pn--theme-sunset .pn-nav__badge { background: #FFFFFF; color: #F2412E; }
+.pn.pn--theme-sunset .pn-avatar { background: var(--pn-grad); color: #FFFFFF; }
+.pn.pn--theme-sunset .pn-side__foot { background: rgba(255, 140, 60, .07); border-color: rgba(255, 140, 60, .18); }
+.pn.pn--theme-sunset .pn-side__name strong { background: none; color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; }
+.pn.pn--theme-sunset .pn-side__name small { color: #FFA53C; }
+
+/* Top bar: a thin orange line underneath */
+.pn.pn--theme-sunset .pn-top { border-bottom-color: transparent; }
+.pn.pn--theme-sunset .pn-top::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--pn-grad); opacity: .9;
+}
+.pn.pn--theme-sunset .pn-main::before { display: none; }
+
+/* Hero: black with an orange flare */
+.pn.pn--theme-sunset .pn-hero {
+  background:
+    radial-gradient(55% 130% at 100% 0%, rgba(255, 106, 31, .55), transparent 60%),
+    radial-gradient(40% 90% at 0% 100%, rgba(255, 165, 60, .22), transparent 60%),
+    #000000;
+  box-shadow: 0 30px 60px -36px rgba(242, 65, 46, .6);
+}
+.pn.pn--theme-sunset .pn-hero::before { background: conic-gradient(from 0deg, transparent 0 72%, rgba(255, 165, 60, .22) 82%, transparent 92%); }
+.pn.pn--theme-sunset .pn-hero::after { background: linear-gradient(135deg, rgba(255, 165, 60, .8), rgba(242, 65, 46, .4)); }
+.pn.pn--theme-sunset .pn-hero h2 { background: linear-gradient(90deg, #FFFFFF 40%, #FFB36B); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pn.pn--theme-sunset .pn-hero .pn-eyebrow, .pn.pn--theme-sunset .dash-hero__facts dt { color: #FFA53C; }
+.pn.pn--theme-sunset .dash-hero__facts > div { border-color: rgba(255, 140, 60, .25); }
+
+/* Tiles, bars and charts take the gradient */
+.pn.pn--theme-sunset .pn-stats > * { --tone: #FF6A1F; }
+.pn.pn--theme-sunset .pn-stat::after { background: var(--pn-grad); }
+.pn.pn--theme-sunset.pn--owner .pn-stat::after { background: radial-gradient(circle, rgba(255, 106, 31, .25), transparent 70%); }
+.pn.pn--theme-sunset .pn-stat__icon,
+.pn.pn--theme-sunset .dash-action__icon,
+.pn.pn--theme-sunset .dash-row__icon { background: var(--pn-grad); color: #FFFFFF; box-shadow: 0 8px 18px -10px #FF6A1F; }
+.pn.pn--theme-sunset .pn-card::before, .pn.pn--theme-sunset .pn-stat::before { background: linear-gradient(135deg, rgba(255, 165, 60, .8), rgba(242, 65, 46, .4)); }
+.pn.pn--theme-sunset .pn-card__head h3::before { background: var(--pn-grad); }
+.pn.pn--theme-sunset .dash-bars__track span,
+.pn.pn--theme-sunset .dash-bar > span { background: var(--pn-grad); }
+.pn.pn--theme-sunset .dash-hours__bar { background: linear-gradient(180deg, #FFA53C, #F2412E); }
+.pn.pn--theme-sunset .dash-heat span { background: #FF6A1F; }
+.pn.pn--theme-sunset .dash-link, .pn.pn--theme-sunset .pn-eyebrow { color: #EA580C; }
+.pn.pn--theme-sunset[data-mode="dark"] .dash-link, .pn.pn--theme-sunset[data-mode="dark"] .pn-eyebrow { color: #FFA53C; }
+.pn.pn--theme-sunset .ant-table-thead > tr > th { border-bottom-color: rgba(255, 106, 31, .35) !important; }
+
+/* Owner skin keeps its glass, but in this theme its gold turns orange */
+.pn.pn--theme-sunset.pn--owner .pn-nav__item.is-active { background: var(--pn-grad); box-shadow: 0 10px 22px -12px #FF6A1F; }
+.pn.pn--theme-sunset.pn--owner .pn-nav__item.is-active svg { color: #FFFFFF; }

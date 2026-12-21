@@ -966,6 +966,7 @@ export const uzCyrlUi = {
     "ui.allInstitutions.status": "Ҳолат",
     "ui.allInstitutions.actions": "Амаллар",
     "ui.allInstitutions.delete_confirm": "Бу муассаса бутунлай ўчирилсинми?",
+    "ui.allInstitutions.delete_desc": "Муассаса ва ундаги барча маълумотлар ({{count}} фойдаланувчи, гуруҳлар, тўловлар, баҳолар) базадан бутунлай ўчирилади. Буни қайтариб бўлмайди.",
     "ui.allInstitutions.yes_delete": "Ҳа, ўчириш",
     "ui.allInstitutions.title": "Барча муассасалар",
     "ui.allInstitutions.create_title": "Янги муассаса яратиш",

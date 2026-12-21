@@ -966,6 +966,7 @@ export const uzUi = {
     "ui.allInstitutions.status": "Holat",
     "ui.allInstitutions.actions": "Amallar",
     "ui.allInstitutions.delete_confirm": "Bu muassasa butunlay öçirilsinmi?",
+    "ui.allInstitutions.delete_desc": "Muassasa va undagi barça ma'lumotlar ({{count}} foydalanuvçi, guruhlar, tölovlar, baholar) bazadan butunlay öçiriladi. Buni qaytarib bölmaydi.",
     "ui.allInstitutions.yes_delete": "Ha, öçiriş",
     "ui.allInstitutions.title": "Barça muassasalar",
     "ui.allInstitutions.create_title": "Yangi muassasa yaratiş",

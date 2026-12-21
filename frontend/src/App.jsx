@@ -290,7 +290,9 @@ function App() {
           <Route element={<RequireAuth allowedRoles={["platform_owner", "platform_admin"]} />}>
             <Route path="/platform" element={<PlatformOwnerLayout />}>
               <Route index element={<PlatformDashboard />} />
-              <Route path="institutions" element={<AllInstitutions />} />
+              <Route path="institutions" element={<Navigate to="/platform/centers" replace />} />
+              <Route path="centers" element={<AllInstitutions key="centers" kind="CENTER" />} />
+              <Route path="schools" element={<AllInstitutions key="schools" kind="SCHOOL" />} />
               <Route path="learners" element={<AllLearners />} />
               <Route path="waitlist" element={<Waitlist />} />
               <Route path="health" element={<SystemHealth />} />

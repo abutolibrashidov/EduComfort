@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Inbox } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { findLanguage } from '../../i18n';
 import '../../styles/dash.css';
+import { CountUp } from './CountUp';
 
 // Browsers ship no Uzbek date names, so Uzbek (both Latin alphabets and Cyrillic) is spelled out here.
 const UZ_NAMES = {
@@ -67,7 +68,7 @@ export const DashHero = ({ eyebrow, title, sub, facts = [], actions }) => (
                 {facts.map((f) => (
                     <div key={f.label}>
                         <dt>{f.label}</dt>
-                        <dd>{f.value}</dd>
+                        <dd><CountUp value={f.value} /></dd>
                         {f.note && <dd className={`dash-hero__note${f.noteTone ? ` dash-hero__note--${f.noteTone}` : ''}`}>{f.note}</dd>}
                     </div>
                 ))}
@@ -87,7 +88,7 @@ export const StatGrid = ({ items, columns }) => (
                         <span>{label}</span>
                         {Icon && <span className="pn-stat__icon"><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>}
                     </div>
-                    <div className="pn-stat__value">{value ?? '—'}</div>
+                    <div className="pn-stat__value">{value == null ? '—' : <CountUp value={value} />}</div>
                     {note && <div className="pn-stat__note">{note}</div>}
                     {to && <ArrowUpRight className="dash-stat__go" size={16} aria-hidden="true" />}
                 </>

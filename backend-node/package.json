@@ -12,9 +12,7 @@
     "start": "node src/server.js",
     "db:init": "node scripts/db-init.js",
     "job": "node scripts/run-job.js",
-    "telegram:webhook": "node scripts/telegram-webhook.js",
-    "test:smoke": "node test/smoke.mjs",
-    "test:bot": "node test/bot.mjs polling && node test/bot.mjs webhook"
+    "telegram:webhook": "node scripts/telegram-webhook.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1178.0",

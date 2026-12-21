@@ -1,7 +1,8 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
 /*
- * Look of the signed-in panels, chosen by each user in the header: light/dark mode and an accent colour.
+ * Look of the signed-in panels, chosen by each user in the header: light/dark mode, an accent colour
+ * and a theme (classic, or a gradient theme that brings its own colours).
  * Saved per browser. The panel shell turns it into CSS variables; App.jsx feeds it to antd.
  */
 const KEY = 'pn_appearance';
@@ -19,7 +20,17 @@ export const ACCENTS = {
 };
 export const ACCENT_IDS = Object.keys(ACCENTS);
 
-const DEFAULT = { mode: 'light', accent: 'navy' };
+// Gradient themes: plain white / black surfaces, their own accent and a gradient for buttons and highlights
+export const THEMES = {
+    classic: null,
+    sunset: {
+        colors: { main: '#F97316', hi: '#FB923C', soft: '#FDBA74', tint: '#FFF1E6', ring: 'rgba(249, 115, 22, .18)', neutral: true },
+        gradient: 'linear-gradient(135deg, #FFA53C 0%, #FF6A1F 55%, #F2412E 100%)',
+    },
+};
+export const THEME_IDS = Object.keys(THEMES);
+
+const DEFAULT = { mode: 'light', accent: 'navy', theme: 'classic' };
 const listeners = new Set();
 
 // Each signed-in account keeps its own look: an admin's dark navy panel must not repaint a teacher's
@@ -37,6 +48,7 @@ const read = (key) => {
         return {
             mode: saved?.mode === 'dark' ? 'dark' : 'light',
             accent: ACCENTS[saved?.accent] ? saved.accent : DEFAULT.accent,
+            theme: THEMES[saved?.theme] ? saved.theme : DEFAULT.theme,
         };
     } catch { return DEFAULT; }
 };
@@ -70,7 +82,15 @@ export const usePanelAppearance = () => {
     const value = useSyncExternalStore(subscribe, snapshot, () => DEFAULT);
     const setMode = useCallback((mode) => update({ mode }), []);
     const setAccent = useCallback((accent) => update({ accent }), []);
-    return { ...value, colors: ACCENTS[value.accent], isDark: value.mode === 'dark', setMode, setAccent };
+    const setTheme = useCallback((theme) => update({ theme }), []);
+    const themed = THEMES[value.theme];
+    return {
+        ...value,
+        colors: themed?.colors || ACCENTS[value.accent],
+        gradient: themed?.gradient || null,
+        isDark: value.mode === 'dark',
+        setMode, setAccent, setTheme,
+    };
 };
 
 // Blends two #RRGGBB colours: t = 0 gives `a`, 1 gives `b`
@@ -83,7 +103,22 @@ const mix = (a, b, t) => {
  * Backgrounds carry a little of the accent, so a blue panel feels blue and a red one warm —
  * gently in light mode, a bit more in dark mode where neutral greys look flat.
  */
-export const panelSurfaces = (colors, isDark) => (isDark ? {
+// Neutral themes (colors.neutral) keep true white and black surfaces, untouched by the accent
+export const panelSurfaces = (colors, isDark) => (colors.neutral ? (isDark ? {
+    bg: '#050505',
+    surface: '#111111',
+    surface2: '#171717',
+    elevated: '#1A1A1A',
+    side: '#000000',
+    side2: '#0C0C0C',
+} : {
+    bg: '#F6F6F6',
+    surface: '#FFFFFF',
+    surface2: '#FAFAFA',
+    elevated: '#FFFFFF',
+    side: '#000000',
+    side2: '#111111',
+}) : isDark ? {
     bg: mix('#0A0B11', colors.main, 0.07),
     surface: mix('#12131B', colors.main, 0.08),
     surface2: mix('#181A24', colors.main, 0.10),

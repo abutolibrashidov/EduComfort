@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useDateFormat } from '../../components/panel/Dash';
-import { ArrowUp, CalendarDays, Clock, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowUp, CalendarDays, Clock } from 'lucide-react';
+import { InstagramAppIcon, MailAppIcon, PhoneAppIcon, TelegramAppIcon } from '../../components/public/BrandIcons';
+import { INSTAGRAM, INSTAGRAM_URL, SUPPORT_PHONE, SUPPORT_PHONE_URL, SUPPORT_TELEGRAM, SUPPORT_TELEGRAM_URL } from '../../components/public/Footer';
 import Reveal from '../../components/public/Reveal';
 import { cx, scrollToId, useReducedMotion } from '../../components/public/hooks';
 import { usePageMeta } from '../../seo';
@@ -69,6 +71,7 @@ const LegalPage = ({ ns }) => {
                 <div className="legal__hero-bg" aria-hidden="true" />
                 <div className="ui-container">
                     <Reveal className="legal__hero-inner">
+                        <Link to="/" className="legal__home"><ArrowLeft size={17} aria-hidden="true" />{t('pub.legal.backHome')}</Link>
                         <h1 className="ui-h2">{t(`pub.${ns}.title`)}</h1>
                         <p className="ui-lead">{t(`pub.${ns}.sub`)}</p>
                         <div className="legal__meta">
@@ -104,9 +107,20 @@ const LegalPage = ({ ns }) => {
                             {s.list && <ul>{s.list.map((li) => <li key={li}>{li}</li>)}</ul>}
                             {s.post && <p className="legal__note">{s.post}</p>}
                             {s.contact && (
-                                <a className="legal__contact" href={`mailto:${email}`}>
-                                    <Mail size={18} strokeWidth={1.75} aria-hidden="true" /> {email}
-                                </a>
+                                <div className="legal__contacts">
+                                    <a className="legal__contact" href={`mailto:${email}`}>
+                                        <MailAppIcon size={22} /> {email}
+                                    </a>
+                                    <a className="legal__contact" href={SUPPORT_PHONE_URL}>
+                                        <PhoneAppIcon size={22} /> {SUPPORT_PHONE}
+                                    </a>
+                                    <a className="legal__contact" href={SUPPORT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+                                        <TelegramAppIcon size={22} /> {SUPPORT_TELEGRAM}
+                                    </a>
+                                    <a className="legal__contact" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+                                        <InstagramAppIcon size={22} /> {INSTAGRAM}
+                                    </a>
+                                </div>
                             )}
                         </section>
                     ))}

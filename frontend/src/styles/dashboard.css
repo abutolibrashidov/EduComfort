@@ -85,12 +85,12 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 .ant-btn:not(:disabled):active { transform: translateY(1px) scale(0.99); }
-.ant-btn-primary:not(:disabled):not(.ant-btn-background-ghost) {
+.ant-btn-primary:not(:disabled):not(.ant-btn-background-ghost):not(.ant-btn-dangerous) {
   background: linear-gradient(135deg, var(--edu-primary), var(--edu-primary-dark)) !important;
   border-color: transparent !important;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--pn-indigo, #4F46E5) 22%, transparent);
 }
-.ant-btn-primary:not(:disabled):hover {
+.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):hover {
   background: var(--pn-indigo-hi, #6359F7) !important;
   box-shadow: 0 10px 22px color-mix(in srgb, var(--pn-indigo, #4F46E5) 30%, transparent);
   transform: translateY(-1px);
@@ -359,3 +359,11 @@ html[data-pn-mode="dark"] .ant-picker-dropdown .ant-picker-panel {
 html[data-pn-mode="dark"] .ant-picker-dropdown .ant-picker-time-panel-cell-inner,
 html[data-pn-mode="dark"] .ant-picker-dropdown .ant-picker-cell-in-view { color: #E4E6F5 !important; }
 html[data-pn-mode="dark"] .ant-picker-dropdown .ant-picker-time-panel-column:not(:first-child) { border-inline-start-color: rgba(255, 255, 255, 0.08); }
+
+/* Delete / danger buttons stay red, never the accent colour */
+.ant-btn-primary.ant-btn-dangerous:not(:disabled) {
+  background: linear-gradient(135deg, #EF4444, #DC2626) !important;
+  border-color: transparent !important; color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(220, 38, 38, .3);
+}
+.ant-btn-primary.ant-btn-dangerous:not(:disabled):hover { background: #F05252 !important; box-shadow: 0 10px 22px rgba(220, 38, 38, .38); }

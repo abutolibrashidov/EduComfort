@@ -9,10 +9,11 @@ import { LANGUAGES, findLanguage } from '../../i18n';
 import Logo from '../Logo';
 import FeedbackWidget from '../FeedbackWidget';
 import AiLauncher from '../ai/AiLauncher';
-import { ACCENT_IDS, ACCENTS, accentVars, usePanelAppearance } from './appearance';
+import { ACCENT_IDS, ACCENTS, THEME_IDS, THEMES, accentVars, usePanelAppearance } from './appearance';
 import useResponsiveTables from './useResponsiveTables';
 import { usePageMeta } from '../../seo';
 import '../../styles/panel.css';
+import '../../styles/panel-themes.css';
 
 const COLLAPSE_KEY = 'pn_sidebar_collapsed';
 
@@ -45,10 +46,11 @@ const initialsOf = (user) => {
  *     fullPath = the role's full AI page)
  * tabs: [{ key, label? }] the main destinations for the phone tab bar; its last button ("Menu") opens the sidebar
  *     with everything else
+ * variant: an alternative skin on top of the shared frame, e.g. 'owner' (styles/owner.css)
  */
 export default function PanelShell({
     sections, brand, roleLabel, user, unread = 0, messagesPath, profilePath,
-    onLogout, actions, tabs, fallbackTitle, ai,
+    onLogout, actions, tabs, fallbackTitle, ai, variant,
 }) {
     const { t, i18n } = useTranslation();
     const location = useLocation();
@@ -57,7 +59,8 @@ export default function PanelShell({
     const [mobileOpen, setMobileOpen] = useState(false);
     const [confirmLogout, setConfirmLogout] = useState(false);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
-    const { mode, accent, colors, isDark, setMode, setAccent } = usePanelAppearance();
+    const { mode, accent, theme, gradient, colors, isDark, setMode, setAccent, setTheme } = usePanelAppearance();
+    const themed = theme !== 'classic';
     // Tables become cards on phones (styles/responsive.css)
     useResponsiveTables();
 
@@ -65,13 +68,16 @@ export default function PanelShell({
     useEffect(() => {
         const root = document.documentElement;
         const vars = accentVars(colors, isDark);
+        if (gradient) vars['--pn-grad'] = gradient;
         root.dataset.pnMode = mode;
+        if (themed) root.dataset.pnTheme = theme;
         Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
         return () => {
             delete root.dataset.pnMode;
+            delete root.dataset.pnTheme;
             Object.keys(vars).forEach((k) => root.style.removeProperty(k));
         };
-    }, [mode, colors, isDark]);
+    }, [mode, colors, isDark, gradient, theme, themed]);
     // Every sign-out button asks first, so a stray click never ends the session
     const askLogout = () => setConfirmLogout(true);
 
@@ -176,8 +182,8 @@ export default function PanelShell({
     );
 
     return (
-        <div ref={shellRef} className={`pn${collapsed ? ' pn--collapsed' : ''}${tabs?.length ? ' pn--has-bottom' : ''}`}
-            data-mode={mode} style={accentVars(colors, isDark)}>
+        <div ref={shellRef} className={`pn${variant ? ` pn--${variant}` : ''}${themed ? ` pn--theme-${theme}` : ''}${collapsed ? ' pn--collapsed' : ''}${tabs?.length ? ' pn--has-bottom' : ''}`}
+            data-mode={mode} style={{ ...accentVars(colors, isDark), ...(gradient ? { '--pn-grad': gradient } : {}) }}>
             {sidebar}
             {mobileOpen && <div className="pn-scrim" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
 
@@ -207,13 +213,25 @@ export default function PanelShell({
                                         ))}
                                     </div>
                                     <p className="pn-look__title">{t('pub.panel.look.color')}</p>
+                                    {/* Plain accents, then the gradient themes as one more colour */}
                                     <div className="pn-look__swatches" role="radiogroup" aria-label={t('pub.panel.look.color')}>
-                                        {ACCENT_IDS.map((id) => (
-                                            <button key={id} type="button" role="radio" aria-checked={accent === id}
-                                                className={`pn-look__swatch${accent === id ? ' is-active' : ''}`}
-                                                style={{ '--sw': ACCENTS[id].main }} onClick={() => setAccent(id)}
-                                                title={t(`pub.panel.look.colors.${id}`)} aria-label={t(`pub.panel.look.colors.${id}`)}>
-                                                {accent === id && <Check size={15} strokeWidth={3} aria-hidden="true" />}
+                                        {ACCENT_IDS.map((id) => {
+                                            const on = !themed && accent === id;
+                                            return (
+                                                <button key={id} type="button" role="radio" aria-checked={on}
+                                                    className={`pn-look__swatch${on ? ' is-active' : ''}`}
+                                                    style={{ '--sw': ACCENTS[id].main }} onClick={() => { setTheme('classic'); setAccent(id); }}
+                                                    title={t(`pub.panel.look.colors.${id}`)} aria-label={t(`pub.panel.look.colors.${id}`)}>
+                                                    {on && <Check size={15} strokeWidth={3} aria-hidden="true" />}
+                                                </button>
+                                            );
+                                        })}
+                                        {THEME_IDS.filter((id) => THEMES[id]).map((id) => (
+                                            <button key={id} type="button" role="radio" aria-checked={theme === id}
+                                                className={`pn-look__swatch pn-look__swatch--grad${theme === id ? ' is-active' : ''}`}
+                                                style={{ '--sw': THEMES[id].colors.main, '--swg': THEMES[id].gradient }} onClick={() => setTheme(id)}
+                                                title={t(`pub.panel.look.themes.${id}`)} aria-label={t(`pub.panel.look.themes.${id}`)}>
+                                                {theme === id && <Check size={15} strokeWidth={3} aria-hidden="true" />}
                                             </button>
                                         ))}
                                     </div>

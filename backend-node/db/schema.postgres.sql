@@ -2504,3 +2504,14 @@ CREATE TABLE IF NOT EXISTS game_results (
 CREATE INDEX IF NOT EXISTS ix_game_results_user_id ON game_results (user_id);
 
 CREATE INDEX IF NOT EXISTS ix_game_results_created_at ON game_results (created_at);
+
+CREATE TABLE IF NOT EXISTS institution_activity (
+	institution_id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	hour_utc VARCHAR(13) NOT NULL, 
+	requests INTEGER DEFAULT 0 NOT NULL, 
+	PRIMARY KEY (institution_id, user_id, hour_utc), 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ix_institution_activity_hour_utc ON institution_activity (hour_utc);

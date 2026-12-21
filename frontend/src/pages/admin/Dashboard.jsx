@@ -9,6 +9,7 @@ import axiosClient from '../../api/axiosClient';
 import { getCurrentUser } from '../../api/auth';
 import { useBranding } from '../../contexts/BrandingContext';
 import { DashCard, DashColumns, DashEmpty, DashHero, DashSkeleton, QuickActions, StatGrid, useDateFormat } from '../../components/panel/Dash';
+import { CountUp } from '../../components/panel/CountUp';
 import { formatMonthYear } from "../../utils/format";
 
 const ROLE_PILL = { student: '', teacher: 'dash-pill--good', super_admin: 'dash-pill--warn' };
@@ -94,7 +95,7 @@ export default function Dashboard() {
                   <li key={`${m.year}-${m.month}-${i}`}>
                     <span className="dash-bars__label">{formatMonthYear(m.month, m.year)}</span>
                     <span className="dash-bars__track"><span style={{ width: `${((Number(m.revenue) || 0) / maxRevenue) * 100}%` }} /></span>
-                    <span className="dash-bars__value">{money(m.revenue)} {som}</span>
+                    <span className="dash-bars__value"><CountUp value={`${money(m.revenue)} ${som}`} /></span>
                   </li>
                 ))}
               </ul>
@@ -132,7 +133,7 @@ export default function Dashboard() {
                 { label: t('course_completion', 'Kurs tugatish'), value: stats.completion_rate },
               ].map((m) => (
                 <div key={m.label}>
-                  <div className="dash-metrics__top"><span>{m.label}</span><strong>{Number(m.value) || 0}%</strong></div>
+                  <div className="dash-metrics__top"><span>{m.label}</span><strong><CountUp value={`${Number(m.value) || 0}%`} /></strong></div>
                   <div className="dash-bar"><span style={{ width: `${Math.min(100, Number(m.value) || 0)}%` }} /></div>
                 </div>
               ))}

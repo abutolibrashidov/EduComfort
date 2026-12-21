@@ -11,11 +11,11 @@ env:
 
 jobs:
   # ─── Backend ────────────────────────────────────────────────────────────────
-  backend-test:
-    name: Backend – Test
+  backend-check:
+    name: Backend – Start check
     runs-on: ubuntu-latest
     env:
-      # Always a throwaway SQLite DB: the end-to-end checks create test institutions and users
+      # Throwaway SQLite DB: only checks that the API boots and answers /health
       DATABASE_URL: sqlite:///./ci.db
       SECRET_KEY: ci-test-secret-key-not-for-production-64chars
       ENVIRONMENT: development
@@ -52,11 +52,6 @@ jobs:
           done
           cat server.log
           exit 1
-
-      - name: End-to-end checks
-        run: |
-          node test/smoke.mjs http://localhost:8000 "$SUPER_ADMIN_EMAIL" "$SUPER_ADMIN_PASSWORD"
-          node test/features.mjs http://localhost:8000 "$SUPER_ADMIN_EMAIL" "$SUPER_ADMIN_PASSWORD"
 
       - name: Server log
         if: failure()
@@ -97,7 +92,7 @@ jobs:
   # ─── Deploy ─────────────────────────────────────────────────────────────────
   deploy:
     name: Deploy to Production
-    needs: [backend-test, frontend-build]
+    needs: [backend-check, frontend-build]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:

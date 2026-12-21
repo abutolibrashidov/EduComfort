@@ -13,6 +13,7 @@ import { normalizePhone } from "../services/users.js";
 import { cascadeDeleteUser, deletedPhone } from "../services/users.js";
 import { cascadeDeleteInstitution, seedDefaultPrices, getPlanSettings, setPlatformSetting } from "../services/institutions.js";
 import { monthRange } from "../services/stats.js";
+import { usageStats } from "../services/usage.js";
 import { GENERAL_DEFAULTS, getGeneralSettings, generalSettingKey, assertInstitutionCapacity } from "../services/platformSettings.js";
 
 const router = createRouter();
@@ -110,6 +111,9 @@ router.get("/institutions", async () => {
   const institutions = hydrateAll("institutions", await db("institutions").whereNot("subdomain", "like", "%__deleted_%").orderBy("id"));
   const counts = await db("users").whereNotNull("institution_id").groupBy("institution_id").select("institution_id").count({ c: "*" });
   const countBy = new Map(counts.map((c) => [c.institution_id, Number(c.c)]));
+  const studentCounts = await db("users").whereNotNull("institution_id").where("role", "student")
+    .groupBy("institution_id").select("institution_id").count({ c: "*" });
+  const studentsBy = new Map(studentCounts.map((c) => [c.institution_id, Number(c.c)]));
   const admins = await db("users")
     .whereIn("role", ["admin", "super_admin"])
     .where(where("users", { is_active: true }))
@@ -132,6 +136,7 @@ router.get("/institutions", async () => {
     is_active: inst.is_active,
     created_at: inst.created_at,
     user_count: countBy.get(inst.id) || 0,
+    student_count: studentsBy.get(inst.id) || 0,
     ai_credits_balance: inst.ai_credits_balance || 0,
     admin_id: adminBy.get(inst.id) ?? null,
     branch_count: branchesBy.get(inst.id) || 0,
@@ -222,18 +227,20 @@ router.post("/institutions/:institutionId/activate", async (req) => {
 });
 
 /** Deactivate now (freeing the subdomain), delete everything in the background. */
+/** Permanently removes an institution and all its data (suspended ones too); answers once the rows are gone. */
 router.delete("/institutions/:institutionId", async (req) => {
   const id = intParam(req.params.institutionId, "institution_id");
   const inst = await findById("institutions", id);
-  if (!inst || !inst.is_active) return { message: `Institution ${id} already deleted`, status: "already_deleted" };
+  if (!inst) throw notFound("Institution not found");
 
-  await update("institutions", { id }, { is_active: false, subdomain: `${inst.subdomain.slice(0, 80)}__deleted_${id}` });
-  setImmediate(() => cascadeDeleteInstitution(id).catch((err) => logger.error(`Institution ${id} delete failed: ${err.message}`)));
-  return {
-    message: `Institution '${inst.name}' is being deleted`,
-    status: "processing",
-    detail: "Deactivated immediately. All data will be permanently removed shortly.",
-  };
+  // Hidden from every list straight away, even if the cleanup below stops half way
+  if (!inst.subdomain.includes("__deleted_")) {
+    await update("institutions", { id }, { is_active: false, subdomain: `${inst.subdomain.slice(0, 80)}__deleted_${id}` });
+  }
+  await cascadeDeleteInstitution(id);
+  if (await findById("institutions", id)) throw badRequest(`Institution '${inst.name}' could not be fully deleted, try again`);
+  logger.warn(`Institution ${id} '${inst.name}' deleted by user_id=${req.user.id}`);
+  return { message: `Institution '${inst.name}' deleted`, status: "deleted", id };
 });
 
 router.put("/institutions/:institutionId/credits", async (req) => {
@@ -343,6 +350,12 @@ router.get("/stats/growth", async () => {
     growth.push({ month: label, users, institutions });
   }
   return { growth };
+});
+
+/** Requests and active users per institution and per Tashkent hour of day, last `days` days (default 7). */
+router.get("/stats/usage", async (req) => {
+  const days = Math.min(Math.max(parseInt(req.query.days, 10) || 7, 1), 90);
+  return usageStats(days);
 });
 
 router.get("/notifications", async (req) => {

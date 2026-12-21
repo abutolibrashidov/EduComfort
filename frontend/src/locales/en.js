@@ -340,7 +340,7 @@ export const en = {
     "terms.s11_desc": "These Terms are governed by the laws of Republic of Uzbekistan.",
     "terms.s12_title": "12. Contact",
     "terms.s12_company": "Company: EduComfort",
-    "terms.s12_email": "Email: abutolibrashidov15@gmail.com",
+    "terms.s12_email": "Email: support@educomfort.uz",
     "books.required": "Required",
     "download": "Download",
     "common.read": "Read",

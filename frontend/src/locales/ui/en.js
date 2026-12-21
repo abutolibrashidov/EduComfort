@@ -205,6 +205,7 @@ export const enUi = {
     "ui.allInstitutions.status": "Status",
     "ui.allInstitutions.actions": "Actions",
     "ui.allInstitutions.delete_confirm": "Delete this institution permanently?",
+    "ui.allInstitutions.delete_desc": "The institution and all its data ({{count}} users, groups, payments, grades) will be permanently removed from the database. This cannot be undone.",
     "ui.allInstitutions.yes_delete": "Yes, Delete",
     "ui.allInstitutions.title": "All Institutions",
     "ui.allInstitutions.create_title": "Create New Institution",

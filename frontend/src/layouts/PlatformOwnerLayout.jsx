@@ -3,10 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
     Activity, BarChart3, Building2, CreditCard, Globe2, LayoutDashboard, Mail, Megaphone,
-    ReceiptText, ScrollText, Settings, ShieldCheck,
+    ReceiptText, School, ScrollText, Settings, ShieldCheck,
 } from "lucide-react";
 import { logout, getCurrentUser } from "../api/auth";
 import PanelShell from "../components/panel/PanelShell";
+import "../styles/owner.css";
 
 export default function PlatformOwnerLayout() {
     const { t } = useTranslation();
@@ -29,7 +30,8 @@ export default function PlatformOwnerLayout() {
         {
             title: t("pub.panel.sections.platform"),
             items: [
-                { key: "/platform/institutions", icon: Building2, label: p("institutions") },
+                { key: "/platform/centers", icon: Building2, label: p("split.centers") },
+                { key: "/platform/schools", icon: School, label: p("split.schools") },
                 { key: "/platform/learners", icon: Globe2, label: p("learners") },
                 { key: "/platform/waitlist", icon: Mail, label: p("waitlist") },
                 { key: "/platform/messaging", icon: Megaphone, label: p("broadcasts") },
@@ -55,6 +57,7 @@ export default function PlatformOwnerLayout() {
 
     return (
         <PanelShell
+            variant="owner"
             sections={sections}
             brand={{ name: "EduComfort" }}
             roleLabel={p("role")}

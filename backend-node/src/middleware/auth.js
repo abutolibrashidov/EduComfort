@@ -1,6 +1,7 @@
 import { findById } from "../db/index.js";
 import { decodeAccessToken } from "../lib/security.js";
 import { forbidden, unauthorized } from "../lib/errors.js";
+import { recordActivity } from "../services/usage.js";
 
 function bearer(req) {
   const header = req.headers.authorization || "";
@@ -31,6 +32,7 @@ export async function requireUser(req, res, next) {
     if (error) throw error;
     req.user = user;
     req.tokenPayload = payload;
+    recordActivity(user);
     next();
   } catch (err) {
     next(err);

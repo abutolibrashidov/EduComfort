@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   Table, Button, Space, Modal, Form, Input, InputNumber,
-  Select, DatePicker, message, Card, Row, Col, Statistic,
+  Select, DatePicker, message, Card, Row, Col,
 } from 'antd';
+import { AnimatedStatistic as Statistic } from '../../components/panel/CountUp';
 import {
   PlusOutlined, DollarOutlined, UserOutlined, CalendarOutlined,
   CheckCircleOutlined, ClockCircleOutlined, CloseCircleOutlined,

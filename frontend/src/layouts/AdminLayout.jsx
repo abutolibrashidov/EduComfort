@@ -38,7 +38,7 @@ export default function AdminLayout() {
         try {
           const userObj = JSON.parse(platformUser);
           if (userObj.role === "platform_owner" || userObj.is_platform_admin) {
-            window.location.href = "/platform/institutions";
+            window.location.href = "/platform/centers";
             return;
           }
         } catch (e) { }

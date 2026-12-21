@@ -644,7 +644,7 @@ export const uz = {
     "terms.s11_desc": "Uşbu şartlar Özbekiston Respublikasi qonunlariga muvofiq boşqariladi.",
     "terms.s12_title": "12. Aloqa",
     "terms.s12_company": "Kompaniya: EduComfort",
-    "terms.s12_email": "Elektron poçta: abutolibrashidov15@gmail.com",
+    "terms.s12_email": "Elektron poçta: support@educomfort.uz",
 
     // Feedback widget
     "feedback.leave_feedback": "Fikr bildiriş",

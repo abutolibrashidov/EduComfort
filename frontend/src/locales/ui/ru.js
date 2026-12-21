@@ -966,6 +966,7 @@ export const ruUi = {
     "ui.allInstitutions.status": "Статус",
     "ui.allInstitutions.actions": "Действия",
     "ui.allInstitutions.delete_confirm": "Удалить это учреждение навсегда?",
+    "ui.allInstitutions.delete_desc": "Учреждение и все его данные ({{count}} пользователей, группы, платежи, оценки) будут навсегда удалены из базы. Это нельзя отменить.",
     "ui.allInstitutions.yes_delete": "Да, удалить",
     "ui.allInstitutions.title": "Все учреждения",
     "ui.allInstitutions.create_title": "Создать учреждение",

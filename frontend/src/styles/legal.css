@@ -100,6 +100,8 @@
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .legal__contact:hover { border-color: var(--brand-200); box-shadow: var(--shadow-md); }
+.legal__contacts { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.legal__contacts .legal__contact { word-break: normal; }
 
 .legal__top, .legal__top:hover {
   position: fixed; right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 60;
@@ -110,3 +112,12 @@
   border: 0;
   box-shadow: var(--shadow-brand);
 }
+
+/* Back to the home page, above the title */
+.legal__home, .legal__home:hover {
+  display: inline-flex; align-self: flex-start; width: fit-content; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 18px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-weight: 700; font-size: 14.5px; text-decoration: none;
+  transition: border-color var(--dur-fast), transform var(--dur-fast);
+}
+.legal__home:hover { border-color: var(--brand-200); transform: translateX(-2px); }

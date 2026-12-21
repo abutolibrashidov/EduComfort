@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import {
     Table, Button, Space, Tag, Input, Select, Modal, Form,
-    message, Card, Row, Col, Typography, Statistic, Avatar,
+    message, Card, Row, Col, Typography, Avatar,
     Popconfirm, Tooltip,
 } from 'antd';
+import { AnimatedStatistic as Statistic } from '../../components/panel/CountUp';
 import {
     PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined,
     UserOutlined, TeamOutlined, DollarOutlined, PhoneOutlined,
