@@ -4,13 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { InstagramAppIcon, TelegramAppIcon } from './BrandIcons';
 import { SectionLink, SiteLogo } from './PublicRoot';
 
-export const SUPPORT_EMAIL = 'support@educomfort.uz';
-export const SUPPORT_TELEGRAM = '@abutolib_rashidov';
-export const SUPPORT_TELEGRAM_URL = `https://t.me/${SUPPORT_TELEGRAM.slice(1)}`;
-export const SUPPORT_PHONE = '+998 95 471 34 30';
-export const SUPPORT_PHONE_URL = 'tel:+998954713430';
-export const INSTAGRAM = 'educomfort.uz';
-export const INSTAGRAM_URL = `https://instagram.com/${INSTAGRAM}`;
+import { CONTACT } from '../../config/site';
+
+// Contacts live in config/site.js; these names stay for the pages that import them from here
+export const SUPPORT_EMAIL = CONTACT.email;
+export const SUPPORT_TELEGRAM = CONTACT.telegram;
+export const SUPPORT_TELEGRAM_URL = CONTACT.telegramUrl;
+export const SUPPORT_PHONE = CONTACT.phone;
+export const SUPPORT_PHONE_URL = CONTACT.phoneUrl;
+export const INSTAGRAM = CONTACT.instagram;
+export const INSTAGRAM_URL = CONTACT.instagramUrl;
 
 export const SOCIALS = [
     { label: 'Telegram', href: SUPPORT_TELEGRAM_URL, Icon: TelegramAppIcon },

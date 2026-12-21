@@ -14,6 +14,7 @@ import { ruUi } from "./locales/ui/ru";
 import { enUi } from "./locales/ui/en";
 import { gamesEn, gamesRu, gamesUz, gamesUzCyrl } from "./locales/games";
 import { classicize } from "./locales/uzLatn";
+import { PAYMENT_PROVIDERS } from "./config/site";
 
 // Every language switcher in the app reads this list.
 // "uz-Latn" is the familiar Latin alphabet (o', g', sh, ch), "uz" the 2026 Latin alphabet
@@ -66,7 +67,9 @@ i18n
         fallbackLng: { "uz-Cyrl": ["uz", "en"], en: ["uz-Latn"], default: ["en", "uz-Latn"] },
         supportedLngs: LANGUAGES.map((l) => l.code),
         interpolation: {
-            escapeValue: false
+            escapeValue: false,
+            // Shared facts from config/site.js, usable as {{payments}} in any string
+            defaultVariables: { payments: PAYMENT_PROVIDERS.join(", ") },
         }
     });
 

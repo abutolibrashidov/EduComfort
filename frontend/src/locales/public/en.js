@@ -83,7 +83,7 @@ export const enPub = {
                 "Manage students, teachers and groups",
                 "Financial control: payments and payroll",
                 "Automated attendance and exams",
-                "Telegram and SMS notifications",
+                "Telegram notifications",
             ],
             cta: "Start as a center",
         },

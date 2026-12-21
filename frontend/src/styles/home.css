@@ -545,6 +545,9 @@
 .hm-plan .hm-btn { margin-top: 22px; width: 100%; }
 .hm-plan.is-match .hm-btn--outline-ink { background: #FFFFFF; color: var(--ink); box-shadow: none; }
 .hm-plan.is-match .hm-btn--outline-ink:hover { background: #E9EAFF; }
+.hm-pricing__contact { margin: 10px 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 18px; font-size: 14.5px; color: var(--ink-muted); }
+.hm-pricing__contact a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 800; color: var(--indigo); }
+.hm-pricing__contact a:hover { text-decoration: underline; }
 .hm-pricing__note { margin-top: 20px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--ink-muted); }
 .hm-pricing__note span { display: inline-flex; align-items: center; gap: 8px; }
 .hm-pricing__note svg { color: var(--indigo); }

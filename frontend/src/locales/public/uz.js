@@ -83,7 +83,7 @@ export const uzPub = {
                 "Öquvçilar, öqituvçilar va guruhlarni boşqariş",
                 "Moliyaviy nazorat: tölovlar va maoşlar",
                 "Davomat va imtihonlarni avtomatlaştiriş",
-                "Telegram va SMS xabarnomalar",
+                "Telegram xabarnomalar",
             ],
             cta: "Markaz sifatida boşlaş",
         },
