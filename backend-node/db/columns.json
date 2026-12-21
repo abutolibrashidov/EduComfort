@@ -4437,5 +4437,63 @@
    "type": "Integer",
    "default": 0
   }
+ },
+ "password_reset_tokens": {
+  "id": {
+   "type": "Integer"
+  },
+  "user_id": {
+   "type": "Integer"
+  },
+  "token_hash": {
+   "type": "String"
+  },
+  "channel": {
+   "type": "String"
+  },
+  "expires_at": {
+   "type": "DateTime"
+  },
+  "used_at": {
+   "type": "DateTime"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
+ },
+ "password_reset_requests": {
+  "id": {
+   "type": "Integer"
+  },
+  "full_name": {
+   "type": "String"
+  },
+  "phone_number": {
+   "type": "String"
+  },
+  "institution_name": {
+   "type": "String"
+  },
+  "note": {
+   "type": "Text"
+  },
+  "status": {
+   "type": "String",
+   "default": "pending"
+  },
+  "resolved_by": {
+   "type": "Integer"
+  },
+  "resolved_at": {
+   "type": "DateTime"
+  },
+  "ip": {
+   "type": "String"
+  },
+  "created_at": {
+   "type": "DateTime",
+   "server_default": true
+  }
  }
 }

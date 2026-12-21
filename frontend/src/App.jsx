@@ -54,6 +54,7 @@ const AllInstitutions = React.lazy(() => import('./pages/platform/AllInstitution
 const AllLearners = React.lazy(() => import('./pages/platform/AllLearners'));
 const SystemHealth = React.lazy(() => import('./pages/platform/SystemHealth'));
 const PlatformAnalytics = React.lazy(() => import('./pages/platform/PlatformAnalytics'));
+const ResetRequests = React.lazy(() => import('./pages/platform/ResetRequests'));
 const PlatformSettings = React.lazy(() => import('./pages/platform/PlatformSettings'));
 const PlatformProfile = React.lazy(() => import('./pages/platform/PlatformProfile'));
 const BillingManagement = React.lazy(() => import('./pages/platform/BillingManagement'));
@@ -295,6 +296,7 @@ function App() {
               <Route path="schools" element={<AllInstitutions key="schools" kind="SCHOOL" />} />
               <Route path="learners" element={<AllLearners />} />
               <Route path="waitlist" element={<Waitlist />} />
+              <Route path="reset-requests" element={<ResetRequests />} />
               <Route path="health" element={<SystemHealth />} />
               <Route path="analytics" element={<PlatformAnalytics />} />
               <Route path="settings" element={<PlatformSettings />} />

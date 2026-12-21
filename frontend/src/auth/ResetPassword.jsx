@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,17 @@ import { PasswordField } from '../components/public/Input';
 const ResetPassword = () => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
+  // `token`: e-mailed link; `rt`: one-time link from the Telegram bot (15 minutes, single use)
   const token = searchParams.get('token');
+  const resetToken = searchParams.get('rt');
+  const [linkValid, setLinkValid] = useState(resetToken ? null : true);
+
+  useEffect(() => {
+    if (!resetToken) return;
+    axiosClient.post('/auth/reset-password/check', { reset_token: resetToken })
+      .then(({ data }) => setLinkValid(Boolean(data?.valid)))
+      .catch(() => setLinkValid(false));
+  }, [resetToken]);
 
   const [values, setValues] = useState({ password: '', confirm: '' });
   const [errors, setErrors] = useState({});
@@ -23,7 +33,7 @@ const ResetPassword = () => {
   const validate = (v) => {
     const e = {};
     if (!v.password) e.password = t('pub.common.required');
-    else if (v.password.length < 6) e.password = t('pub.common.minChars', { n: 6 });
+    else if (v.password.length < 8) e.password = t('pub.common.minChars', { n: 8 });
     if (!v.confirm) e.confirm = t('pub.common.required');
     else if (v.confirm !== v.password) e.confirm = t('pub.register.mismatch');
     return e;
@@ -52,7 +62,9 @@ const ResetPassword = () => {
     setLoading(true);
     setServerError('');
     try {
-      await axiosClient.post('/auth/reset-password', { token, new_password: values.password });
+      await axiosClient.post('/auth/reset-password', resetToken
+        ? { reset_token: resetToken, new_password: values.password }
+        : { token, new_password: values.password });
       setDone(true);
     } catch (err) {
       setServerError(err?.response ? t('pub.reset.failed') : t('pub.login.errNetwork'));
@@ -62,7 +74,9 @@ const ResetPassword = () => {
     }
   };
 
-  if (!token) {
+  if (resetToken && linkValid === null) return <div className="auth-head auth-head--center" aria-busy="true" style={{ minHeight: 200 }} />;
+
+  if ((!token && !resetToken) || linkValid === false) {
     return (
       <div className="auth-head auth-head--center">
         <span className="auth-head__icon" aria-hidden="true"><Link2Off size={28} strokeWidth={1.75} /></span>

@@ -14,6 +14,9 @@ import { cascadeDeleteUser, deletedPhone } from "../services/users.js";
 import { cascadeDeleteInstitution, seedDefaultPrices, getPlanSettings, setPlatformSetting } from "../services/institutions.js";
 import { monthRange } from "../services/stats.js";
 import { usageStats } from "../services/usage.js";
+import * as passwordReset from "../services/passwordReset.js";
+import { recordAudit, revokeAllForUser } from "../services/authSessions.js";
+import { whereLogin } from "../services/users.js";
 import { GENERAL_DEFAULTS, getGeneralSettings, generalSettingKey, assertInstitutionCapacity } from "../services/platformSettings.js";
 
 const router = createRouter();
@@ -356,6 +359,50 @@ router.get("/stats/growth", async () => {
 router.get("/stats/usage", async (req) => {
   const days = Math.min(Math.max(parseInt(req.query.days, 10) || 7, 1), 90);
   return usageStats(days);
+});
+
+// ───────────────────────── leader password reset requests ─────────────────────────
+
+/** "Telegram is not working" requests, each with the leader accounts that use that number. */
+router.get("/reset-requests", async (req) => {
+  const status = ["pending", "resolved", "rejected"].includes(req.query.status) ? req.query.status : null;
+  let q = db("password_reset_requests").orderBy("id", "desc").limit(200);
+  if (status) q = q.where("status", status);
+  const rows = await q;
+  const out = [];
+  for (const r of rows) {
+    const ids = (await whereLogin(db("users"), r.phone_number).whereIn("role", passwordReset.LEADER_ROLES).select("id")).map((u) => u.id);
+    const matches = ids.length
+      ? await db("users as u").leftJoin("institutions as i", "i.id", "u.institution_id").whereIn("u.id", ids)
+        .select("u.id", "u.first_name", "u.last_name", "u.role", "u.phone_number", "i.name as institution_name")
+      : [];
+    out.push({ ...r, matches });
+  }
+  return out;
+});
+
+/** The owner has checked the person: give that leader account a temporary password (shown once). */
+router.post("/reset-requests/:id/temp-password", async (req) => {
+  const request = await findById("password_reset_requests", intParam(req.params.id, "id"));
+  if (!request) throw notFound("So'rov topilmadi");
+  const userId = intParam(String(req.body?.user_id ?? ""), "user_id");
+  const user = await findById("users", userId);
+  if (!user || !passwordReset.LEADER_ROLES.includes(user.role)) throw badRequest("Faqat muassasa rahbari hisobiga vaqtinchalik parol beriladi");
+  const temporary = passwordReset.temporaryPassword();
+  await update("users", { id: user.id }, { password_hash: hashPassword(temporary) });
+  await revokeAllForUser(user.id);
+  await update("password_reset_requests", { id: request.id }, { status: "resolved", resolved_by: req.user.id, resolved_at: new Date() });
+  await recordAudit("password.temp_issued", { req, user, actor: req.user, request_id: request.id });
+  logger.warn(`Temporary password issued for user_id=${user.id} by owner user_id=${req.user.id}`);
+  return { temporary_password: temporary, user_id: user.id };
+});
+
+router.post("/reset-requests/:id/reject", async (req) => {
+  const request = await findById("password_reset_requests", intParam(req.params.id, "id"));
+  if (!request) throw notFound("So'rov topilmadi");
+  await update("password_reset_requests", { id: request.id }, { status: "rejected", resolved_by: req.user.id, resolved_at: new Date() });
+  await recordAudit("password.reset_request_rejected", { req, actor: req.user, request_id: request.id });
+  return { status: "rejected" };
 });
 
 router.get("/notifications", async (req) => {
