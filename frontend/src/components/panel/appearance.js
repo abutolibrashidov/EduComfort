@@ -20,12 +20,24 @@ export const ACCENTS = {
 };
 export const ACCENT_IDS = Object.keys(ACCENTS);
 
-// Gradient themes: plain white / black surfaces, their own accent and a gradient for buttons and highlights
+// Gradient themes: plain white / black surfaces, their own accent and a gradient for buttons and highlights.
+// `swatch` is how the theme looks in the picker; `*Dark` variants apply in dark mode, `ink` is text on the gradient.
 export const THEMES = {
     classic: null,
     sunset: {
         colors: { main: '#F97316', hi: '#FB923C', soft: '#FDBA74', tint: '#FFF1E6', ring: 'rgba(249, 115, 22, .18)', neutral: true },
         gradient: 'linear-gradient(135deg, #FFA53C 0%, #FF6A1F 55%, #F2412E 100%)',
+        ink: '#FFFFFF',
+        swatch: 'linear-gradient(90deg, #0A0A0A 50%, #FF6A1F 50%)',
+    },
+    mono: {
+        colors: { main: '#18181B', hi: '#3F3F46', soft: '#A1A1AA', tint: '#F1F1F3', ring: 'rgba(24, 24, 27, .16)', neutral: true },
+        colorsDark: { main: '#F4F4F5', hi: '#FFFFFF', soft: '#D4D4D8', tint: '#27272A', ring: 'rgba(255, 255, 255, .2)', neutral: true },
+        gradient: 'linear-gradient(135deg, #52525B 0%, #27272A 50%, #000000 100%)',
+        gradientDark: 'linear-gradient(135deg, #FFFFFF 0%, #E4E4E7 55%, #A1A1AA 100%)',
+        ink: '#FFFFFF',
+        inkDark: '#000000',
+        swatch: 'linear-gradient(90deg, #FFFFFF 50%, #0A0A0A 50%)',
     },
 };
 export const THEME_IDS = Object.keys(THEMES);
@@ -84,11 +96,13 @@ export const usePanelAppearance = () => {
     const setAccent = useCallback((accent) => update({ accent }), []);
     const setTheme = useCallback((theme) => update({ theme }), []);
     const themed = THEMES[value.theme];
+    const isDark = value.mode === 'dark';
     return {
         ...value,
-        colors: themed?.colors || ACCENTS[value.accent],
-        gradient: themed?.gradient || null,
-        isDark: value.mode === 'dark',
+        colors: (isDark && themed?.colorsDark) || themed?.colors || ACCENTS[value.accent],
+        gradient: (isDark && themed?.gradientDark) || themed?.gradient || null,
+        gradientInk: (isDark && themed?.inkDark) || themed?.ink || null,
+        isDark,
         setMode, setAccent, setTheme,
     };
 };

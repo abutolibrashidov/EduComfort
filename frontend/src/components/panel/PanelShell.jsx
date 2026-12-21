@@ -59,7 +59,7 @@ export default function PanelShell({
     const [mobileOpen, setMobileOpen] = useState(false);
     const [confirmLogout, setConfirmLogout] = useState(false);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
-    const { mode, accent, theme, gradient, colors, isDark, setMode, setAccent, setTheme } = usePanelAppearance();
+    const { mode, accent, theme, gradient, gradientInk, colors, isDark, setMode, setAccent, setTheme } = usePanelAppearance();
     const themed = theme !== 'classic';
     // Tables become cards on phones (styles/responsive.css)
     useResponsiveTables();
@@ -68,7 +68,7 @@ export default function PanelShell({
     useEffect(() => {
         const root = document.documentElement;
         const vars = accentVars(colors, isDark);
-        if (gradient) vars['--pn-grad'] = gradient;
+        if (gradient) { vars['--pn-grad'] = gradient; vars['--pn-grad-ink'] = gradientInk; }
         root.dataset.pnMode = mode;
         if (themed) root.dataset.pnTheme = theme;
         Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
@@ -77,7 +77,7 @@ export default function PanelShell({
             delete root.dataset.pnTheme;
             Object.keys(vars).forEach((k) => root.style.removeProperty(k));
         };
-    }, [mode, colors, isDark, gradient, theme, themed]);
+    }, [mode, colors, isDark, gradient, gradientInk, theme, themed]);
     // Every sign-out button asks first, so a stray click never ends the session
     const askLogout = () => setConfirmLogout(true);
 
@@ -182,8 +182,8 @@ export default function PanelShell({
     );
 
     return (
-        <div ref={shellRef} className={`pn${variant ? ` pn--${variant}` : ''}${themed ? ` pn--theme-${theme}` : ''}${collapsed ? ' pn--collapsed' : ''}${tabs?.length ? ' pn--has-bottom' : ''}`}
-            data-mode={mode} style={{ ...accentVars(colors, isDark), ...(gradient ? { '--pn-grad': gradient } : {}) }}>
+        <div ref={shellRef} className={`pn${variant ? ` pn--${variant}` : ''}${themed ? ` pn--themed pn--theme-${theme}` : ''}${collapsed ? ' pn--collapsed' : ''}${tabs?.length ? ' pn--has-bottom' : ''}`}
+            data-mode={mode} style={{ ...accentVars(colors, isDark), ...(gradient ? { '--pn-grad': gradient, '--pn-grad-ink': gradientInk } : {}) }}>
             {sidebar}
             {mobileOpen && <div className="pn-scrim" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
 
@@ -213,7 +213,6 @@ export default function PanelShell({
                                         ))}
                                     </div>
                                     <p className="pn-look__title">{t('pub.panel.look.color')}</p>
-                                    {/* Plain accents, then the gradient themes as one more colour */}
                                     <div className="pn-look__swatches" role="radiogroup" aria-label={t('pub.panel.look.color')}>
                                         {ACCENT_IDS.map((id) => {
                                             const on = !themed && accent === id;
@@ -226,10 +225,13 @@ export default function PanelShell({
                                                 </button>
                                             );
                                         })}
+                                    </div>
+                                    <p className="pn-look__title pn-look__title--gap">{t('pub.panel.look.gradient')}</p>
+                                    <div className="pn-look__swatches" role="radiogroup" aria-label={t('pub.panel.look.gradient')}>
                                         {THEME_IDS.filter((id) => THEMES[id]).map((id) => (
                                             <button key={id} type="button" role="radio" aria-checked={theme === id}
                                                 className={`pn-look__swatch pn-look__swatch--grad${theme === id ? ' is-active' : ''}`}
-                                                style={{ '--sw': THEMES[id].colors.main, '--swg': THEMES[id].gradient }} onClick={() => setTheme(id)}
+                                                style={{ '--sw': THEMES[id].colors.main, '--swg': THEMES[id].swatch }} onClick={() => setTheme(id)}
                                                 title={t(`pub.panel.look.themes.${id}`)} aria-label={t(`pub.panel.look.themes.${id}`)}>
                                                 {theme === id && <Check size={15} strokeWidth={3} aria-hidden="true" />}
                                             </button>
