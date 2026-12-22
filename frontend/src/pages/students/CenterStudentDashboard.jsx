@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Table, Tooltip } from 'antd';
 import {
   Award, BookOpen, CalendarClock, CheckCircle2, Download, FileText, Megaphone, NotebookPen,
-  MessagesSquare, Sparkles, Trophy, Gamepad2,
+  MessagesSquare, Sparkles, Trophy,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -276,7 +276,6 @@ const CenterStudentDashboard = ({ school = false }) => {
             <QuickActions items={[
               { icon: Sparkles, label: t('pub.panel.ai.tutor'), to: '/student/ai' },
               ...(EXAMS_ENABLED ? [{ icon: FileText, label: t('menu.exams'), to: '/student/exams' }] : []),
-              { icon: Gamepad2, label: t('menu.games'), to: '/student/games' },
               { icon: MessagesSquare, label: t('messages'), to: '/student/chat' },
             ]} />
           </DashCard>

@@ -54,6 +54,7 @@ const AllInstitutions = React.lazy(() => import('./pages/platform/AllInstitution
 const AllLearners = React.lazy(() => import('./pages/platform/AllLearners'));
 const SystemHealth = React.lazy(() => import('./pages/platform/SystemHealth'));
 const PlatformAnalytics = React.lazy(() => import('./pages/platform/PlatformAnalytics'));
+const ResetRequests = React.lazy(() => import('./pages/platform/ResetRequests'));
 const PlatformSettings = React.lazy(() => import('./pages/platform/PlatformSettings'));
 const PlatformProfile = React.lazy(() => import('./pages/platform/PlatformProfile'));
 const BillingManagement = React.lazy(() => import('./pages/platform/BillingManagement'));
@@ -100,14 +101,6 @@ const StudentProfile = React.lazy(() => import("./pages/students/StudentProfile"
 const StudentWorkbooks = React.lazy(() => import("./pages/students/StudentWorkbooks"));
 const Achievements = React.lazy(() => import("./pages/students/Achievements"));
 const WorkbookRunner = React.lazy(() => import("./pages/students/WorkbookRunner"));
-const GamesHub = React.lazy(() => import('./pages/students/games/GamesHub'));
-const SoloGame = React.lazy(() => import('./pages/students/games/SoloGame'));
-const FriendsLobby = React.lazy(() => import('./pages/students/games/FriendsLobby'));
-const GameRoom = React.lazy(() => import('./pages/students/games/GameRoom'));
-const RankedGame = React.lazy(() => import('./pages/students/games/Ranked'));
-const GameLeaderboard = React.lazy(() => import('./pages/students/games/GameLeaderboard'));
-const JoinGame = React.lazy(() => import('./pages/students/games/JoinGame'));
-const TeacherGameHost = React.lazy(() => import('./pages/teachers/TeacherGameHost'));
 const NewsFeed = React.lazy(() => import('./pages/students/NewsFeed'));
 const StudentInstitutions = React.lazy(() => import('./pages/students/StudentInstitutions'));
 const StudentTeachers = React.lazy(() => import('./pages/students/StudentTeachers'));
@@ -290,9 +283,12 @@ function App() {
           <Route element={<RequireAuth allowedRoles={["platform_owner", "platform_admin"]} />}>
             <Route path="/platform" element={<PlatformOwnerLayout />}>
               <Route index element={<PlatformDashboard />} />
-              <Route path="institutions" element={<AllInstitutions />} />
+              <Route path="institutions" element={<Navigate to="/platform/centers" replace />} />
+              <Route path="centers" element={<AllInstitutions key="centers" kind="CENTER" />} />
+              <Route path="schools" element={<AllInstitutions key="schools" kind="SCHOOL" />} />
               <Route path="learners" element={<AllLearners />} />
               <Route path="waitlist" element={<Waitlist />} />
+              <Route path="reset-requests" element={<ResetRequests />} />
               <Route path="health" element={<SystemHealth />} />
               <Route path="analytics" element={<PlatformAnalytics />} />
               <Route path="settings" element={<PlatformSettings />} />
@@ -382,13 +378,6 @@ function App() {
                 <Route path="exams/:examId/runner" element={<ExamRunner />} />
               </> : <Route path="exams/*" element={<Navigate to="/student/dashboard" replace />} />}
               <Route path="books/:bookId/read" element={<BookReader />} />
-              <Route path="games" element={<GamesHub />} />
-              <Route path="games/play/:game" element={<SoloGame />} />
-              <Route path="games/friends" element={<FriendsLobby />} />
-              <Route path="games/room/:code" element={<GameRoom />} />
-              <Route path="games/ranked" element={<RankedGame />} />
-              <Route path="games/leaderboard" element={<GameLeaderboard />} />
-              <Route path="games/join" element={<JoinGame />} />
               <Route path="*" element={<NotFound inPanel />} />
             </Route>
           </Route>
@@ -426,8 +415,6 @@ function App() {
               <Route path="chat" element={<TeacherChat />} />
               <Route path="announcements" element={<TeacherAnnouncements />} />
               <Route path="rating" element={<TeacherRating />} />
-              <Route path="games" element={<TeacherGameHost />} />
-              <Route path="games/:code" element={<TeacherGameHost />} />
               <Route path="leaderboards" element={<TeacherLeaderboards />} />
               <Route path="profile" element={<TeacherProfile />} />
               <Route path="marketplace" element={<Marketplace />} />

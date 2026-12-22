@@ -5,6 +5,7 @@ import { settings } from "../config.js";
 import { HttpError, badRequest, forbidden, notFound, unauthorized } from "../lib/errors.js";
 import { validateBody, intParam } from "../lib/params.js";
 import { logger } from "../lib/logger.js";
+import { kv } from "../lib/kv.js";
 import { requireUser } from "../middleware/auth.js";
 import { perMinute } from "../middleware/rateLimit.js";
 import { verifyPassword, hashPassword, createAccessToken, decodeAccessToken, randomToken, sha256 } from "../lib/security.js";
@@ -16,6 +17,8 @@ import { normalizeAccessCode, CODE_LENGTH, CODE_ROLES, generateAccessCode } from
 import { sendEmail, passwordResetEmail } from "../services/email.js";
 import { sendSms } from "../services/sms.js";
 import * as authSessions from "../services/authSessions.js";
+import * as passwordReset from "../services/passwordReset.js";
+import { botEnabled, botUsername } from "../services/telegramBot.js";
 import {
   whereLogin,
   tokenResponse,
@@ -37,17 +40,22 @@ async function findByLogin(loginVal) {
 /** Find the user by email/phone and check the password; 401/403 like the original. */
 async function authenticate(loginVal, password) {
   const value = String(loginVal || "").trim();
+  // Per-account lock on top of the per-IP limit: student passwords are short and numeric
+  if (await passwordReset.loginLocked(value)) throw new HttpError(429, "Too many failed attempts. Try again in 15 minutes.");
   const row = await findByLogin(value);
   if (!row) {
     logger.warn(`Login failed: user not found for '${value}'`);
+    await passwordReset.noteLoginFailure(value);
     throw unauthorized("Invalid credentials");
   }
   const user = await findById("users", row.id);
   if (!verifyPassword(password, user.password_hash)) {
     logger.warn(`Login failed: password mismatch for '${value}'`);
+    await passwordReset.noteLoginFailure(value);
     throw unauthorized("Invalid credentials");
   }
   if (!user.is_active) throw forbidden("Account is inactive");
+  await passwordReset.clearLoginFailures(value);
   return user;
 }
 
@@ -588,7 +596,65 @@ router.post("/forgot-password", perMinute(3), async (req) => {
   return { message: "If an account with that email exists, a reset link has been sent." };
 });
 
+/** Whether a one-time link from the bot (?rt=) can still be used. Says nothing about the account. */
+router.post("/reset-password/check", perMinute(20), async (req) => {
+  const { reset_token: raw } = req.body || {};
+  return { valid: Boolean(await passwordReset.findUsableToken(raw)) };
+});
+
+/** Where an institution leader resets their password: the bot's deep link, when the bot is on. */
+router.get("/password-reset/telegram", async () => {
+  const username = botEnabled() ? await botUsername() : null;
+  return { enabled: Boolean(username), url: username ? `https://t.me/${username}?start=${passwordReset.START_PARAM}` : null };
+});
+
+/**
+ * "Telegram is not working": a request the platform owner reviews by hand. Same answer whatever
+ * was sent, so it cannot be used to check whether a number is registered.
+ */
+router.post("/password-reset/request", perMinute(3), async (req) => {
+  const d = validateBody(req.body, { full_name: "string", phone_number: "string", institution_name: "string?", note: "string?" });
+  const phone = normalizePhone(d.phone_number);
+  const name = d.full_name.trim().slice(0, 120);
+  if (!name || phone.replace(/\D/g, "").length < 9) throw badRequest("Ism va telefon raqamini to'g'ri kiriting");
+  // A few requests per number a day; extra ones are accepted silently and dropped
+  if ((await kv.incr(`pwreset_req:${phone}`, 86_400)) <= 3) {
+    const row = await insert("password_reset_requests", {
+      full_name: name,
+      phone_number: phone,
+      institution_name: d.institution_name?.trim().slice(0, 160) || null,
+      note: d.note?.trim().slice(0, 1000) || null,
+      status: "pending",
+      ip: req.ip || null,
+    });
+    await insert("platform_notifications", {
+      title: "Parolni tiklash so'rovi",
+      message: `${name} (${phone})${d.institution_name ? ` — ${d.institution_name.trim().slice(0, 160)}` : ""} parolni tiklashni so'radi.`,
+      notification_type: "warning",
+      is_read: false,
+      created_at: new Date(),
+    }).catch(() => {});
+    await authSessions.recordAudit("password.reset_request_created", { req, request_id: row.id });
+  }
+  return { message: "So'rov qabul qilindi. Platforma xodimi siz bilan bog'lanadi." };
+});
+
 router.post("/reset-password", perMinute(5), async (req) => {
+  // One-time link from the Telegram bot
+  if (req.body?.reset_token) {
+    const d = validateBody(req.body, { reset_token: "string", new_password: "string" });
+    if (d.new_password.length < passwordReset.MIN_PASSWORD) throw badRequest(`Password must be at least ${passwordReset.MIN_PASSWORD} characters`);
+    const userId = await passwordReset.resetWithToken(d.reset_token, d.new_password);
+    if (!userId) {
+      await authSessions.recordAudit("password.reset_link_rejected", { req });
+      throw badRequest("Invalid or expired reset token");
+    }
+    const user = await findById("users", userId);
+    await authSessions.recordAudit("password.reset", { req, user, method: "telegram_link" });
+    logger.info(`Password reset via Telegram link for user_id=${userId}`);
+    return { message: "Password updated successfully. You can now log in." };
+  }
+
   const data = validateBody(req.body, { token: "string", new_password: "string" });
   const badToken = badRequest("Invalid or expired reset token");
 

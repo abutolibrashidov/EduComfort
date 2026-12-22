@@ -1,0 +1,100 @@
+/*
+ * Gradient themes for the signed-in panels (Ko'rinish → Gradient), on top of panel.css.
+ * A theme keeps plain white (light) or black (dark) surfaces and paints the brand bits
+ * with its gradient (--pn-grad, text on it --pn-grad-ink): primary buttons, the active
+ * menu item, the hero, bars. Each theme only sets the --th-* tones below.
+ * Rules start at <html data-pn-theme> so antd modals and dropdowns outside the panel match too.
+ */
+
+/* ---------- Picker: gradient themes get their own row ---------- */
+.pn-look { width: 268px; }
+.pn-look__swatches { grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 0 3px 3px; }
+.pn-look__title--gap { margin-top: 14px; }
+.pn-look__swatch--grad { background: var(--swg); box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(128, 128, 128, .35); }
+.pn-look__swatch--grad.is-active { box-shadow: 0 0 0 2px var(--edu-surface, #FFFFFF), 0 0 0 4px var(--sw); }
+.pn-look__swatch--grad svg { filter: drop-shadow(0 0 2px rgba(0, 0, 0, .9)); }
+
+/* ---------- Theme tones ---------- */
+.pn--theme-sunset {
+  --th-a: #FF6A1F; --th-b: #FFA53C; --th-c: #F2412E;
+  --th-glow: rgba(255, 106, 31, .28); --th-glow-2: rgba(242, 65, 46, .18); --th-line: rgba(255, 140, 60, .18);
+  --th-nav-bg: var(--pn-grad); --th-nav-ink: #FFFFFF;
+  --th-link: #EA580C; --th-link-dark: #FFA53C;
+  --th-hero: radial-gradient(55% 130% at 100% 0%, rgba(255, 106, 31, .55), transparent 60%), radial-gradient(40% 90% at 0% 100%, rgba(255, 165, 60, .22), transparent 60%), #000000;
+  --th-title: linear-gradient(90deg, #FFFFFF 40%, #FFB36B);
+}
+.pn--theme-mono {
+  --th-a: #18181B; --th-b: #71717A; --th-c: #000000;
+  --th-glow: rgba(255, 255, 255, .1); --th-glow-2: rgba(255, 255, 255, .05); --th-line: rgba(255, 255, 255, .14);
+  --th-nav-bg: #FFFFFF; --th-nav-ink: #000000;
+  --th-link: #18181B; --th-link-dark: #E4E4E7;
+  --th-hero: radial-gradient(55% 130% at 100% 0%, rgba(255, 255, 255, .16), transparent 60%), radial-gradient(40% 90% at 0% 100%, rgba(255, 255, 255, .06), transparent 60%), #000000;
+  --th-title: linear-gradient(90deg, #FFFFFF 40%, #A1A1AA);
+}
+.pn--theme-mono[data-mode="dark"] { --th-a: #F4F4F5; --th-b: #A1A1AA; --th-c: #FFFFFF; }
+
+/* Primary buttons everywhere (modals included); delete buttons stay red */
+html[data-pn-theme] body .ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled) {
+  background: var(--pn-grad) !important; border-color: transparent !important; color: var(--pn-grad-ink, #FFFFFF) !important;
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--pn-indigo) 70%, transparent);
+}
+html[data-pn-theme] body .ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled):hover {
+  background: var(--pn-grad) !important; filter: brightness(1.08) saturate(1.1);
+  box-shadow: 0 12px 26px -8px color-mix(in srgb, var(--pn-indigo) 80%, transparent);
+}
+html[data-pn-theme] .ant-segmented-item-selected { background: var(--pn-grad) !important; color: var(--pn-grad-ink, #FFFFFF) !important; }
+html[data-pn-theme] .ant-segmented-thumb { background: var(--pn-grad) !important; }
+html[data-pn-theme] .ant-switch.ant-switch-checked { background: var(--pn-grad) !important; }
+html[data-pn-theme] .ant-pagination-item-active { background: var(--pn-grad) !important; border-color: transparent !important; }
+html[data-pn-theme] .ant-pagination-item-active a { color: var(--pn-grad-ink, #FFFFFF) !important; }
+
+/* Sidebar: pure black with the theme's glow */
+.pn.pn--themed .pn-side {
+  background: radial-gradient(110% 35% at 0% 0%, var(--th-glow), transparent 65%), radial-gradient(80% 25% at 100% 100%, var(--th-glow-2), transparent 65%), #000000;
+  box-shadow: inset -1px 0 0 var(--th-line);
+}
+.pn.pn--themed .pn-nav__title { color: color-mix(in srgb, var(--th-b) 80%, #FFFFFF); }
+.pn.pn--themed .pn-nav__item:hover { background: rgba(255, 255, 255, .07); }
+.pn.pn--themed .pn-nav__item.is-active { background: var(--th-nav-bg); color: var(--th-nav-ink); box-shadow: 0 10px 22px -12px var(--th-a); }
+.pn.pn--themed .pn-nav__item.is-active svg { color: var(--th-nav-ink); }
+.pn.pn--themed .pn-nav__item.is-active::before { background: var(--th-b); box-shadow: 0 0 10px var(--th-a); }
+.pn.pn--themed .pn-nav__badge { background: #FFFFFF; color: #000000; }
+.pn.pn--themed .pn-avatar { background: var(--pn-grad); color: var(--pn-grad-ink); }
+.pn.pn--theme-mono .pn-side .pn-avatar { background: #FFFFFF; color: #000000; }
+.pn.pn--themed .pn-side__foot { background: rgba(255, 255, 255, .05); border-color: var(--th-line); }
+.pn.pn--themed .pn-side__name strong { background: none; color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; }
+.pn.pn--themed .pn-side__name small { color: color-mix(in srgb, var(--th-b) 80%, #FFFFFF); }
+
+/* Top bar: a thin line in the theme's gradient */
+.pn.pn--themed .pn-top { border-bottom-color: transparent; }
+.pn.pn--themed .pn-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--pn-grad); opacity: .9; }
+.pn.pn--themed .pn-main::before { display: none; }
+
+/* Hero: black with the theme's flare */
+.pn.pn--themed .pn-hero { background: var(--th-hero); box-shadow: 0 30px 60px -36px color-mix(in srgb, var(--th-a) 60%, transparent); }
+.pn.pn--themed .pn-hero::before { background: conic-gradient(from 0deg, transparent 0 72%, var(--th-glow) 82%, transparent 92%); }
+.pn.pn--themed .pn-hero::after { background: linear-gradient(135deg, var(--th-b), var(--th-line)); }
+.pn.pn--themed .pn-hero h2 { background: var(--th-title); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pn.pn--themed .pn-hero .pn-eyebrow, .pn.pn--themed .dash-hero__facts dt { color: color-mix(in srgb, var(--th-b) 75%, #FFFFFF); }
+.pn.pn--themed .dash-hero__facts > div { border-color: var(--th-line); }
+
+/* Tiles, bars and charts take the gradient */
+.pn.pn--themed .pn-stats > * { --tone: var(--th-a); }
+.pn.pn--themed .pn-stat::after { background: var(--pn-grad); }
+.pn.pn--themed.pn--owner .pn-stat::after { background: radial-gradient(circle, var(--th-glow), transparent 70%); }
+.pn.pn--themed .pn-stat__icon,
+.pn.pn--themed .dash-action__icon,
+.pn.pn--themed .dash-row__icon { background: var(--pn-grad); color: var(--pn-grad-ink); box-shadow: 0 8px 18px -10px var(--th-a); }
+.pn.pn--themed .pn-card::before, .pn.pn--themed .pn-stat::before { background: linear-gradient(135deg, var(--th-b), var(--th-line)); }
+.pn.pn--themed .pn-card__head h3::before { background: var(--pn-grad); }
+.pn.pn--themed .dash-bars__track span,
+.pn.pn--themed .dash-bar > span { background: var(--pn-grad); }
+.pn.pn--themed .dash-hours__bar { background: linear-gradient(180deg, var(--th-b), var(--th-c)); }
+.pn.pn--themed .dash-heat span { background: var(--th-a); }
+.pn.pn--themed .dash-link, .pn.pn--themed .pn-eyebrow { color: var(--th-link); }
+.pn.pn--themed[data-mode="dark"] .dash-link, .pn.pn--themed[data-mode="dark"] .pn-eyebrow { color: var(--th-link-dark); }
+.pn.pn--themed .ant-table-thead > tr > th { border-bottom-color: color-mix(in srgb, var(--th-a) 35%, transparent) !important; }
+
+/* Owner skin keeps its glass, but its gold follows the theme */
+.pn.pn--themed.pn--owner .pn-nav__item.is-active { background: var(--th-nav-bg); box-shadow: 0 10px 22px -12px var(--th-a); }
+.pn.pn--themed.pn--owner .pn-nav__item.is-active svg { color: var(--th-nav-ink); }

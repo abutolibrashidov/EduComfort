@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import {
     Card, Button, Table, Input, Modal, Form, Select, message,
     Space, Typography, DatePicker, InputNumber, Tabs, Row, Col,
-    Statistic, Divider, Avatar,
+    Divider, Avatar,
 } from 'antd';
+import { AnimatedStatistic as Statistic } from '../../components/panel/CountUp';
 import {
     DollarCircleOutlined, UserOutlined, EditOutlined,
     EyeOutlined, RiseOutlined, FallOutlined, PlusOutlined,

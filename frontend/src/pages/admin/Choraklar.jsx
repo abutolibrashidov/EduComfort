@@ -3,7 +3,7 @@ import {
     Alert, Button, Card, DatePicker, Form, Input, message, Modal, Popconfirm,
     Space, Table, Tag, Typography,
 } from "antd";
-import { PlusOutlined, EditOutlined, DeleteOutlined, PlayCircleOutlined, LockOutlined, UnlockOutlined } from "@ant-design/icons";
+import { PlusOutlined, EditOutlined, DeleteOutlined, LockOutlined, UnlockOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import axiosClient from "../../api/axiosClient";
 import { AdminPage, B, Pill } from "../../components/AdminPage";
@@ -12,6 +12,24 @@ const { Text } = Typography;
 const errText = (e, fallback) => {
     const d = e.response?.data?.detail;
     return Array.isArray(d) ? d.map((x) => x.msg).join("; ") : (typeof d === "string" ? d : fallback);
+};
+const fmt = (d) => dayjs(d).format("DD.MM.YYYY");
+
+/**
+ * A quarter's state comes from its dates: it runs while today is inside them, and once it has ended
+ * the director closes it (that fixes its quarter grades). Nothing has to be "started" by hand.
+ */
+function termState(t, today) {
+    if (t.is_closed) return "closed";
+    if (today < t.start_date) return "upcoming";
+    if (today > t.end_date) return "ended";
+    return "running";
+}
+const STATE_META = {
+    running: { bg: "#d1fae5", color: "#065f46", label: "Davom etmoqda" },
+    upcoming: { bg: "#f1f5f9", color: "#475569", label: "Hali boshlanmagan" },
+    ended: { bg: "#fef3c7", color: "#92400e", label: "Tugadi — yopish kerak" },
+    closed: { bg: "#e2e8f0", color: "#334155", label: "Yopilgan" },
 };
 
 export default function Choraklar() {
@@ -86,8 +104,7 @@ export default function Choraklar() {
     const action = async (term, kind) => {
         try {
             const { data } = await axiosClient.post(`/terms/${term.id}/${kind}`);
-            if (kind === "open") message.success(`${term.name} boshlandi: endi baholar shu chorakka qo'yiladi`);
-            else if (kind === "close") message.success(`${term.name} yopildi${data.filled_grades ? `: ${data.filled_grades} ta chorak bahosi o'rtachadan chiqarildi` : ""}`);
+            if (kind === "close") message.success(`${term.name} yopildi${data.filled_grades ? `: ${data.filled_grades} ta chorak bahosi qulflandi` : ""}`);
             else message.success(`${term.name} qayta ochildi`);
             fetchTerms();
         } catch (e) {
@@ -105,54 +122,76 @@ export default function Choraklar() {
         }
     };
 
+    const today = dayjs().format("YYYY-MM-DD");
+    const current = terms.find((t) => termState(t, today) === "running") || null;
+    const next = terms.find((t) => termState(t, today) === "upcoming") || null;
+    const toClose = terms.filter((t) => termState(t, today) === "ended");
+
     const columns = [
         { title: "Chorak", dataIndex: "name", key: "name", render: (v) => <Text strong>{v}</Text> },
-        { title: "Boshlanadi", dataIndex: "start_date", key: "start_date" },
-        { title: "Tugash sanasi", dataIndex: "end_date", key: "end_date" },
         {
-            title: "Holat", key: "status",
-            render: (_, r) => r.is_closed
-                ? <Pill bg="#e2e8f0" color="#334155">Yopilgan{r.closed_at ? ` · ${dayjs(r.closed_at).format("DD.MM.YYYY")}` : ""}</Pill>
-                : r.is_active
-                    ? <Pill bg="#d1fae5" color="#065f46">Joriy chorak</Pill>
-                    : <Tag>Boshlanmagan</Tag>,
+            title: "Muddati", key: "dates",
+            render: (_, r) => (
+                <span>
+                    {fmt(r.start_date)} — {fmt(r.end_date)}
+                    <Text type="secondary" style={{ marginLeft: 8, fontSize: 12 }}>
+                        {dayjs(r.end_date).diff(dayjs(r.start_date), "day") + 1} kun
+                    </Text>
+                </span>
+            ),
         },
         {
-            title: "Amallar", key: "actions", width: 300,
+            title: "Holat", key: "status",
+            render: (_, r) => {
+                const state = termState(r, today);
+                const meta = STATE_META[state];
+                return (
+                    <Pill bg={meta.bg} color={meta.color}>
+                        {meta.label}{state === "closed" && r.closed_at ? ` · ${fmt(r.closed_at)}` : ""}
+                    </Pill>
+                );
+            },
+        },
+        {
+            title: "Amallar", key: "actions", width: 260,
             render: (_, r) => (
                 <Space size={4} wrap>
-                    {!r.is_closed && !r.is_active && (
-                        <Popconfirm title={`${r.name}ni boshlash?`} description="Joriy chorak shu bo'ladi, o'qituvchilar baholarni shu chorakka qo'yadi." okText="Boshlash" cancelText="Yo'q" onConfirm={() => action(r, "open")}>
-                            <Button size="small" type="primary" icon={<PlayCircleOutlined />}>Boshlash</Button>
-                        </Popconfirm>
-                    )}
                     {!r.is_closed && (
                         <Popconfirm
                             title={`${r.name}ni yopish?`}
-                            description={<div style={{ maxWidth: 280 }}>Kundalik baholar qulflanadi. Chorak bahosi qo'yilmagan o'quvchilarga o'rtacha bahodan (yaxlitlab) chorak bahosi qo'yiladi.</div>}
+                            description={<div style={{ maxWidth: 280 }}>Kundalik baholar qulflanadi, har bir o'quvchining chorak bahosi o'rtacha bahodan (yaxlitlab) qat'iy bo'lib qoladi. Kerak bo'lsa keyin qayta ochish mumkin.</div>}
                             okText="Yopish" cancelText="Yo'q" onConfirm={() => action(r, "close")}
                         >
-                            <Button size="small" danger icon={<LockOutlined />}>Yopish</Button>
+                            <Button size="small" danger type={termState(r, today) === "ended" ? "primary" : "default"} icon={<LockOutlined />}>Yopish</Button>
                         </Popconfirm>
                     )}
                     {r.is_closed && (
-                        <Popconfirm title={`${r.name}ni qayta ochish?`} description="O'qituvchilar yana baho qo'ya oladi." okText="Ochish" cancelText="Yo'q" onConfirm={() => action(r, "reopen")}>
+                        <Popconfirm title={`${r.name}ni qayta ochish?`} description="O'qituvchilar yana baho qo'ya oladi, chorak baholari qayta hisoblanadi." okText="Ochish" cancelText="Yo'q" onConfirm={() => action(r, "reopen")}>
                             <Button size="small" icon={<UnlockOutlined />}>Qayta ochish</Button>
                         </Popconfirm>
                     )}
-                    <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)} />
+                    <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)} aria-label="Tahrirlash" />
                     <Popconfirm title="Chorakni o'chirish?" okText="Ha" cancelText="Yo'q" onConfirm={() => remove(r.id)}>
-                        <Button size="small" danger icon={<DeleteOutlined />} />
+                        <Button size="small" danger icon={<DeleteOutlined />} aria-label="O'chirish" />
                     </Popconfirm>
                 </Space>
             ),
         },
     ];
 
+    // One line that says where the school is in the year right now
+    const nowLine = current
+        ? { type: "success", text: `Hozir ${current.name} davom etmoqda (${fmt(current.start_date)} — ${fmt(current.end_date)}), tugashiga ${dayjs(current.end_date).diff(dayjs(today), "day")} kun qoldi. O'qituvchilar baholarni shu chorakka qo'yadi.` }
+        : next
+            ? { type: "info", text: `Hozir ta'til: ${next.name} ${fmt(next.start_date)} kuni boshlanadi.` }
+            : terms.length
+                ? { type: "info", text: "Bu o'quv yilining barcha choraklari tugagan." }
+                : null;
+
     return (
         <AdminPage
             title="Choraklar"
-            subtitle="O'quv yilining 4 ta choragi: sanalarini belgilang, chorakni boshlang va tugaganda yoping"
+            subtitle="O'quv yilining 4 ta choragi: sanalarini to'g'ri belgilang, chorak tugagach uni yoping"
             extra={
                 <Button type="primary" icon={<PlusOutlined />} size="large" onClick={openCreate} disabled={terms.length >= 4}
                     style={{ background: B.primary, borderColor: B.primary, borderRadius: 8, fontWeight: 600 }}>
@@ -161,9 +200,22 @@ export default function Choraklar() {
             }
         >
             <Card style={{ borderRadius: 12, border: `1px solid ${B.border}` }}>
+                {nowLine && <Alert type={nowLine.type} showIcon style={{ marginBottom: 12 }} message={nowLine.text} />}
+                {toClose.length > 0 && (
+                    <Alert type="warning" showIcon style={{ marginBottom: 12 }}
+                        message={`${toClose.map((t) => t.name).join(", ")} tugagan, lekin hali yopilmagan. Baholar to'liq qo'yilganini tekshirib, «Yopish»ni bosing.`} />
+                )}
                 <Alert
-                    type="info" showIcon style={{ marginBottom: 16 }}
-                    message="Yangi o'quv yili ochilganda 4 ta chorak avtomatik yaratiladi. Sanalarni tahrirlang, chorakni «Boshlash» bilan joriy qiling va tugaganda «Yopish»ni bosing: yopilgan chorakka baho qo'yib bo'lmaydi, chorak baholari chiqariladi."
+                    type="info" style={{ marginBottom: 16 }}
+                    message={(
+                        <div>
+                            <div><b>Qanday ishlaydi:</b></div>
+                            <div>1. O'quv yili ochilganda 4 ta chorak teng bo'lib yaratiladi — sanalarini maktabingiz jadvaliga moslab tahrirlang (ta'til kunlari choraklar orasida qoladi).</div>
+                            <div>2. Chorak o'z sanalari kelganda o'zi boshlanadi: o'qituvchi baho qo'ygan kun qaysi chorakka tushsa, baho o'sha chorakka yoziladi.</div>
+                            <div>3. Chorak bahosi — kundalik baholarning o'rtachasi, yillik baho — chorak baholarining o'rtachasi. Ular avtomatik hisoblanadi.</div>
+                            <div>4. Chorak tugagach «Yopish»ni bosing: baholar qulflanadi. Xato bo'lsa «Qayta ochish» mumkin.</div>
+                        </div>
+                    )}
                 />
                 <div style={{ marginBottom: 12 }}>
                     <Text type="secondary" style={{ marginRight: 8 }}>O'quv yili:</Text>
@@ -190,10 +242,18 @@ export default function Choraklar() {
                         <Input placeholder="1-chorak" />
                     </Form.Item>
                     <Form.Item name="start_date" label="Boshlanish sanasi" rules={[{ required: true, message: "Sana tanlang" }]}>
-                        <DatePicker style={{ width: "100%" }} format="YYYY-MM-DD" />
+                        <DatePicker style={{ width: "100%" }} format="DD.MM.YYYY" />
                     </Form.Item>
-                    <Form.Item name="end_date" label="Tugash sanasi" rules={[{ required: true, message: "Sana tanlang" }]}>
-                        <DatePicker style={{ width: "100%" }} format="YYYY-MM-DD" />
+                    <Form.Item name="end_date" label="Tugash sanasi" dependencies={["start_date"]}
+                        rules={[
+                            { required: true, message: "Sana tanlang" },
+                            ({ getFieldValue }) => ({
+                                validator: (_, v) => (!v || !getFieldValue("start_date") || !v.isBefore(getFieldValue("start_date"), "day")
+                                    ? Promise.resolve()
+                                    : Promise.reject(new Error("Tugash sanasi boshlanish sanasidan keyin bo'lsin"))),
+                            }),
+                        ]}>
+                        <DatePicker style={{ width: "100%" }} format="DD.MM.YYYY" />
                     </Form.Item>
                 </Form>
             </Modal>

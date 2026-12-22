@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
-    Table, Tag, Button, Space, message, Popconfirm,
-    Modal, Form, Input, Select, InputNumber, Tooltip, Typography, Segmented
+    Table, Tag, Button, Space, message,
+    Modal, Form, Input, Select, InputNumber, Tooltip, Typography
 } from 'antd';
 import {
     PlusOutlined, DeleteOutlined, EyeOutlined,
-    EditOutlined, CheckOutlined, CloseOutlined
+    EditOutlined, CheckOutlined, CloseOutlined, SearchOutlined, ExclamationCircleFilled,
+    PauseCircleOutlined, PlayCircleOutlined
 } from '@ant-design/icons';
 import {
     getAllInstitutions, suspendInstitution, activateInstitution,
@@ -18,11 +19,14 @@ const { Text } = Typography;
 const { Option } = Select;
 const typeOf = (inst) => inst.institution_type || 'CENTER';
 
-const AllInstitutions = () => {
+// Schools and learning centers each have their own page (kind = 'SCHOOL' | 'CENTER')
+const AllInstitutions = ({ kind = 'CENTER' }) => {
     const { t } = useTranslation();
+    const p = (key, opts) => t(`pub.panel.platform.${key}`, opts);
     const [institutions, setInstitutions] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [kind, setKind] = useState('SCHOOL');
+    const [search, setSearch] = useState('');
+    const [modal, modalHolder] = Modal.useModal();
 
     // Create institution modal
     const [createOpen, setCreateOpen] = useState(false);
@@ -65,14 +69,32 @@ const AllInstitutions = () => {
         }
     };
 
-    const handleDelete = async (id) => {
-        try {
-            await deleteInstitution(id);
-            message.success(t("ui.allInstitutions.deleted"));
-            fetchInstitutions();
-        } catch {
-            message.error(t("ui.allInstitutions.delete_failed"));
-        }
+    // A modal asks first; "Yes" removes the institution and all its data on the server
+    const handleDelete = (record) => {
+        modal.confirm({
+            title: t("ui.allInstitutions.delete_confirm"),
+            icon: <ExclamationCircleFilled style={{ color: '#E5484D' }} />,
+            content: (
+                <>
+                    <p style={{ margin: '4px 0 8px' }}><Text strong>{record.name}</Text></p>
+                    <Text type="secondary">{t("ui.allInstitutions.delete_desc", { count: record.user_count || 0 })}</Text>
+                </>
+            ),
+            okText: t("ui.allInstitutions.yes_delete"),
+            cancelText: t("ui.allInstitutions.cancel"),
+            okButtonProps: { danger: true },
+            centered: true,
+            onOk: async () => {
+                try {
+                    await deleteInstitution(record.id);
+                    setInstitutions(prev => prev.filter(i => i.id !== record.id));
+                    message.success(t("ui.allInstitutions.deleted"));
+                } catch (err) {
+                    message.error(err?.response?.data?.detail || t("ui.allInstitutions.delete_failed"));
+                    throw err; // keeps the modal open so it can be tried again
+                }
+            },
+        });
     };
 
     const handleImpersonate = async (adminId) => {
@@ -130,6 +152,12 @@ const AllInstitutions = () => {
         }
     };
 
+    const ofKind = institutions.filter(i => typeOf(i) === kind);
+    const query = search.trim().toLowerCase();
+    const shown = query
+        ? ofKind.filter(i => [i.name, i.subdomain].some(v => (v || '').toLowerCase().includes(query)))
+        : ofKind;
+
     // ---------- Table columns ----------
 
     const columns = [
@@ -137,26 +165,20 @@ const AllInstitutions = () => {
             title: t("ui.allInstitutions.institution_name"),
             dataIndex: 'name',
             key: 'name',
+            sorter: (a, b) => (a.name || '').localeCompare(b.name || ''),
             render: name => <Text strong>{name}</Text>,
         },
         {
             title: t("ui.allInstitutions.subdomain"),
             dataIndex: 'subdomain',
             key: 'subdomain',
+            responsive: ['xl'],
             render: v => <Text type="secondary">{v}</Text>,
-        },
-        {
-            title: t("ui.allInstitutions.type"),
-            dataIndex: 'institution_type',
-            key: 'institution_type',
-            render: type => {
-                const color = type === 'SCHOOL' ? 'green' : 'blue';
-                return <Tag color={color}>{type || 'CENTER'}</Tag>;
-            },
         },
         {
             title: t("ui.allInstitutions.plan"),
             key: 'plan',
+            responsive: ['lg'],
             // The billing plan once assigned, else the tier chosen at creation
             render: (_, record) => {
                 const plan = record.plan || record.subscription_tier;
@@ -169,14 +191,23 @@ const AllInstitutions = () => {
             },
         },
         {
+            title: p('split.students'),
+            dataIndex: 'student_count',
+            key: 'student_count',
+            sorter: (a, b) => (a.student_count || 0) - (b.student_count || 0),
+            render: v => v ?? '—',
+        },
+        {
             title: t("ui.allInstitutions.users"),
             dataIndex: 'user_count',
             key: 'user_count',
+            sorter: (a, b) => (a.user_count || 0) - (b.user_count || 0),
             render: v => v ?? '—',
         },
         {
             title: t("ui.allInstitutions.ai_credits"),
             key: 'ai_credits_balance',
+            responsive: ['lg'],
             render: (_, record) => {
                 if (editingCreditsId === record.id) {
                     return (
@@ -240,32 +271,22 @@ const AllInstitutions = () => {
             title: t("ui.allInstitutions.actions"),
             key: 'action',
             render: (_, record) => (
-                <Space size="small" wrap>
-                    <Button
-                        size="small"
-                        icon={<EyeOutlined />}
-                        onClick={() => handleImpersonate(record.admin_id)}
-                        disabled={!record.is_active}
-                    >
-                        View
-                    </Button>
-                    <Button
-                        size="small"
-                        type={record.is_active ? 'default' : 'primary'}
-                        danger={record.is_active}
-                        onClick={() => handleStatusChange(record)}
-                    >
-                        {record.is_active ? 'Suspend' : 'Activate'}
-                    </Button>
-                    <Popconfirm
-                        title={t("ui.allInstitutions.delete_confirm")}
-                        onConfirm={() => handleDelete(record.id)}
-                        okText={t("ui.allInstitutions.yes_delete")}
-                        cancelText={t("ui.allInstitutions.cancel")}
-                        okButtonProps={{ danger: true }}
-                    >
-                        <Button size="small" type="primary" danger icon={<DeleteOutlined />} />
-                    </Popconfirm>
+                // Icon buttons with tooltips keep the row narrow enough to stay a table on laptops
+                <Space size={6}>
+                    <Tooltip title={t("ui.allInstitutions.view")}>
+                        <Button size="small" icon={<EyeOutlined />} aria-label={t("ui.allInstitutions.view")}
+                            onClick={() => handleImpersonate(record.admin_id)} disabled={!record.is_active} />
+                    </Tooltip>
+                    <Tooltip title={record.is_active ? t("ui.allInstitutions.suspend") : t("ui.allInstitutions.activate")}>
+                        <Button size="small" danger={record.is_active}
+                            icon={record.is_active ? <PauseCircleOutlined /> : <PlayCircleOutlined />}
+                            aria-label={record.is_active ? t("ui.allInstitutions.suspend") : t("ui.allInstitutions.activate")}
+                            onClick={() => handleStatusChange(record)} />
+                    </Tooltip>
+                    <Tooltip title={t("ui.allInstitutions.yes_delete")}>
+                        <Button size="small" type="primary" danger icon={<DeleteOutlined />}
+                            aria-label={t("ui.allInstitutions.yes_delete")} onClick={() => handleDelete(record)} />
+                    </Tooltip>
                 </Space>
             ),
         },
@@ -273,36 +294,34 @@ const AllInstitutions = () => {
 
     return (
         <div>
+            {modalHolder}
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-                <h2 style={{ margin: 0 }}>{t("ui.allInstitutions.title")}</h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+                <h2 style={{ margin: 0 }}>{p(`split.${kind === 'SCHOOL' ? 'schools' : 'centers'}`)} ({ofKind.length})</h2>
                 <Button
                     type="primary"
                     icon={<PlusOutlined />}
                     onClick={() => setCreateOpen(true)}
                 >
-                    New Institution
+                    {p(kind === 'SCHOOL' ? 'newSchool' : 'newCenter')}
                 </Button>
             </div>
 
-            {/* Schools and learning centers are listed separately */}
-            <Segmented
-                value={kind}
-                onChange={setKind}
-                style={{ marginBottom: 16, maxWidth: '100%', overflowX: 'auto' }}
-                options={['SCHOOL', 'CENTER'].map(k => ({
-                    value: k,
-                    label: `${t(`pub.panel.platform.split.${k === 'SCHOOL' ? 'schools' : 'centers'}`)} (${institutions.filter(i => typeOf(i) === k).length})`,
-                }))}
+            <Input
+                allowClear
+                prefix={<SearchOutlined />}
+                placeholder={p('searchInstitutions')}
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                style={{ marginBottom: 16, maxWidth: 420 }}
             />
 
             {/* Table */}
             <Table
                 columns={columns}
-                dataSource={institutions.filter(i => typeOf(i) === kind)}
+                dataSource={shown}
                 rowKey="id"
                 loading={loading}
-                scroll={{ x: 900 }}
                 pagination={{ pageSize: 10 }}
             />
 
@@ -320,7 +339,7 @@ const AllInstitutions = () => {
                     form={form}
                     layout="vertical"
                     onFinish={handleCreate}
-                    initialValues={{ subscription_plan: 'basic', ai_credits: 0, institution_type: 'CENTER' }}
+                    initialValues={{ subscription_plan: 'basic', ai_credits: 0, institution_type: kind }}
                 >
                     <Form.Item
                         label={t("ui.allInstitutions.institution_name")}

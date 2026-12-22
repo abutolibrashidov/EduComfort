@@ -4,7 +4,7 @@ import { db, findById, findOne, hydrateAll, insert, update, updateById, transact
 import { badRequest, forbidden, notFound, validationError } from "../lib/errors.js";
 import { intParam, validateBody } from "../lib/params.js";
 import { requireUser } from "../middleware/auth.js";
-import { isPlatformOwner, isTeacher, requireRole } from "../lib/permissions.js";
+import { isPlatformOwner, isTeacher, requireRole, requireViewableUser } from "../lib/permissions.js";
 
 const router = createRouter();
 router.use(requireUser);
@@ -63,6 +63,7 @@ router.get("", async (req) => {
 router.get("/student/:studentId/dashboard", async (req) => {
   const id = intParam(req.params.studentId, "student_id");
   if (req.user.role === "student" && req.user.id !== id) throw forbidden("Cannot view other students' dashboard");
+  await requireViewableUser(req.user, id);
   const rows = hydrateAll(
     "student_enrollments",
     await db("student_enrollments as e").join("online_courses as c", "c.id", "e.course_id").where("e.student_id", id).select("e.*", "c.title as course_title")

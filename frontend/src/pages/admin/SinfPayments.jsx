@@ -9,9 +9,10 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     Table, Button, Space, Tag, Modal, Form, InputNumber,
-    message, Card, Row, Col, Typography, Statistic, Avatar,
+    message, Card, Row, Col, Typography, Avatar,
     Select, DatePicker, Badge, Alert, Tooltip,
 } from 'antd';
+import { AnimatedStatistic as Statistic } from '../../components/panel/CountUp';
 import {
     ArrowLeftOutlined, CheckCircleOutlined, ExclamationCircleOutlined,
     ClockCircleOutlined, DollarOutlined, WarningOutlined,

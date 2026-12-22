@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Mail } from 'lucide-react';
 import { SectionLink, SiteLogo } from '../../../components/public/PublicRoot';
-import { SUPPORT_EMAIL, SUPPORT_TELEGRAM, SUPPORT_TELEGRAM_URL } from '../../../components/public/Footer';
-import { TelegramIcon } from '../../../components/public/BrandIcons';
+import { INSTAGRAM, INSTAGRAM_URL, SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_URL, SUPPORT_TELEGRAM, SUPPORT_TELEGRAM_URL } from '../../../components/public/Footer';
+import { InstagramAppIcon, MailAppIcon, PhoneAppIcon, TelegramAppIcon, TelegramIcon } from '../../../components/public/BrandIcons';
 import Reveal, { EASE } from '../../../components/public/Reveal';
 
 /* ---------------- FAQ ---------------- */
@@ -130,6 +130,7 @@ export const HomeFooter = () => {
                 { to: '/forgot-password', label: t('pub.home.footer.forgot') },
                 { href: `mailto:${SUPPORT_EMAIL}`, label: t('pub.home.nav.contact') },
                 { href: SUPPORT_TELEGRAM_URL, label: 'Telegram', external: true },
+                { href: INSTAGRAM_URL, label: 'Instagram', external: true },
             ],
         },
         {
@@ -137,6 +138,7 @@ export const HomeFooter = () => {
             links: [
                 { to: '/privacy-policy', label: t('pub.home.footer.privacy') },
                 { to: '/terms-of-service', label: t('pub.home.footer.terms') },
+                { to: '/privacy-policy#section-4', label: t('pub.footer.cookies') },
             ],
         },
     ];
@@ -147,9 +149,12 @@ export const HomeFooter = () => {
                 <div className="hm-footer__grid">
                     <div className="hm-footer__brand">
                         <Link to="/" aria-label={t('pub.home.nav.home')}><SiteLogo size={40} onDark /></Link>
-                        <p>{t('pub.home.footer.tagline')}</p>
-                        <a href={`mailto:${SUPPORT_EMAIL}`} className="hm-footer__mail"><Mail size={16} aria-hidden="true" />{SUPPORT_EMAIL}</a>
-                        <a href={SUPPORT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="hm-footer__mail"><TelegramIcon size={16} />{SUPPORT_TELEGRAM}</a>
+                        <div className="hm-footer__apps">
+                            <a href={SUPPORT_PHONE_URL} className="hm-footer__app"><PhoneAppIcon size={26} />{SUPPORT_PHONE}</a>
+                            <a href={SUPPORT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="hm-footer__app"><TelegramAppIcon size={26} />{SUPPORT_TELEGRAM}</a>
+                            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hm-footer__app"><InstagramAppIcon size={26} />{INSTAGRAM}</a>
+                            <a href={`mailto:${SUPPORT_EMAIL}`} className="hm-footer__app"><MailAppIcon size={26} />{SUPPORT_EMAIL}</a>
+                        </div>
                     </div>
                     {columns.map((col) => (
                         <nav key={col.title} className="hm-footer__col" aria-label={col.title}>

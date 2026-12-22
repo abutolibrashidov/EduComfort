@@ -67,7 +67,7 @@ export const activateInstitution = async (id) => {
  */
 export const deleteInstitution = async (id) => {
   const response = await axiosClient.delete(`/platform/institutions/${id}`, {
-    timeout: 10_000, // 10s — soft-delete should respond in < 1s
+    timeout: 120_000, // the server removes every user and row of the institution before it answers
   });
   return response.data;
 };

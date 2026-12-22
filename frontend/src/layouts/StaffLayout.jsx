@@ -32,9 +32,18 @@ export default function StaffLayout() {
     },
   ];
 
+  // Phones: the main destinations in a bottom tab bar; "Menyu" opens the sidebar for the rest
+  const tabs = [
+    { key: "/staff", label: t("pub.common.home") },
+    { key: "/staff/users" },
+    { key: "/staff/payments" },
+    { key: "/staff/messages" },
+  ];
+
   return (
     <PanelShell
       sections={sections}
+      tabs={tabs}
       brand={{ name: branding?.brand_name || "EduComfort", logoUrl: branding?.logo_url ? assetUrl(branding.logo_url) : null, institution: [branding?.name, user?.branch_name].filter(Boolean).join(" · ") }}
       roleLabel={t("ui.common.xodim")}
       user={{ ...user, avatarUrl: user?.avatar ? assetUrl(user.avatar) : null }}

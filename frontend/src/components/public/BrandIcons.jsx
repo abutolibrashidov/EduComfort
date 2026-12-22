@@ -16,6 +16,42 @@ export const InstagramIcon = ({ size = 20 }) => (
     </svg>
 );
 
+/* App icons in their own brand colours (footer and contact chips) */
+export const TelegramAppIcon = ({ size = 24 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+        <defs><linearGradient id="tg-app" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#37BBFE" /><stop offset="1" stopColor="#007DBB" /></linearGradient></defs>
+        <circle cx="12" cy="12" r="12" fill="url(#tg-app)" />
+        <path fill="#FFFFFF" d="M5.4 11.8c3.5-1.5 5.8-2.5 7-3 3.3-1.4 4-1.6 4.4-1.6.1 0 .3 0 .5.2.1.1.2.3.2.4v.6c-.2 1.9-1 6.6-1.4 8.7-.2.9-.5 1.2-.8 1.3-.7.1-1.2-.5-1.9-.9l-2.6-1.8c-1.2-.8-.4-1.2.3-1.9l3.1-3c.1-.2.2-.4-.1-.3-.1 0-2.2 1.4-6.2 4.1-.6.4-1.1.6-1.6.6-.5 0-1.5-.3-2.2-.5-.9-.3-1.6-.4-1.5-.9 0-.3.4-.5 1.1-.8z" />
+    </svg>
+);
+
+export const InstagramAppIcon = ({ size = 24 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+        <defs><radialGradient id="ig-app" cx="0.3" cy="1.07" r="1.2"><stop offset="0" stopColor="#FDDB72" /><stop offset=".1" stopColor="#FDC250" /><stop offset=".5" stopColor="#E1306C" /><stop offset="1" stopColor="#6A3EE0" /></radialGradient></defs>
+        <rect width="24" height="24" rx="6.5" fill="url(#ig-app)" />
+        <rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#FFFFFF" strokeWidth="1.7" />
+        <circle cx="12" cy="12" r="3.1" fill="none" stroke="#FFFFFF" strokeWidth="1.7" />
+        <circle cx="16.1" cy="7.9" r="1" fill="#FFFFFF" />
+    </svg>
+);
+
+export const PhoneAppIcon = ({ size = 24 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+        <defs><linearGradient id="ph-app" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5EF27A" /><stop offset="1" stopColor="#1DB23C" /></linearGradient></defs>
+        <rect width="24" height="24" rx="6.5" fill="url(#ph-app)" />
+        <path fill="#FFFFFF" d="M9.1 6.2c-.3-.6-.7-.6-1.1-.6h-.8c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.4 3.6 1.5 3.8c.2.3 2.6 4.2 6.4 5.7 3.2 1.3 3.8 1 4.5.9.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.4l-2.4-1.2c-.3-.1-.6-.2-.8.2l-1.1 1.4c-.2.2-.4.3-.8.1-.4-.2-1.5-.6-2.9-1.8-1.1-1-1.8-2.1-2-2.5-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7L9.1 6.2z" />
+    </svg>
+);
+
+export const MailAppIcon = ({ size = 24 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+        <defs><linearGradient id="ml-app" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8F88FF" /><stop offset="1" stopColor="#4F46E5" /></linearGradient></defs>
+        <rect width="24" height="24" rx="6.5" fill="url(#ml-app)" />
+        <rect x="5" y="7" width="14" height="10" rx="2" fill="none" stroke="#FFFFFF" strokeWidth="1.7" />
+        <path d="m5.8 8 6.2 4.6L18.2 8" fill="none" stroke="#FFFFFF" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+);
+
 export const YoutubeIcon = ({ size = 20 }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M2.5 17a24.1 24.1 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.1 24.1 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />

@@ -13,6 +13,10 @@ import { normalizePhone } from "../services/users.js";
 import { cascadeDeleteUser, deletedPhone } from "../services/users.js";
 import { cascadeDeleteInstitution, seedDefaultPrices, getPlanSettings, setPlatformSetting } from "../services/institutions.js";
 import { monthRange } from "../services/stats.js";
+import { usageStats } from "../services/usage.js";
+import * as passwordReset from "../services/passwordReset.js";
+import { recordAudit, revokeAllForUser } from "../services/authSessions.js";
+import { whereLogin } from "../services/users.js";
 import { GENERAL_DEFAULTS, getGeneralSettings, generalSettingKey, assertInstitutionCapacity } from "../services/platformSettings.js";
 
 const router = createRouter();
@@ -110,6 +114,9 @@ router.get("/institutions", async () => {
   const institutions = hydrateAll("institutions", await db("institutions").whereNot("subdomain", "like", "%__deleted_%").orderBy("id"));
   const counts = await db("users").whereNotNull("institution_id").groupBy("institution_id").select("institution_id").count({ c: "*" });
   const countBy = new Map(counts.map((c) => [c.institution_id, Number(c.c)]));
+  const studentCounts = await db("users").whereNotNull("institution_id").where("role", "student")
+    .groupBy("institution_id").select("institution_id").count({ c: "*" });
+  const studentsBy = new Map(studentCounts.map((c) => [c.institution_id, Number(c.c)]));
   const admins = await db("users")
     .whereIn("role", ["admin", "super_admin"])
     .where(where("users", { is_active: true }))
@@ -132,6 +139,7 @@ router.get("/institutions", async () => {
     is_active: inst.is_active,
     created_at: inst.created_at,
     user_count: countBy.get(inst.id) || 0,
+    student_count: studentsBy.get(inst.id) || 0,
     ai_credits_balance: inst.ai_credits_balance || 0,
     admin_id: adminBy.get(inst.id) ?? null,
     branch_count: branchesBy.get(inst.id) || 0,
@@ -222,18 +230,20 @@ router.post("/institutions/:institutionId/activate", async (req) => {
 });
 
 /** Deactivate now (freeing the subdomain), delete everything in the background. */
+/** Permanently removes an institution and all its data (suspended ones too); answers once the rows are gone. */
 router.delete("/institutions/:institutionId", async (req) => {
   const id = intParam(req.params.institutionId, "institution_id");
   const inst = await findById("institutions", id);
-  if (!inst || !inst.is_active) return { message: `Institution ${id} already deleted`, status: "already_deleted" };
+  if (!inst) throw notFound("Institution not found");
 
-  await update("institutions", { id }, { is_active: false, subdomain: `${inst.subdomain.slice(0, 80)}__deleted_${id}` });
-  setImmediate(() => cascadeDeleteInstitution(id).catch((err) => logger.error(`Institution ${id} delete failed: ${err.message}`)));
-  return {
-    message: `Institution '${inst.name}' is being deleted`,
-    status: "processing",
-    detail: "Deactivated immediately. All data will be permanently removed shortly.",
-  };
+  // Hidden from every list straight away, even if the cleanup below stops half way
+  if (!inst.subdomain.includes("__deleted_")) {
+    await update("institutions", { id }, { is_active: false, subdomain: `${inst.subdomain.slice(0, 80)}__deleted_${id}` });
+  }
+  await cascadeDeleteInstitution(id);
+  if (await findById("institutions", id)) throw badRequest(`Institution '${inst.name}' could not be fully deleted, try again`);
+  logger.warn(`Institution ${id} '${inst.name}' deleted by user_id=${req.user.id}`);
+  return { message: `Institution '${inst.name}' deleted`, status: "deleted", id };
 });
 
 router.put("/institutions/:institutionId/credits", async (req) => {
@@ -343,6 +353,56 @@ router.get("/stats/growth", async () => {
     growth.push({ month: label, users, institutions });
   }
   return { growth };
+});
+
+/** Requests and active users per institution and per Tashkent hour of day, last `days` days (default 7). */
+router.get("/stats/usage", async (req) => {
+  const days = Math.min(Math.max(parseInt(req.query.days, 10) || 7, 1), 90);
+  return usageStats(days);
+});
+
+// ───────────────────────── leader password reset requests ─────────────────────────
+
+/** "Telegram is not working" requests, each with the leader accounts that use that number. */
+router.get("/reset-requests", async (req) => {
+  const status = ["pending", "resolved", "rejected"].includes(req.query.status) ? req.query.status : null;
+  let q = db("password_reset_requests").orderBy("id", "desc").limit(200);
+  if (status) q = q.where("status", status);
+  const rows = await q;
+  const out = [];
+  for (const r of rows) {
+    const ids = (await whereLogin(db("users"), r.phone_number).whereIn("role", passwordReset.LEADER_ROLES).select("id")).map((u) => u.id);
+    const matches = ids.length
+      ? await db("users as u").leftJoin("institutions as i", "i.id", "u.institution_id").whereIn("u.id", ids)
+        .select("u.id", "u.first_name", "u.last_name", "u.role", "u.phone_number", "i.name as institution_name")
+      : [];
+    out.push({ ...r, matches });
+  }
+  return out;
+});
+
+/** The owner has checked the person: give that leader account a temporary password (shown once). */
+router.post("/reset-requests/:id/temp-password", async (req) => {
+  const request = await findById("password_reset_requests", intParam(req.params.id, "id"));
+  if (!request) throw notFound("So'rov topilmadi");
+  const userId = intParam(String(req.body?.user_id ?? ""), "user_id");
+  const user = await findById("users", userId);
+  if (!user || !passwordReset.LEADER_ROLES.includes(user.role)) throw badRequest("Faqat muassasa rahbari hisobiga vaqtinchalik parol beriladi");
+  const temporary = passwordReset.temporaryPassword();
+  await update("users", { id: user.id }, { password_hash: hashPassword(temporary) });
+  await revokeAllForUser(user.id);
+  await update("password_reset_requests", { id: request.id }, { status: "resolved", resolved_by: req.user.id, resolved_at: new Date() });
+  await recordAudit("password.temp_issued", { req, user, actor: req.user, request_id: request.id });
+  logger.warn(`Temporary password issued for user_id=${user.id} by owner user_id=${req.user.id}`);
+  return { temporary_password: temporary, user_id: user.id };
+});
+
+router.post("/reset-requests/:id/reject", async (req) => {
+  const request = await findById("password_reset_requests", intParam(req.params.id, "id"));
+  if (!request) throw notFound("So'rov topilmadi");
+  await update("password_reset_requests", { id: request.id }, { status: "rejected", resolved_by: req.user.id, resolved_at: new Date() });
+  await recordAudit("password.reset_request_rejected", { req, actor: req.user, request_id: request.id });
+  return { status: "rejected" };
 });
 
 router.get("/notifications", async (req) => {

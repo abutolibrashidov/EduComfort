@@ -1,0 +1,153 @@
+/*
+ * Platform owner skin (PanelShell variant="owner"): the owner's console should not look like
+ * a student's panel. Obsidian and gold chrome, a living aurora behind the work area,
+ * glass cards with gradient rims and big display numerals. Everything is scoped to .pn--owner.
+ */
+
+.pn--owner {
+  --ow-gold: #E9B949;
+  --ow-gold-hi: #FFD98A;
+  --ow-gold-deep: #B8862B;
+  --ow-violet: #8B5CF6;
+  --ow-pink: #EC4899;
+  --ow-cyan: #22D3EE;
+  --ow-emerald: #10B981;
+  --ow-rim: linear-gradient(135deg, rgba(233, 185, 73, .75), rgba(139, 92, 246, .45) 50%, rgba(34, 211, 238, .55));
+  --pn-bg: #F6F3EC;
+  --pn-surface: rgba(255, 255, 255, .82);
+  --pn-line: rgba(120, 96, 40, .12);
+  --pn-side: #050509;
+  --pn-side-2: #0E0D16;
+  --pn-side-line: rgba(233, 185, 73, .14);
+  --pn-radius: 20px;
+  --pn-shadow: 0 1px 2px rgba(40, 30, 10, .04), 0 18px 40px -26px rgba(40, 30, 10, .35);
+}
+.pn--owner[data-mode="dark"] {
+  --pn-bg: #06060B;
+  --pn-surface: rgba(22, 21, 34, .72);
+  --pn-surface-2: rgba(30, 28, 46, .7);
+  --pn-line: rgba(233, 185, 73, .12);
+  --pn-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 24px 48px -28px rgba(0, 0, 0, .9);
+}
+
+/* ---------- Work area: slow aurora behind everything ---------- */
+.pn--owner .pn-main { position: relative; isolation: isolate; background: none !important; }
+.pn--owner .pn-main::before {
+  content: ""; position: fixed; inset: 0 0 0 var(--pn-side-w); z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 85% 5%, rgba(233, 185, 73, .22), transparent 70%),
+    radial-gradient(35% 40% at 10% 30%, rgba(139, 92, 246, .14), transparent 70%),
+    radial-gradient(40% 35% at 70% 95%, rgba(34, 211, 238, .12), transparent 70%);
+  animation: ow-breathe 16s ease-in-out infinite alternate;
+  transition: left .28s var(--pn-ease);
+}
+.pn--owner[data-mode="dark"] .pn-main::before {
+  background:
+    radial-gradient(40% 35% at 85% 5%, rgba(233, 185, 73, .16), transparent 70%),
+    radial-gradient(35% 40% at 10% 30%, rgba(139, 92, 246, .2), transparent 70%),
+    radial-gradient(40% 35% at 70% 95%, rgba(34, 211, 238, .1), transparent 70%);
+}
+@keyframes ow-breathe { to { transform: scale(1.08) translateY(-2%); filter: hue-rotate(-12deg); } }
+
+/* ---------- Sidebar: obsidian with gold ---------- */
+.pn--owner .pn-side {
+  background:
+    radial-gradient(90% 30% at 0% 0%, rgba(233, 185, 73, .2), transparent 65%),
+    radial-gradient(80% 30% at 100% 100%, rgba(139, 92, 246, .18), transparent 65%),
+    linear-gradient(180deg, var(--pn-side-2), var(--pn-side));
+  border-right: 0;
+  box-shadow: inset -1px 0 0 rgba(233, 185, 73, .18);
+}
+.pn--owner .pn-side__name strong {
+  background: linear-gradient(90deg, #FFFFFF, var(--ow-gold-hi));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.pn--owner .pn-side__name small { color: var(--ow-gold); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: 10px; }
+.pn--owner .pn-nav__title { color: rgba(233, 185, 73, .7); }
+.pn--owner .pn-nav__item:hover { background: rgba(233, 185, 73, .08); }
+.pn--owner .pn-nav__item.is-active {
+  background: linear-gradient(90deg, rgba(233, 185, 73, .24), rgba(233, 185, 73, .04));
+  box-shadow: inset 0 0 0 1px rgba(233, 185, 73, .28);
+}
+.pn--owner .pn-nav__item.is-active svg { color: var(--ow-gold-hi); }
+.pn--owner .pn-nav__item.is-active::before { background: linear-gradient(180deg, var(--ow-gold-hi), var(--ow-gold-deep)); box-shadow: 0 0 12px var(--ow-gold); }
+.pn--owner .pn-side__foot { background: rgba(233, 185, 73, .06); border-color: rgba(233, 185, 73, .16); }
+.pn--owner .pn-avatar { background: linear-gradient(135deg, var(--ow-gold-hi), var(--ow-gold-deep)); color: #1A1305; }
+
+/* ---------- Top bar: glass with a gold hairline ---------- */
+.pn--owner .pn-top { background: color-mix(in srgb, var(--pn-bg) 70%, transparent); border-bottom: 0; }
+.pn--owner .pn-top::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(233, 185, 73, .55), rgba(139, 92, 246, .4), transparent);
+}
+.pn--owner .pn-top__title h1 { font-family: var(--pn-font-display); font-weight: 600; letter-spacing: -.02em; }
+
+/* ---------- Hero: black glass with a moving gold sheen ---------- */
+.pn--owner .pn-hero {
+  border-radius: 28px; padding: 32px 34px;
+  background:
+    radial-gradient(50% 120% at 100% 0%, rgba(233, 185, 73, .32), transparent 60%),
+    radial-gradient(45% 100% at 0% 100%, rgba(139, 92, 246, .35), transparent 60%),
+    linear-gradient(135deg, #12101C, #050509);
+  box-shadow: 0 30px 70px -40px rgba(20, 10, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.pn--owner .pn-hero::before {
+  content: ""; position: absolute; inset: -50%; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 70%, rgba(255, 217, 138, .18) 80%, transparent 90%);
+  animation: ow-spin 14s linear infinite;
+}
+.pn--owner .pn-hero::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: var(--ow-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.pn--owner .pn-hero > * { position: relative; }
+@keyframes ow-spin { to { transform: rotate(360deg); } }
+.pn--owner .pn-hero h2 {
+  font-family: var(--pn-font-display); font-weight: 600; font-size: clamp(24px, 2.8vw, 36px);
+  background: linear-gradient(90deg, #FFFFFF 30%, var(--ow-gold-hi));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.pn--owner .pn-hero .pn-eyebrow { color: var(--ow-gold); }
+.pn--owner .dash-hero__facts > div { background: rgba(255, 255, 255, .05); border-color: rgba(233, 185, 73, .22); backdrop-filter: blur(8px); }
+.pn--owner .dash-hero__facts dt { color: var(--ow-gold); }
+
+/* ---------- Glass cards and tiles with gradient rims ---------- */
+.pn--owner .pn-card,
+.pn--owner .pn-stat {
+  position: relative;
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+.pn--owner .pn-card::before,
+.pn--owner .pn-stat::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: var(--ow-rim); opacity: .35; transition: opacity .25s;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.pn--owner .pn-card:hover::before,
+.pn--owner .pn-stat:hover::before { opacity: .9; }
+.pn--owner .pn-card__head h3 { font-family: var(--pn-font-display); font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+.pn--owner .pn-stat { padding: 20px 22px; overflow: hidden; }
+.pn--owner .pn-stat::after {
+  content: ""; position: absolute; left: auto; right: -40px; top: -40px; width: 130px; height: 130px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tone, var(--ow-gold)) 28%, transparent), transparent 70%);
+}
+.pn--owner .pn-stat__value { font-size: 30px; }
+.pn--owner .dash-link { color: var(--ow-gold-deep); }
+.pn--owner[data-mode="dark"] .dash-link { color: var(--ow-gold); }
+.pn--owner .pn-eyebrow { color: var(--ow-gold-deep); }
+
+/* Bars in the owner console run gold → violet */
+.pn--owner .dash-bars__track span,
+.pn--owner .dash-bar > span { background: linear-gradient(90deg, var(--ow-gold), var(--ow-violet)); }
+.pn--owner .dash-hours__bar { background: linear-gradient(180deg, var(--ow-gold-hi), var(--ow-violet)); }
+.pn--owner .dash-heat span { background: var(--ow-gold); }
+
+/* Tables: gold header line */
+.pn--owner .ant-table-thead > tr > th { background: transparent !important; border-bottom: 1px solid rgba(233, 185, 73, .3) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pn--owner .pn-main::before, .pn--owner .pn-hero::before { animation: none; }
+}

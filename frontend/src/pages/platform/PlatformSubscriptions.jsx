@@ -2,8 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
     Card, Table, Tag, Button, Modal, Form, Input, InputNumber,
     Select, Space, Flex, Tooltip, message, Popconfirm, Typography, Badge,
-    Statistic, Row, Col, Divider, Alert
+    Row, Col, Divider, Alert
 } from 'antd';
+import { AnimatedStatistic as Statistic } from '../../components/panel/CountUp';
 import {
     CheckCircleOutlined, StopOutlined, DollarOutlined, SendOutlined,
     UnlockOutlined, LockOutlined, BellOutlined, ReloadOutlined,

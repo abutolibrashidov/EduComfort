@@ -41,7 +41,6 @@ Bot adminlari: `TELEGRAM_ADMIN_IDS` (standart: `6148632963,6644238666`); botda y
 
 **O'z kompyuteringizda sinash:** @BotFather'da alohida *test* bot oching va uning tokenini `backend-node/.env` ga yozing —
 server Telegram'dan xabarlarni o'zi so'rab turadi (polling). Jonli bot tokenini lokalda ishlatmang: u Railway'dagi webhook bilan to'qnashadi.
-Tokensiz tekshirish: `npm run test:bot` (butun botni soxta Telegram bilan sinaydi).
 
 ## 3. Yuklangan fayllar
 Railway diski har deployda tozalanadi. Ikki yo'l:
@@ -57,4 +56,3 @@ Vercel'da `VITE_API_URL` = Railway servis domeni (yoki `https://api.educomfort.u
 
 ## 6. Tekshirish
 - `https://<domen>/health` → `{"status":"healthy",...,"environment":"production"}`
-- `npm run test:smoke -- https://<domen> <owner-email> <parol>` — 77 ta end-to-end tekshiruv (o'z test muassasasini yaratadi).

@@ -174,10 +174,18 @@ terms.post("/", async (req, res) => {
   const count = Number((await db("terms").where({ institution_id: req.user.institution_id, academic_year_id: yearId }).count({ c: "*" }).first())?.c || 0);
   if (count >= 4) throw badRequest("Bu o'quv yilida allaqachon 4 ta chorak bor");
   if (req.body?.sequence == null) data.sequence = count + 1;
+  await assertNoOverlap(req.user.institution_id, yearId, data.start_date, data.end_date);
   if (data.is_active) await update("terms", { institution_id: req.user.institution_id, academic_year_id: yearId }, { is_active: false });
   const t = await insert("terms", { ...data, institution_id: req.user.institution_id, academic_year_id: yearId, is_active: Boolean(data.is_active) });
   return status(res, 201, await termResponse(t));
 });
+
+/** Quarters of one year must not overlap: a day's mark has to belong to exactly one quarter. */
+async function assertNoOverlap(institutionId, yearId, start, end, exceptId = null) {
+  const clash = hydrateAll("terms", await db("terms").where({ institution_id: institutionId, academic_year_id: yearId }))
+    .find((o) => o.id !== exceptId && String(o.start_date).slice(0, 10) <= end && start <= String(o.end_date).slice(0, 10));
+  if (clash) throw badRequest(`Sanalar ${clash.name} bilan ustma-ust tushadi (${String(clash.start_date).slice(0, 10)} — ${String(clash.end_date).slice(0, 10)})`);
+}
 
 async function ownTerm(req) {
   const t = await termInInstitution(intParam(req.params.termId, "term_id"), req.user.institution_id);
@@ -195,6 +203,14 @@ terms.put("/:termId", async (req) => {
   const t = await ownTerm(req);
   const data = parseTerm(req.body, { create: false });
   if (data.is_active && t.is_closed) throw badRequest("Yopilgan chorakni joriy qilib bo'lmaydi: avval uni qayta oching");
+  const start = data.start_date || String(t.start_date).slice(0, 10);
+  const end = data.end_date || String(t.end_date).slice(0, 10);
+  if (end < start) throw validationError([["end_date", "Tugash sanasi boshlanish sanasidan oldin bo'lishi mumkin emas", "value_error"]]);
+  await assertNoOverlap(t.institution_id, t.academic_year_id, start, end, t.id);
+  // Marks already given must stay inside the quarter's dates
+  const outside = await db("school_grades").where("term_id", t.id)
+    .where((q) => q.where("grade_date", "<", start).orWhere("grade_date", ">", end)).first("grade_date");
+  if (outside) throw badRequest(`Bu chorakda ${String(outside.grade_date).slice(0, 10)} sanali baho bor: muddat uni ham o'z ichiga olishi kerak`);
   if (data.is_active) await update("terms", { institution_id: req.user.institution_id, academic_year_id: t.academic_year_id }, { is_active: false });
   return termResponse(await updateById("terms", t.id, data));
 });
@@ -323,7 +339,7 @@ schoolClasses.post("/", async (req) => {
 });
 
 schoolClasses.get("/", async (req) => {
-  const { skip, limit } = paging(req.query, { limit: 100, max: 100 });
+  const { skip, limit } = paging(req.query, { limit: 100, max: 500 });
   let q = db("school_classes").where("institution_id", req.user.institution_id);
   if (req.query.search) q = q.whereRaw(...ilike("name", req.query.search));
   const ay = optInt(req.query.academic_year_id);
@@ -472,7 +488,7 @@ async function timetableResponse(rows) {
 async function checkTimetableLinks(institutionId, data) {
   const cls = await findOne("school_classes", { id: data.school_class_id, institution_id: institutionId });
   if (!cls) throw notFound("Sinf topilmadi");
-  if (data.subject_id != null && !(await findById("subjects", data.subject_id))) throw notFound("Fan topilmadi");
+  if (data.subject_id != null && !(await findOne("subjects", { id: data.subject_id, institution_id: institutionId }))) throw notFound("Fan topilmadi");
   if (data.teacher_id != null) {
     const teacher = await findOne("users", { id: data.teacher_id, institution_id: institutionId });
     if (!teacher || !["teacher", "school_teacher"].includes(teacher.role)) throw notFound("O'qituvchi topilmadi");

@@ -11,11 +11,11 @@ import {
   Card,
   Row,
   Col,
-  Statistic,
   Popconfirm,
   Select,
   Transfer,
 } from "antd";
+import { AnimatedStatistic as Statistic } from "../../components/panel/CountUp";
 import {
   PlusOutlined,
   EditOutlined,

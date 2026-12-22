@@ -4,7 +4,7 @@ import { db, findById, findOne, hydrateAll, insert, update, updateById } from ".
 import { badRequest, forbidden, notFound, validationError } from "../lib/errors.js";
 import { intParam, optInt, validateBody } from "../lib/params.js";
 import { requireUser } from "../middleware/auth.js";
-import { isPlatformOwner, isTeacher, requireRole } from "../lib/permissions.js";
+import { isPlatformOwner, isTeacher, requireRole, requireViewableUser } from "../lib/permissions.js";
 
 const router = createRouter();
 router.use(requireUser);
@@ -263,6 +263,7 @@ router.put("/writing/:submissionId/grade", async (req) => {
 router.get("/student/:studentId/performance", async (req) => {
   const id = intParam(req.params.studentId, "student_id");
   if (req.user.role === "student" && req.user.id !== id) throw forbidden("Cannot view other students' performance");
+  await requireViewableUser(req.user, id);
   const subs = hydrateAll("ielts_submissions", await db("ielts_submissions").where({ student_id: id, status: "fully_graded" }).orderBy("graded_at"));
   if (!subs.length) return { student_id: id, total_exams_taken: 0, average_overall_band: null, best_overall_band: null, latest_band_score: null };
   const bands = subs.map((s) => s.overall_band_score).filter((b) => b != null).map(Number);

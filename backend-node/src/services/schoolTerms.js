@@ -64,8 +64,8 @@ export async function termInInstitution(termId, institutionId) {
 export const roundMark = (avg) => (avg == null ? null : Math.round(avg));
 
 /**
- * Close a quarter: every student/subject that has daily marks in it but no quarter grade yet
- * gets the rounded average as the quarter grade. Grades already set by teachers are kept.
+ * Close a quarter: each student/subject with daily marks in it gets the rounded average as the quarter grade,
+ * stored so it stays fixed while the quarter is closed. Quarter grades are never typed in by hand.
  */
 export async function finalizeTerm(term, closedById) {
   const rows = await db("school_grades")
@@ -73,16 +73,11 @@ export async function finalizeTerm(term, closedById) {
     .groupBy("school_class_id", "student_id", "subject_id")
     .select("school_class_id", "student_id", "subject_id")
     .avg({ avg: "value" });
-  const existing = await db("school_final_grades")
-    .where({ institution_id: term.institution_id, term_id: term.id })
-    .select("school_class_id", "student_id", "subject_id");
-  const have = new Set(existing.map((r) => `${r.school_class_id}|${r.student_id}|${r.subject_id}`));
-  const missing = rows
-    .filter((r) => !have.has(`${r.school_class_id}|${r.student_id}|${r.subject_id}`))
-    .map((r) => ({
-      institution_id: term.institution_id, school_class_id: r.school_class_id, student_id: r.student_id,
-      subject_id: r.subject_id, term_id: term.id, value: roundMark(Number(r.avg)), recorded_by_id: closedById ?? null,
-    }));
-  if (missing.length) await insertMany("school_final_grades", missing);
-  return missing.length;
+  await db("school_final_grades").where({ institution_id: term.institution_id, term_id: term.id }).del();
+  const grades = rows.map((r) => ({
+    institution_id: term.institution_id, school_class_id: r.school_class_id, student_id: r.student_id,
+    subject_id: r.subject_id, term_id: term.id, value: roundMark(Number(r.avg)), recorded_by_id: closedById ?? null,
+  }));
+  if (grades.length) await insertMany("school_final_grades", grades);
+  return grades.length;
 }

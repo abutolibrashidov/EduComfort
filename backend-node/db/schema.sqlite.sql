@@ -2461,3 +2461,56 @@ CREATE TABLE IF NOT EXISTS game_results (
 CREATE INDEX IF NOT EXISTS ix_game_results_user_id ON game_results (user_id);
 
 CREATE INDEX IF NOT EXISTS ix_game_results_created_at ON game_results (created_at);
+
+CREATE TABLE IF NOT EXISTS institution_activity (
+	institution_id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	hour_utc VARCHAR(13) NOT NULL, 
+	requests INTEGER DEFAULT 0 NOT NULL, 
+	PRIMARY KEY (institution_id, user_id, hour_utc), 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ix_institution_activity_hour_utc ON institution_activity (hour_utc);
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+	id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	token_hash VARCHAR(64) NOT NULL, 
+	channel VARCHAR(20) NOT NULL, 
+	expires_at DATETIME NOT NULL, 
+	used_at DATETIME, 
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_password_reset_tokens_hash ON password_reset_tokens (token_hash);
+
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+	id INTEGER NOT NULL, 
+	full_name VARCHAR(120) NOT NULL, 
+	phone_number VARCHAR(20) NOT NULL, 
+	institution_name VARCHAR(160), 
+	note TEXT, 
+	status VARCHAR(20) DEFAULT 'pending' NOT NULL, 
+	resolved_by INTEGER, 
+	resolved_at DATETIME, 
+	ip VARCHAR(64), 
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(resolved_by) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_password_reset_requests_status ON password_reset_requests (status);
+
+CREATE TABLE IF NOT EXISTS payment_webhook_events (
+	id INTEGER NOT NULL, 
+	provider VARCHAR(20) NOT NULL, 
+	external_id VARCHAR(128) NOT NULL, 
+	institution_id INTEGER, 
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
+	PRIMARY KEY (id)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_payment_webhook_events_unique ON payment_webhook_events (provider, external_id);

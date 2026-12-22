@@ -31,7 +31,7 @@ export default function Subjects() {
 
     const openEdit = (s) => {
         setEditingSubject(s);
-        form.setFieldsValue({ name: s.name, name_uz: s.name_uz, name_ru: s.name_ru, code: s.code, description: s.description, color: s.color || B.primaryHex });
+        form.setFieldsValue({ name: s.name, name_uz: s.name_uz, name_ru: s.name_ru, code: s.code, description: s.description, color: /^#[0-9a-f]{3,8}$/i.test(s.color || '') ? s.color : B.primaryHex });
         setModalVisible(true);
     };
 
@@ -41,7 +41,7 @@ export default function Subjects() {
             if (payload.color && typeof payload.color === 'object') {
                 payload.color = payload.color.toHexString?.() || B.primaryHex;
             }
-            if (!payload.color) payload.color = B.primaryHex;
+            if (!/^#[0-9a-f]{3,8}$/i.test(payload.color || '')) payload.color = B.primaryHex;
             if (editingSubject) {
                 await axiosClient.put(`/subjects/${editingSubject.id}`, payload);
                 message.success(tr("ui.subjects.fan_yangilandi"));
@@ -50,7 +50,10 @@ export default function Subjects() {
                 message.success(tr("ui.subjects.fan_yaratildi"));
             }
             setModalVisible(false); form.resetFields(); fetchSubjects();
-        } catch (e) { message.error(e.response?.data?.detail || tr("ui.subjects.saqlashda_xatolik")); }
+        } catch (e) {
+            const detail = e.response?.data?.detail;
+            message.error(Array.isArray(detail) ? detail.map((d) => d.msg).join('; ') : typeof detail === 'string' ? detail : tr("ui.subjects.saqlashda_xatolik"));
+        }
     };
 
     const handleDelete = async (id) => {
@@ -61,7 +64,7 @@ export default function Subjects() {
     const columns = [
         {
             title: tr("ui.common.kod"), dataIndex: 'code', key: 'code', width: 90,
-            render: (c) => <Pill bg="#dbeafe" color={B.deep}>{c}</Pill>,
+            render: (c) => c ? <Pill bg="#dbeafe" color={B.deep}>{c}</Pill> : <span style={{ color: '#cbd5e1' }}>—</span>,
         },
         {
             title: tr("ui.subjects.nomi_ingliz"), dataIndex: 'name', key: 'name',
@@ -110,8 +113,8 @@ export default function Subjects() {
                 footer={null} width={540}
             >
                 <Form form={form} layout="vertical" onFinish={handleSubmit}
-                    initialValues={{ color: B.primary }} style={{ paddingTop: 12 }}>
-                    <Form.Item label={tr("ui.subjects.fan_kodi")} name="code" rules={[{ required: true, message: tr("ui.subjects.kod_kiriting") }]}>
+                    initialValues={{ color: B.primaryHex }} style={{ paddingTop: 12 }}>
+                    <Form.Item label={tr("ui.subjects.fan_kodi")} name="code">
                         <Input placeholder="MATH, ENG, IELTS..." />
                     </Form.Item>
                     <Form.Item label={tr("ui.subjects.ozbek_nomi")} name="name_uz" rules={[{ required: true, whitespace: true, message: tr("ui.subjects.nom_kiriting") }]}>

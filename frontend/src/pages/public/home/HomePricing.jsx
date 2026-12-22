@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
     BookOpenCheck, CalendarDays, Check, ClipboardCheck, CreditCard, GraduationCap, Languages, Layers,
-    MessagesSquare, Trophy, UsersRound, Wallet,
+    MessagesSquare, Phone, Trophy, UsersRound, Wallet,
 } from 'lucide-react';
-import { SUPPORT_EMAIL } from '../../../components/public/Footer';
+import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_URL, SUPPORT_TELEGRAM, SUPPORT_TELEGRAM_URL } from '../../../components/public/Footer';
+import { TelegramIcon } from '../../../components/public/BrandIcons';
 import { PLANS, PLAN_PERIODS, planSaving } from '../../../constants/pricing';
 import Reveal, { RevealGroup, fadeUp } from '../../../components/public/Reveal';
 import WithSoon from './Soon';
@@ -110,6 +111,12 @@ const HomePricing = () => {
                     <li><span><CreditCard size={16} aria-hidden="true" />{t('pub.home.pricing.notes.pay')}</span></li>
                     <li><span><Layers size={16} aria-hidden="true" />{t('pub.home.pricing.notes.all')}</span></li>
                 </ul>
+                {/* Questions about a plan: call or write right here */}
+                <p className="hm-pricing__contact">
+                    <span>{t('pub.home.pricing.askUs')}</span>
+                    <a href={SUPPORT_PHONE_URL}><Phone size={15} aria-hidden="true" />{SUPPORT_PHONE}</a>
+                    <a href={SUPPORT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer"><TelegramIcon size={15} />{SUPPORT_TELEGRAM}</a>
+                </p>
 
                 <Reveal className="hm-included">
                     <div>
@@ -119,7 +126,7 @@ const HomePricing = () => {
                     <RevealGroup as="ul" step={0.04}>
                         {included.map((item, i) => {
                             const Icon = INCLUDED_ICONS[i % INCLUDED_ICONS.length];
-                            return <motion.li key={item} variants={fadeUp}><i><Icon size={16} aria-hidden="true" /></i>{item}</motion.li>;
+                            return <motion.li key={item} variants={fadeUp}><i><Icon size={16} aria-hidden="true" /></i><span><WithSoon text={item} /></span></motion.li>;
                         })}
                     </RevealGroup>
                 </Reveal>

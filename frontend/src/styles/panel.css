@@ -465,6 +465,8 @@
 }
 .pn-content .ant-table-wrapper:not(.ant-card .ant-table-wrapper) .ant-table-pagination { padding: 0 16px; }
 .pn .ant-table-tbody > tr > td { padding-block: 13px !important; }
+/* antd's hidden column-measuring row (tables with scroll.x) must not get the row padding: it showed as an empty first row */
+.pn .ant-table-tbody > tr.ant-table-measure-row > td { padding: 0 !important; border: 0 !important; }
 .pn .ant-table-tbody > tr.ant-table-row-selected > td { background: var(--pn-indigo-tint) !important; }
 
 /* form controls: softer corners and a clear indigo focus ring */
@@ -604,7 +606,3 @@
 .pn[data-mode="dark"] .ail-msg--assistant .ail-msg__bubble { background: var(--pn-surface); border-color: var(--pn-line); color: var(--pn-text); }
 .pn[data-mode="dark"] .ail-policy { background: rgba(245, 165, 36, .1); border-color: rgba(245, 165, 36, .25); color: #FFD08A; }
 /* 404 inside a panel */
-.pn[data-mode="dark"] .nf-panel { background: var(--pn-surface); border-color: var(--pn-line); }
-.pn[data-mode="dark"] .nf-panel__glow { background: radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--pn-indigo) 22%, transparent), transparent 70%); }
-.pn[data-mode="dark"] .nf-panel h2 { color: var(--pn-ink); }
-.pn[data-mode="dark"] .nf-panel p { color: var(--pn-muted); }

@@ -83,7 +83,9 @@ export default function Users({ scope }) {
   };
   // Students can be added from an Excel list (schools into classes, centers into groups)
   const isSchool = getCurrentUser()?.institution_type === 'SCHOOL';
-  const canImport = !scopeDef || scopeDef.roles.includes('student');
+  // The teachers page imports teachers (with their subjects); every other list imports students
+  const importRole = scope === 'teachers' ? 'teacher' : 'student';
+  const canImport = !scopeDef || scopeDef.roles.includes('student') || importRole === 'teacher';
   const [importOpen, setImportOpen] = useState(false);
   const [classes, setClasses] = useState([]);
   const copyText = async (text) => {
@@ -179,10 +181,12 @@ export default function Users({ scope }) {
       if (!BRANCH_ROLES.includes(payload.role)) payload.branch_id = null;
 
       if (modalMode === 'create') {
+        // An empty password is generated here so it can be shown and handed over once
+        if (!payload.password) payload.password = randomPassword();
         const { data } = await axiosClient.post('/admin/users', payload);
         message.success(t("ui.users.foydalanuvchi_yaratildi"));
         setCredentials({
-          name: `${data.first_name} ${data.last_name || ''}`.trim(), login: data.phone_number || data.email, password: values.password,
+          name: `${data.first_name} ${data.last_name || ''}`.trim(), login: data.phone_number || data.email, password: payload.password,
           // A new student: their parent can be sent to the Telegram bot right away
           student: data.role === 'student' ? data : null,
         });
@@ -198,7 +202,7 @@ export default function Users({ scope }) {
       const err = e.response?.data?.detail;
       let errMsg = t("ui.common.xatolik");
       if (Array.isArray(err)) {
-        errMsg = JSON.stringify(err);
+        errMsg = err.map((d) => d.msg).join('; ');
       } else if (typeof err === 'string') {
         errMsg = err;
       }
@@ -513,12 +517,9 @@ export default function Users({ scope }) {
               name="password"
               label={t("ui.users.parol")}
               extra={t("ui.users.parol_eslatma")}
-              rules={[
-                { required: true, message: t("ui.users.parolni_kiriting") },
-                { min: 6, message: t("ui.users.kamida_6_ta_belgi") },
-              ]}
+              rules={[{ min: 6, message: t("ui.users.kamida_6_ta_belgi") }]}
             >
-              <Input prefix={<LockOutlined />} placeholder={t("ui.users.parol")} autoComplete="new-password"
+              <Input prefix={<LockOutlined />} placeholder="Bo'sh qolsa avtomatik yaratiladi" autoComplete="new-password"
                 addonAfter={<a onClick={() => form.setFieldValue('password', randomPassword())}>{t("ui.users.parol_yaratish")}</a>} />
             </Form.Item>
           )}
@@ -782,6 +783,7 @@ ${credentials?.password}`)}>{t("ui.users.nusxalash")}</Button>,
         onDone={() => { fetchUsers(); fetchLookups(); }}
         school={isSchool}
         targets={isSchool ? classes : groups}
+        role={importRole}
       />
     </AdminPage>
   );

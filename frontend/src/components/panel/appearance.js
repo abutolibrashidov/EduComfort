@@ -1,7 +1,8 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
 /*
- * Look of the signed-in panels, chosen by each user in the header: light/dark mode and an accent colour.
+ * Look of the signed-in panels, chosen by each user in the header: light/dark mode, an accent colour
+ * and a theme (classic, or a gradient theme that brings its own colours).
  * Saved per browser. The panel shell turns it into CSS variables; App.jsx feeds it to antd.
  */
 const KEY = 'pn_appearance';
@@ -19,7 +20,29 @@ export const ACCENTS = {
 };
 export const ACCENT_IDS = Object.keys(ACCENTS);
 
-const DEFAULT = { mode: 'light', accent: 'navy' };
+// Gradient themes: plain white / black surfaces, their own accent and a gradient for buttons and highlights.
+// `swatch` is how the theme looks in the picker; `*Dark` variants apply in dark mode, `ink` is text on the gradient.
+export const THEMES = {
+    classic: null,
+    sunset: {
+        colors: { main: '#F97316', hi: '#FB923C', soft: '#FDBA74', tint: '#FFF1E6', ring: 'rgba(249, 115, 22, .18)', neutral: true },
+        gradient: 'linear-gradient(135deg, #FFA53C 0%, #FF6A1F 55%, #F2412E 100%)',
+        ink: '#FFFFFF',
+        swatch: 'linear-gradient(90deg, #0A0A0A 50%, #FF6A1F 50%)',
+    },
+    mono: {
+        colors: { main: '#18181B', hi: '#3F3F46', soft: '#A1A1AA', tint: '#F1F1F3', ring: 'rgba(24, 24, 27, .16)', neutral: true },
+        colorsDark: { main: '#F4F4F5', hi: '#FFFFFF', soft: '#D4D4D8', tint: '#27272A', ring: 'rgba(255, 255, 255, .2)', neutral: true },
+        gradient: 'linear-gradient(135deg, #52525B 0%, #27272A 50%, #000000 100%)',
+        gradientDark: 'linear-gradient(135deg, #FFFFFF 0%, #E4E4E7 55%, #A1A1AA 100%)',
+        ink: '#FFFFFF',
+        inkDark: '#000000',
+        swatch: 'linear-gradient(90deg, #FFFFFF 50%, #0A0A0A 50%)',
+    },
+};
+export const THEME_IDS = Object.keys(THEMES);
+
+const DEFAULT = { mode: 'light', accent: 'navy', theme: 'classic' };
 const listeners = new Set();
 
 // Each signed-in account keeps its own look: an admin's dark navy panel must not repaint a teacher's
@@ -37,6 +60,7 @@ const read = (key) => {
         return {
             mode: saved?.mode === 'dark' ? 'dark' : 'light',
             accent: ACCENTS[saved?.accent] ? saved.accent : DEFAULT.accent,
+            theme: THEMES[saved?.theme] ? saved.theme : DEFAULT.theme,
         };
     } catch { return DEFAULT; }
 };
@@ -70,7 +94,17 @@ export const usePanelAppearance = () => {
     const value = useSyncExternalStore(subscribe, snapshot, () => DEFAULT);
     const setMode = useCallback((mode) => update({ mode }), []);
     const setAccent = useCallback((accent) => update({ accent }), []);
-    return { ...value, colors: ACCENTS[value.accent], isDark: value.mode === 'dark', setMode, setAccent };
+    const setTheme = useCallback((theme) => update({ theme }), []);
+    const themed = THEMES[value.theme];
+    const isDark = value.mode === 'dark';
+    return {
+        ...value,
+        colors: (isDark && themed?.colorsDark) || themed?.colors || ACCENTS[value.accent],
+        gradient: (isDark && themed?.gradientDark) || themed?.gradient || null,
+        gradientInk: (isDark && themed?.inkDark) || themed?.ink || null,
+        isDark,
+        setMode, setAccent, setTheme,
+    };
 };
 
 // Blends two #RRGGBB colours: t = 0 gives `a`, 1 gives `b`
@@ -83,7 +117,22 @@ const mix = (a, b, t) => {
  * Backgrounds carry a little of the accent, so a blue panel feels blue and a red one warm —
  * gently in light mode, a bit more in dark mode where neutral greys look flat.
  */
-export const panelSurfaces = (colors, isDark) => (isDark ? {
+// Neutral themes (colors.neutral) keep true white and black surfaces, untouched by the accent
+export const panelSurfaces = (colors, isDark) => (colors.neutral ? (isDark ? {
+    bg: '#050505',
+    surface: '#111111',
+    surface2: '#171717',
+    elevated: '#1A1A1A',
+    side: '#000000',
+    side2: '#0C0C0C',
+} : {
+    bg: '#F6F6F6',
+    surface: '#FFFFFF',
+    surface2: '#FAFAFA',
+    elevated: '#FFFFFF',
+    side: '#000000',
+    side2: '#111111',
+}) : isDark ? {
     bg: mix('#0A0B11', colors.main, 0.07),
     surface: mix('#12131B', colors.main, 0.08),
     surface2: mix('#181A24', colors.main, 0.10),

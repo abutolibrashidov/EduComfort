@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  BookOpen, CalendarDays, ClipboardCheck, FileText, FolderOpen, Gamepad2, LayoutDashboard, Megaphone,
+  BookOpen, CalendarDays, ClipboardCheck, FileText, FolderOpen, LayoutDashboard, Megaphone,
   MessagesSquare, Sparkles, Star, Store, Trophy, UserRound, UsersRound, Wallet,
 } from "lucide-react";
 import { logout, getCurrentUser } from "../api/auth";
@@ -45,7 +45,6 @@ function TeacherLayout() {
         ]),
         { key: "/teacher/planner", icon: CalendarDays, label: t('menu.planner') },
         ...(EXAMS_ENABLED ? [{ key: "/teacher/exams", icon: FileText, label: t('menu.exams') }] : []),
-        { key: "/teacher/games", icon: Gamepad2, label: t('gm.host.menu') },
         { key: "/teacher/books", icon: BookOpen, label: t('menu.books') },
         { key: "/teacher/materials", icon: FolderOpen, label: t('menu.materials') },
       ],

@@ -644,7 +644,7 @@ export const uzCyrl = {
     "terms.s11_desc": "Ушбу шартлар Ўзбекистон Республикаси қонунларига мувофиқ бошқарилади.",
     "terms.s12_title": "12. Алоқа",
     "terms.s12_company": "Компания: EduComfort",
-    "terms.s12_email": "Электрон почта: abutolibrashidov15@gmail.com",
+    "terms.s12_email": "Электрон почта: support@educomfort.uz",
 
     // Feedback widget
     "feedback.leave_feedback": "Фикр билдириш",

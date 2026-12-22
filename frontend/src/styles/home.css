@@ -545,6 +545,9 @@
 .hm-plan .hm-btn { margin-top: 22px; width: 100%; }
 .hm-plan.is-match .hm-btn--outline-ink { background: #FFFFFF; color: var(--ink); box-shadow: none; }
 .hm-plan.is-match .hm-btn--outline-ink:hover { background: #E9EAFF; }
+.hm-pricing__contact { margin: 10px 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 18px; font-size: 14.5px; color: var(--ink-muted); }
+.hm-pricing__contact a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 800; color: var(--indigo); }
+.hm-pricing__contact a:hover { text-decoration: underline; }
 .hm-pricing__note { margin-top: 20px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--ink-muted); }
 .hm-pricing__note span { display: inline-flex; align-items: center; gap: 8px; }
 .hm-pricing__note svg { color: var(--indigo); }
@@ -617,6 +620,10 @@
 .hm-footer__mail { margin-top: 20px; margin-right: 8px; display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 700; transition: border-color .2s; }
 .hm-footer__mail:hover { border-color: var(--line-2); }
 .hm-footer__mail svg { color: var(--indigo-soft); }
+.hm-footer__apps { margin-top: 20px; display: grid; gap: 8px; max-width: 300px; }
+.hm-footer__app { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 7px 14px 7px 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: #E4E6F5; transition: border-color .2s, transform .2s; }
+.hm-footer__app:hover { border-color: var(--line-2); color: #FFFFFF; transform: translateX(2px); }
+.hm-footer__app svg { flex: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35)); }
 .hm-footer__col h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
 .hm-footer__col ul { margin-top: 16px; display: grid; gap: 10px; }
 .hm-footer__col a { font-size: 15px; font-weight: 600; color: #C9CCE3; transition: color .2s; }

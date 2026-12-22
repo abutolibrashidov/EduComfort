@@ -4,7 +4,7 @@ import { db, findById, findOne, hydrateAll, insert, updateById, remove } from ".
 import { badRequest, forbidden, notFound, validationError } from "../lib/errors.js";
 import { intParam, optFloat, optInt, validateBody } from "../lib/params.js";
 import { requireUser } from "../middleware/auth.js";
-import { isPlatformOwner, isTeacher, requireRole } from "../lib/permissions.js";
+import { isPlatformOwner, isTeacher, requireRole, requireViewableUser } from "../lib/permissions.js";
 import { saveUpload, deleteStored, uploader, extOf } from "../lib/storage.js";
 
 const router = createRouter();
@@ -97,19 +97,20 @@ router.put("/submissions/:submissionId/grade", async (req) => {
   return { submission_id: g.id, student_id: g.student_id, score_obtained: g.score_obtained, max_score: g.max_score, percentage: g.percentage, teacher_feedback: g.teacher_feedback, graded_at: g.graded_at };
 });
 
-function studentAccess(req, studentId) {
+async function studentAccess(req, studentId) {
   if (req.user.role === "student" && req.user.id !== studentId) throw forbidden("You can only view your own submissions");
+  await requireViewableUser(req.user, studentId);
 }
 
 router.get("/student/:studentId/submissions", async (req) => {
   const id = intParam(req.params.studentId, "student_id");
-  studentAccess(req, id);
+  await studentAccess(req, id);
   return hydrateAll("workbook_submissions", await db("workbook_submissions").where("student_id", id).orderBy("submitted_at", "desc"));
 });
 
 router.get("/student/:studentId/dashboard", async (req) => {
   const id = intParam(req.params.studentId, "student_id");
-  studentAccess(req, id);
+  await studentAccess(req, id);
   const subs = hydrateAll("workbook_submissions", await db("workbook_submissions").where("student_id", id));
   const graded = subs.filter((s) => s.percentage != null);
   return {
@@ -126,6 +127,7 @@ router.get("/teacher/:teacherId/pending", async (req) => {
   requireRole(req.user, STAFF);
   const teacherId = intParam(req.params.teacherId, "teacher_id");
   if (isTeacher(req.user) && req.user.id !== teacherId) throw forbidden("You can only view your own submissions");
+  await requireViewableUser(req.user, teacherId);
   const rows = await db("workbook_submissions")
     .whereIn("workbook_id", db("workbooks").where("created_by_id", teacherId).select("id"))
     .whereIn("status", ["submitted", "in_progress"])

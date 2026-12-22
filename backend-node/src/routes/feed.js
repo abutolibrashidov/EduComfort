@@ -129,7 +129,10 @@ router.post("/posts/:postId/like", async (req) => {
 router.post("/users/:userId/follow", async (req) => {
   const id = intParam(req.params.userId, "user_id");
   if (id === req.user.id) throw badRequest("Cannot follow yourself");
-  if (!(await findById("users", id))) throw notFound("User not found");
+  // Only people of your own institution
+  const target = await findById("users", id);
+  if (!target) throw notFound("User not found");
+  if (!isPlatformOwner(req.user) && target.institution_id !== req.user.institution_id) throw forbidden("Access denied");
   const existing = await findOne("user_follows", { follower_id: req.user.id, followed_id: id });
   if (existing) await remove("user_follows", { id: existing.id });
   else await insert("user_follows", { follower_id: req.user.id, followed_id: id });

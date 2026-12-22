@@ -1,5 +1,5 @@
 /**
- * Add a whole list of students from an Excel (.xlsx) or CSV file.
+ * Add a whole list of students (or, with role="teacher", teachers) from an Excel (.xlsx) or CSV file.
  * Upload → check the rows (problems marked) → create: login = phone number, password = 8 random digits,
  * shown once and downloadable as an Excel file to hand out.
  */
@@ -31,8 +31,11 @@ const base64Blob = (b64, type) => {
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-export default function ImportStudentsModal({ open, onClose, onDone, school = false, targets = [], defaultTargetId = null }) {
+export default function ImportStudentsModal({ open, onClose, onDone, school = false, targets = [], defaultTargetId = null, role = 'student' }) {
   const { t } = useTranslation();
+  // Teachers are not placed in a class or group: their file names the subjects they teach
+  const teachers = role === 'teacher';
+  if (teachers) targets = [];
   const [step, setStep] = useState('upload');
   const [targetId, setTargetId] = useState(defaultTargetId);
   const [reading, setReading] = useState(false);
@@ -55,8 +58,8 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
 
   const downloadTemplate = async () => {
     try {
-      const { data } = await axiosClient.get('/admin/users/import/template', { responseType: 'blob' });
-      saveBlob(data, 'oquvchilar-namuna.xlsx');
+      const { data } = await axiosClient.get('/admin/users/import/template', { params: { role }, responseType: 'blob' });
+      saveBlob(data, teachers ? 'oqituvchilar-namuna.xlsx' : 'oquvchilar-namuna.xlsx');
     } catch {
       message.error(t('ui.common.xatolik'));
     }
@@ -68,7 +71,7 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
     setReading(true);
     try {
       // The client's default JSON content type would turn the FormData into JSON and drop the file
-      const { data } = await axiosClient.post('/admin/users/import/preview', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const { data } = await axiosClient.post('/admin/users/import/preview', form, { params: { role }, headers: { 'Content-Type': 'multipart/form-data' } });
       setPreview(data);
       setStep('preview');
     } catch (e) {
@@ -83,7 +86,7 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
   const create = async () => {
     setCreating(true);
     try {
-      const { data } = await axiosClient.post('/admin/users/import', { rows: okRows, target_id: targetId ?? null }, { timeout: CREATE_TIMEOUT_MS });
+      const { data } = await axiosClient.post('/admin/users/import', { rows: okRows, target_id: targetId ?? null, role }, { timeout: CREATE_TIMEOUT_MS });
       setResult(data);
       setStep('done');
       if (data.created.length) onDone?.();
@@ -96,7 +99,7 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
   };
 
   const downloadLogins = () => {
-    if (result?.file_base64) saveBlob(base64Blob(result.file_base64, XLSX_TYPE), result.file_name || 'oquvchilar-loginlari.xlsx');
+    if (result?.file_base64) saveBlob(base64Blob(result.file_base64, XLSX_TYPE), result.file_name || (teachers ? 'oqituvchilar-loginlari.xlsx' : 'oquvchilar-loginlari.xlsx'));
   };
 
   const copyLogins = async () => {
@@ -109,7 +112,7 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
     }
   };
 
-  const placeLabel = school ? t('ui.common.sinf') : t('ui.common.guruh');
+  const placeLabel = teachers ? t('ui.import.subjects') : school ? t('ui.common.sinf') : t('ui.common.guruh');
   const previewColumns = [
     { title: t('ui.import.colLine'), dataIndex: 'line', width: 64 },
     { title: t('ui.import.colName'), key: 'name', render: (_, r) => `${r.last_name || ''} ${r.first_name || ''}`.trim() || '—' },
@@ -119,7 +122,9 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
     },
     {
       title: placeLabel, key: 'place', width: 110,
-      render: (_, r) => (targetId ? targetName(targetId) : r.target_id ? targetName(r.target_id) || r.class_name : r.class_name || '—'),
+      render: (_, r) => (teachers
+        ? (r.subject_names?.length ? r.subject_names.join(', ') : r.raw_subjects || '—')
+        : targetId ? targetName(targetId) : r.target_id ? targetName(r.target_id) || r.class_name : r.class_name || '—'),
     },
     {
       title: t('ui.common.holat'), key: 'status', width: 190,
@@ -137,7 +142,7 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
     { title: t('ui.import.colName'), key: 'name', render: (_, c) => `${c.last_name || ''} ${c.first_name}`.trim() },
     { title: t('ui.users.login_telefon'), dataIndex: 'login', width: 150, render: (v) => <code className="admin-access-code">{v}</code> },
     { title: t('ui.users.parol_label'), dataIndex: 'password', width: 110, render: (v) => <code className="admin-access-code">{v}</code> },
-    { title: placeLabel, dataIndex: 'class_name', width: 90, render: (v) => v || '—' },
+    { title: placeLabel, dataIndex: teachers ? 'subjects' : 'class_name', width: teachers ? 160 : 90, render: (v) => v || '—' },
   ];
 
   const footer = {
@@ -145,7 +150,7 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
     preview: [
       <Button key="back" icon={<ArrowLeftOutlined />} onClick={() => setStep('upload')} disabled={creating}>{t('ui.import.again')}</Button>,
       <Button key="create" type="primary" loading={creating} disabled={!okRows.length} onClick={create}>
-        {t('ui.import.create', { n: okRows.length })}
+        {t(teachers ? 'ui.import.createTeachers' : 'ui.import.create', { n: okRows.length })}
       </Button>,
     ],
     done: [
@@ -161,15 +166,15 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
       onCancel={creating ? undefined : onClose}
       maskClosable={!creating}
       closable={!creating}
-      title={<Space><FileExcelOutlined />{t('ui.import.title')}</Space>}
+      title={<Space><FileExcelOutlined />{t(teachers ? 'ui.import.titleTeachers' : 'ui.import.title')}</Space>}
       width={step === 'upload' ? 560 : 860}
       footer={footer}
       destroyOnHidden
     >
       {step === 'upload' && (
         <Space orientation="vertical" size={14} style={{ width: '100%' }}>
-          <Text type="secondary">{t('ui.import.hint')}</Text>
-          <Alert type="info" showIcon title={t('ui.import.loginRule')} />
+          <Text type="secondary">{t(teachers ? 'ui.import.hintTeachers' : 'ui.import.hint')}</Text>
+          <Alert type="info" showIcon title={t(teachers ? 'ui.import.loginRuleTeachers' : 'ui.import.loginRule')} />
           {targets.length > 0 && (
             <div>
               <div style={{ marginBottom: 6, fontWeight: 600 }}>{school ? t('ui.import.targetClass') : t('ui.import.targetGroup')}</div>
@@ -216,7 +221,7 @@ export default function ImportStudentsModal({ open, onClose, onDone, school = fa
 
       {step === 'done' && result && (
         <Space orientation="vertical" size={12} style={{ width: '100%' }}>
-          <Alert type="success" showIcon title={t('ui.import.created', { n: result.created.length })}
+          <Alert type="success" showIcon title={t(teachers ? 'ui.import.createdTeachers' : 'ui.import.created', { n: result.created.length })}
             description={result.created.length ? t('ui.import.saveNote') : null} />
           {result.failed.length > 0 && (
             <Alert type="warning" showIcon title={t('ui.import.skipped', { n: result.failed.length })}

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Popconfirm, Table, message } from 'antd';
-import { Activity, Bell, Building2, Check, RefreshCw, Trash2, TrendingUp, UsersRound, Wallet } from 'lucide-react';
+import { Activity, Bell, Building2, Check, Clock, GraduationCap, RefreshCw, Trash2, TrendingUp, UsersRound, Wallet } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 import { getPlatformStats, getPlatformGrowth } from '../../services/platformService';
 import { useTranslation } from 'react-i18next';
 import { DashCard, DashColumns, DashEmpty, DashHero, DashSkeleton, StatGrid, useDateFormat } from '../../components/panel/Dash';
+import { CountUp } from '../../components/panel/CountUp';
 
 const FEEDBACK_PILL = { bug: 'dash-pill--bad', enhancement: '', general: 'dash-pill--good' };
 const NOTICE_PILL = { success: 'dash-pill--good', warning: 'dash-pill--warn', error: 'dash-pill--bad' };
@@ -18,7 +19,7 @@ const GrowthBars = ({ rows, field }) => {
                 <li key={r.month}>
                     <span className="dash-bars__label">{r.month}</span>
                     <span className="dash-bars__track"><span style={{ width: `${((Number(r[field]) || 0) / max) * 100}%` }} /></span>
-                    <span className="dash-bars__value">{Number(r[field]) || 0}</span>
+                    <span className="dash-bars__value"><CountUp value={Number(r[field]) || 0} /></span>
                 </li>
             ))}
         </ul>
@@ -32,6 +33,8 @@ const PlatformDashboard = () => {
     const [stats, setStats] = useState({});
     const [growth, setGrowth] = useState([]);
     const [recentInstitutions, setRecentInstitutions] = useState([]);
+    const [centers, setCenters] = useState([]);
+    const [activeCenters, setActiveCenters] = useState([]);
     const [announcements, setAnnouncements] = useState([]);
     const [feedbacks, setFeedbacks] = useState([]);
     const [notifications, setNotifications] = useState([]);
@@ -39,19 +42,25 @@ const PlatformDashboard = () => {
 
     const fetchAll = async () => {
         setLoading(true);
-        const [statsData, growthRes, instRes, annRes, feedRes, notifRes] = await Promise.allSettled([
+        const [statsData, growthRes, instRes, annRes, feedRes, notifRes, usageRes] = await Promise.allSettled([
             getPlatformStats(),
             getPlatformGrowth(),
             axiosClient.get('/platform/institutions'),
             axiosClient.get('/announcements'),
             axiosClient.get('/feedbacks'),
             axiosClient.get('/platform/notifications'),
+            axiosClient.get('/platform/stats/usage', { params: { days: 7 } }),
         ]);
         if (statsData.status === 'fulfilled' && statsData.value?.stats) setStats(statsData.value.stats);
         if (growthRes.status === 'fulfilled' && growthRes.value?.growth) setGrowth(growthRes.value.growth.slice(-6));
         if (instRes.status === 'fulfilled') {
             const sorted = [...(instRes.value.data || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
             setRecentInstitutions(sorted.slice(0, 6));
+            setCenters(sorted.filter((i) => (i.institution_type || 'CENTER') === 'CENTER')
+                .sort((a, b) => (b.student_count || 0) - (a.student_count || 0)));
+        }
+        if (usageRes.status === 'fulfilled') {
+            setActiveCenters((usageRes.value.data?.institutions || []).filter((i) => i.institution_type === 'CENTER').slice(0, 5));
         }
         if (annRes.status === 'fulfilled') setAnnouncements(annRes.value.data || []);
         if (feedRes.status === 'fulfilled') setFeedbacks(feedRes.value.data || []);
@@ -62,6 +71,8 @@ const PlatformDashboard = () => {
     useEffect(() => { fetchAll(); }, []);
 
     const unreadCount = notifications.filter((n) => !n.is_read).length;
+    const mostStudents = centers[0];
+    const fewestStudents = centers.length > 1 ? centers[centers.length - 1] : null;
 
     const handleMarkNotifRead = async (id) => {
         try {
@@ -103,7 +114,7 @@ const PlatformDashboard = () => {
             />
 
             <StatGrid items={[
-                { label: p('institutions'), value: stats.total_institutions ?? 0, note: `${stats.active_institutions ?? 0} ${p('activeLower')}`, icon: Building2, to: '/platform/institutions' },
+                { label: p('institutions'), value: stats.total_institutions ?? 0, note: `${stats.active_institutions ?? 0} ${p('activeLower')}`, icon: Building2, to: '/platform/centers' },
                 { label: p('totalUsers'), value: stats.total_users ?? 0, note: stats.individual_learners > 0 ? `${stats.individual_learners} ${p('individual')}` : undefined, icon: UsersRound, to: '/platform/learners' },
                 { label: p('revenueMtd'), value: (Number(stats.revenue_mtd) || 0).toLocaleString('ru-RU'), icon: Wallet, to: '/platform/subscriptions' },
                 { label: p('health'), value: `${stats.system_health ?? 0}%`, icon: Activity, to: '/platform/health' },
@@ -117,6 +128,49 @@ const PlatformDashboard = () => {
                         </DashCard>
                         <DashCard title={p('growthInstitutions')}>
                             {growth.length ? <GrowthBars rows={growth} field="institutions" /> : <DashEmpty icon={TrendingUp} title={p('noGrowth')} />}
+                        </DashCard>
+                    </div>
+
+                    <div className="dash-two">
+                        <DashCard title={p('usage.centersByStudents')} action={{ label: p('split.centers'), to: '/platform/centers' }}>
+                            {centers.length ? (
+                                <>
+                                    <dl className="dash-extremes">
+                                        <div>
+                                            <dt>{p('usage.mostStudents')}</dt>
+                                            <dd><strong>{mostStudents.name}</strong><span><CountUp value={`${mostStudents.student_count || 0} ${p('usage.studentsLower')}`} /></span></dd>
+                                        </div>
+                                        {fewestStudents && (
+                                            <div>
+                                                <dt>{p('usage.fewestStudents')}</dt>
+                                                <dd><strong>{fewestStudents.name}</strong><span><CountUp value={`${fewestStudents.student_count || 0} ${p('usage.studentsLower')}`} /></span></dd>
+                                            </div>
+                                        )}
+                                    </dl>
+                                    <ul className="dash-bars">
+                                        {centers.slice(0, 5).map((c) => (
+                                            <li key={c.id}>
+                                                <span className="dash-bars__label" title={c.name}>{c.name}</span>
+                                                <span className="dash-bars__track"><span style={{ width: `${((c.student_count || 0) / Math.max(1, mostStudents.student_count || 0)) * 100}%` }} /></span>
+                                                <span className="dash-bars__value"><CountUp value={c.student_count || 0} /></span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </>
+                            ) : <DashEmpty icon={GraduationCap} title={p('noInstitutions')} />}
+                        </DashCard>
+                        <DashCard title={p('usage.mostActiveWeek')} action={{ label: p('analytics'), to: '/platform/analytics' }}>
+                            {activeCenters.length ? (
+                                <ul className="dash-bars">
+                                    {activeCenters.map((c) => (
+                                        <li key={c.id}>
+                                            <span className="dash-bars__label" title={`${c.name} · ${p('usage.peakHour')} ${String(c.peak_hour).padStart(2, '0')}:00`}>{c.name}</span>
+                                            <span className="dash-bars__track"><span style={{ width: `${(c.requests / Math.max(1, activeCenters[0].requests)) * 100}%` }} /></span>
+                                            <span className="dash-bars__value"><CountUp value={c.requests} /></span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : <DashEmpty icon={Clock} title={p('usage.noActivity')} />}
                         </DashCard>
                     </div>
 
@@ -149,7 +203,7 @@ const PlatformDashboard = () => {
                     </DashCard>
                 </>}
                 side={<>
-                    <DashCard title={p('recentInstitutions')} action={{ label: t('view_all', "Barchasini ko'rish"), to: '/platform/institutions' }} flush={recentInstitutions.length > 0}>
+                    <DashCard title={p('recentInstitutions')} action={{ label: t('view_all', "Barchasini ko'rish"), to: '/platform/centers' }} flush={recentInstitutions.length > 0}>
                         {recentInstitutions.length > 0 ? (
                             <ul className="dash-list">
                                 {recentInstitutions.map((inst) => (

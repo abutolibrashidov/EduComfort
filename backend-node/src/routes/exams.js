@@ -6,7 +6,7 @@ import { intParam, optFloat, optInt, validateBody } from "../lib/params.js";
 import { pick } from "../lib/serialize.js";
 import { logger } from "../lib/logger.js";
 import { requireUser } from "../middleware/auth.js";
-import { isPlatformOwner, isAdminOrHigher, isTeacher, isStudent } from "../lib/permissions.js";
+import { isPlatformOwner, isAdminOrHigher, isTeacher, isStudent, requireViewableUser } from "../lib/permissions.js";
 import { saveUpload, uploader, extOf, safeFilename } from "../lib/storage.js";
 import { extractText, parseExamText } from "../services/documents.js";
 import { importJsonTest } from "../services/jsonTestImporter.js";
@@ -486,6 +486,7 @@ router.get("/admin/pending-submissions", async (req) => {
 router.get("/student/:studentId/submissions", async (req) => {
   const studentId = intParam(req.params.studentId, "student_id");
   if (studentId !== req.user.id && !(isAdminOrHigher(req.user) || isTeacher(req.user))) throw forbidden("Not authorized");
+  await requireViewableUser(req.user, studentId);
   let q = db("exam_submissions as s").join("exams as e", "e.id", "s.exam_id").where("s.student_id", studentId).select("s.*");
   if (studentId !== req.user.id && !isPlatformOwner(req.user)) q = q.where((b) => b.where("e.institution_id", req.user.institution_id).orWhereNull("e.institution_id"));
   return submissionsOut(hydrateAll("exam_submissions", await q.orderBy("s.id", "desc")));
@@ -494,6 +495,7 @@ router.get("/student/:studentId/submissions", async (req) => {
 router.get("/student/:studentId/performance", async (req) => {
   const studentId = intParam(req.params.studentId, "student_id");
   if (studentId !== req.user.id && !(isAdminOrHigher(req.user) || isTeacher(req.user))) throw forbidden("Not authorized");
+  await requireViewableUser(req.user, studentId);
   const subs = hydrateAll("exam_submissions", await db("exam_submissions").where({ student_id: studentId, status: "graded" }));
   if (!subs.length) return { total_exams: 0, average_score: 0, exams_passed: 0, exams_failed: 0 };
   const scores = subs.map((s) => s.percentage).filter((p) => p != null);

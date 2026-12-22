@@ -8,6 +8,9 @@ import "./index.css";
 import "./styles/dashboard.css";
 import "./styles/responsive.css"; // last: screen-size safety rules for every panel
 import "./i18n"; // Initialize i18n
+import { initAnalytics } from "./analytics";
+
+initAnalytics();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

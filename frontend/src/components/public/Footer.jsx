@@ -1,18 +1,23 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { InstagramIcon, TelegramIcon, YoutubeIcon } from './BrandIcons';
+import { InstagramAppIcon, TelegramAppIcon } from './BrandIcons';
 import { SectionLink, SiteLogo } from './PublicRoot';
 
-export const SUPPORT_EMAIL = 'support@educomfort.uz';
-export const SUPPORT_TELEGRAM = '@abutolib_rashidov';
-export const SUPPORT_TELEGRAM_URL = `https://t.me/${SUPPORT_TELEGRAM.slice(1)}`;
+import { CONTACT } from '../../config/site';
 
-// TODO: replace with the official accounts once they are public.
-const SOCIALS = [
-    { label: 'Telegram', href: SUPPORT_TELEGRAM_URL, Icon: TelegramIcon },
-    { label: 'Instagram', href: 'https://instagram.com/', Icon: InstagramIcon },
-    { label: 'YouTube', href: 'https://youtube.com/', Icon: YoutubeIcon },
+// Contacts live in config/site.js; these names stay for the pages that import them from here
+export const SUPPORT_EMAIL = CONTACT.email;
+export const SUPPORT_TELEGRAM = CONTACT.telegram;
+export const SUPPORT_TELEGRAM_URL = CONTACT.telegramUrl;
+export const SUPPORT_PHONE = CONTACT.phone;
+export const SUPPORT_PHONE_URL = CONTACT.phoneUrl;
+export const INSTAGRAM = CONTACT.instagram;
+export const INSTAGRAM_URL = CONTACT.instagramUrl;
+
+export const SOCIALS = [
+    { label: 'Telegram', href: SUPPORT_TELEGRAM_URL, Icon: TelegramAppIcon },
+    { label: 'Instagram', href: INSTAGRAM_URL, Icon: InstagramAppIcon },
 ];
 
 const Footer = () => {
@@ -31,6 +36,7 @@ const Footer = () => {
             links: [
                 { section: 'how', label: t('pub.footer.about') },
                 { href: `mailto:${SUPPORT_EMAIL}`, label: t('pub.footer.contact') },
+                { href: SUPPORT_PHONE_URL, label: SUPPORT_PHONE },
             ],
         },
         {
@@ -46,6 +52,7 @@ const Footer = () => {
                 { to: '/privacy-policy', label: t('pub.footer.privacy') },
                 { to: '/terms-of-service', label: t('pub.footer.terms') },
                 { to: '/privacy-policy#section-4', label: t('pub.footer.cookies') },
+                { section: 'faq', label: t('pub.home.nav.faq') },
             ],
         },
     ];
