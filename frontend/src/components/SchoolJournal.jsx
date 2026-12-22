@@ -3,7 +3,7 @@ import {
     Alert, Button, Card, Col, DatePicker, Input, InputNumber, message, Row, Select, Space,
     Statistic, Table, Tabs, Tag, Tooltip, Typography,
 } from "antd";
-import { LockOutlined } from "@ant-design/icons";
+import { CheckOutlined, LeftOutlined, LockOutlined, RightOutlined, SaveOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import axiosClient from "../api/axiosClient";
 import { AdminPage, B, Pill } from "../components/AdminPage";
@@ -12,49 +12,72 @@ import { useSearchParams } from "react-router-dom";
 const { Text, Title } = Typography;
 
 const STATUS_META = {
-    present: { color: "#047857", label: "Keldi" },
-    absent: { color: "#dc2626", label: "Kelmadi" },
-    late: { color: "#b45309", label: "Kechikdi" },
-    excused: { color: "#2563eb", label: "Sababli" },
+    present: { color: "#047857", tint: "#ecfdf5", label: "Keldi" },
+    absent: { color: "#dc2626", tint: "#fef2f2", label: "Kelmadi" },
+    late: { color: "#b45309", tint: "#fffbeb", label: "Kechikdi" },
+    excused: { color: "#2563eb", tint: "#eff6ff", label: "Sababli" },
 };
+
+/** One tappable button per status; the chosen one is filled with its colour. */
+const StatusPicker = ({ value, onChange }) => (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {Object.entries(STATUS_META).map(([key, meta]) => {
+            const on = value === key;
+            return (
+                <button key={key} type="button" onClick={() => onChange(key)}
+                    style={{
+                        minWidth: 84, height: 34, padding: "0 12px", borderRadius: 8, cursor: "pointer",
+                        fontWeight: 600, fontSize: 13, transition: "all .15s",
+                        border: `1.5px solid ${on ? meta.color : "#e2e8f0"}`,
+                        background: on ? meta.color : "#fff",
+                        color: on ? "#fff" : meta.color,
+                    }}>
+                    {meta.label}
+                </button>
+            );
+        })}
+    </div>
+);
+
+/** Square mark buttons (5-point scale): a tap saves, tapping the chosen mark again removes it. */
+const MarkPicker = ({ value, max, disabled, onPick }) => (
+    <div style={{ display: "flex", gap: 6 }}>
+        {Array.from({ length: max }, (_, i) => i + 1).map((n) => {
+            const on = value === n;
+            const color = n / max >= 0.8 ? "#047857" : n / max >= 0.6 ? "#b45309" : "#dc2626";
+            return (
+                <button key={n} type="button" disabled={disabled} onClick={() => onPick(on ? null : n)}
+                    title={on ? "Bosib bahoni olib tashlang" : `${n} qo'yish`}
+                    style={{
+                        width: 36, height: 36, borderRadius: 8, fontWeight: 700, fontSize: 15,
+                        cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.5 : 1,
+                        border: `1.5px solid ${on ? color : "#e2e8f0"}`,
+                        background: on ? color : "#fff", color: on ? "#fff" : color,
+                    }}>
+                    {n}
+                </button>
+            );
+        })}
+    </div>
+);
+const WEEKDAYS = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 const errText = (e, fallback) => {
     const d = e.response?.data?.detail;
     return Array.isArray(d) ? d.map((x) => x.msg).join("; ") : (typeof d === "string" ? d : fallback);
 };
 const markColor = (v, max) => (v == null ? "default" : v / max >= 0.8 ? "green" : v / max >= 0.6 ? "gold" : "volcano");
 
-/** A quarter/annual grade cell: the set grade in bold, else the provisional value in grey. */
-const ResultCell = ({ value, isFinal }) => {
+/** A quarter/annual grade: the rounded average of the marks, coloured like a mark; locked once the quarter is closed. */
+const ResultCell = ({ value, isFinal, max = 5 }) => {
     if (value == null) return <Text type="secondary">—</Text>;
-    return isFinal
-        ? <Text strong>{value}</Text>
-        : <Tooltip title="Hali qo'yilmagan: o'rtacha baho"><Text type="secondary" italic>{value}</Text></Tooltip>;
-};
-
-/** Grade picker for a quarter or annual grade: 1..max for the 5-point scale, a number field for 100-point. */
-function FinalGradeInput({ value, max, disabled, onSave, placeholder }) {
-    const [v, setV] = useState(value);
-    useEffect(() => setV(value), [value]);
-    if (max <= 5) {
-        return (
-            <Select
-                size="small" style={{ width: 70 }} allowClear disabled={disabled} value={value ?? undefined}
-                placeholder={placeholder ?? "—"}
-                options={Array.from({ length: max }, (_, i) => ({ value: max - i, label: max - i }))}
-                onChange={(nv) => onSave(nv ?? null)}
-            />
-        );
-    }
     return (
-        <InputNumber
-            size="small" style={{ width: 80 }} min={1} max={max} precision={0} disabled={disabled}
-            value={v} placeholder={placeholder != null ? String(placeholder) : "—"}
-            onChange={setV}
-            onBlur={() => v !== value && onSave(v ?? null)}
-            onPressEnter={() => v !== value && onSave(v ?? null)}
-        />
+        <Tooltip title={isFinal ? "Chorak yopilgan: baho qat'iy" : "Kundalik baholarning o'rtachasi (chorak yopilguncha o'zgarishi mumkin)"}>
+            <Tag color={markColor(value, max)} style={{ fontWeight: 700, fontSize: 14, minWidth: 30, textAlign: "center", marginInlineEnd: 0 }}>
+                {value}{isFinal && <LockOutlined style={{ marginLeft: 4, fontSize: 11 }} />}
+            </Tag>
+        </Tooltip>
     );
-}
+};
 
 export default function SchoolJournal({ scope = "admin", initialTab }) {
     const isTeacher = scope === "teacher";
@@ -80,9 +103,10 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
     const [saving, setSaving] = useState(false);
 
     const selectedClass = useMemo(() => classes.find((c) => c.id === classId) || null, [classes, classId]);
-    // Admins see everything; a teacher is the class's homeroom teacher (sinf rahbari) or teaches a subject there
+    // Admins see everything; a teacher is the class's homeroom teacher (sinf rahbari) or teaches a subject there.
+    // Every teacher of the class takes the day's attendance; the class report is the homeroom teacher's.
     const isHomeroom = !isTeacher || selectedClass?.role === "homeroom";
-    const tabKeys = isHomeroom ? ["attendance", "marks", "final", "report"] : ["marks", "final"];
+    const tabKeys = isHomeroom ? ["attendance", "marks", "final", "report"] : ["attendance", "marks", "final"];
     const activeTab = tabKeys.includes(tab) ? tab : tabKeys[0];
 
     const subjects = gradeData?.subjects || [];
@@ -91,6 +115,19 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
     const term = terms.find((t) => t.id === termId) || null;
     const maxGrade = gradeData?.max_grade || finalData?.max_grade || 5;
     const canMark = Boolean(subject?.can_grade) && term && !term.is_closed;
+    const todayIso = dayjs().format("YYYY-MM-DD");
+
+    // A mark's day has to fall inside the chosen quarter: picking a quarter moves the day into it
+    // (today if the quarter is running, else its last day, or its first day if it has not started yet)
+    useEffect(() => {
+        if (activeTab !== "marks" || !term) return;
+        setDate((d) => {
+            const iso = d.format("YYYY-MM-DD");
+            if (iso >= term.start_date && iso <= term.end_date) return d;
+            if (todayIso >= term.start_date && todayIso <= term.end_date) return dayjs();
+            return dayjs(todayIso > term.end_date ? term.end_date : term.start_date);
+        });
+    }, [term?.id, activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         (async () => {
@@ -188,16 +225,6 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
         ));
     }, [gradeData, subjectId, date]);
 
-    // Picking a quarter moves the date into it when the date lies outside
-    useEffect(() => {
-        if (!term) return;
-        const d = date.format("YYYY-MM-DD");
-        if (d < term.start_date || d > term.end_date) {
-            const today = dayjs().format("YYYY-MM-DD");
-            setDate(dayjs(today >= term.start_date && today <= term.end_date ? today : term.end_date < today ? term.end_date : term.start_date));
-        }
-    }, [term]); // eslint-disable-line react-hooks/exhaustive-deps
-
     const saveAttendance = async () => {
         setSaving(true);
         try {
@@ -212,9 +239,16 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
         }
     };
 
-    const saveGrade = async (studentId) => {
-        const value = draft[studentId];
-        if (value == null) return message.warning("Avval baho kiriting");
+    // The chosen day's mark of a student in the chosen subject (one mark per day)
+    const dayMark = (studentId) => gradeData?.records?.find((g) =>
+        g.student_id === studentId && g.subject_id === subjectId && g.date === date.format("YYYY-MM-DD")) || null;
+
+    /** Saves the day's mark right away; null removes it. */
+    const saveGrade = async (studentId, value = draft[studentId]) => {
+        if (value == null || value === "") {
+            const existing = dayMark(studentId);
+            return existing ? deleteGrade(existing.id) : undefined;
+        }
         setSaving(true);
         try {
             await axiosClient.post(`/school_classes/${classId}/grades`, {
@@ -239,56 +273,43 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
         }
     };
 
-    const saveFinal = async (studentId, finalTermId, value) => {
-        try {
-            await axiosClient.put(`/school_classes/${classId}/final-grades`, {
-                student_id: studentId, subject_id: finalData.subject_id, term_id: finalTermId, value,
-            });
-            message.success(value == null ? "Baho olib tashlandi" : finalTermId ? "Chorak bahosi saqlandi" : "Yillik baho saqlandi");
-            loadFinal();
-        } catch (e) {
-            message.error(errText(e, "Baho saqlanmadi"));
-        }
-    };
+    const numberColumn = { title: "№", key: "n", width: 48, align: "center", render: (_, __, i) => <Text type="secondary">{i + 1}</Text> };
 
     const attendanceColumns = [
+        numberColumn,
         { title: "O'quvchi", key: "student", render: (_, r) => <Text strong>{r.student_name}</Text> },
         {
-            title: "Holat", key: "status", align: "center",
-            render: (_, r) => (
-                <Space size={4} wrap>
-                    {Object.entries(STATUS_META).map(([key, meta]) => (
-                        <span key={key} onClick={() => setMarks((p) => ({ ...p, [r.student_id]: key }))} style={{ cursor: "pointer" }}>
-                            <Pill bg={marks[r.student_id] === key ? meta.color : "#f1f5f9"} color={marks[r.student_id] === key ? "#fff" : meta.color}>
-                                {meta.label}
-                            </Pill>
-                        </span>
-                    ))}
-                </Space>
-            ),
+            title: "Holat", key: "status",
+            render: (_, r) => <StatusPicker value={marks[r.student_id] || "present"} onChange={(v) => setMarks((p) => ({ ...p, [r.student_id]: v }))} />,
         },
         {
-            title: "Izoh", key: "note",
-            render: (_, r) => (
-                <Input size="small" value={notes[r.student_id] || ""} placeholder="Sabab..."
-                    onChange={(e) => setNotes((p) => ({ ...p, [r.student_id]: e.target.value }))} />
-            ),
+            title: "Izoh", key: "note", width: 220,
+            // A reason only matters when the student was not simply present
+            render: (_, r) => ((marks[r.student_id] || "present") === "present"
+                ? <Text type="secondary">—</Text>
+                : <Input value={notes[r.student_id] || ""} placeholder="Sabab (ixtiyoriy)"
+                    onChange={(e) => setNotes((p) => ({ ...p, [r.student_id]: e.target.value }))} />),
         },
     ];
 
+    const attendanceCounts = Object.fromEntries(Object.keys(STATUS_META).map((k) => [k, 0]));
+    (attendance?.students || []).forEach((s) => { attendanceCounts[marks[s.student_id] || "present"] += 1; });
+    const attendanceDirty = (attendance?.students || []).some((s) =>
+        (marks[s.student_id] || "present") !== s.status || (notes[s.student_id] || "") !== (s.note || ""));
+
     const gradeColumns = [
+        numberColumn,
         { title: "O'quvchi", key: "student", render: (_, r) => <Text strong>{r.student_name}</Text> },
         ...(canMark ? [{
-            title: `Baho (${date.format("DD.MM")})`, key: "grade", width: 200,
-            render: (_, r) => (
-                <Space>
-                    <InputNumber min={1} max={maxGrade} precision={0} style={{ width: 80 }}
-                        value={draft[r.student_id] ?? null}
-                        onChange={(v) => setDraft((p) => ({ ...p, [r.student_id]: v }))}
-                        onPressEnter={() => saveGrade(r.student_id)} />
-                    <Button size="small" type="primary" loading={saving} onClick={() => saveGrade(r.student_id)}>Saqlash</Button>
-                </Space>
-            ),
+            title: `${date.format("DD.MM")} bahosi`, key: "grade", width: maxGrade <= 5 ? 230 : 130,
+            render: (_, r) => (maxGrade <= 5
+                ? <MarkPicker value={dayMark(r.student_id)?.value ?? null} max={maxGrade} disabled={saving}
+                    onPick={(v) => saveGrade(r.student_id, v)} />
+                : <InputNumber min={1} max={maxGrade} precision={0} style={{ width: 90 }} placeholder="Baho"
+                    value={draft[r.student_id] ?? null}
+                    onChange={(v) => setDraft((p) => ({ ...p, [r.student_id]: v }))}
+                    onBlur={() => draft[r.student_id] !== (dayMark(r.student_id)?.value ?? undefined) && saveGrade(r.student_id)}
+                    onPressEnter={() => saveGrade(r.student_id)} />),
         }] : []),
         {
             title: "Chorakdagi baholar", key: "history",
@@ -313,30 +334,28 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
             title: "O'rtacha", key: "avg", width: 90, align: "center",
             render: (_, r) => {
                 const vals = gradeData?.records?.filter((g) => g.student_id === r.student_id && g.subject_id === subjectId).map((g) => g.value) || [];
-                return vals.length ? <Text strong>{(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)}</Text> : "—";
+                if (!vals.length) return <Text type="secondary">—</Text>;
+                const a = vals.reduce((x, y) => x + y, 0) / vals.length;
+                return <Tag color={markColor(a, maxGrade)} style={{ fontWeight: 700, fontSize: 13 }}>{a.toFixed(1)}</Tag>;
             },
         },
     ];
 
     const finalTerms = finalData?.terms || [];
     const finalColumns = [
+        numberColumn,
         { title: "O'quvchi", dataIndex: "student_name", key: "student_name", fixed: "left", render: (v) => <Text strong>{v}</Text> },
         ...finalTerms.map((t) => ({
             title: <span>{t.name}{t.is_closed && <LockOutlined style={{ marginLeft: 4, color: "#94a3b8" }} />}</span>,
             key: `t-${t.id}`, align: "center", width: 130,
             render: (_, r) => {
                 const q = r.quarters.find((x) => x.term_id === t.id);
-                const editable = finalData.can_grade && (!t.is_closed || !isTeacher);
                 return (
-                    <Space direction="vertical" size={2}>
-                        {editable
-                            ? <FinalGradeInput value={q?.final ?? null} max={maxGrade}
-                                placeholder={q?.average != null ? Math.round(q.average) : undefined}
-                                onSave={(v) => saveFinal(r.student_id, t.id, v)} />
-                            : <ResultCell value={q?.value ?? null} isFinal={q?.is_final} />}
-                        <Text type="secondary" style={{ fontSize: 11 }}>
-                            {q?.marks ? `o'rt. ${q.average} · ${q.marks} ta` : "baho yo'q"}
-                        </Text>
+                    <Space direction="vertical" size={2} align="center">
+                        <ResultCell value={q?.value ?? null} isFinal={q?.is_final} max={maxGrade} />
+                        {q?.marks > 0 && (
+                            <Text type="secondary" style={{ fontSize: 11 }}>o'rt. {q.average} · {q.marks} ta</Text>
+                        )}
                     </Space>
                 );
             },
@@ -344,13 +363,7 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
         {
             title: "Yillik", key: "annual", align: "center", width: 130, fixed: "right",
             render: (_, r) => (
-                <Space direction="vertical" size={2}>
-                    {finalData.can_grade
-                        ? <FinalGradeInput value={r.annual.final} max={maxGrade} placeholder={r.annual.suggested ?? undefined}
-                            onSave={(v) => saveFinal(r.student_id, null, v)} />
-                        : <ResultCell value={r.annual.value} isFinal={r.annual.is_final} />}
-                    {r.annual.suggested != null && <Text type="secondary" style={{ fontSize: 11 }}>taklif: {r.annual.suggested}</Text>}
-                </Space>
+                <ResultCell value={r.annual.value} isFinal={r.annual.is_final} max={maxGrade} />
             ),
         },
     ];
@@ -366,14 +379,14 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
                     title: `${t.sequence}-ch`, key: `${s.id}-${t.id}`, width: 56, align: "center",
                     render: (_, r) => {
                         const q = r.subjects.find((x) => x.subject_id === s.id)?.quarters.find((x) => x.term_id === t.id);
-                        return <ResultCell value={q?.value ?? null} isFinal={q?.is_final} />;
+                        return <ResultCell value={q?.value ?? null} isFinal={q?.is_final} max={maxGrade} />;
                     },
                 })),
                 {
                     title: "Yil", key: `${s.id}-y`, width: 56, align: "center",
                     render: (_, r) => {
                         const a = r.subjects.find((x) => x.subject_id === s.id)?.annual;
-                        return <ResultCell value={a?.value ?? null} isFinal={a?.is_final} />;
+                        return <ResultCell value={a?.value ?? null} isFinal={a?.is_final} max={maxGrade} />;
                     },
                 },
             ],
@@ -401,16 +414,41 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
     );
 
     const tabItems = [
-        isHomeroom && {
+        {
             key: "attendance", label: "Yo'qlama",
             children: (
                 <>
-                    <Space style={{ marginBottom: 12 }} wrap>
-                        <DatePicker value={date} onChange={(v) => v && setDate(v)} allowClear={false} format="DD.MM.YYYY" />
-                        <Button type="primary" loading={saving} onClick={saveAttendance}>Saqlash</Button>
-                        {attendance && !attendance.saved && <Tag color="orange">Bu kun uchun yo'qlama hali qilinmagan</Tag>}
-                    </Space>
-                    <Table rowKey="student_id" columns={attendanceColumns} dataSource={attendance?.students || []} loading={loading} pagination={false} size="small" scroll={{ x: "max-content" }} />
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+                        <Space wrap>
+                            <Button icon={<LeftOutlined />} onClick={() => setDate((d) => d.subtract(1, "day"))} aria-label="Oldingi kun" />
+                            <DatePicker value={date} onChange={(v) => v && setDate(v)} allowClear={false} format={(d) => `${d.format("DD.MM.YYYY")}, ${WEEKDAYS[d.day()]}`} style={{ width: 200 }} />
+                            <Button icon={<RightOutlined />} onClick={() => setDate((d) => d.add(1, "day"))} aria-label="Keyingi kun" />
+                            {!date.isSame(dayjs(), "day") && <Button onClick={() => setDate(dayjs())}>Bugun</Button>}
+                        </Space>
+                        <Space wrap>
+                            <Button icon={<CheckOutlined />}
+                                onClick={() => setMarks(Object.fromEntries((attendance?.students || []).map((s) => [s.student_id, "present"])))}>
+                                Hammasi keldi
+                            </Button>
+                            <Button type="primary" size="large" icon={<SaveOutlined />} loading={saving} onClick={saveAttendance}
+                                disabled={!attendance?.students?.length}>
+                                {attendanceDirty || !attendance?.saved ? "Yo'qlamani saqlash" : "Saqlangan"}
+                            </Button>
+                        </Space>
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+                        {Object.entries(STATUS_META).map(([key, meta]) => (
+                            <div key={key} style={{ background: meta.tint, color: meta.color, borderRadius: 10, padding: "6px 14px", fontWeight: 600 }}>
+                                {meta.label}: <span style={{ fontSize: 16 }}>{attendanceCounts[key]}</span>
+                            </div>
+                        ))}
+                        {attendance && (attendance.saved && !attendanceDirty
+                            ? <Tag color="success" style={{ alignSelf: "center" }}>Bu kun yo'qlamasi saqlangan</Tag>
+                            : <Tag color="orange" style={{ alignSelf: "center" }}>{attendance.saved ? "Saqlanmagan o'zgarishlar bor" : "Bu kun yo'qlama hali qilinmagan"}</Tag>)}
+                    </div>
+                    <Table rowKey="student_id" columns={attendanceColumns} dataSource={attendance?.students || []} loading={loading} pagination={false} size="small"
+                        scroll={{ x: "max-content" }}
+                        locale={{ emptyText: "Bu sinfda hali o'quvchi yo'q" }} />
                 </>
             ),
         },
@@ -426,7 +464,10 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
                         <Col xs={12} sm={8}>
                             <Text type="secondary" style={{ display: "block", marginBottom: 4 }}>Chorak</Text>
                             <Select style={{ width: "100%" }} value={termId} onChange={setTermId} placeholder="Chorak tanlang"
-                                options={terms.map((t) => ({ value: t.id, label: `${t.name}${t.is_closed ? " · yopilgan" : t.is_active ? " · joriy" : ""}` }))} />
+                                options={terms.map((t) => ({
+                                    value: t.id,
+                                    label: `${t.name} (${dayjs(t.start_date).format("DD.MM")}–${dayjs(t.end_date).format("DD.MM")})${t.is_closed ? " · yopilgan" : todayIso >= t.start_date && todayIso <= t.end_date ? " · hozirgi" : ""}`,
+                                }))} />
                         </Col>
                         <Col xs={12} sm={7}>
                             <Text type="secondary" style={{ display: "block", marginBottom: 4 }}>Sana</Text>
@@ -457,9 +498,7 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
                         </Col>
                     </Row>
                     <Alert type="info" showIcon style={{ marginBottom: 12 }}
-                        message={finalData?.can_grade
-                            ? "Chorak bahosini o'zingiz qo'ying yoki bo'sh qoldiring: direktor chorakni yopganda o'rtacha baho yaxlitlanib qo'yiladi. Yillik baho chorak baholaridan taklif qilinadi."
-                            : "Kulrang qiymatlar — hali qo'yilmagan, o'rtacha baho."} />
+                        message="Chorak bahosi — shu chorakdagi kundalik baholarning o'rtachasi, yillik baho — chorak baholarining o'rtachasi. Ular avtomatik hisoblanadi, qo'lda o'zgartirilmaydi. Chorak yopilganda baho qulflanadi." />
                     <Table rowKey="student_id" columns={finalColumns} dataSource={finalData?.students || []} loading={loading} pagination={false} size="small" scroll={{ x: "max-content" }} />
                 </>
             ),
@@ -482,7 +521,7 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
         <AdminPage
             title={isTeacher ? "Sinf kundaligi" : "Maktab kundaligi"}
             subtitle={isTeacher
-                ? (isHomeroom ? "Sinf rahbari: yo'qlama, barcha fanlar baholari va sinf hisoboti" : "Fan o'qituvchisi: o'z faningizdan baho qo'yasiz")
+                ? (isHomeroom ? "Sinf rahbari: yo'qlama, barcha fanlar baholari va sinf hisoboti" : "Fan o'qituvchisi: yo'qlama va o'z faningizdan baho qo'yasiz")
                 : "Sinflar bo'yicha yo'qlama, kundalik, chorak va yillik baholar"}
         >
             <Card style={{ borderRadius: 12, border: `1px solid ${B.border}`, marginBottom: 14 }}>

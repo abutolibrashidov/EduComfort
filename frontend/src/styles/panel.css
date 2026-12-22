@@ -465,6 +465,8 @@
 }
 .pn-content .ant-table-wrapper:not(.ant-card .ant-table-wrapper) .ant-table-pagination { padding: 0 16px; }
 .pn .ant-table-tbody > tr > td { padding-block: 13px !important; }
+/* antd's hidden column-measuring row (tables with scroll.x) must not get the row padding: it showed as an empty first row */
+.pn .ant-table-tbody > tr.ant-table-measure-row > td { padding: 0 !important; border: 0 !important; }
 .pn .ant-table-tbody > tr.ant-table-row-selected > td { background: var(--pn-indigo-tint) !important; }
 
 /* form controls: softer corners and a clear indigo focus ring */
