@@ -24,14 +24,28 @@ const ROLE_LABELS = {
     get admin() { return i18n.t("ui.schoolStaff.direktor_mu_dir_orinbosari"); },
     get staff() { return i18n.t("ui.schoolStaff.xodim_moliyachi_kotib_va_b"); },
     get super_admin() { return i18n.t("ui.schoolStaff.bosh_administrator"); },
+    get school_teacher() { return i18n.t("ui.common.oqituvchi"); },
+    school_owner: "Maktab egasi",
+    school_principal: "Direktor",
+    school_registrar: "Kotib",
+    get institution_admin() { return i18n.t("ui.schoolStaff.direktor_mu_dir_orinbosari"); },
 };
 
 const ROLE_COLORS = {
     teacher: 'blue',
+    school_teacher: 'blue',
     admin: 'purple',
+    school_principal: 'purple',
+    school_registrar: 'purple',
+    institution_admin: 'purple',
     staff: 'green',
     super_admin: 'red',
+    school_owner: 'red',
 };
+// Every account that works at the school (students, parents and the platform are left out)
+const STAFF_ROLES = Object.keys(ROLE_COLORS);
+const TEACHER_ROLES = ['teacher', 'school_teacher'];
+const ADMIN_ROLES = ['admin', 'super_admin', 'school_owner', 'school_principal', 'school_registrar', 'institution_admin'];
 
 // For the creation form — which roles can be assigned
 const CREATABLE_ROLES = [
@@ -60,9 +74,7 @@ export default function SchoolStaff() {
             if (searchText) params.search = searchText;
             const { data } = await axiosClient.get('/admin/users/', { params });
             // Filter out students and platform_owner
-            const filtered = data.filter(u =>
-                ['teacher', 'admin', 'staff', 'super_admin'].includes(u.role)
-            );
+            const filtered = data.filter(u => STAFF_ROLES.includes(u.role));
             setStaff(filtered);
         } catch {
             message.error(tr("ui.schoolStaff.xodimlarni_yuklashda_xato"));
@@ -105,7 +117,8 @@ export default function SchoolStaff() {
             setEditingId(null);
             fetchStaff();
         } catch (e) {
-            message.error(e.response?.data?.detail || tr("ui.common.saqlashda_xato_yuz_berdi"));
+            const detail = e.response?.data?.detail;
+            message.error(Array.isArray(detail) ? detail.map((d) => d.msg).join('; ') : typeof detail === 'string' ? detail : tr("ui.common.saqlashda_xato_yuz_berdi"));
         }
     };
 
@@ -120,8 +133,8 @@ export default function SchoolStaff() {
     };
 
     // Stats
-    const teacherCount = staff.filter(s => s.role === 'teacher').length;
-    const adminCount = staff.filter(s => ['admin', 'super_admin'].includes(s.role)).length;
+    const teacherCount = staff.filter(s => TEACHER_ROLES.includes(s.role)).length;
+    const adminCount = staff.filter(s => ADMIN_ROLES.includes(s.role)).length;
     const otherCount = staff.filter(s => s.role === 'staff').length;
 
     const columns = [
@@ -282,8 +295,8 @@ export default function SchoolStaff() {
                             style={{ width: '100%' }}
                             onChange={setRoleFilter}
                         >
-                            <Option value="teacher">{tr("ui.common.oqituvchilar")}</Option>
-                            <Option value="admin">{tr("ui.schoolStaff.direktorlar_mu_dirlar")}</Option>
+                            <Option value={TEACHER_ROLES.join(',')}>{tr("ui.common.oqituvchilar")}</Option>
+                            <Option value={ADMIN_ROLES.join(',')}>{tr("ui.schoolStaff.direktorlar_mu_dirlar")}</Option>
                             <Option value="staff">{tr("ui.schoolStaff.boshqa_xodimlar")}</Option>
                         </Select>
                     </Col>

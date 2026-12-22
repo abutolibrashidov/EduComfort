@@ -12,6 +12,9 @@ router.use(requireUser);
 
 const FIELDS = ["id", "name", "name_uz", "name_ru", "code", "color", "description", "institution_id"];
 const EDITABLE = ["name", "name_uz", "name_ru", "code", "color", "description"];
+const DEFAULT_COLOR = "#1890ff";
+// Only a hex colour is stored: timetables and charts paint with it
+const hexColor = (v) => (typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : DEFAULT_COLOR);
 
 router.post("/", async (req, res) => {
   const u = req.user;
@@ -33,7 +36,7 @@ router.post("/", async (req, res) => {
     name_uz: nameUz || name,
     name_ru: d.name_ru ?? null,
     code: d.code ?? null,
-    color: d.color ?? "#1890ff",
+    color: hexColor(d.color),
     description: d.description ?? null,
     institution_id: u.institution_id,
   });
@@ -73,6 +76,7 @@ router.put("/:subjectId", async (req) => {
   const s = await ownSubject(req);
   const patch = {};
   for (const k of EDITABLE) if (req.body?.[k] !== undefined) patch[k] = req.body[k];
+  if ("color" in patch) patch.color = hexColor(patch.color);
   if ("name_uz" in patch && !String(patch.name_uz || "").trim()) throw badRequest("Uzbek name is required");
   // Clearing the optional English name falls back to the Uzbek one
   if ("name" in patch && !String(patch.name || "").trim()) patch.name = patch.name_uz || s.name_uz || s.name;
