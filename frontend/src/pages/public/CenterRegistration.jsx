@@ -326,7 +326,7 @@ const CenterRegistration = () => {
     };
 
     const setType = (type) => setSearchParams((p) => { p.set('type', type); return p; }, { replace: true });
-    // Tariff picked on the landing page (?plan=&period=), shown for learning centres
+    // Tariff picked on the landing page (?type=&plan=&period=); schools and centres have their own tariffs
     const { plan, period } = readPlan(searchParams);
     const setPlan = (next) => setSearchParams((p) => { p.set('plan', next.plan); p.set('period', String(next.period)); return p; }, { replace: true });
 
@@ -449,7 +449,7 @@ const CenterRegistration = () => {
                 </p>
             </div>
 
-            {!isSchool && <PlanPicker plan={plan} period={period} onChange={setPlan} />}
+            <PlanPicker type={instType} plan={plan} period={period} onChange={setPlan} />
 
             <div className="reg-types" role="radiogroup" aria-label={t('pub.register.typeLabel')}>
                 {types.map((ty) => {

@@ -359,6 +359,12 @@ export const uzCyrlPub = {
         terms: { title: "Фойдаланиш шартлари — EduComfort", description: "EduComfort платформасидан фойдаланиш шартлари." },
         notFound: { title: "Саҳифа топилмади — EduComfort" },
     },
+    pwa: {
+        install: "Иловани ўрнатиш",
+        iosTitle: "EduComfort'ни телефонга ўрнатиш",
+        iosSteps: ["Safari пастидаги «Улашиш» тугмасини босинг", "«Бош экранга қўшиш» ни танланг", "«Қўшиш» ни босинг — EduComfort илова каби очилади"],
+        ok: "Тушунарли",
+    },
     panel: {
         look: {
             title: "Кўриниш",

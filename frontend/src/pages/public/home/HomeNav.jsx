@@ -8,6 +8,7 @@ import {
     HeartHandshake, LayoutDashboard, Mail, Menu, School, Scale, Sparkles, UsersRound, Workflow, X,
 } from 'lucide-react';
 import LanguageMenu from '../../../components/public/LanguageMenu';
+import InstallApp from '../../../components/InstallApp';
 import { SectionLink, SiteLogo } from '../../../components/public/PublicRoot';
 import { SUPPORT_EMAIL, SUPPORT_TELEGRAM, SUPPORT_TELEGRAM_URL } from '../../../components/public/Footer';
 import { TelegramIcon } from '../../../components/public/BrandIcons';
@@ -162,6 +163,7 @@ const HomeNav = () => {
                     </nav>
 
                     <div className="hm-navbar__end">
+                        <InstallApp className="hm-navbar__install" iconOnly />
                         <LanguageMenu />
                         <Link to="/login" className="hm-navbar__login">{t('pub.home.nav.login')}</Link>
                         <Link to="/register-center?type=CENTER" className="hm-btn hm-btn--primary hm-btn--sm">{t('pub.home.nav.cta')}</Link>

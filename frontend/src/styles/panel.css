@@ -301,10 +301,13 @@
   .pn-stats, .pn-stats--3, .pn-stats--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
   .pn-stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pn-stat { min-width: 0; padding: 14px 14px 16px; border-radius: 14px; }
-  .pn-stat__top { align-items: flex-start; font-size: 12px; line-height: 1.3; }
-  .pn-stat__top > span:first-child { min-width: 0; overflow-wrap: break-word; }
+  /* icon above the label, so a long label ("Faol foydalanuvchilar") gets the whole tile width
+     instead of breaking mid-word next to the icon */
+  .pn-stat__top { flex-direction: column-reverse; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.3; }
+  .pn-stat__top > span:first-child { min-width: 0; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
   .pn-stat__icon { width: 30px; height: 30px; flex: none; border-radius: 9px; }
-  .pn-stat__value { margin-top: 8px; font-size: 22px; overflow-wrap: anywhere; }
+  /* numbers shrink to fit; a text value (an institution name, "18:00–19:00") wraps between words */
+  .pn .pn-stat__value { margin-top: 8px; font-size: clamp(17px, 5.6vw, 22px); line-height: 1.15; overflow-wrap: break-word; }
   .pn-stat__note { font-size: 11.5px; padding-right: 16px; }
   .pn-stat .dash-stat__go { right: 10px; bottom: 12px; }
   .pn-hero { padding: 20px 18px; border-radius: 18px; margin-bottom: 14px; }
@@ -392,7 +395,7 @@
 .pn-tabbar__item {
   position: relative; flex: 1 1 0; min-width: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  padding: 6px 2px 4px; border: 0; background: none; cursor: pointer;
+  padding: 5px 2px 3px; border: 0; background: none; cursor: pointer;
   color: var(--pn-muted); font: 600 10.5px var(--pn-font);
   -webkit-tap-highlight-color: transparent;
 }
@@ -404,7 +407,11 @@
 .pn-tabbar__item:not(.is-active):hover { color: var(--pn-text); }
 .pn-tabbar__icon { position: relative; }
 .pn-tabbar__badge { position: absolute; top: -3px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--pn-amber); color: #0B0D1A; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
-.pn-tabbar__label { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a long label ("O'quv markazlar") takes two short lines instead of being cut to "O'quv mark…" */
+.pn-tabbar__label {
+  max-width: 100%; padding: 0 2px; text-align: center; line-height: 1.12; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 .pn-tabbar__indicator { position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 4px 4px; background: var(--pn-indigo); }
 .pn[data-mode="dark"] .pn-tabbar { box-shadow: 0 -6px 20px rgba(0, 0, 0, .35); }
 .pn[data-mode="dark"] .pn-tabbar__item.is-active { color: var(--pn-indigo-soft); }
@@ -551,6 +558,8 @@
    and let the swatches wrap into rows instead of running off-screen */
 @media (max-width: 640px) {
   .pn-look-pop { left: auto !important; right: 12px !important; width: min(260px, calc(100vw - 24px)); max-width: none; }
+  /* the 248px picker plus the popover's own padding was wider than the popover and widened the page */
+  .pn-look-pop .pn-look { width: auto; }
   .pn-look { width: auto; }
   .pn-look__swatches { grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 12px; }
 }

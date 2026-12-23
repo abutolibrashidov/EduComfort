@@ -11,6 +11,21 @@ export const PLANS = [
     { id: 'premium', limit: null, prices: null },
 ];
 
+// Schools pay a flat monthly price by student count; a longer period is that price times the months.
+// Over 2000 students the price is agreed with sales.
+const monthly = (n) => Object.fromEntries(PLAN_PERIODS.map((m) => [m, n * m]));
+export const SCHOOL_PLANS = [
+    { id: 'small', limit: 100, prices: monthly(850000) },
+    { id: 'medium', limit: 300, popular: true, prices: monthly(1400000) },
+    { id: 'large', limit: 700, prices: monthly(2500000) },
+    { id: 'enterprise', limit: 1000, prices: monthly(3200000) },
+    { id: 'max', limit: 2000, prices: monthly(4100000) },
+    { id: 'premium', limit: null, prices: null },
+];
+
+export const plansFor = (type) => (type === 'SCHOOL' ? SCHOOL_PLANS : PLANS);
+export const paidPlansFor = (type) => plansFor(type).filter((p) => p.prices);
+
 // Discount of a multi-month price against paying monthly, in whole percent.
 export const planSaving = (plan, months) => {
     if (!plan.prices || months === 1) return 0;
@@ -18,11 +33,10 @@ export const planSaving = (plan, months) => {
     return Math.round(((full - plan.prices[months]) / full) * 100);
 };
 
-export const PAID_PLANS = PLANS.filter((p) => p.prices);
-
-// Reads ?plan=&period= from the pricing section, falling back to the popular plan / 1 month
+// Reads ?type=&plan=&period= from the pricing section, falling back to the popular plan / 1 month
 export const readPlan = (params) => {
-    const plan = PAID_PLANS.find((p) => p.id === params.get('plan')) || PAID_PLANS.find((p) => p.popular) || PAID_PLANS[0];
+    const paid = paidPlansFor((params.get('type') || '').toUpperCase());
+    const plan = paid.find((p) => p.id === params.get('plan')) || paid.find((p) => p.popular) || paid[0];
     const period = Number(params.get('period'));
     return { plan, period: PLAN_PERIODS.includes(period) ? period : 1 };
 };

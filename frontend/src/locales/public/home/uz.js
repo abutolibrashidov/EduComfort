@@ -328,6 +328,15 @@ export const uzHome = {
             pay: "{{payments}} orqali onlayn tölov",
             all: "Har bir tarifda barça imkoniyatlar",
         },
+        kinds: { CENTER: "Öquv markazlari", SCHOOL: "Maktablar" },
+        schoolPlans: {
+            small: { name: "Boşlanğiç", desc: "Kiçik maktablar uçun", features: ["Telegram va telefon orqali yordam"] },
+            medium: { name: "Standart", desc: "Örta maktablar uçun ideal", features: ["Telegram va telefon orqali yordam"] },
+            large: { name: "Professional", desc: "Katta maktablar uçun", features: ["Telegram va telefon orqali yordam"] },
+            enterprise: { name: "Korporativ", desc: "Yirik maktablar uçun", features: ["Ustuvor qöllab-quvvatlaş"] },
+            max: { name: "Maksimal", desc: "Juda katta maktablar uçun", features: ["Ustuvor qöllab-quvvatlaş"] },
+            premium: { name: "Premium", desc: "2000 dan ortiq öquvçili maktablar uçun maxsus yeçim", features: ["Şaxsiy menejer", "Maxsus sozlaşlar"] },
+        },
         plans: {
             small: { name: "Boşlanğiç", desc: "Endigina boşlayotgan kiçik ta'lim markazlari uçun ideal", features: ["Telegram va telefon orqali yordam"] },
             medium: { name: "Standart", desc: "Ösib borayotgan ta'lim muassasalari uçun ideal", features: ["Telegram va telefon orqali yordam"] },

@@ -359,6 +359,12 @@ export const enPub = {
         terms: { title: "Terms of service — EduComfort", description: "Terms for using the EduComfort platform." },
         notFound: { title: "Page not found — EduComfort" },
     },
+    pwa: {
+        install: "Install app",
+        iosTitle: "Install EduComfort on your phone",
+        iosSteps: ["Tap Share at the bottom of Safari", "Choose Add to Home Screen", "Tap Add — EduComfort opens like an app"],
+        ok: "Got it",
+    },
     panel: {
         look: {
             title: "Appearance",

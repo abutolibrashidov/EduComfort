@@ -5,11 +5,14 @@ import { useEffect } from 'react';
  * (every table on a phone, a wide one on a tablet or in a narrow dialog) is shown as a stack of cards
  * instead of being cut off at the card edge or needing sideways scrolling.
  *
- * This hook only labels the DOM; the look lives in styles/responsive.css (.pn-table-cards--on):
+ * This hook only labels the DOM; the look lives in styles/responsive.css ([data-pn-cards="on"]):
  *   - each body cell gets data-label = its column title, shown as "Label  value" in the card
- *   - the first real column (usually the name) becomes the card title (.pn-td-title)
- *   - the actions column is pinned to the bottom of the card (.pn-td-actions)
- *   - wide date grids (attendance, gradebook) become a grid of small tiles (.pn-table-cards--grid)
+ *   - the first real column (usually the name) becomes the card title (data-pn-cell="title")
+ *   - the actions column is pinned to the bottom of the card (data-pn-cell="actions")
+ *   - wide date grids (attendance, gradebook) become a grid of small tiles (data-pn-grid)
+ * Everything is written as data- attributes, never classes: React rewrites a cell's className
+ * whenever the row re-renders (a mark is picked, a row is hovered), which used to wipe the labels
+ * so later cards lost their title. React leaves attributes it doesn't own alone.
  * A table can opt out with className="pn-table-keep" on it or any ancestor.
  */
 
@@ -56,7 +59,8 @@ function cellsByColumn(tr) {
 
 function labelTable(wrapper) {
     if (wrapper.closest('.pn-table-keep')) {
-        wrapper.classList.remove('pn-table-cards', 'pn-table-cards--grid', 'pn-table-cards--on');
+        delete wrapper.dataset.pnCards;
+        delete wrapper.dataset.pnGrid;
         return;
     }
     const thead = wrapper.querySelector('.ant-table-thead');
@@ -85,8 +89,7 @@ function labelTable(wrapper) {
     const gridLike = data.filter((l) => /^\d/.test(l) || /^(du|se|ch|pa|ju|sh|ya|mon|tue|wed|thu|fri|sat|sun|пн|вт|ср|чт|пт|сб|вс)\.?$/i.test(l)).length;
     const grid = data.length >= 6 && gridLike >= data.length * 0.6;
 
-    wrapper.classList.add('pn-table-cards');
-    wrapper.classList.toggle('pn-table-cards--grid', grid);
+    if (grid) wrapper.dataset.pnGrid = ''; else delete wrapper.dataset.pnGrid;
 
     rows.forEach((tr) => {
         for (const [c, td] of cellsByColumn(tr)) {
@@ -95,9 +98,8 @@ function labelTable(wrapper) {
             const isActions = !isSel && (ACTION_LABEL.test(label || '') || (!label && !!td.querySelector('.ant-btn')));
             const value = isSel ? '' : (label || '');
             if (td.dataset.label !== value) td.dataset.label = value;
-            td.classList.toggle('pn-td-title', c === title);
-            td.classList.toggle('pn-td-actions', isActions && c !== title);
-            td.classList.toggle('pn-td-select', isSel);
+            const role = isSel ? 'select' : c === title ? 'title' : isActions ? 'actions' : '';
+            if (role) { if (td.dataset.pnCell !== role) td.dataset.pnCell = role; } else if (td.dataset.pnCell) delete td.dataset.pnCell;
         }
     });
     decideMode(wrapper);
@@ -108,7 +110,7 @@ function labelTable(wrapper) {
 function decideMode(wrapper) {
     const width = wrapper.clientWidth;
     if (!width) return; // hidden (inactive tab, closed dialog): decide when it shows
-    const on = wrapper.classList.contains('pn-table-cards--on');
+    const on = wrapper.dataset.pnCards === 'on';
     let next;
     if (window.matchMedia(PHONE).matches) {
         next = true;
@@ -120,7 +122,7 @@ function decideMode(wrapper) {
         next = !!box && natural > box.clientWidth + 1;
         if (next) wrapper.dataset.tableWidth = String(natural);
     }
-    if (next !== on) wrapper.classList.toggle('pn-table-cards--on', next);
+    if (next !== on) wrapper.dataset.pnCards = next ? 'on' : 'off';
 }
 
 export default function useResponsiveTables() {

@@ -11,6 +11,7 @@ import FeedbackWidget from '../FeedbackWidget';
 import AiLauncher from '../ai/AiLauncher';
 import { ACCENT_IDS, ACCENTS, THEME_IDS, THEMES, accentVars, usePanelAppearance } from './appearance';
 import useResponsiveTables from './useResponsiveTables';
+import InstallApp from '../InstallApp';
 import { usePageMeta } from '../../seo';
 import '../../styles/panel.css';
 import '../../styles/panel-themes.css';
@@ -200,6 +201,7 @@ export default function PanelShell({
                     </div>
                     <div className="pn-top__right">
                         {actions}
+                        <InstallApp className="pn-icon-btn pn-install" iconOnly />
                         <Popover trigger="click" placement="bottomRight" arrow={false} overlayClassName="pn-look-pop"
                             content={(
                                 <div className="pn-look">
