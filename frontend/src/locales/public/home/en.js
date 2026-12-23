@@ -328,6 +328,15 @@ export const enHome = {
             pay: "Pay online with {{payments}}",
             all: "All features on every plan",
         },
+        kinds: { CENTER: "Learning centers", SCHOOL: "Schools" },
+        schoolPlans: {
+            small: { name: "Starter", desc: "For small schools", features: ["Help on Telegram and by phone"] },
+            medium: { name: "Standard", desc: "Ideal for mid-sized schools", features: ["Help on Telegram and by phone"] },
+            large: { name: "Professional", desc: "For large schools", features: ["Help on Telegram and by phone"] },
+            enterprise: { name: "Enterprise", desc: "For very large schools", features: ["Priority support"] },
+            max: { name: "Maximum", desc: "For the largest schools", features: ["Priority support"] },
+            premium: { name: "Premium", desc: "A custom solution for schools with over 2000 students", features: ["Personal manager", "Custom setup"] },
+        },
         plans: {
             small: { name: "Starter", desc: "Ideal for small learning centers that are just starting out", features: ["Help on Telegram and by phone"] },
             medium: { name: "Standard", desc: "Ideal for growing educational institutions", features: ["Help on Telegram and by phone"] },

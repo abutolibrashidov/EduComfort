@@ -228,7 +228,11 @@ const buildPanelTheme = ({ colors: picked, isDark }) => {
   };
 };
 
-const ANTD_LOCALES = { uz: uzUZ, "uz-Latn": uzUZ, "uz-Cyrl": uzUZ, ru: ruRU, en: enUS };
+// antd's uz_UZ names its date locale "uz_UZ", which dayjs reads as Cyrillic "uz": calendars in the
+// Latin interface showed "янв", "Ду Се Чо". The Latin interface points its pickers at "uz-latn".
+const latnDates = (part) => part && { ...part, lang: { ...part.lang, locale: 'uz-latn' } };
+const uzLatn = { ...uzUZ, DatePicker: latnDates(uzUZ.DatePicker), Calendar: latnDates(uzUZ.Calendar) };
+const ANTD_LOCALES = { uz: uzLatn, "uz-Latn": uzLatn, "uz-Cyrl": uzUZ, ru: ruRU, en: enUS };
 const DAYJS_LOCALES = { uz: "uz-latn", "uz-Latn": "uz-latn", "uz-Cyrl": "uz", ru: "ru", en: "en" };
 
 function App() {
@@ -243,7 +247,7 @@ function App() {
   const isDark = appearance.isDark && inPanel;
   const panelTheme = useMemo(() => buildPanelTheme({ colors, isDark }), [colors, isDark]);
   return (
-    <ConfigProvider theme={panelTheme} locale={ANTD_LOCALES[i18n.language] || uzUZ}>
+    <ConfigProvider theme={panelTheme} locale={ANTD_LOCALES[i18n.language] || uzLatn}>
     <LanguageProvider>
       <BrandingProvider>
         <CookieConsent />

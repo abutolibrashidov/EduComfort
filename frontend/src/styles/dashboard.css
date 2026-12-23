@@ -187,7 +187,8 @@ h1.ant-typography, h2.ant-typography, h3.ant-typography, h4.ant-typography {
   box-shadow: 0 24px 70px rgba(15, 23, 42, 0.2) !important;
   overflow: hidden;
 }
-.ant-modal-header { border-bottom: 1px solid var(--edu-line) !important; background: var(--edu-soft) !important; }
+/* the header sits inside the dialog's padding: a tinted band stopped short of the × button, so only a divider line is kept */
+.ant-modal-header { border-bottom: 1px solid var(--edu-line) !important; background: transparent !important; padding-bottom: 12px !important; margin-bottom: 16px !important; }
 .ant-modal-title { font-weight: 750 !important; color: var(--edu-ink) !important; }
 .ant-modal-footer { border-top: 1px solid var(--edu-line) !important; padding: 14px 22px !important; }
 .ant-drawer-content { border-radius: 18px 0 0 18px; }

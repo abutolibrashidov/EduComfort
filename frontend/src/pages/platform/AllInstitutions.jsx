@@ -349,21 +349,20 @@ const AllInstitutions = ({ kind = 'CENTER' }) => {
                         <Input placeholder={t("ui.allInstitutions.name_ph")} />
                     </Form.Item>
 
-                    <Form.Item
-                        label={t("ui.allInstitutions.subdomain")}
-                        name="subdomain"
-                        rules={[
-                            { required: true, message: 'Please enter subdomain' },
-                            { pattern: /^[a-z0-9-]+$/, message: 'Only lowercase letters, digits, and hyphens' }
-                        ]}
-                    >
-                        <Space.Compact style={{ width: '100%' }}>
-                            <Input
-                                disabled
-                                style={{ width: 60, color: '#888', background: '#f5f5f5', textAlign: 'center' }}
-                                value="app/"
-                            />
-                            <Input placeholder={t("ui.allInstitutions.subdomain_ph")} style={{ flex: 1 }} />
+                    {/* the form field is the inner Input; "app/" is only a fixed prefix in front of it */}
+                    <Form.Item label={t("ui.allInstitutions.subdomain")} required>
+                        <Space.Compact block>
+                            <Space.Addon>app/</Space.Addon>
+                            <Form.Item
+                                name="subdomain"
+                                noStyle
+                                rules={[
+                                    { required: true, message: 'Please enter subdomain' },
+                                    { pattern: /^[a-z0-9-]+$/, message: 'Only lowercase letters, digits, and hyphens' }
+                                ]}
+                            >
+                                <Input placeholder={t("ui.allInstitutions.subdomain_ph")} />
+                            </Form.Item>
                         </Space.Compact>
                     </Form.Item>
 

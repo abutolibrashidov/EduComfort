@@ -419,13 +419,14 @@ export default function SchoolJournal({ scope = "admin", initialTab }) {
             children: (
                 <>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-                        <Space wrap>
+                        {/* the arrows stay on the date's line on a phone; the picker takes what is left */}
+                        <div style={{ display: "flex", gap: 8, alignItems: "center", flex: "1 1 280px", maxWidth: 420, minWidth: 0 }}>
                             <Button icon={<LeftOutlined />} onClick={() => setDate((d) => d.subtract(1, "day"))} aria-label="Oldingi kun" />
-                            <DatePicker value={date} onChange={(v) => v && setDate(v)} allowClear={false} format={(d) => `${d.format("DD.MM.YYYY")}, ${WEEKDAYS[d.day()]}`} style={{ width: 200 }} />
+                            <DatePicker value={date} onChange={(v) => v && setDate(v)} allowClear={false} format={(d) => `${d.format("DD.MM.YYYY")}, ${WEEKDAYS[d.day()]}`} style={{ flex: 1, minWidth: 0 }} />
                             <Button icon={<RightOutlined />} onClick={() => setDate((d) => d.add(1, "day"))} aria-label="Keyingi kun" />
                             {!date.isSame(dayjs(), "day") && <Button onClick={() => setDate(dayjs())}>Bugun</Button>}
-                        </Space>
-                        <Space wrap>
+                        </div>
+                        <Space wrap className="sj-actions">
                             <Button icon={<CheckOutlined />}
                                 onClick={() => setMarks(Object.fromEntries((attendance?.students || []).map((s) => [s.student_id, "present"])))}>
                                 Hammasi keldi

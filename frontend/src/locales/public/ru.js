@@ -359,6 +359,12 @@ export const ruPub = {
         terms: { title: "Условия использования — EduComfort", description: "Условия использования платформы EduComfort." },
         notFound: { title: "Страница не найдена — EduComfort" },
     },
+    pwa: {
+        install: "Установить приложение",
+        iosTitle: "Установить EduComfort на телефон",
+        iosSteps: ["Нажмите «Поделиться» внизу Safari", "Выберите «На экран „Домой“»", "Нажмите «Добавить» — EduComfort откроется как приложение"],
+        ok: "Понятно",
+    },
     panel: {
         look: {
             title: "Оформление",

@@ -359,6 +359,12 @@ export const uzPub = {
         terms: { title: "Foydalaniş şartlari — EduComfort", description: "EduComfort platformasidan foydalaniş şartlari." },
         notFound: { title: "Sahifa topilmadi — EduComfort" },
     },
+    pwa: {
+        install: "Ilovani örnatiş",
+        iosTitle: "EduComfort'ni telefonga örnatiş",
+        iosSteps: ["Safari pastidagi «Ulaşiş» tugmasini bosing", "«Boş ekranga qöşiş» ni tanlang", "«Qöşiş» ni bosing — EduComfort ilova kabi oçiladi"],
+        ok: "Tuşunarli",
+    },
     panel: {
         look: {
             title: "Körinish",

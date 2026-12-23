@@ -89,7 +89,13 @@
 .dash-bars__track { height: 12px; border-radius: 4px; background: #EDEEF5; overflow: hidden; }
 .dash-bars__track span { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--pn-indigo); }
 .dash-bars__value { font-weight: 800; color: var(--pn-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (max-width: 520px) { .dash-bars li { grid-template-columns: 80px 1fr; } .dash-bars__value { grid-column: 2; } }
+/* Phones: label and value share the top line, the bar runs full width under them,
+   so a month name ("Sentabr 2026") is never cut and the value sits next to it */
+@media (max-width: 520px) {
+  .dash-bars li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; column-gap: 10px; }
+  .dash-bars__label { white-space: normal; overflow-wrap: break-word; }
+  .dash-bars__track { grid-column: 1 / -1; grid-row: 2; }
+}
 
 /* Highest / lowest pair above a ranking */
 .dash-extremes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
@@ -153,7 +159,8 @@
   .dash-hero__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
   .dash-hero__facts > div { min-width: 0; padding: 10px 12px; }
   .dash-hero__facts > div:only-child { grid-column: 1 / -1; }
-  .dash-hero__facts dt { font-size: 10px; letter-spacing: .08em; overflow-wrap: break-word; }
+  /* sentence case on phones: an upper-case "BILDIRISHNOMALAR" is wider than a half-width tile */
+  .dash-hero__facts dt { font-size: 11px; letter-spacing: .01em; text-transform: none; overflow-wrap: break-word; }
   .dash-hero__facts dd { font-size: 19px; }
   .dash-hero__facts dd.dash-hero__note { font-size: 10px; letter-spacing: .06em; overflow-wrap: break-word; }
   .dash-card { margin-bottom: 14px; }

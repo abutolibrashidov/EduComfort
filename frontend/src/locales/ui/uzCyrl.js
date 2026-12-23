@@ -32,7 +32,7 @@ export const uzCyrlUi = {
     "ui.teacherBooks.format": "Формат",
     "ui.certificateModal.orin": "{{rank}}-ЎРИН",
     "ui.certificateModal.chop_etish": "Чоп этиш",
-    "ui.certificateModal.yuklab_olish_pdf": "Юклаб олиш (PDF)",
+    "ui.certificateModal.yuklab_olish_pdf": "Юклаб олиш",
     "ui.certificateModal.ushbu_sertifikat": "Ушбу сертификат",
     "ui.certificateModal.guruhida": "гуруҳида",
     "ui.certificateModal.orinni_egalladi": "-ўринни эгаллади",

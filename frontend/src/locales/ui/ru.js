@@ -32,7 +32,7 @@ export const ruUi = {
     "ui.teacherBooks.format": "Формат",
     "ui.certificateModal.orin": "{{rank}}-Е МЕСТО",
     "ui.certificateModal.chop_etish": "Печать",
-    "ui.certificateModal.yuklab_olish_pdf": "Скачать (PDF)",
+    "ui.certificateModal.yuklab_olish_pdf": "Скачать",
     "ui.certificateModal.ushbu_sertifikat": "Настоящий сертификат",
     "ui.certificateModal.guruhida": "в группе",
     "ui.certificateModal.orinni_egalladi": "-е место",

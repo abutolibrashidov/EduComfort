@@ -1,13 +1,77 @@
-import React, { useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Modal, Button } from 'antd';
 import { PrinterOutlined, DownloadOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { assetUrl } from '../api/config';
 
 /**
  * Premium EduComfort Certificate Modal
  * Props: open, onClose, cert, studentName
- * cert fields: rank, total_points, group_name, teacher_name, end_date
+ * cert fields: rank, total_points, group_name, teacher_name, end_date, certificate_url
+ *
+ * A certificate with a file (certificate_url, rendered by the backend from the designed template)
+ * is shown as that image, so it looks the same everywhere and never stretches. Older ones
+ * without a file are drawn below at a fixed design width and scaled down to fit the screen.
  */
+
+const DESIGN_WIDTH = 720;
+
+/** Scale `children` (laid out at DESIGN_WIDTH) down to the available width, keeping proportions. */
+const FitWidth = ({ children }) => {
+    const outer = useRef(null);
+    const inner = useRef(null);
+    const [box, setBox] = useState({ scale: 1, height: 'auto' });
+    useLayoutEffect(() => {
+        const measure = () => {
+            if (!outer.current || !inner.current) return;
+            const scale = Math.min(1, outer.current.clientWidth / DESIGN_WIDTH);
+            setBox({ scale, height: inner.current.offsetHeight * scale });
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(outer.current);
+        return () => ro.disconnect();
+    }, []);
+    return (
+        <div ref={outer} style={{ width: '100%', height: box.height, overflow: 'hidden' }}>
+            <div ref={inner} style={{ width: DESIGN_WIDTH, transform: `scale(${box.scale})`, transformOrigin: 'top left' }}>
+                {children}
+            </div>
+        </div>
+    );
+};
+
+/** Save the certificate as a PNG (falls back to opening the file when the browser blocks it). */
+async function downloadImage(src, name) {
+    try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.src = src;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth * 2;
+        canvas.height = img.naturalHeight * 2;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${name}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch {
+        window.open(src, '_blank', 'noopener');
+    }
+}
+
+function printImage(src) {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write(`<html><head><title>EduComfort Sertifikat</title>
+      <style>html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}
+      img{max-width:100%;max-height:100vh}@media print{@page{size:A4 portrait;margin:0}}</style>
+      </head><body><img src="${src}" onload="setTimeout(function(){print();close()},300)"></body></html>`);
+    w.document.close();
+}
 
 const GOLD = '#C9A44E';
 const GOLD_LIGHT = '#F0D080';
@@ -42,8 +106,11 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
         : new Date().toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
     const starCount = Math.max(1, Math.min(5, 6 - cert.rank));
+    const fileSrc = cert.certificate_url ? assetUrl(cert.certificate_url) : null;
+    const fileName = `EduComfort-sertifikat-${cert.rank}-orin`;
 
     const openPrint = () => {
+        if (fileSrc) return printImage(fileSrc);
         const el = certRef.current;
         if (!el) return;
         const w = window.open('', '_blank');
@@ -60,25 +127,39 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
             open={open}
             onCancel={onClose}
             footer={null}
-            width={800}
+            width={fileSrc ? 560 : 800}
             centered
+            className="cert-modal"
             styles={{
                 content: { padding: 0, background: 'transparent', boxShadow: 'none' },
                 mask: { backdropFilter: 'blur(8px)', background: 'rgba(0,0,0,0.7)' },
             }}
         >
             {/* Buttons above certificate */}
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
                 <Button icon={<PrinterOutlined />} onClick={openPrint} style={{ borderRadius: 8, height: 38 }}>
                    {t("ui.certificateModal.chop_etish")}
                 </Button>
                 <Button
-                    type="primary" icon={<DownloadOutlined />} onClick={openPrint}
+                    type="primary" icon={<DownloadOutlined />} onClick={fileSrc ? () => downloadImage(fileSrc, fileName) : openPrint}
                     style={{ background: GOLD, borderColor: GOLD, borderRadius: 8, height: 38, fontWeight: 600 }}>
                    {t("ui.certificateModal.yuklab_olish_pdf")}
                 </Button>
             </div>
 
+            {fileSrc ? (
+                <img
+                    src={fileSrc}
+                    alt={`${studentName || ''} — ${rankLabel}`}
+                    style={{
+                        // auto size + both max limits keep the sheet's proportions on any screen
+                        display: 'block', width: 'auto', height: 'auto', margin: '0 auto',
+                        maxWidth: '100%', maxHeight: 'calc(100vh - 140px)',
+                        borderRadius: 10, boxShadow: '0 20px 50px rgba(0,0,0,0.45)',
+                    }}
+                />
+            ) : (
+            <FitWidth>
             {/* ──── CERTIFICATE ──── */}
             <div
                 ref={certRef}
@@ -278,6 +359,8 @@ const CertificateModal = ({ open, onClose, cert, studentName }) => {
                     </div>
                 </div>
             </div>
+            </FitWidth>
+            )}
         </Modal>
     );
 };

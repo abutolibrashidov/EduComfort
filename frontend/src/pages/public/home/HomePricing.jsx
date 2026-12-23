@@ -8,23 +8,28 @@ import {
 } from 'lucide-react';
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_URL, SUPPORT_TELEGRAM, SUPPORT_TELEGRAM_URL } from '../../../components/public/Footer';
 import { TelegramIcon } from '../../../components/public/BrandIcons';
-import { PLANS, PLAN_PERIODS, planSaving } from '../../../constants/pricing';
+import { PLAN_PERIODS, planSaving, plansFor } from '../../../constants/pricing';
 import Reveal, { RevealGroup, fadeUp } from '../../../components/public/Reveal';
 import WithSoon from './Soon';
 
 const INCLUDED_ICONS = [UsersRound, CalendarDays, ClipboardCheck, GraduationCap, Wallet, MessagesSquare, Trophy, BookOpenCheck, Languages];
-const SLIDER_MAX = 1200;
+const KINDS = ['CENTER', 'SCHOOL'];
+const SLIDER_MAX = { CENTER: 1200, SCHOOL: 2400 };
 
 // "1320000" -> "1 320 000" in every language, matching how prices are written in Uzbekistan
 const groupDigits = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 const HomePricing = () => {
     const { t } = useTranslation();
+    const [kind, setKind] = useState('CENTER');
     const [months, setMonths] = useState(1);
     const [students, setStudents] = useState(120);
+    const PLANS = plansFor(kind);
+    const sliderMax = SLIDER_MAX[kind];
+    const copyKey = kind === 'SCHOOL' ? 'schoolPlans' : 'plans';
     const sum = (n) => `${groupDigits(n)} ${t('pub.home.pricing.currency')}`;
 
-    const match = useMemo(() => (PLANS.find((p) => p.limit && students <= p.limit) || PLANS[PLANS.length - 1]).id, [students]);
+    const match = useMemo(() => (PLANS.find((p) => p.limit && students <= p.limit) || PLANS[PLANS.length - 1]).id, [PLANS, students]);
 
     const rangeFor = (plan, i) => {
         if (!plan.limit) return t('pub.home.pricing.over', { n: groupDigits(PLANS[i - 1].limit) });
@@ -42,6 +47,16 @@ const HomePricing = () => {
                     <p className="hm-lead">{t('pub.home.pricing.sub')}</p>
                 </Reveal>
 
+                <Reveal className="hm-periods hm-periods--kind" role="radiogroup" aria-label={t('pub.home.pricing.eyebrow')}>
+                    {KINDS.map((k) => (
+                        <button key={k} type="button" role="radio" aria-checked={kind === k}
+                            className={`hm-periods__opt${kind === k ? ' is-active' : ''}`}
+                            onClick={() => { setKind(k); setStudents((n) => Math.min(n, SLIDER_MAX[k])); }}>
+                            {t(`pub.home.pricing.kinds.${k}`)}
+                        </button>
+                    ))}
+                </Reveal>
+
                 <Reveal className="hm-periods" role="radiogroup" aria-label={t('pub.home.pricing.period')}>
                     {PLAN_PERIODS.map((m) => (
                         <button key={m} type="button" role="radio" aria-checked={months === m}
@@ -55,24 +70,24 @@ const HomePricing = () => {
                     <div className="hm-sizer__top">
                         <label htmlFor="hm-students">{t('pub.home.pricing.sizer')}</label>
                         <output htmlFor="hm-students" aria-live="polite">
-                            {students >= SLIDER_MAX ? `${groupDigits(SLIDER_MAX)}+` : groupDigits(students)}
+                            {students >= sliderMax ? `${groupDigits(sliderMax)}+` : groupDigits(students)}
                         </output>
                     </div>
-                    <input id="hm-students" className="hm-range" type="range" min={10} max={SLIDER_MAX} step={10}
+                    <input id="hm-students" className="hm-range" type="range" min={10} max={sliderMax} step={10}
                         value={students}
-                        style={{ '--fill': `${((students - 10) / (SLIDER_MAX - 10)) * 100}%` }}
+                        style={{ '--fill': `${((students - 10) / (sliderMax - 10)) * 100}%` }}
                         onChange={(e) => setStudents(Number(e.target.value))} />
                     <p className="hm-sizer__hint">{t('pub.home.pricing.sizerHint')}</p>
                 </Reveal>
 
-                <div className="hm-plans">
+                <div className={`hm-plans${kind === 'SCHOOL' ? ' hm-plans--school' : ''}`}>
                     {PLANS.map((p, i) => {
                         const isMatch = p.id === match;
-                        const copy = t(`pub.home.pricing.plans.${p.id}`, { returnObjects: true });
+                        const copy = t(`pub.home.pricing.${copyKey}.${p.id}`, { returnObjects: true });
                         const saving = planSaving(p, months);
                         const flag = isMatch ? t('pub.home.pricing.match') : p.popular ? t('pub.home.pricing.popular') : null;
                         return (
-                            <motion.article key={p.id} layout className={`hm-plan${isMatch ? ' is-match' : ''}`} aria-label={copy.name}>
+                            <motion.article key={`${kind}-${p.id}`} layout className={`hm-plan${isMatch ? ' is-match' : ''}`} aria-label={copy.name}>
                                 {flag && <span className="hm-plan__flag">{flag}</span>}
                                 <h3>{copy.name}</h3>
                                 <span className="hm-plan__limit"><UsersRound size={14} aria-hidden="true" />{rangeFor(p, i)}</span>
@@ -93,7 +108,7 @@ const HomePricing = () => {
                                 <p className="hm-plan__desc">{copy.desc}</p>
                                 <ul>{copy.features.map((f) => <li key={f}><Check size={16} strokeWidth={2.6} aria-hidden="true" /><span><WithSoon text={f} /></span></li>)}</ul>
                                 {p.prices ? (
-                                    <Link to={`/register-center?type=CENTER&plan=${p.id}&period=${months}`} className={`hm-btn ${isMatch ? 'hm-btn--primary' : 'hm-btn--outline-ink'}`}>
+                                    <Link to={`/register-center?type=${kind}&plan=${p.id}&period=${months}`} className={`hm-btn ${isMatch ? 'hm-btn--primary' : 'hm-btn--outline-ink'}`}>
                                         {t('pub.home.pricing.cta')}
                                     </Link>
                                 ) : (

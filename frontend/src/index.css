@@ -152,3 +152,5 @@ button {
     overflow-wrap: break-word !important;
   }
 }
+/* iPhone "add to home screen" steps in the install dialog */
+.pwa-ios-steps { margin: 8px 0 0; padding-left: 20px; line-height: 1.6; }

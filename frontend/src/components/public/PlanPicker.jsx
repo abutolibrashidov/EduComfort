@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Gem } from 'lucide-react';
-import { PAID_PLANS, PLAN_PERIODS } from '../../constants/pricing';
+import { PLAN_PERIODS, paidPlansFor } from '../../constants/pricing';
 import { SelectField } from './Input';
 
 const groupDigits = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -10,11 +10,13 @@ const groupDigits = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g
  * The tariff chosen on the landing page, shown (and changeable) on the registration form.
  * Lives in the URL, so a refresh or the back button keeps the choice.
  */
-export default function PlanPicker({ plan, period, onChange }) {
+export default function PlanPicker({ type, plan, period, onChange }) {
     const { t } = useTranslation();
-    const names = PAID_PLANS.map((p) => t(`pub.home.pricing.plans.${p.id}.name`));
+    const paid = paidPlansFor(type);
+    const copyKey = type === 'SCHOOL' ? 'schoolPlans' : 'plans';
+    const names = paid.map((p) => t(`pub.home.pricing.${copyKey}.${p.id}.name`));
     const periods = PLAN_PERIODS.map((m) => t(`pub.home.pricing.periods.${m}`));
-    const planName = t(`pub.home.pricing.plans.${plan.id}.name`);
+    const planName = t(`pub.home.pricing.${copyKey}.${plan.id}.name`);
 
     return (
         <section className="reg-plan" aria-label={t('pub.register.planTitle')}>
@@ -30,7 +32,7 @@ export default function PlanPicker({ plan, period, onChange }) {
                     icon={Gem}
                     options={names}
                     value={planName}
-                    onChange={(e) => onChange({ plan: PAID_PLANS[names.indexOf(e.target.value)].id, period })}
+                    onChange={(e) => onChange({ plan: paid[names.indexOf(e.target.value)].id, period })}
                 />
                 <SelectField
                     label={t('pub.register.periodLabel')}

@@ -32,7 +32,7 @@ export const uzUi = {
     "ui.teacherBooks.format": "Format",
     "ui.certificateModal.orin": "{{rank}}-ÖRIN",
     "ui.certificateModal.chop_etish": "Çop etiş",
-    "ui.certificateModal.yuklab_olish_pdf": "Yuklab oliş (PDF)",
+    "ui.certificateModal.yuklab_olish_pdf": "Yuklab oliş",
     "ui.certificateModal.ushbu_sertifikat": "Uşbu sertifikat",
     "ui.certificateModal.guruhida": "guruhida",
     "ui.certificateModal.orinni_egalladi": "-örinni egalladi",
