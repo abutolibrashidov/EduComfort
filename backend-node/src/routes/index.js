@@ -44,6 +44,7 @@ import { learningEngine, distractors } from "./learningEngine.js";
 import telegram from "./telegram.js";
 import ai from "./ai.js";
 import audit from "./audit.js";
+import shop from "./shop.js";
 
 const routes = Router();
 
@@ -92,6 +93,7 @@ routes.use("/gamification", gamification);
 routes.use("/leaderboards", leaderboards);
 routes.use("/ai-billing", aiBilling);
 routes.use("/ai", ai);
+routes.use("/shop", shop);
 routes.use("/courses", courses);
 routes.use("/interactive-workbook/interactive-workbooks", interactiveWorkbook);
 routes.use("/books", books);

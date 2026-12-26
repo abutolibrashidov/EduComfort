@@ -326,6 +326,7 @@ function App() {
               <Route path="messages" element={<Messaging />} />
               <Route path="profile" element={<AdminProfile />} />
               <Route path="announcements" element={<AdminAnnouncements />} />
+              <Route path="marketplace" element={<Marketplace />} />
               <Route path="audit-log" element={<AuditLog />} />
               <Route path="teacher-payments" element={<AdminTeacherPayments />} />
               <Route path="finance" element={<FinanceManagement />} />
@@ -340,7 +341,6 @@ function App() {
               <Route element={<RequireAuth allowedRoles={["super_admin", "school_owner"]} />}>
                 <Route path="super-admins" element={<Users key="superAdmins" scope="superAdmins" />} />
                 <Route path="branches" element={<Branches />} />
-                <Route path="marketplace" element={<Marketplace />} />
                 <Route path="settings/institution" element={<InstitutionSettings />} />
                 <Route path="settings/billing" element={<BillingSettings />} />
               </Route>
@@ -371,6 +371,7 @@ function App() {
               <Route path="teachers" element={<StudentTeachers />} />
               <Route path="courses" element={<StudentCourses />} />
               <Route path="achievements" element={<Achievements />} />
+              <Route path="marketplace" element={<Marketplace />} />
               <Route path="payments" element={<StudentPayments />} />
               <Route path="chat" element={<StudentChat />} />
               <Route path="rating" element={<StudentRating />} />

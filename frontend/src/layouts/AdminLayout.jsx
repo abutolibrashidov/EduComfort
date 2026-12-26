@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeftRight, BookOpen, Building2, CalendarRange, CreditCard, Eye, GitBranch, LayoutDashboard,
-  Megaphone, MessagesSquare, ScrollText, Settings, UserRound, UsersRound, Wallet, Briefcase, PiggyBank,
+  Megaphone, MessagesSquare, ScrollText, Settings, ShoppingBag, UserRound, UsersRound, Wallet, Briefcase, PiggyBank,
   GraduationCap, ShieldCheck, UserCog, ReceiptText, CalendarDays, ClipboardCheck,
 } from "lucide-react";
 import { logout, getCurrentUser } from "../api/auth";
@@ -101,6 +101,7 @@ export default function AdminLayout() {
       items: [
         { key: "/admin/messages", icon: MessagesSquare, label: t("messages", "Xabarlar"), badge: unread },
         { key: "/admin/announcements", icon: Megaphone, label: t("announcements", "E'lonlar") },
+        { key: "/admin/marketplace", icon: ShoppingBag, label: "Edu Shop" },
       ],
     },
     ...(isSuperAdmin ? [{

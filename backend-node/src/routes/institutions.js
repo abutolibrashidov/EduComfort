@@ -17,7 +17,7 @@ const MAX_LOGO_SIZE_BYTES = 5 * 1024 * 1024;
 const FIELDS = [
   "id", "name", "subdomain", "institution_type", "contact_email", "contact_phone", "address",
   "description", "logo_url", "brand_name", "primary_color", "secondary_color", "slogan",
-  "subscription_tier", "is_active", "subscription", "payment_card_number", "payment_card_holder",
+  "subscription_tier", "is_active", "subscription", "payment_card_number", "payment_card_holder", "shop_enabled",
 ];
 const EDITABLE = [
   "name", "contact_email", "contact_phone", "address", "description",

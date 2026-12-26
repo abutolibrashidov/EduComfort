@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, FileText, LayoutDashboard, MessagesSquare, Sparkles, UserRound, UsersRound } from 'lucide-react';
+import { BookOpen, FileText, LayoutDashboard, MessagesSquare, ShoppingBag, Sparkles, UserRound, UsersRound } from 'lucide-react';
 import { logout, getCurrentUser } from '../api/auth';
 import { assetUrl } from '../api/config';
 import { useBranding } from '../contexts/BrandingContext';
@@ -42,6 +42,7 @@ const StudentLayout = () => {
       title: t('pub.panel.sections.account'),
       items: [
         { key: '/student/chat', icon: MessagesSquare, label: t('messages'), badge: unread },
+        { key: '/student/marketplace', icon: ShoppingBag, label: 'Edu Shop' },
         { key: '/student/profile', icon: UserRound, label: t('profile') },
       ],
     },

@@ -41,6 +41,45 @@ DO $$ BEGIN CREATE TYPE submissionstatus AS ENUM ('in_progress', 'submitted', 'g
 
 DO $$ BEGIN CREATE TYPE ieltsquestiontype AS ENUM ('mcq', 'tf', 'matching', 'fill_gap', 'short_answer'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
+
+CREATE TABLE IF NOT EXISTS shop_items (
+	id SERIAL NOT NULL,
+	institution_id INTEGER NOT NULL,
+	name VARCHAR(200) NOT NULL,
+	description TEXT,
+	image_url VARCHAR(1000),
+	price_coins INTEGER NOT NULL,
+	stock INTEGER,
+	is_active BOOLEAN DEFAULT true,
+	created_by INTEGER,
+	created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+	updated_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(institution_id) REFERENCES institutions (id) ON DELETE CASCADE,
+	FOREIGN KEY(created_by) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_shop_items_institution_id ON shop_items (institution_id);
+CREATE INDEX IF NOT EXISTS ix_shop_items_id ON shop_items (id);
+
+CREATE TABLE IF NOT EXISTS shop_orders (
+	id SERIAL NOT NULL,
+	institution_id INTEGER NOT NULL,
+	item_id INTEGER NOT NULL,
+	student_id INTEGER NOT NULL,
+	price_coins INTEGER NOT NULL,
+	status VARCHAR(30) DEFAULT 'pending',
+	created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+	PRIMARY KEY (id),
+	FOREIGN KEY(institution_id) REFERENCES institutions (id) ON DELETE CASCADE,
+	FOREIGN KEY(item_id) REFERENCES shop_items (id) ON DELETE CASCADE,
+	FOREIGN KEY(student_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ix_shop_orders_institution_id ON shop_orders (institution_id);
+CREATE INDEX IF NOT EXISTS ix_shop_orders_student_id ON shop_orders (student_id);
+CREATE INDEX IF NOT EXISTS ix_shop_orders_item_id ON shop_orders (item_id);
+CREATE INDEX IF NOT EXISTS ix_shop_orders_id ON shop_orders (id);
 CREATE TABLE IF NOT EXISTS achievements (
 	id SERIAL NOT NULL, 
 	name VARCHAR(100) NOT NULL, 
@@ -76,6 +115,7 @@ CREATE TABLE IF NOT EXISTS institutions (
 	default_monthly_fee FLOAT, 
 	payment_card_number VARCHAR(32), 
 	payment_card_holder VARCHAR(120), 
+	shop_enabled BOOLEAN DEFAULT false,
 	created_at TIMESTAMP WITH TIME ZONE DEFAULT now(), 
 	updated_at TIMESTAMP WITH TIME ZONE, 
 	PRIMARY KEY (id)
@@ -365,6 +405,7 @@ CREATE TABLE IF NOT EXISTS users (
 	next_payment_date TIMESTAMP WITH TIME ZONE, 
 	monthly_fee INTEGER, 
 	xp INTEGER, 
+	coins INTEGER DEFAULT 0,
 	level INTEGER, 
 	streak_days INTEGER, 
 	last_activity_date TIMESTAMP WITH TIME ZONE, 

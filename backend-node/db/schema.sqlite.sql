@@ -1,3 +1,42 @@
+
+CREATE TABLE IF NOT EXISTS shop_items (
+	id INTEGER NOT NULL,
+	institution_id INTEGER NOT NULL,
+	name VARCHAR(200) NOT NULL,
+	description TEXT,
+	image_url VARCHAR(1000),
+	price_coins INTEGER NOT NULL,
+	stock INTEGER,
+	is_active BOOLEAN DEFAULT 1,
+	created_by INTEGER,
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
+	updated_at DATETIME,
+	PRIMARY KEY (id),
+	FOREIGN KEY(institution_id) REFERENCES institutions (id) ON DELETE CASCADE,
+	FOREIGN KEY(created_by) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_shop_items_institution_id ON shop_items (institution_id);
+CREATE INDEX IF NOT EXISTS ix_shop_items_id ON shop_items (id);
+
+CREATE TABLE IF NOT EXISTS shop_orders (
+	id INTEGER NOT NULL,
+	institution_id INTEGER NOT NULL,
+	item_id INTEGER NOT NULL,
+	student_id INTEGER NOT NULL,
+	price_coins INTEGER NOT NULL,
+	status VARCHAR(30) DEFAULT 'pending',
+	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
+	PRIMARY KEY (id),
+	FOREIGN KEY(institution_id) REFERENCES institutions (id) ON DELETE CASCADE,
+	FOREIGN KEY(item_id) REFERENCES shop_items (id) ON DELETE CASCADE,
+	FOREIGN KEY(student_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ix_shop_orders_institution_id ON shop_orders (institution_id);
+CREATE INDEX IF NOT EXISTS ix_shop_orders_student_id ON shop_orders (student_id);
+CREATE INDEX IF NOT EXISTS ix_shop_orders_item_id ON shop_orders (item_id);
+CREATE INDEX IF NOT EXISTS ix_shop_orders_id ON shop_orders (id);
 CREATE TABLE IF NOT EXISTS achievements (
 	id INTEGER NOT NULL, 
 	name VARCHAR(100) NOT NULL, 
@@ -33,6 +72,7 @@ CREATE TABLE IF NOT EXISTS institutions (
 	default_monthly_fee FLOAT, 
 	payment_card_number VARCHAR(32), 
 	payment_card_holder VARCHAR(120), 
+	shop_enabled BOOLEAN DEFAULT 0,
 	created_at DATETIME DEFAULT (CURRENT_TIMESTAMP), 
 	updated_at DATETIME, 
 	PRIMARY KEY (id)
@@ -322,6 +362,7 @@ CREATE TABLE IF NOT EXISTS users (
 	next_payment_date DATETIME, 
 	monthly_fee INTEGER, 
 	xp INTEGER, 
+	coins INTEGER DEFAULT 0,
 	level INTEGER, 
 	streak_days INTEGER, 
 	last_activity_date DATETIME, 
